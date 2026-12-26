@@ -17634,7 +17634,7 @@
         }
       ],
       "status": "RUNNING",
-      "sessions": 6,
+      "sessions": 7,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -17710,6 +17710,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 6 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T20:13:17Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 7: follow 'SESSION 6 END STATE' in development/autonomy/handovers/02-phase02-performance-fix1-2.md. (1) Write EV/budgets9_template3.md, adapted from EVF1 budgets9_template2.md, and EV/entry3_a"
+        },
+        {
+          "at": "2026-12-26T20:13:18Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 7 claude-opus-5-5/max"
         }
       ],
       "created_by": "owner-delegate:D-029",
@@ -17724,6 +17736,7 @@
         "assets/effects/racer_effect_spark.gdshader.uid",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/COMMANDS.md",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/analyze_diag.gd",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/INDEX.md",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/baseline_cold1.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/baseline_warm1.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/baseline_warm2.json",
@@ -17751,6 +17764,9 @@
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_0p5_scale2_warm4.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_0p5_scale2_warm5.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_0p5_scale2_warm6.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_0p5_scale2_warm7.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_0p5_scale2_warm8.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_0p5_scale2_warm9.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_1_scale2_cold1.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_1_scale2_warm1.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_1_scale2_warm2.json",
@@ -17758,6 +17774,9 @@
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_1_scale2_warm4.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_1_scale2_warm5.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_1_scale2_warm6.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_1_scale2_warm7.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_1_scale2_warm8.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_1_scale2_warm9.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_2_scale1_cold1.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_2_scale1_warm1.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_2_scale1_warm2.json",
@@ -17769,6 +17788,9 @@
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_2_scale2_warm4.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_2_scale2_warm5.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_2_scale2_warm6.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_2_scale2_warm7.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_2_scale2_warm8.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_2_scale2_warm9.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_4_scale1_cold1.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_4_scale1_warm1.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_4_scale1_warm2.json",
@@ -17780,6 +17802,9 @@
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_4_scale2_warm4.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_4_scale2_warm5.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_4_scale2_warm6.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_4_scale2_warm7.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_4_scale2_warm8.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_4_scale2_warm9.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_8_scale1_cold1.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_8_scale1_warm1.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/density_8_scale1_warm2.json",
@@ -17841,6 +17866,10 @@
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/quality_medium_warm2.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/quality_medium_warm3.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/races_cold1.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/races_d4_cold1.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/races_d4_warm1.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/races_d4_warm2.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/races_d4_warm3.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/races_warm1.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/races_warm2.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/races_warm3.json",
@@ -17848,6 +17877,7 @@
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/res_720p_warm1.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/res_720p_warm2.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/res_720p_warm3.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3_debug/INDEX.md",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3_debug/races_debug_cold1.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3_debug/races_debug_warm1.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3_debug/races_debug_warm2.json",
@@ -17874,7 +17904,11 @@
         "development/autonomy/evidence/02-phase02-performance-fix1-2/captures_diff/diff_2350.png",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/captures_diff/diff_3290.png",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/captures_diff/diff_400.png",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/check_runs.gd",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/compare_batch.gd",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/compare_images.gd",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/compare_results3.log",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/compose_docs.gd",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/copy_results.gd",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02/gpu02_all_r1.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02/gpu02_all_r2.json",
@@ -17918,13 +17952,18 @@
         "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02b/gpu02b_tog_pips.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02b/gpu02b_tog_sparks.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/diag_gpu02b/gpu02b_tog_trail.json",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/make_tools3.gd",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/preflight3/preflight_debug.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/preflight3/preflight_release.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/probe/probe_default3.json",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/probe_parts.gd",
         "development/autonomy/evidence/02-phase02-performance-fix1-2/session_spread.gd",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/step_cost3.log",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/tables3.md",
+        "development/autonomy/evidence/02-phase02-performance-fix1-2/tools3_edits.txt",
         "development/autonomy/handovers/02-phase02-performance-fix1-2.md",
         "docs/BENCHMARKING.md",
+        "resources/benchmark/budget_phase02_flow_additions.json",
         "scripts/benchmark/bench_args.gd",
         "scripts/benchmark/bench_stress_actors.gd",
         "scripts/benchmark/bench_stress_corridor.gd",
@@ -17933,6 +17972,7 @@
         "scripts/racers/racer_effects_model.gd",
         "scripts/ui/hud_offscreen_markers.gd",
         "scripts/ui/race_hud.gd",
+        "tests/benchmark/test_bench_budget_phase02.gd",
         "tests/benchmark/test_bench_flow_corridor.gd",
         "tests/racers/probe_effects_cost.gd",
         "tests/racers/test_racer_effects.gd"
@@ -17941,86 +17981,42 @@
       "phase": "02",
       "last_result": {
         "status": "partial",
-        "summary": "Session 5 continued the third repair campaign (rule R22) on the frozen, freshly exported builds perf_phase02_fix3 (release) and perf_phase02_fix3_debug, with no change to any harness, game, data or test file. All runs allowed in this session are done and logged once in EV/COMMANDS.md section 7 as `$ command` plus the actual BENCH_RESULT line.\n- Block 1 is complete: all 27 configurations, each cold1 plus warm1-3.\n- Block 2 is complete: warm4-6 of the four close points.\n- races and races_debug are done: cold1 plus warm1-3 each, 330 s per run.\n- The render-scale 2.0 proxy that breached in campaign 2 (density_1_scale2, 4.221 ms) now reads warm p99 3.951/3.970/3.979 in block 1 and 4.122/4.070/3.955 in block 2.\n- The other close points: d0.5s2 3.920/3.910/3.996 | 3.941/3.929/3.998; d2s2 3.996/4.015/4.046 | 4.046/3.998/4.054; d4s2 4.091/4.144/4.031 | 4.058/4.092/4.320.\n- d8s2 is outside (4.236/4.245/4.267), so the scale-2.0 sweep ends there. The scale-1.0 sweep from density 0.5 to 8 stays inside (about 3.0-3.1 ms).\n- Every close point already has at least 5 of its 6 values at or below 4.165 ms, so the median of nine cannot exceed the limit. Block 3 still has to run (R22 forbids dropping runs) and must open a later worker session (R22 item 6). The G6 verdict, the budget density (expected 4), races_d4, the step cost, the tables, the entry 3 addendum and the comparison tool all follow block 3, so this session stops as partial.\n- Also done: all files copied into bench3/ (124, verified byte-identical: unchanged=124, failed=0), bench3_debug/ (4) and captures3/ (1); the Phase 00 composition hash still starts with d95c160cd165; docs/BENCHMARKING.md section 16.14 is written for --phase02-off, --part-costs and --phase02-toggle (additions only).\n- tools/dev/import exits 0 with no error line. tools/dev/run_tests exits 0 (868 tests, failed=0), but run_msec=60059 is 59 ms over the 60 s criterion (the same tree gave 59943 in session 4; this run came after about 2.5 h of benchmark load). This is recorded as open and not claimed as passing.",
+        "summary": "Session 6 stopped at the supervisor's 76 % notice. Every run of the third repair campaign (rule R22) is now done and logged. Block 3 ran first in this session, as R22 requires: warm runs 7 to 9 of each of the four close points. Medians of nine: density_0p5_scale2 3.920 ms, density_1_scale2 3.955 ms, density_2_scale2 4.015 ms, density_4_scale2 4.091 ms, all at or under 4.165 ms. So the GPU-proxy breach this repair was scheduled for (R9 item 3, KI-071) does not occur in this campaign, and the budget density is 4 (density 8 at render scale 2.0 exceeds). Also done: races_d4 (one cold and three warm runs of 330 s), the headless step cost (step_cost3.log), the copy and index of the files (140 release, 4 debug), and the campaign-3 tools generated from the second campaign's tools by a logged generator with 48 checked edits. check_runs.gd gives CHECK_RUNS_OK: 144 files, every command and BENCH_RESULT line logged once, R6 confirmed (1.432 ms), R5 high. The Phase 02 budget file was derived again by R18: distinct materials 36 -> 24 after the material change of section 5, the other 21 limits unchanged, PHASE02_FILE_CHECK 23/23; its test was updated and passes. The comparison batch (47 runs, exit 0, compare_results3.log) and three direct tool runs are logged. Verdict by the written rules: R19 item 3 leaves one row not accounted for. density_4_scale1_warm3 render_counts.draw_calls.max reads 311 against the 285 limit; the additions measured at density 4 are +24, which leaves 287. So R20 records the gate as blocked by R19 alone, and G6 is not passed. Still to do: the section 9 template of the budgets document, the entry 3 addendum template, compose_docs plus the document check, KNOWN_ISSUES KI-071, DEVELOPMENT_STATUS and TESTING_GUIDE, import, the full run_tests (run_msec was 60059 in session 5, just over the 60 s limit), the git diff checks, and then the final blocked/deferrable return.",
         "tests": [
           {
-            "command": "tools/dev/import",
+            "command": "tools/dev/run_tests -- --filter=tests/benchmark/test_bench_budget_phase02",
             "result": "pass",
-            "evidence": "exit 0; first_scan_filesystem and loading_editor_layout [ DONE ]; no SCRIPT ERROR: or Parse Error: line (COMMANDS.md 8.2)"
+            "evidence": "TESTS_SUMMARY suites=1 tests=2 failed=0, run_msec=6476 (after the Phase 02 file and its test text were updated)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-2/check_runs.gd",
+            "result": "pass",
+            "evidence": "CHECK_RUNS_OK, RUN_INTEGRITY files=144 problems=0 log_result_lines=144/144 log_commands=144/144; DECISION R20 gate=blocked (R19); COMMANDS.md 9.4"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-2/compare_batch.gd",
+            "result": "pass",
+            "evidence": "COMPARE_BATCH runs=47 exit0=26 exit1=21 exit2=0 (exit 1 = Phase 01 file breaches judged by R9 item 5/R19); COMMANDS.md 9.5"
+          },
+          {
+            "command": "tools/dev/import",
+            "result": "not_run",
+            "evidence": "not run in session 6 (last: session 5, exit 0); next session"
           },
           {
             "command": "tools/dev/run_tests",
-            "result": "pass",
-            "evidence": "exit 0; TESTS_SUMMARY suites=118 tests=868 failed=0; only the 3 deliberate ERROR lines of probe tests; TESTS_DURATION run_msec=60059 (59 ms above the 60 s criterion; recorded as OPEN in COMMANDS.md 8.2)"
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-2/copy_results.gd -- --only=bench3 --new",
-            "result": "pass",
-            "evidence": "COPY_RESULTS files=124 copied=0 unchanged=124 failed=0"
-          },
-          {
-            "command": "tools/dev/godot --headless res://scenes/benchmark/benchmark.tscn -- --warmup=0.5 --duration=1 --label=probe_default3 --out=res://development/autonomy/evidence/02-phase02-performance-fix1-2/probe/probe_default3.json",
-            "result": "pass",
-            "evidence": "hash=d95c160cd165 (json line 326 d95c160cd165c54f...); simulation/hud/flow_fx/audio not_built"
-          },
-          {
-            "command": "block 3 of R22 (warm7-9 of the four close points), races_d<bd>, step cost, tables, comparison tool",
             "result": "not_run",
-            "evidence": "R22 item 6 requires block 3 at the start of a later worker session; everything after it depends on it"
+            "evidence": "full run not done in session 6; session 5 gave exit 0, 868 tests failed=0 but run_msec=60059 (> 60000)"
           }
         ],
-        "self_check": [
-          {
-            "criterion": "The render GPU time of each Phase 02 item under the render-scale 2.0 proxy at density 1 is measured and tabulated",
-            "status": "pass",
-            "evidence": "COMMANDS.md section 4.6 (sessions 2-3, diagnostic builds): sparks 0.0112, pips 0.0083, flow_panel 0.0064 ms, others ~0, all eight 0.0226 ms; to be quoted in the entry 3 addendum"
-          },
-          {
-            "criterion": "Every optimisation keeps caps, counts, the corridor, budgets, targets, earlier rules and gameplay unchanged; a visible change to the temporary effects is shown before/after",
-            "status": "pass",
-            "evidence": "COMMANDS.md section 5 (sessions 3-4): before vs after3 captures 0/1/0/4 differing pixels of the same frames; caps unchanged; state hash 00ccb8d9a693900b in preflight equals earlier campaigns"
-          },
-          {
-            "criterion": "The decision rule for close points is written in COMMANDS.md before the judged runs and changes no limit, statistic or earlier rule",
-            "status": "pass",
-            "evidence": "R22 in COMMANDS.md section 6.2, written in session 4 before the export and the first run; block-2 order fixed in 7.2 before its first run"
-          },
-          {
-            "criterion": "Every judged run is repeated on freshly exported builds and the G6 verdict follows the written rules",
-            "status": "unverified",
-            "evidence": "Blocks 1 and 2, races and races_debug done on perf_phase02_fix3(+_debug); block 3, races_d<bd> and the step cost remain (block 3 must open a later session by R22 item 6); verdict not yet given"
-          },
-          {
-            "criterion": "Entry 3 (or dated addendum), tables.md generated by a logged script, comparison tool against entry 2 and the Phase 01 file with output and exit code",
-            "status": "unverified",
-            "evidence": "Not yet done; depends on block 3 and races_d<bd>"
-          },
-          {
-            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 without SCRIPT ERROR:/Parse Error:; run_msec recorded and default run under 60 s",
-            "status": "fail",
-            "evidence": "Both exit 0 with no error line, but run_msec=60059 (> 60000 by 59 ms; 59943 in session 4 on the same tree); recorded as OPEN in COMMANDS.md 8.2, to be re-measured and fixed without weakening tests"
-          },
-          {
-            "criterion": "Default Phase 00 greybox composition hash still starts with d95c160cd165",
-            "status": "pass",
-            "evidence": "probe_default3.json line 326 (COMMANDS.md 8.1)"
-          },
-          {
-            "criterion": "git diff HEAD -- project.godot export_presets.cfg is empty",
-            "status": "pass",
-            "evidence": "Checked at the session-4 export (COMMANDS.md 7.0); neither file was touched in session 5"
-          }
-        ],
-        "next_action": "Session 6, first and before anything else: block 3 of R22 item 6. Insert `### 7.5 Block 3` before `## 8.` in EV/COMMANDS.md and run warm7-9 of density_1_scale2, density_0p5_scale2, density_2_scale2 and density_4_scale2 on builds/perf_phase02_fix3 (same commands as block 2, labels <cfg>_warm7..9). Then, in order: the verdicts (median of nine) and the budget density by R7 (expected 4); races_d4 (cold1 + warm1-3, 330 s); the step cost (step_cost3.log, EVF1 form); `copy_results.gd -- --only=bench3 --new`. After that: adapt the EVF1 check_runs.gd, compose_docs.gd and compare_batch.gd into EV (the handover PREP lists the constants and functions); generate tables3.md; run the comparison tool against entry 2 and the Phase 01 file; write the entry 3 addendum (with the per-item GPU table of section 4.6), PERFORMANCE_BUDGETS section 9 per R18, KNOWN_ISSUES KI-071, DEVELOPMENT_STATUS and TESTING_GUIDE; then import and run_tests (run_msec must come under 60000, shortened without weakening a test if needed), and give the verdict by R20/R22 item 9.",
-        "commit_message": "perf(phase-02): measure blocks 1 and 2 of the third G6 repair campaign",
+        "self_check": null,
+        "next_action": "Session 7: follow 'SESSION 6 END STATE' in development/autonomy/handovers/02-phase02-performance-fix1-2.md. (1) Write EV/budgets9_template3.md, adapted from EVF1 budgets9_template2.md, and EV/entry3_addendum_template.md; table titles must equal the '## ' headings of tables3.md exactly. (2) Run compose_docs.gd, then check_runs.gd again until the DOCUMENT_CHECK shows rows_not_in_tables=0. (3) Update KNOWN_ISSUES KI-071 (R9.3 resolved; R19 draw_calls.max open), DEVELOPMENT_STATUS and TESTING_GUIDE. (4) Run tools/dev/import, the full tools/dev/run_tests (keep run_msec under 60000) and the git diff checks, and log them in COMMANDS.md 9.7/9.8. (5) Return blocked with blocker.kind deferrable: G6 not passed by R19 (287 vs 285 draw calls).",
+        "commit_message": "perf(phase-02): run the third repair campaign and derive its tables and Phase 02 budget file",
         "evidence": [
-          "development/autonomy/evidence/02-phase02-performance-fix1-2/COMMANDS.md sections 7.1.7-7.1.27 (block 1 rest), 7.2 (block 2, order fixed before its first run), 7.3 (races, races_debug), 7.4 (copies), 8.1 (Phase 00 hash), 8.2 (import, run_tests)",
-          "density_1_scale2 on perf_phase02_fix3: warm p99 3.951, 3.970, 3.979 (block 1), 4.122, 4.070, 3.955 (block 2); limit 4.165 ms unchanged",
-          "density_4_scale2 warm p99 4.091, 4.144, 4.031 | 4.058, 4.092, 4.320; density_8_scale2 4.236, 4.245, 4.267 (outside, sweep end at scale 2.0)",
-          "Scale 1.0 sweep: d0.5 3.037/3.056/3.120, d2 3.054/3.243/3.015, d4 3.108/3.067/3.058, d8 3.118/3.058/3.007 (all inside, none close)",
-          "races (release) warm p99 2.981/3.078/3.112, cold max 78.406 ms (hitch50=1, recorded as measured); races_debug warm p99 3.26/3.283/3.244",
-          "Per-item GPU cost table at the proxy: COMMANDS.md section 4.6 (sessions 2-3); optimisation and before/after captures: section 5",
-          "builds/perf_phase02_fix3/results/ and builds/perf_phase02_fix3_debug/results/ (git-ignored sources of bench3/, bench3_debug/)"
+          "development/autonomy/evidence/02-phase02-performance-fix1-2/COMMANDS.md sections 7.5 (block 3, 12 valid runs), 7.5.5 (medians of nine, budget density 4), 7.6 (races_d4), 7.7 (step cost), 7.8 (copy 140 files + index), 9.1-9.6 (tools, tables, Phase 02 file, comparisons)",
+          "development/autonomy/evidence/02-phase02-performance-fix1-2/tables3.md (generated by check_runs.gd; R19 item 3 table shows density_4_scale1_warm3 draw_calls.max 311, additions +24, rest 287 > 285)",
+          "development/autonomy/evidence/02-phase02-performance-fix1-2/compare_results3.log",
+          "development/autonomy/evidence/02-phase02-performance-fix1-2/bench3/INDEX.md (140 valid, 29 warm configurations)"
         ],
         "blocker": null,
         "verdict": null,

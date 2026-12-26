@@ -150,6 +150,53 @@ copy_exported_results.gd, entry3_template2.md, budgets9_template2.md). EV = deve
   probe_parts after. Markers: RaceCourse.to_world is cheap (straight corridor); look at RaceHud.show_markers /
   HudOffscreenMarkers (5 keep-out rects + UiTheme.measure per call + spread sort) next.
 
+## SESSION 7 END STATE (READ FIRST; returned status partial at the supervisor's 75 % notice)
+- ALL DELIVERABLES WRITTEN AND LOGGED. Done in session 7: EV/budgets9_template3.md, EV/entry3_addendum_template.md,
+  compose_docs.gd (addendum appended to docs/PERFORMANCE_REPORT.md, budgets section 9 replaced), check_runs.gd run 3
+  CHECK_RUNS_OK + DOCUMENT_CHECK 571/571 rows_not_in_tables=0, dated 4-line note under the entry 3 heading,
+  docs/KNOWN_ISSUES.md (update note, KI-071 x3 columns, KI-029, KI-043, KI-066, section H row), docs/DEVELOPMENT_STATUS.md
+  row, docs/TESTING_GUIDE.md paragraph, EV/run_tests_session7.log, COMMANDS.md 9.7 + 9.8. Checks: import exit 0 (no
+  error line); run_tests exit 0, 868 tests failed=0, run_msec=59945; numstat BUDGETS 236/0, REPORT 2541/1, project files
+  not listed.
+- VERDICT (by the written rules; do not change): R9 items 1-4 no breach (D-029 proxy breach resolved; bd 4); R19 item 3
+  breach (density_4_scale1_warm3 render_counts.draw_calls.max 311 vs limit 285, additions at density 4 +24 -> 287 > 285)
+  -> R20 gate=blocked -> G6 NOT PASSED.
+- EXACT NEXT ACTION (session 8): (1) `git status --short` (expect the files above modified); (2) `tools/dev/import` and
+  `tools/dev/run_tests` (each its own call; if run_msec >= 60000 record it in COMMANDS.md 9.9 + KI-066, do not weaken a
+  test); (3) optionally `tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-2/check_runs.gd`
+  (expect CHECK_RUNS_OK, DOCUMENT_CHECK rows_not_in_tables=0); log anything run in COMMANDS.md 9.9; (4) RETURN status
+  BLOCKED, blocker.kind "deferrable" (D-030): measured 287 (after additions) vs Phase 01 limit 285 (R19 item 3; raw 311,
+  additions +24; other two warm runs 307); evidence EV/tables3.md table "R19 item 3", COMMANDS.md 9.4/9.7, addendum 4.6
+  and 10.2, KI-071; tried: per-item GPU isolation (all eight drawn items 0.0226 ms GPU; main thread 232 us), GPU-animated
+  FLOW effects (update 235.1 -> 90.8 us), R22, full campaign 3 (144 runs); next fix: draw a racer's 9 FLOW multimeshes as
+  3 (36 -> 12; steadier, lower draw-call peak), re-export, repeat by R16-R22; or the gate review decides how R19 item 3
+  reads a peak-snapshot row. commit_message: "fix(perf): animate FLOW effects on the GPU and repeat the Phase 02 gate
+  campaign under R22".
+
+## SESSION 7 PROGRESS (superseded by the END STATE above)
+- State verified at start (git status as in session 6; HEAD 03bc28aa10e0f529f6db56ccdad520eb70d3f15f, committed
+  16:09 UTC, before the campaign window 17:23-19:52 UTC). numstat: BUDGETS 208/0, REPORT 1397/1 (the 1 = preamble
+  line 9, explained in EVF1 COMMANDS.md ~1745).
+- DONE: EV/budgets9_template3.md (item 1 below) + EV/entry3_addendum_template.md (item 2; checked facts against
+  tables3.md). DONE + LOGGED (COMMANDS.md 9.7): compose_docs exit 0 (addendum appended, 40 tables; budgets 9
+  replaced, 5 tables); check_runs.gd run 3 exit 0 CHECK_RUNS_OK, DOCUMENT_CHECK rows_not_in_tables=0 (571/571);
+  numstat BUDGETS 236/0, REPORT 2536/1; project files no diff. Then a 4-line dated note under the entry 3 heading
+  (hand edit; numstat now +5 lines). DONE: KNOWN_ISSUES KI-071 (3 columns), KI-029, KI-043 sentences.
+- CHECKS DONE (session 7, NOT yet logged): `tools/dev/import` exit 0, no SCRIPT ERROR/Parse Error line;
+  `tools/dev/run_tests` exit 0, suites=118 tests=868 failed=0, TESTS_DURATION run_msec=59945
+  since_engine_start_msec=60141 (3 deliberate test `ERROR:` probe lines only). Slowest: test_recorded_scripts 5547,
+  test_no_tunnelling 4911, hygiene 3049, race_determinism 2975, recovery 2910.
+- DONE after the 66 % checkpoint: EV/run_tests_session7.log (excerpt, says so); KNOWN_ISSUES update-note paragraph
+  + section H row; DEVELOPMENT_STATUS row (after the 2nd fix1-1 row); numstat final BUDGETS 236/0, REPORT 2541/1,
+  project files not listed. NEXT: TESTING_GUIDE dated sentence (grep 59508), log COMMANDS.md 9.8 (import,
+  run_tests summary, numstat, register edits), final handover, return blocked/deferrable.
+- (earlier) DONE (66 % checkpoint): KI-066 sentence (cites EV/run_tests_session7.log = TO WRITE, and COMMANDS.md 5.4 line 597
+  / 8.2 line 1968 / 9.8 = TO WRITE). REMAINING: EV/run_tests_session7.log (Write the full run_tests output or, if
+  context is short, a log of its summary lines + say so), then: update-note paragraph after line ~209 (pattern of the fix1-1 notes; count stands: no entry
+  added/closed); section H row after line 438 (`02-phase02-performance-fix1-2`, changed KI-071/029/043/066);
+  DEVELOPMENT_STATUS task-log row; TESTING_GUIDE check (grep 4.221/fix2); numstat again (REPORT expect 2541/1);
+  log COMMANDS.md 9.8 (import + run_tests outputs + numstat); return blocked/deferrable.
+
 ## SESSION 6 END STATE (READ THIS FIRST; status partial at the supervisor's 76 % notice)
 - ALL MEASUREMENTS DONE + LOGGED (COMMANDS.md 7.5-7.8: block 3, verdicts, races_d4, step cost, copy, index).
 - TOOLS + TABLES + PHASE 02 FILE + COMPARISONS DONE + LOGGED (COMMANDS.md 9.1-9.6): make_tools3.gd/tools3_edits.txt ->

@@ -273,6 +273,17 @@ tree it took 59835 in a run that failed one hygiene check (a line of 102 columns
 `TESTS_SUMMARY suites=118 tests=882 failed=0` (`run_tests_session10.log` of that folder; section 14.7 of its
 `COMMANDS.md`). No saving was made (KI-066).
 
+On 2026-12-26 the follow-up repair `02-phase02-performance-fix1-2` (decision D-029) changed the FLOW effects again
+(they are animated on the GPU; KI-071) and added two tests to `tests/racers/test_racer_effects.gd` (the shader
+tunables, custom data and bounds with the frames that hand nothing over, and the write of the born particles alone at
+full rings, which checks every 16th frame; 5 tests, 310 ms in the final run), and it extended the checks inside the
+tests of `tests/benchmark/test_bench_flow_corridor.gd` for its diagnostic arguments (no new test; 355 ms). The
+default run took `run_msec=59943` after the change (section 5.4 of its `COMMANDS.md`), 60059 on the same tree in a
+later session (59 ms above 60 s, no test changed; section 8.2) and 59945 on its final tree with `TESTS_SUMMARY
+suites=118 tests=868 failed=0` (`run_tests_session7.log` of
+`development/autonomy/evidence/02-phase02-performance-fix1-2/`; section 9.8). No saving was made, and the long run was
+not made (KI-066).
+
 `tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
 `tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.
 User arguments stand after `--` and are read with `OS.get_cmdline_user_args()` through the class `UserArgs`

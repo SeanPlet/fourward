@@ -2190,3 +2190,109 @@ $ tools/dev/godot --headless -s res://scripts/benchmark/tools/compare_results.gd
 
 Exit 0: all 23 rows `ok` with headroom 0 (each value equals its limit; `phase02_additions.flow_effects.distinct_materials
 max 24 24 0 ok`, `audio.voices_max max 5 5 0 ok`), `BENCH_BUDGET_OK limits=23 breaches=0`.
+
+### 9.7 Session 7: the documents composed, and the tables script third run
+
+Templates written in session 7 (this folder): `budgets9_template3.md` (section 9 of `docs/PERFORMANCE_BUDGETS.md`,
+adapted from `EVF1/budgets9_template2.md`: campaign 3, R22, budget density 4, R6 1.432 ms, 24 distinct materials, the
+gate not passed by R19 item 3, the second repair campaign listed as superseded) and `entry3_addendum_template.md` (the
+entry 3 addendum, dated 2026-12-26, with the sections 1 to 15 of entry 3 and a section 5.5 for the isolated per-item
+costs of section 4.6 and the probe costs of section 5.2 of this log, as lists). Every table is a line
+`{{TABLE <title>}}` naming a `## ` heading of `tables3.md`.
+
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-2/compose_docs.gd
+
+```
+COMPOSED document=res://docs/PERFORMANCE_REPORT.md heading_found_before=false kept_chars=272610 kept_sha256=be81386b147d3969 kept_equal=true original_ended_with_newline=true composed_lines=1138 tables_inserted=40 readback_equal=true
+COMPOSED document=res://docs/PERFORMANCE_BUDGETS.md heading_found_before=true kept_chars=33309 kept_sha256=3f88ccb2aff6df5e kept_equal=true original_ended_with_newline=true composed_lines=235 tables_inserted=5 readback_equal=true
+COMPOSE_DOCS jobs=2 failed=0 tables_available=40
+```
+
+Exit 0. The addendum was appended after entry 3 (its heading was not there before; everything before it kept byte for
+byte, checked by SHA-256); section 9 of the budgets was replaced from its heading to the end of the file (sections 1
+to 8 kept byte for byte). All 40 tables of `tables3.md` stand in the addendum.
+
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/02-phase02-performance-fix1-2/check_runs.gd
+
+```
+HEADLINE_DIAGNOSIS logged      BENCH_RESULT valid=true label=baseline_cold1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=10368 mean_ms=1.9292 median_ms=1.853 p95_ms=2.622 p99_ms=2.992 max_ms=4.846 low1_fps=297.13 hitch33=0 hitch50=0 cpu_ms=0.5128 gpu_ms=0.8807 draw_calls=279.0 primitives=62592.0 hash=9ce9234277b4 out=<outside-res>/baseline_cold1.json
+HEADLINE_DIAGNOSIS regenerated BENCH_RESULT valid=true label=baseline_cold1 preset=stress_flow layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=cold renderer=forward_plus/d3d12 viewport=1920x1080 frames=10368 mean_ms=1.9292 median_ms=1.853 p95_ms=2.622 p99_ms=2.992 max_ms=4.846 low1_fps=297.13 hitch33=0.0 hitch50=0.0 cpu_ms=0.5128 gpu_ms=0.8807 draw_calls=279.0 primitives=62592.0 hash=9ce9234277b4 out=<outside-res>/baseline_cold1.json
+DECISION R22 point=baseline block1_median_ms=2.995 close=false warm_runs=3 median_of_all_ms=2.995 verdict=inside
+DECISION R22 point=p01_composition block1_median_ms=2.635 close=false warm_runs=3 median_of_all_ms=2.635 verdict=inside
+DECISION R22 point=density_0p5_scale1 block1_median_ms=3.056 close=false warm_runs=3 median_of_all_ms=3.056 verdict=inside
+DECISION R22 point=density_2_scale1 block1_median_ms=3.054 close=false warm_runs=3 median_of_all_ms=3.054 verdict=inside
+DECISION R22 point=density_4_scale1 block1_median_ms=3.067 close=false warm_runs=3 median_of_all_ms=3.067 verdict=inside
+DECISION R22 point=density_0p5_scale2 block1_median_ms=3.920 close=true warm_runs=9 median_of_all_ms=3.920 verdict=inside
+DECISION R22 point=density_1_scale2 block1_median_ms=3.970 close=true warm_runs=9 median_of_all_ms=3.955 verdict=inside
+DECISION R22 point=density_2_scale2 block1_median_ms=4.015 close=true warm_runs=9 median_of_all_ms=4.015 verdict=inside
+DECISION R22 point=density_4_scale2 block1_median_ms=4.091 close=true warm_runs=9 median_of_all_ms=4.091 verdict=inside
+DECISION R6 cost_ms=1.432 bound_ms=1.542 reserved_share_ms=4.165 unreserved_ms=4.165 outcome=confirmed
+DECISION R5 recommended=high
+DECISION R7 scale1_last_inside=8 scale1_first_exceeding=-1 scale2_last_inside=4 scale2_first_exceeding=8 budget_density=4
+[23 BUDGET_V2 lines, each with the values of section 9.4]
+DECISION R9_5 tool_breaches=60 not_accounted_for=7
+DECISION R19 d4_p01_composition_breaches=18 not_accounted_for=0 density_4_scale1_breaches=30 not_accounted_for=1 outcome=breach_stands
+DECISION R20 gate=blocked r9_items_1_to_4_and_r19_breaches=R19 a Phase 01 quantity grew (R17: see PROBLEM lines; the Phase 02 file: the comparison tool of R18)
+PHASE02_FILE_CHECK limits=23 equal_to_the_runs=23 provisional=true
+DOCUMENT_CHECK tables_rows=571 found_in_entry_3=571 document_rows=642 budgets_section_lines=236 rows_not_in_tables=0
+HEADLINE_FIELDS_EQUAL_AS_NUMBERS_ONLY hitch33:144,hitch50:144
+RUN_WINDOW first_scene_ready_utc=2026-12-26T17:23:19 last_scene_ready_utc=2026-12-26T19:52:14
+RUN_GAP_SMALLEST gap_s=-0.208 earlier=layers_3_crowd_warm1 earlier_started_utc=2026-12-26T17:32:16 earlier_end_computed=1798306361.042 later=layers_3_crowd_warm2 later_started_utc=2026-12-26T17:32:42 later_start_computed=1798306360.834 started_utc_resolution_s=1
+RUN_INTEGRITY files=144 problems=0 not_counted=0 log_result_lines=144/144 log_commands=144/144 same_machine_record=144/144 min_gap_between_runs_s=-0.208
+CHECK_RUNS_OK
+```
+
+Exit 0, no `PROBLEM` line. The decisions are those of section 9.4. **DOCUMENT_CHECK**: each of the 571 table rows of
+`tables3.md` stands in the addendum, and none of the 642 table rows of the addendum and of section 9 of the budgets is
+missing from `tables3.md` (`rows_not_in_tables=0`): every table row of the addendum equals its row in the tables.
+
+```
+$ git diff HEAD --numstat -- docs/PERFORMANCE_BUDGETS.md docs/PERFORMANCE_REPORT.md project.godot export_presets.cfg
+236	0	docs/PERFORMANCE_BUDGETS.md
+2536	1	docs/PERFORMANCE_REPORT.md
+$ git diff HEAD --stat -- project.godot export_presets.cfg
+```
+
+Both exit 0; the second printed nothing. The budgets gain section 9 only (236 lines added, none removed). The report
+gains 2536 lines (the 1397 of the earlier repairs, one empty line and the 1138 composed lines of the addendum); the one
+removed line is the preamble sentence of line 9, outside every entry, as explained in `EVF1/COMMANDS.md` beside its
+first `--numstat` check. After this check a
+dated note of four lines was added under the heading of entry 3 (by hand; outside the addendum and outside entry 2),
+pointing to the addendum.
+
+### 9.8 Session 7: the registers, import, the full test run and the final diff
+
+Registers (by hand, after 9.7): `docs/KNOWN_ISSUES.md` (a dated update note; one sentence in each of the three columns
+of KI-071, one in KI-029, KI-043 and KI-066; a row of section H), `docs/DEVELOPMENT_STATUS.md` (the task-log row of
+this repair), `docs/TESTING_GUIDE.md` (one dated paragraph). No suite reads these documents' changed lines.
+
+$ tools/dev/import
+
+Exit 0. Printed: the banner `Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org`, the steps of
+`first_scan_filesystem` and `loading_editor_layout` to `[ DONE ]`; no `SCRIPT ERROR:` or `Parse Error:` line.
+
+$ tools/dev/run_tests
+
+Exit 0. The suite verdicts and summary lines as printed are in `run_tests_session7.log` of this folder (an excerpt that
+says what it omits). The summary:
+
+```
+TESTS_LONG held_back=16 included=0
+TESTS_DURATION run_msec=59945 since_engine_start_msec=60141
+TESTS_INFO passed=868 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=118 tests=868 failed=0
+```
+
+The three `ERROR:` lines of the run are provoked on purpose by `tests/app/test_scripted_race_runs.gd` (two probe
+errors) and `tests/racers/test_racer_visual.gd` (a missing model scene); no `SCRIPT ERROR:` or `Parse Error:` line.
+`run_msec` 59945 is below 60000 (session 4: 59943; session 5, same tree: 60059; KI-066).
+
+```
+$ git diff HEAD --numstat -- docs/PERFORMANCE_BUDGETS.md docs/PERFORMANCE_REPORT.md project.godot export_presets.cfg
+236	0	docs/PERFORMANCE_BUDGETS.md
+2541	1	docs/PERFORMANCE_REPORT.md
+```
+
+Exit 0 (after the dated note of entry 3; before the edits of the registers, which touch neither file): the budgets
+gain section 9 only; the report gains the addendum, the dated note and the earlier lines, and loses only the preamble
+sentence of line 9; `project.godot` and `export_presets.cfg` are not listed.

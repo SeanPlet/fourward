@@ -1,0 +1,14 @@
+# Tallies of the random cases of tests/movement/test_no_tunnelling.gd (tunnel_tally_probe.gd)
+# Command: tools/dev/godot --headless -s res://development/autonomy/evidence/03-test-time-budget/tunnel_tally_probe.gd
+
+## after hazard_kit.gd own_box and reference_entry written out (identical tallies)
+TUNNEL_TALLY rate=60 msec=1596 (tally identical to "before", character for character)
+TUNNEL_TALLY rate=120 msec=2362 (tally identical to "before", character for character)
+
+## after the loop of the suite writes the volume out and MovementFixture.step reuses its input frame
+TUNNEL_TALLY rate=60 msec=1449 (tally identical to "before", character for character)
+TUNNEL_TALLY rate=120 msec=2004 (tally identical to "before", character for character)
+
+## before (suite refactored to random_case_tally only; hazard_kit.gd and the loop unchanged)
+TUNNEL_TALLY rate=60 msec=1724 { "hits": 3055, "misses": 6945, "missed": 0, "false_hits": 0, "wrong_moment": 0, "wrong_report": 0, "diverged": 0, "swept_only": 165, "at_start": 1002, "lane_changes": 5993, "jumps": 4041, "slides": 2073, "lane_change_hits": 1764, "jump_hits": 1255, "slide_hits": 592, "at_cap": 3287, "thin": 3297, "fastest": 2444, "all_limits": 1013, "all_limit_hits": 389, "scheduled": 7761, "major_hits": 631, "later_tick_hits": 1398, "asked": 9826 }
+TUNNEL_TALLY rate=120 msec=2497 { "hits": 3225, "misses": 6775, "missed": 0, "false_hits": 0, "wrong_moment": 0, "wrong_report": 0, "diverged": 0, "swept_only": 26, "at_start": 1065, "lane_changes": 5996, "jumps": 4007, "slides": 2070, "lane_change_hits": 1912, "jump_hits": 1304, "slide_hits": 591, "at_cap": 3289, "thin": 3240, "fastest": 2407, "all_limits": 1012, "all_limit_hits": 408, "scheduled": 7730, "major_hits": 642, "later_tick_hits": 1855, "asked": 14695 }

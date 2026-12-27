@@ -1,10 +1,12 @@
 extends "res://tests/harness/suite.gd"
 ## Determinism of a race (docs/TECHNICAL_PLAN.md TD-004 item 5, TD-033 and TD-034): one race of
-## four racers, each driven by a recorded input script, is run twice in one process at each
-## tick rate. Both runs must give the same state hash after every 60th tick and at the end, and
-## the hashes are pinned per rate. A snapshot that is restored into a new `RaceSimulation` and
-## replayed for `SimulationConfig.max_replay_ticks` ticks must reproduce the hash and the
-## events of every replayed tick: what a client does after a correction (TD-006).
+## four racers, each driven by a recorded input script, is run at each tick rate, and its state
+## hash after every 60th tick and at the end and its end tick are pinned per rate. A second run in
+## the same process must give the same hashes and end (the long run, `LONG_TESTS`; since task
+## 03-test-time-budget the default run makes one run per rate). A snapshot that is restored into
+## a new `RaceSimulation` and replayed for `SimulationConfig.max_replay_ticks` ticks must
+## reproduce the hash and the events of every replayed tick: what a client does after a
+## correction (TD-006).
 ##
 ## Re-pinning (docs/TESTING_GUIDE.md section 9.3): a pinned hash changes only when the rules of
 ## the movement or of the race, a tunable of resources/movement, a shape of
@@ -39,31 +41,69 @@ const PINNED: Dictionary[int, Dictionary] = {
 	120: {"final": "73c960e5bffd1a59", "samples": "556adcd369a635bc"},
 }
 
-## The two runs of each rate, made once for the tests of this suite: every test runs on a new
-## instance of the suite, and a run of four racers takes about half a second.
-static var _runs: Dictionary[int, Array] = {}
+## The tick in which the race of each rate ends (`race_ended`, in the tick in which the last of the
+## four racers finishes), pinned by task 03-test-time-budget so that the one run of the default
+## run plans the windows of the replay test before it starts. It changes with `PINNED` when the
+## course, a rule, a tunable or a script changes on purpose (docs/TESTING_GUIDE.md section 9.3).
+const END_TICKS: Dictionary[int, int] = {60: 3794, 120: 7589}
+
+## Tests of the long run alone (`tools/dev/run_tests -- --long`; docs/TESTING_GUIDE.md section 5):
+## the second run of the race in one process. The default run checks the one run of each rate
+## against the hashes pinned from the runs of earlier processes; the replay test shows in this
+## process that a restored race gives the hash of every replayed tick of that run, and
+## tests/app/test_scripted_race_runs.gd that a second run of a script gives the hash of the first.
+const LONG_TESTS: PackedStringArray = [
+	"test_a_second_run_gives_the_same_hashes_and_the_same_end_at_both_rates",
+]
+
+## The run of each rate, made once for the tests of this suite: every test runs on a new instance
+## of the suite, and a run of four racers takes about half a second.
+static var _runs: Dictionary[int, Dictionary] = {}
 
 
-## Two races of four racers over the whole course at each rate.
+## Races of four racers over the whole course at each rate.
 func get_timeout_msec() -> int:
 	return 60000
 
 
 func test_every_rate_of_the_suites_has_pinned_hashes() -> void:
 	check_eq(PackedInt32Array(PINNED.keys()), Kit.RATES, "rates with pinned hashes")
+	check_eq(PackedInt32Array(END_TICKS.keys()), Kit.RATES, "rates with a pinned end tick")
 
 
-func test_two_runs_give_the_same_and_the_pinned_hashes_at_60_ticks_per_second() -> void:
-	check_runs(60)
+func test_one_run_gives_the_pinned_hashes_and_end_tick_at_60_ticks_per_second() -> void:
+	check_run(60)
 
 
-func test_two_runs_give_the_same_and_the_pinned_hashes_at_120_ticks_per_second() -> void:
-	check_runs(120)
+func test_one_run_gives_the_pinned_hashes_and_end_tick_at_120_ticks_per_second() -> void:
+	check_run(120)
+
+
+## The long run (`LONG_TESTS`): a second run of the race in the same process gives the hash after
+## every 60th tick, the hash at the end and the end tick of the first run, at both rates.
+func test_a_second_run_gives_the_same_hashes_and_the_same_end_at_both_rates() -> void:
+	for rate: int in Kit.RATES:
+		var note: String = "at %d ticks per second" % rate
+		var first: Dictionary = run_of(rate)
+		var second: Dictionary = run_race(rate, -1)
+		var first_samples: PackedInt64Array = first["samples"]
+		var second_samples: PackedInt64Array = second["samples"]
+		check(first_samples.size() >= 2, "samples of a run: %d, %s" % [first_samples.size(), note])
+		check_eq(second_samples.size(), first_samples.size(), "samples of the second run, %s"
+				% note)
+		var differing: int = 0
+		for index: int in mini(first_samples.size(), second_samples.size()):
+			if first_samples[index] != second_samples[index]:
+				differing += 1
+		check_eq(differing, 0, "samples of every 60th tick that differ in the second run, %s"
+				% note)
+		check_eq(second["final"], first["final"], "hash at the end, second run, %s" % note)
+		check_eq(second["end_tick"], first["end_tick"], "last tick, second run, %s" % note)
 
 
 func test_a_snapshot_restored_into_a_new_race_replays_every_tick_with_the_same_hash() -> void:
 	for rate: int in Kit.RATES:
-		var record: Dictionary = runs_of(rate)[1]
+		var record: Dictionary = run_of(rate)
 		var snapshots: Dictionary = record["snapshots"]
 		var hashes_after: Dictionary = record["hashes_after"]
 		var event_texts: Dictionary = record["event_texts"]
@@ -127,22 +167,15 @@ func test_other_inputs_or_another_course_give_another_state() -> void:
 				"the race without input on a course without hazards, %s" % note)
 
 
-func check_runs(rate: int) -> void:
+## The one run of a rate against its pins. The second run in one process is the long test
+## `test_a_second_run_gives_the_same_hashes_and_the_same_end_at_both_rates`.
+func check_run(rate: int) -> void:
 	var note: String = "at %d ticks per second" % rate
-	var runs: Array = runs_of(rate)
-	var first: Dictionary = runs[0]
-	var second: Dictionary = runs[1]
+	var first: Dictionary = run_of(rate)
 	var first_samples: PackedInt64Array = first["samples"]
-	var second_samples: PackedInt64Array = second["samples"]
 	check(first_samples.size() >= 2, "samples of a run: %d, %s" % [first_samples.size(), note])
-	check_eq(second_samples.size(), first_samples.size(), "samples of the second run, %s" % note)
-	var differing: int = 0
-	for index: int in mini(first_samples.size(), second_samples.size()):
-		if first_samples[index] != second_samples[index]:
-			differing += 1
-	check_eq(differing, 0, "samples of every 60th tick that differ in the second run, %s" % note)
-	check_eq(second["final"], first["final"], "hash at the end, second run, %s" % note)
-	check_eq(second["end_tick"], first["end_tick"], "last tick, second run, %s" % note)
+	# The windows of the replay test were planned for the pinned end tick.
+	check_eq(first["end_tick"], END_TICKS.get(rate, -1), "pinned end tick of the race, %s" % note)
 	# One sample after every 60th tick of the race, and one at its end.
 	var ticks: int = int(first["end_tick"]) + 1
 	var expected_samples: int = floori(float(ticks) / float(HASH_INTERVAL_TICKS))
@@ -160,28 +193,28 @@ func check_runs(rate: int) -> void:
 			% [first["presses"], note])
 
 
-## The two runs of a rate: the first one plain; the second one, made when the last tick of the
-## race is known, also keeps the snapshots and the hashes that the replay test needs.
-func runs_of(rate: int) -> Array:
+## The run of a rate, made once: it keeps the snapshots and the hashes that the replay test needs,
+## in windows planned for the pinned end tick (`END_TICKS`).
+func run_of(rate: int) -> Dictionary:
 	if not _runs.has(rate):
-		var first: Dictionary = run_race(rate, PackedInt32Array())
-		var race_setup: RaceSetup = Kit.make_setup(rate, SLOTS)
-		var start_tick: int = first["start_tick"]
-		var end_tick: int = first["end_tick"]
-		var half: int = race_setup.config.max_replay_ticks >> 1
-		var lead: InputScriptPlayer = players_for(race_setup, start_tick)[0]
-		var first_press: int = start_tick
-		while lead.pressed_at(first_press) == 0 and first_press < end_tick:
-			first_press += 1
-		# Snapshots: before the first tick; in the countdown, so that the replay crosses the
-		# start; just before the first press of slot 0; in the middle of the race; just before
-		# the last press of slot 0; and so that the replay crosses the finish and the end.
-		var windows: PackedInt32Array = PackedInt32Array([
-			0, start_tick - half, first_press - 2, start_tick + ((end_tick - start_tick) >> 1),
-			lead.last_tick() - 2, end_tick - half,
-		])
-		_runs[rate] = [first, run_race(rate, windows)]
+		_runs[rate] = run_race(rate, END_TICKS.get(rate, -1))
 	return _runs[rate]
+
+
+## The ticks before which the run keeps a snapshot, for a race that ends in `end_tick`: before
+## the first tick; in the countdown, so that the replay crosses the start; just before the first
+## press of slot 0; in the middle of the race; just before the last press of slot 0; and so that
+## the replay crosses the finish and the end.
+func windows_of(race_setup: RaceSetup, start_tick: int, end_tick: int) -> PackedInt32Array:
+	var half: int = race_setup.config.max_replay_ticks >> 1
+	var lead: InputScriptPlayer = players_for(race_setup, start_tick)[0]
+	var first_press: int = start_tick
+	while lead.pressed_at(first_press) == 0 and first_press < end_tick:
+		first_press += 1
+	return PackedInt32Array([
+		0, start_tick - half, first_press - 2, start_tick + ((end_tick - start_tick) >> 1),
+		lead.last_tick() - 2, end_tick - half,
+	])
 
 
 func players_for(race_setup: RaceSetup, start_tick: int) -> Array[InputScriptPlayer]:
@@ -195,12 +228,16 @@ func players_for(race_setup: RaceSetup, start_tick: int) -> Array[InputScriptPla
 ## One race of the four scripts from tick 0 to its end. Returns the hash after every 60th tick
 ## and at the end (`samples`), the last of them as text (`final`), the hash over all of them
 ## (`sample_hash`), the first racing tick and the last tick, the number of racers that finished,
-## of hits and falls, and of presses; and for every tick of `windows` the snapshot before that
-## tick, with the hash and the events of each of the `max_replay_ticks` ticks from it on.
-func run_race(rate: int, windows: PackedInt32Array) -> Dictionary:
+## of hits and falls, and of presses; and, with `planned_end` of 0 or more, for every tick of
+## `windows_of` for that end tick the snapshot before that tick, with the hash and the events of
+## each of the `max_replay_ticks` ticks from it on.
+func run_race(rate: int, planned_end: int) -> Dictionary:
 	var race_setup: RaceSetup = Kit.make_setup(rate, SLOTS)
 	var simulation: RaceSimulation = Kit.make_race(race_setup)
 	var start_tick: int = simulation.get_start_tick()
+	var windows: PackedInt32Array = PackedInt32Array()
+	if planned_end >= 0:
+		windows = windows_of(race_setup, start_tick, planned_end)
 	var players: Array[InputScriptPlayer] = players_for(race_setup, start_tick)
 	var replay_ticks: int = race_setup.config.max_replay_ticks
 	var samples: PackedInt64Array = PackedInt64Array()

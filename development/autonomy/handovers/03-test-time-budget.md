@@ -4,22 +4,75 @@ Goal: default `tools/dev/run_tests` at most 50 s (run_msec <= 50000 in three con
 proof kept (KI-066). Baseline from PLAN-03: 59745. Method of 02-test-time-budget (evidence
 development/autonomy/evidence/02-test-time-budget/: SUITE_TIMES.md, test_times.gd tool).
 
-## Session 1 (2026-12-27)
-- Baseline (unchanged tree): import exit 0; run_tests exit 0, run_msec=59649, 118 suites, 868 tests,
-  held_back=16 (COMMANDS.md 1.2). Per-test: test_times_before.txt (run_msec=59035, sum_of_tests=54294).
-- frame_probe.gd (evidence folder): only 204 main-loop frames in the whole run (~1.4 s) -> frame pacing is
-  NOT a lever. Gap suite-time minus test-time ~4.7 s = suite loads (scripts re-compiled per suite because a
-  suite script and its dependencies are freed when the suite ends).
-- Experiment in progress: tests/harness/runner.gd keeps loaded suite scripts alive until run end
-  (`_suite_scripts`). Measure the gain; check static caches (guard_kit, camera_kit, race_kit masters)
-  persisting across suites stay read-only.
+## State after session 1 (2026-12-27)
+- Tree: NO code change yet (runner.gd experiment reverted, `git diff --stat -- tests/harness/runner.gd` empty;
+  hygiene experiment reverted). Only evidence files written.
+- Evidence written: COMMANDS.md (sections 1.1-1.3: import exit 0; baseline run_tests exit 0
+  run_msec=59649, 118 suites, 868 tests, held_back=16), test_times_before.txt (tool of 02, run_msec=59035,
+  sum_of_tests_msec=54294), probes frame_probe.gd, load_probe.gd, tunnel_cost_probe.gd.
+- COMMANDS.md still needs: section 2 "measurements and experiments" with these results:
+  - frame_probe: `FRAME_PROBE frames=204 run_msec=59274` -> frames ~1.4 s, not a lever.
+  - runner keeps suite scripts alive: run_msec=59963 (no gain) -> reverted.
+  - hygiene keeps loaded scripts: hygiene suite 3398 vs 3397 ms unchanged -> reverted. A filtered run
+    `--filter=tests/hygiene` takes run_msec=8090: loading all 118 suites costs ~4.7 s (fixed).
+  - load_probe (fresh process): 338 scripts, first pass 7716 ms, second pass 0 ms (compile is once).
+  - tunnel_cost_probe 120 Hz, 2000 cases, 12000 ticks (usec): setup 106058, free_step 105040,
+    course_step 159899, volume 40382, own_box 43854, reference 101807, InputFrame.create x12000 18330.
 
-## Candidate savings (not yet done)
-- test_race_determinism: second plain run per rate -> long run (pins prove cross-process; replay test,
-  test_scripted_race_runs prove same-process). Needs windows before the run (end tick) - open design.
-- test_no_tunnelling: written-out hot loop (volume/own_box/reference_entry allocations), same arithmetic;
-  verify tallies equal before/after with a probe.
-- hygiene: read each file once (static lines cache) for the 4 text tests.
+## Done (session 1)
+- Steps 1-4 DONE: test_no_tunnelling.gd (random_case_tally + _check_tally; volume written out),
+  hazard_kit.gd (own_box, reference_entry + _overlap_at; _add_passing/_between removed),
+  movement_fixture.gd (`_input` reused). tunnel_tallies.txt: tallies identical before/after;
+  random cases 1724+2497 -> 1449+2004 ms. `tools/dev/run_tests -- --filter=tests/movement`: 19 suites,
+  169 tests, failed=0, held_back=2 (pins unchanged).
+- Step 5 DONE: test_race_determinism.gd: END_TICKS {60: 3794, 120: 7589} (passed on first try, so
+  the values are the run's), LONG_TESTS = test_a_second_run_gives_the_same_hashes_and_the_same_end_at_both_rates;
+  renamed test_two_runs_give_the_same_and_the_pinned_hashes_at_{60,120}_ticks_per_second ->
+  test_one_run_gives_the_pinned_hashes_and_end_tick_at_{60,120}_ticks_per_second; runs_of -> run_of,
+  windows_of, run_race(rate, planned_end). `--filter=tests/race/test_race_determinism --long`: 6 tests
+  failed=0, included=1, suite 2951 ms. Header of test_recorded_scripts.gd updated (once per rate).
+- Step 6 DONE: test_scripts.gd static `_all_scripts`/`_lines` (all_scripts(), _lines_of cached).
+- Measured with evidence/.../quick_run.gd (compact default run, prints slowest 15 + summary):
+  `QUICK_RUN run_msec=56399 held_back=17 TESTS_SUMMARY suites=118 tests=868 failed=0`. Slowest: recorded
+  5459, no_tunnelling 4057, hygiene 2597, recovery 2467, race_progress 2073, race_simulation 2062,
+  hazard_field 1893, determinism 1855, hazard_run 1606, safe_options 1558, camera_capture 1377,
+  race_capture 1341, game_manager 1248, flow_speed 1194, bench_stress_corridor 1170.
+- End of session 1: tools/dev/import exit 0; tools/dev/run_tests exit 0, run_msec=56828, 118 suites,
+  868 tests, failed=0, held_back=17 (COMMANDS.md 3.5). COMMANDS.md sections 1-3 written (probes,
+  experiments, changes 3.1-3.3, measurements 3.4-3.5). The run is still over 50000: ~7 s to go.
+- NEXT SESSION: start with quick_run.gd to confirm ~56.4-56.8 s, then step 7. ~7 s more needed. Step 7 candidates (test-side hot loops): race_progress (read_state +
+  expected_ranking per tick), test_race_simulation (four racers overlap 826 ms: per-tick byte compares),
+  hazard_field reference search, course_safe_options (recording_pilot per tick), flow_speed random
+  sequences, skill_guard_repeat. Use quick_run.gd to measure; record each in COMMANDS.md.
+
+## Plan (in order; each step: run the touched suites, then record)
+1. tests/movement/test_no_tunnelling.gd: extract `random_case_tally(rate) -> Dictionary` from
+   check_random_cases (no arithmetic change); write probe evidence/.../tunnel_tally_probe.gd that prints
+   the tallies for 60 and 120; run it -> baseline tallies.
+2. tests/movement/hazard_kit.gd: own_box without the delta array/loop (bound + delta*share, same order);
+   reference_entry with a PackedFloat64Array of moments, passings inlined (same formulas), the overlap of
+   the middle computed per axis without `_between` arrays (same expression from + (to-from)*share,
+   same comparisons as boxes_overlap). Keep signatures. Rerun tally probe: must be identical.
+3. test_no_tunnelling loop: no place arrays; volume inline with half_length/half_width/body heights
+   computed once per rate (same expressions as Kit.volume). Tally identical.
+4. tests/movement/movement_fixture.gd: reuse one InputFrame per fixture in step() (integrator reads only
+   input.pressed; check nothing keeps the frame). Movement pins must pass unchanged.
+5. tests/race/test_race_determinism.gd: one run per rate with the windows; new pinned END_TICKS (end tick
+   of the race, probably 3794 @60 / 7589 @120 - read it from a run, do not guess) so windows are known
+   before the run; check end_tick == END_TICKS; the second plain run -> new LONG test
+   `test_a_second_run_gives_the_same_hashes_and_end_tick` in LONG_TESTS (statement also shown in default
+   run by pins, the replay test, tests/app/test_scripted_race_runs.gd). Save ~1.15 s.
+6. tests/hygiene/test_scripts.gd: read every file once (static cache of lines per suite run) for the four
+   text tests. ~0.4 s.
+7. Further candidates if still above ~47 s: test_race_progress per-tick `Kit.read_state` + 
+   `Kit.expected_ranking` (lambda sort) at lines 300-304 and 385-393 -> written out; test_recovery
+   `overlapped` per tick (benefits from step 2); test_hazard_field reference search (lines 440-510).
+8. Then: test_times_after.txt (same tool), three consecutive default runs (<=50000 each) in COMMANDS.md,
+   `tools/dev/run_tests -- --long` recorded, `git diff --stat -- scripts resources scenes assets tests/core`
+   (must be empty), SUITE_TIMES-style before/after table, TESTING_GUIDE note (method + margin), KI-066
+   update in docs/KNOWN_ISSUES.md, Phase 03 task log table in docs/DEVELOPMENT_STATUS.md (copy columns of
+   the Phase 02 log) with this task's row.
 
 ## Open problems
-- none yet
+- Expected total from steps 1-6 is only ~3.5-4 s; ~10 s needed. More test-side hot loops must be found
+  (step 7) - no game code may change.

@@ -19859,7 +19859,7 @@
       "review_of": null,
       "root": "03-test-time-budget",
       "issues": [],
-      "status": "RUNNING",
+      "status": "REVIEW",
       "sessions": 5,
       "failures": 0,
       "fingerprints": {},
@@ -19868,7 +19868,7 @@
       "transient_retries": 0,
       "blocker": null,
       "commit": null,
-      "snapshot": null,
+      "snapshot": "18b5639b64e6ecd402ff5990f6609a3c5c71096f",
       "verdicts": [],
       "history": [
         {
@@ -19924,6 +19924,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 5 claude-opus-5-5/xhigh"
+        },
+        {
+          "at": "2026-12-27T01:58:25Z",
+          "from": "RUNNING",
+          "to": "REVIEW",
+          "note": "awaiting independent review"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -19951,6 +19957,7 @@
         "development/autonomy/evidence/03-test-time-budget/setup_cost_probe.gd",
         "development/autonomy/evidence/03-test-time-budget/shape_cost_probe.gd",
         "development/autonomy/evidence/03-test-time-budget/suite_table.gd",
+        "development/autonomy/evidence/03-test-time-budget/suite_table.md",
         "development/autonomy/evidence/03-test-time-budget/suite_times.gd",
         "development/autonomy/evidence/03-test-time-budget/test_times_after.txt",
         "development/autonomy/evidence/03-test-time-budget/test_times_before.txt",
@@ -19961,6 +19968,9 @@
         "development/autonomy/evidence/03-test-time-budget/tunnel_tallies.txt",
         "development/autonomy/evidence/03-test-time-budget/tunnel_tally_probe.gd",
         "development/autonomy/handovers/03-test-time-budget.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/TESTING_GUIDE.md",
         "tests/architecture/architecture_scan.gd",
         "tests/flow/test_flow_crash.gd",
         "tests/flow/test_flow_speed.gd",
@@ -19992,68 +20002,89 @@
       "phase": "03",
       "lineage_started_at": "2026-12-27T00:13:23Z",
       "last_result": {
-        "status": "partial",
-        "summary": "Session 4 of 03-test-time-budget is stopped at the supervisor's request (context at 77%). The code work is finished, but the 50 s target is not met. On the final code tree the three consecutive default runs (tools/dev/run_tests) take run_msec 51906, 52792 and 55924, against a baseline of 59745. The third run was slowed by machine variation: test_layer_rules took 2058 ms in run 3 against 772 to 831 ms in runs 1 and 2. Every run exits 0 with 119 suites, 872 tests, failed=0, skipped=0, engine_warnings=0 and TESTS_HELD files=73 changed=0. The long run passes: exit 0, run_msec=92695, 889 tests, failed=0, included=17. Nothing under scripts/, resources/, scenes/, assets/ or tests/core/ changed (git diff --stat and git status for those folders print nothing). Changes this session, each checked against unchanged pins, tallies or byte-identical probes:\n- 9a: test_hazard_run's per-tick loop written out (one CanonicalWriter for the whole trace, bit counts in a packed array).\n- 9b: the R9 scan in architecture_scan.gd computed once per tree and filtered by the exceptions afterwards.\n- 9c: test_flow_crash keeps a snapshot every 64 ticks instead of replaying each race from tick 0 (crash_snapshot_probe: 6 of 6 cases byte-equal).\n- 9d: test_flow_speed reuses one InputFrame and copies only the racer it checks.\n\nTwo experiments were reverted or not kept: keeping the scripts compiled by the hygiene suite, and holding only the resources/ files. Neither was faster. The remaining gap of about 2 to 3 s is mostly game-side simulation and checker cost, plus a fixed cost of about 3.4 s for loading the suites. No other default-run suite proves the statement of any remaining whole-course sweep, so none could be moved to the long run. Still to do: the suite_table, COMMANDS.md sections 5 and 6, the TESTING_GUIDE note, the KI-066 update and the Phase 03 task log. The next session should then return blocked with blocker.kind \"deferrable\" under D-030.",
+        "status": "blocked",
+        "summary": "The default test run is now about 7 s faster, but it does not meet the 50 s target. It dropped from 59649 ms before the task (PLAN-03 read 59745) to 51906, 52792 and 55924 ms in three consecutive runs on the final code tree, plus 52562 ms after the last document edit. That is 1.9 to 5.9 s above the 50 s target and 4.1 to 8.1 s below the 60 s rule.\n\nEvery statement is still proven. No pin, tolerance, tick count or assertion was weakened, and nothing under scripts/, resources/, scenes/, assets/ or tests/core/ changed.\n\nThe savings, all on the test side:\n- The default run now loads the 73 data files and scenes once and holds them to the end (tests/harness/data_hold.gd and runner.gd, new marker TESTS_HELD, new suite test_data_hold.gd). The run fails if a test changes a held file in place.\n- The shape and recording kits copy a held master copy instead of loading the file again.\n- Hot loops in the test helpers are written out: hazard_kit, test_no_tunnelling, test_recovery, test_hazard_field, race_kit and test_race_progress, recording_pilot, test_hazard_run, architecture_scan, test_flow_speed.\n- test_flow_crash and test_free_run restore kept snapshots instead of replaying from tick 0.\n- The hygiene suite reads each script file once.\n- One test moved to the long run: the second run of the four-racer race in test_race_determinism. The one default run per rate is now checked against its pinned hashes and a new pinned end tick, END_TICKS (60: 3794, 120: 7589).\n\nThe long run passes: 889 tests, 92695 ms.\n\nWhat is left is mostly game code that this task may not change:\n- the simulation step and CleanFinishChecker in the recorded races\n- the movement integrator and HazardField.new in the random cases of test_no_tunnelling\n- compiling scripts: about 3.4 s outside the tests and 2.4 s in the hygiene load test\n- race set-ups: about 0.75 s\n- the sleep between headless frames: about 1.4 s, set by decision A-010\n\nDocuments updated:\n- docs/TESTING_GUIDE.md: the method, the margin, the TESTS_HELD marker, and rule 5 with the held data files and the Phase 03 time rule\n- KI-066 in docs/KNOWN_ISSUES.md: kept OPEN with the target deferred under D-030, sections C and I\n- docs/DEVELOPMENT_STATUS.md: new 'Phase 03 task log' table with this task's row",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0, progress lines only (first_scan_filesystem, update_scripts_classes, loading_editor_layout DONE)"
+            "evidence": "exit 0, progress lines only (session 5, after the last edit; COMMANDS.md section 9)"
           },
           {
-            "command": "tools/dev/run_tests (run 1 of 3, final code tree)",
+            "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "exit 0, TESTS_DURATION run_msec=51906, TESTS_SUMMARY suites=119 tests=872 failed=0, skipped=0, engine_warnings=0; over the 50000 target"
+            "evidence": "exit 0, TESTS_HELD files=73 changed=0, TESTS_LONG held_back=17, TESTS_DURATION run_msec=52562, TESTS_INFO passed=872 skipped=0 engine_warnings=0, TESTS_SUMMARY suites=119 tests=872 failed=0 (COMMANDS.md section 9)"
           },
           {
-            "command": "tools/dev/run_tests (run 2 of 3)",
-            "result": "pass",
-            "evidence": "exit 0, run_msec=52792, suites=119 tests=872 failed=0; over the 50000 target"
-          },
-          {
-            "command": "tools/dev/run_tests (run 3 of 3)",
-            "result": "pass",
-            "evidence": "exit 0, run_msec=55924 (layer_rules 2058 ms load spike), suites=119 tests=872 failed=0; over the 50000 target"
+            "command": "tools/dev/run_tests (three consecutive runs on the final code tree, session 4)",
+            "result": "fail",
+            "evidence": "each exit 0 and failed=0, but run_msec=51906, 52792 and 55924, all above the target of 50000 (final_runs.txt; COMMANDS.md 6.3)"
           },
           {
             "command": "tools/dev/run_tests -- --long",
             "result": "pass",
-            "evidence": "exit 0, run_msec=92695, TESTS_LONG held_back=0 included=17, TESTS_SUMMARY suites=119 tests=889 failed=0"
+            "evidence": "exit 0, run_msec=92695, TESTS_SUMMARY suites=119 tests=889 failed=0, included=17 (final_runs.txt)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/movement/test_hazard_run --long",
+            "command": "git status --porcelain -- scripts resources scenes assets tests/core",
             "result": "pass",
-            "evidence": "8 tests failed=0 (pinned final and trace hashes unchanged)"
+            "evidence": "no output (session 5); git diff --stat of the same paths was also empty in session 4"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/architecture",
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-test-time-budget/suite_table.gd",
             "result": "pass",
-            "evidence": "3 suites 32 tests failed=0"
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-test-time-budget/crash_snapshot_probe.gd",
-            "result": "pass",
-            "evidence": "CRASH_SNAPSHOT_PROBE cases=6 equal=6"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/flow/test_flow_speed --long",
-            "result": "pass",
-            "evidence": "6 tests failed=0"
+            "evidence": "SUITE_TABLE suites=119 tests_before=868 tests_after=872 sum_before_msec=53965 sum_after_msec=46778 -> suite_table.md"
           }
         ],
-        "self_check": null,
-        "next_action": "Follow steps 1-6 of 'NEXT SESSION' in development/autonomy/handovers/03-test-time-budget.md:\n1. Run suite_table.gd.\n2. Write COMMANDS.md sections 5 and 6.\n3. Add the TESTING_GUIDE note on the method and the TESTS_HELD marker.\n4. Mark KI-066 OPEN with 51906/52792/55924 ms against the 50000 ms target.\n5. Create the Phase 03 task log table in DEVELOPMENT_STATUS.md with this task's row.\n6. Run import and run_tests once more, then return blocked with blocker.kind \"deferrable\" (D-030).",
-        "commit_message": "perf(tests): cut default test run from 59.7 s to about 52 s",
-        "evidence": [
-          "development/autonomy/evidence/03-test-time-budget/final_runs.txt (the three default runs, the long run, the empty git diff/status of the protected folders, and the result)",
-          "development/autonomy/evidence/03-test-time-budget/test_times_after.txt: TEST_TIMES tests=872 sum_of_tests_msec=47098 sum_of_suites_msec=50511 run_msec=52445 failed=0",
-          "development/autonomy/evidence/03-test-time-budget/test_times_before.txt (baseline per-test times)",
-          "development/autonomy/evidence/03-test-time-budget/COMMANDS.md sections 1-4 (sections 5 and 6 still to write)",
-          "development/autonomy/handovers/03-test-time-budget.md (exact next steps 1-6)"
+        "self_check": [
+          {
+            "criterion": "tools/dev/import exits 0, and tools/dev/run_tests exits 0 with failed=0, skipped=0 and engine_warnings=0 on the final tree",
+            "status": "pass",
+            "evidence": "COMMANDS.md section 9: import exit 0; run_tests exit 0, passed=872 skipped=0 engine_warnings=0 failed=0"
+          },
+          {
+            "criterion": "TESTS_DURATION run_msec is at most 50000 in each of three consecutive default runs on the final tree, all three recorded in COMMANDS.md",
+            "status": "fail",
+            "evidence": "Recorded runs 51906, 52792, 55924 (COMMANDS.md 6.3, final_runs.txt) and 52562 after the doc edits (section 9): all above 50000. Deferred under D-030."
+          },
+          {
+            "criterion": "Every test that leaves the default run is listed with its statement and where it is still proven; --long passes on the final tree (recorded)",
+            "status": "pass",
+            "evidence": "COMMANDS.md section 7 (one test, test_race_determinism second run); --long exit 0, 889 tests failed=0 (final_runs.txt)"
+          },
+          {
+            "criterion": "No file under scripts/, resources/, scenes/, assets/ or tests/core/ changes; no pinned hash, tolerance, tick count or assertion weakened",
+            "status": "pass",
+            "evidence": "git diff --stat and git status --porcelain of those paths empty (final_runs.txt; session 5 rerun). Pins unchanged; new pin END_TICKS added; tunnel tallies identical (tunnel_tallies.txt); the pilot, overlap and crash probes show the same answers as before"
+          },
+          {
+            "criterion": "Per-suite durations before/after recorded; TESTING_GUIDE describes method and margin; KI-066 updated with measured margin; DEVELOPMENT_STATUS has the Phase 03 task log with this row",
+            "status": "pass",
+            "evidence": "test_times_before.txt, test_times_after.txt, suite_table.md; TESTING_GUIDE section 1 last note, section 2 TESTS_HELD row, rule 5 of section 5; KNOWN_ISSUES KI-066 sections C and I and the update note; DEVELOPMENT_STATUS '## Phase 03 task log'"
+          }
         ],
-        "blocker": null,
+        "next_action": "The supervisor runs its checks and the review, and records the 50 s target as an OPEN deferred item (KI-066). If it is taken up again, it needs a task with scripts/ in scope that speeds up RaceSimulation.step, CleanFinishChecker.observe, the movement integrator and HazardField.new while giving the same results to the bit. Another way is an owner decision on the sleep between headless frames (A-010). Later Phase 03 tasks keep the default run under 60 s (convention 5).",
+        "commit_message": "test(harness): cut the default test run from 59.6 s to about 52 s with every proof kept",
+        "evidence": [
+          "development/autonomy/evidence/03-test-time-budget/COMMANDS.md (sections 1-9)",
+          "development/autonomy/evidence/03-test-time-budget/final_runs.txt",
+          "development/autonomy/evidence/03-test-time-budget/test_times_before.txt",
+          "development/autonomy/evidence/03-test-time-budget/test_times_after.txt",
+          "development/autonomy/evidence/03-test-time-budget/suite_table.md",
+          "development/autonomy/evidence/03-test-time-budget/*.gd (probes and timing tools)"
+        ],
+        "blocker": {
+          "kind": "deferrable",
+          "detail": "Missed target: TESTS_DURATION run_msec must be at most 50000 in each of three consecutive default runs. Measured on the final code tree: 51906, 52792 and 55924; 52562 after the last document edit. Before the task: 59649 (PLAN-03 read 59745). Every run had exit 0 and failed=0. Evidence: development/autonomy/evidence/03-test-time-budget/final_runs.txt and COMMANDS.md sections 6.3, 8 and 9. What I tried over five sessions: held master copies of the 73 data files and scenes, master copies in the shape and recording kits, written-out helper loops in 9 suites and kits, kept snapshots instead of replays, the hygiene suite reading each file once, and one second run moved to the long run; every pin and assertion kept. Probes (COMMANDS.md 5.2) show what is left is game code that this task may not change: the simulation step and CleanFinishChecker (about 70% and 30% of a recorded race; test_recorded_scripts 5.3 s), the movement integrator and HazardField.new in the random cases (3.5 s), script compiling (about 3.4 s outside the tests and 2.4 s in the hygiene load test), race set-ups (0.75 s) and the sleep between headless frames (about 1.4 s, A-010). Next concrete fix: a task with scripts/ in scope that speeds up RaceSimulation.step, CleanFinishChecker.observe and the integrator with the same results to the bit, or an owner decision on the headless frame sleep. Recorded as KI-066 OPEN, with the target deferred under D-030, in docs/KNOWN_ISSUES.md sections C and I."
+        },
         "verdict": null,
         "reason": null
+      },
+      "deferred": {
+        "detail": "Missed target: TESTS_DURATION run_msec must be at most 50000 in each of three consecutive default runs. Measured on the final code tree: 51906, 52792 and 55924; 52562 after the last document edit. Before the task: 59649 (PLAN-03 read 59745). Every run had exit 0 and failed=0. Evidence: development/autonomy/evidence/03-test-time-budget/final_runs.txt and COMMANDS.md sections 6.3, 8 and 9. What I tried over five sessions: held master copies of the 73 data files and scenes, master copies in the shape and recording kits, written-out helper loops in 9 suites and kits, kept snapshots instead of replays, the hygiene suite reading each file once, and one second run moved to the long run; every pin and assertion kept. Probes (COMMANDS.md 5.2) show what is left is game code that this task may not change: the simulation step and CleanFinishChecker (about 70% and 30% of a recorded race; test_recorded_scripts 5.3 s), the movement integrator and HazardField.new in the random cases (3.5 s), script compiling (about 3.4 s outside the tests and 2.4 s in the hygiene load test), race set-ups (0.75 s) and the sleep between headless frames (about 1.4 s, A-010). Next concrete fix: a task with scripts/ in scope that speeds up RaceSimulation.step, CleanFinishChecker.observe and the integrator with the same results to the bit, or an owner decision on the headless frame sleep. Recorded as KI-066 OPEN, with the target deferred under D-030, in docs/KNOWN_ISSUES.md sections C and I.",
+        "at": "2026-12-27T01:59:26Z",
+        "status": "OPEN",
+        "decision": "D-030"
       }
     },
     {
@@ -20841,6 +20872,54 @@
       "last_failure": null,
       "changed_files": [],
       "id": "03-status-docs",
+      "phase": "03"
+    },
+    {
+      "kind": "review",
+      "title": "Independent review of 03-test-time-budget",
+      "description": "",
+      "class": "F2",
+      "prereqs": [],
+      "scope": [],
+      "spec_refs": [
+        "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+        "docs/plans/PHASE_03.md",
+        "docs/TESTING_GUIDE.md"
+      ],
+      "acceptance": [
+        "tools/dev/import exits 0, and tools/dev/run_tests exits 0 with failed=0, skipped=0 and engine_warnings=0 on the final tree",
+        "TESTS_DURATION run_msec is at most 50000 in each of three consecutive default runs on the final tree, all three recorded in COMMANDS.md (the baseline before the task is 59745 from PLAN-03)",
+        "Every test that leaves the default run is listed with the statement it proves and either the default-run suite that still proves it or its place in the long run; tools/dev/run_tests -- --long passes on the final tree (recorded)",
+        "No file under scripts/, resources/, scenes/, assets/ or tests/core/ changes (git diff --stat recorded), and no pinned hash, tolerance, tick count or assertion is weakened",
+        "Per-suite durations before and after are recorded; docs/TESTING_GUIDE.md describes the method and the new margin; KI-066 is updated with the measured margin; docs/DEVELOPMENT_STATUS.md has the Phase 03 task log table with this task's row"
+      ],
+      "checks": [],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": "03-test-time-budget",
+      "root": "03-test-time-budget",
+      "issues": [],
+      "status": "PENDING",
+      "sessions": 0,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [],
+      "created_by": "supervisor:03-test-time-budget",
+      "priority": 8,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "REV-03-test-time-budget",
       "phase": "03"
     }
   ],

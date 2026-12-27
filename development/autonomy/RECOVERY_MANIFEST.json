@@ -1,15 +1,10 @@
 {
   "schema": 1,
-  "written_at": "2026-12-26T23:49:20Z",
+  "written_at": "2026-12-27T00:13:19Z",
   "mission_status": "RUNNING",
   "expiry": "2027-01-03T21:59:00Z",
   "current_task": null,
   "pending": [
-    {
-      "id": "PLAN-03",
-      "status": "PENDING",
-      "wait_until": null
-    },
     {
       "id": "GATE-03",
       "status": "PENDING",
@@ -84,18 +79,78 @@
       "id": "GATE-10",
       "status": "PENDING",
       "wait_until": null
+    },
+    {
+      "id": "03-test-time-budget",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "03-route-graph",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "03-rail-grinding",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "03-slipstream",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "03-segment-templates",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "03-traversal-validation",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "03-route-runs",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "03-route-visuals-camera",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "03-traversal-feedback",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "03-traversal-audio-cues",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "03-phase03-performance",
+      "status": "PENDING",
+      "wait_until": null
+    },
+    {
+      "id": "03-status-docs",
+      "status": "PENDING",
+      "wait_until": null
     }
   ],
   "next_eligible": [
-    "PLAN-03"
+    "03-test-time-budget"
   ],
   "usage_exhausted": {
     "scope:264d05e766ec": "2026-12-30T07:05:00Z"
   },
-  "previous_green_commit": "32666ca543ac0acdac34ec181fdd2cee790a55f0",
+  "previous_green_commit": "4dfbb29cd0c8c44612598522c564fde3f5a60b15",
   "remote_verified": {
-    "green": "32666ca543ac0acdac34ec181fdd2cee790a55f0",
-    "wip": "3c814e51d20275e9aaed25a4ddea281bd7f0cd68"
+    "green": "4dfbb29cd0c8c44612598522c564fde3f5a60b15",
+    "wip": "53099fb010aab6ffd11123130bb3d8a64cc6bffe"
   },
   "config_ref": "development/autonomy/config.json",
   "note": "Sanitized recovery manifest. Runtime state (state.json, runtime/) is local-only and not committed."

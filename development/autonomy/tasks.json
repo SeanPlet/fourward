@@ -756,7 +756,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "4dfbb29cd0c8c44612598522c564fde3f5a60b15",
       "snapshot": null,
       "verdicts": [
         {
@@ -948,8 +948,8 @@
       "review_of": null,
       "root": "PLAN-03",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -959,12 +959,83 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-26T23:49:30Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-27T00:13:19Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "accepted"
+        }
+      ],
       "created_by": "seed",
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": []
+      "changed_files": [
+        "development/autonomy/evidence/PLAN-03/COMMANDS.md",
+        "development/autonomy/handovers/PLAN-03.md",
+        "docs/plans/PHASE_03.md"
+      ],
+      "lineage_started_at": "2026-12-26T23:49:30Z",
+      "last_result": {
+        "status": "complete",
+        "summary": "Planned Phase 03 (Advanced traversal) in docs/plans/PHASE_03.md: gate rows G1-G7 and EXT1 (the 05 gate split into G1 route runs, G2 no checkpoint skip, G3 no impossible input), hand-offs from Phase 02, binding conventions (regression anchor: greybox finish ticks 3794/3442 unchanged), definitions fixed before measurement (4.1 safe/safe-cap/technical/recovery runs with technical clean strictly faster than safe; 4.2 C1-C7 including a 2,000-sequence fuzz with an independent stage observer; 4.3 I1-I7 including the reachability checker, branch-preview reaction rule and negative fixtures; 4.4 rail, route-transition and slipstream rules from 01 with guards D1-D6; 4.5 route model with shared progress anchors; 4.6 eight 03 templates S01, U05, U06, R02, R03, R04, F01, F02), 12 tasks in dependency order, an evidence table per gate row, risks P1-P12, out-of-scope list (power route/cards, generator/manifest, AI, networking, final art), and how the open deferred item 02-phase02-performance-fix1-2 (KI-071) is naturally covered (effect multimesh consolidation in traversal-feedback, re-judged on exported builds in phase03-performance). tools/dev/import exit 0; tools/dev/run_tests 118 suites, 868 tests, 0 failed, run_msec=59745 (0.255 s under 60 s, which is why the test-time task comes first).",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0; first_scan_filesystem and loading_editor_layout reached DONE; no SCRIPT ERROR: or Parse Error: line (development/autonomy/evidence/PLAN-03/COMMANDS.md section 2)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "exit 0; TESTS_SUMMARY suites=118 tests=868 failed=0; TESTS_INFO passed=868 skipped=0 engine_warnings=0; TESTS_DURATION run_msec=59745; TESTS_LONG held_back=16 included=0; the three ERROR blocks are the deliberate probes (COMMANDS.md section 3)"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "docs/plans/PHASE_03.md explains the decomposition, ordering, risks and how each gate criterion will be evidenced",
+            "status": "pass",
+            "evidence": "Sections 5 (decomposition table and reasons for the cuts), 6 (ordering graph), 8 (risks P1-P12), 7 (evidence per gate row G1-G7, EXT1); definitions in section 4"
+          },
+          {
+            "criterion": "proposed_tasks cover every Phase gate criterion with bounded, testable tasks within the approved scope",
+            "status": "pass",
+            "evidence": "G1: route-runs; G2: route-graph, rail-grinding, traversal-validation; G3: segment-templates, traversal-validation; G4/G7: every task plus status-docs; G5: test-time-budget plus the run_msec rule in every task; G6: traversal-feedback (root-cause fix) and phase03-performance. No backlog item, no power route or cards, no generator, AI, networking or extra map"
+          },
+          {
+            "criterion": "Class rules: tasks writing fable-required scopes are F-class; O/S tasks avoid them",
+            "status": "pass",
+            "evidence": "test-time-budget (O) excludes tests/core/**; traversal-audio-cues (O) writes scripts/audio, resources/audio, tests/audio, tests/data and docs; status-docs (S) writes docs and README only; scripts/core and assets/effects (gdshader) appear only in F tasks; no scope under development/autonomy or tools/"
+          },
+          {
+            "criterion": "3 to 12 tasks in dependency order, acyclic, prereqs are suffixes of this plan or existing ids",
+            "status": "pass",
+            "evidence": "12 tasks; prereqs refer to earlier suffixes or PLAN-03"
+          },
+          {
+            "criterion": "Import and tests pass after the session",
+            "status": "pass",
+            "evidence": "import exit 0; run_tests 868 tests, 0 failed, run_msec 59745"
+          }
+        ],
+        "next_action": "Apply the 12 proposed tasks and start 03-test-time-budget (the default test run is at 59.745 s against the 60 s rule, KI-066).",
+        "commit_message": "docs(plan): plan phase 03 advanced traversal in twelve tasks",
+        "evidence": [
+          "docs/plans/PHASE_03.md",
+          "development/autonomy/evidence/PLAN-03/COMMANDS.md",
+          "development/autonomy/handovers/PLAN-03.md"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "id": "GATE-03",
@@ -989,7 +1060,19 @@
         "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md"
       ],
       "prereqs": [
-        "PLAN-03"
+        "PLAN-03",
+        "03-test-time-budget",
+        "03-route-graph",
+        "03-rail-grinding",
+        "03-slipstream",
+        "03-segment-templates",
+        "03-traversal-validation",
+        "03-route-runs",
+        "03-route-visuals-camera",
+        "03-traversal-feedback",
+        "03-traversal-audio-cues",
+        "03-phase03-performance",
+        "03-status-docs"
       ],
       "scope": [],
       "checks": [],
@@ -19717,6 +19800,872 @@
         "verdict": null,
         "reason": null
       }
+    },
+    {
+      "kind": "build",
+      "title": "Default test run back to at most 50 s with every proof kept (KI-066)",
+      "description": "The default run of tools/dev/run_tests reads 59.745 s in PLAN-03 (118 suites, 868 tests) against the 60 s rule of docs/TESTING_GUIDE.md section 1 (KI-066), so no Phase 03 suite fits. Using the method of task 02-test-time-budget (docs/TESTING_GUIDE.md; evidence development/autonomy/evidence/02-test-time-budget/), bring the default run to at most 50 s while every statement stays proven. Allowed means: shared master copies of data files and placed races, cheaper set-ups, written-out hot loops in test helpers, and moving whole-course sweeps into the long run (tools/dev/run_tests -- --long), but only where another default-run suite proves the same statement. Candidates from the PLAN-03 run are tests/race/test_recorded_scripts.gd 5.4 s, tests/movement/test_no_tunnelling.gd 4.9 s, tests/hygiene/test_scripts.gd 3.1 s, tests/race/test_race_determinism.gd 3.0 s and tests/movement/test_recovery.gd 2.9 s. No game script, scene, resource, asset or tests/core file changes, and no pinned hash, tolerance or assertion is weakened. Create the 'Phase 03 task log' table in docs/DEVELOPMENT_STATUS.md, with the columns of the Phase 02 log, and add this task's row. See docs/plans/PHASE_03.md section 3 (convention 5) and section 5.",
+      "class": "O",
+      "prereqs": [
+        "PLAN-03"
+      ],
+      "scope": [
+        "tests/harness/**",
+        "tests/run_all.gd",
+        "tests/app/**",
+        "tests/architecture/**",
+        "tests/audio/**",
+        "tests/benchmark/**",
+        "tests/boot/**",
+        "tests/camera/**",
+        "tests/capture/**",
+        "tests/data/**",
+        "tests/debug/**",
+        "tests/environment/**",
+        "tests/flow/**",
+        "tests/hygiene/**",
+        "tests/input/**",
+        "tests/movement/**",
+        "tests/race/**",
+        "tests/racers/**",
+        "tests/ui/**",
+        "docs/TESTING_GUIDE.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "spec_refs": [
+        "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+        "docs/plans/PHASE_03.md",
+        "docs/TESTING_GUIDE.md"
+      ],
+      "acceptance": [
+        "tools/dev/import exits 0, and tools/dev/run_tests exits 0 with failed=0, skipped=0 and engine_warnings=0 on the final tree",
+        "TESTS_DURATION run_msec is at most 50000 in each of three consecutive default runs on the final tree, all three recorded in COMMANDS.md (the baseline before the task is 59745 from PLAN-03)",
+        "Every test that leaves the default run is listed with the statement it proves and either the default-run suite that still proves it or its place in the long run; tools/dev/run_tests -- --long passes on the final tree (recorded)",
+        "No file under scripts/, resources/, scenes/, assets/ or tests/core/ changes (git diff --stat recorded), and no pinned hash, tolerance, tick count or assertion is weakened",
+        "Per-suite durations before and after are recorded; docs/TESTING_GUIDE.md describes the method and the new margin; KI-066 is updated with the measured margin; docs/DEVELOPMENT_STATUS.md has the Phase 03 task log table with this task's row"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [
+        "development/autonomy/evidence/03-test-time-budget/COMMANDS.md",
+        "development/autonomy/evidence/03-test-time-budget/test_times_before.txt",
+        "development/autonomy/evidence/03-test-time-budget/test_times_after.txt"
+      ],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "03-test-time-budget",
+      "issues": [],
+      "status": "PENDING",
+      "sessions": 0,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [],
+      "created_by": "plan:PLAN-03",
+      "priority": 0,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "03-test-time-budget",
+      "phase": "03"
+    },
+    {
+      "kind": "build",
+      "title": "Route graph: branches, connectors, lane counts, elevation, gates on every route and progress across routes",
+      "description": "Extend the deterministic simulation (scripts/race, scripts/movement; TD-005; 03 'Progress and finish'; 01 'Baseline movement': segment curves, lane count changes and route transitions) from one straight route to the route model of docs/plans/PHASE_03.md section 4.5. A course holds routes (main route 0 and branches), each with its own length, lane count (2 to 5, lane width 2.2 m) and elevation profile. Connectors move a racer between routes inside one tick: a fork (a lane range of route A continues as route B with a lane map, selected by the lane the racer is in at the fork), a merge (the end of B continues on A with a lane map) and a drop (B ends above A; the racer becomes airborne with its height re-based by the elevation difference). A lane change stops at the edges of the racer's route. Checkpoint gates and the finish gate have a position on every route that is active at that stage boundary. Progress anchors (forks, merges, gates) give positions on different routes one shared mapped progress, piecewise linear and monotonic along each route. Recovery anchors belong to routes, and a respawn never moves a racer beyond its next gate or ahead of its last valid mapped progress. The course validation (problems()) refuses each of these defects with a named reason: a connector into another stage, a gate missing on an active route, overlapping connectors, a lane map out of range, an anchor beyond a gate, and an elevation step without a connector. All new state is in RacerState/MotionState and the canonical bytes; the snapshot version rises and bytes of the old version are refused. Curves stay presentation data read only by centerline_transform; task 03-route-visuals-camera draws them. The change is additive: every existing caller (race screen, camera, visuals, debug, benchmark, capture) compiles and behaves unchanged without edits. The greybox course and the stress corridor stay single-route and bit-identical (regression anchor, plan section 3 item 4). Prove each rule on small fixture courses under tests/. This task owns rows C1, C2, C4, C5 and C7 of plan section 4.2 for plain running, jumping and falling. Update docs/ARCHITECTURE.md sections 4 and 5, add a TD entry (next free TD-057), update docs/KNOWN_ISSUES.md and add the Phase 03 task log row.",
+      "class": "F0",
+      "prereqs": [
+        "03-test-time-budget"
+      ],
+      "scope": [
+        "scripts/core/**",
+        "scripts/movement/**",
+        "scripts/flow/**",
+        "scripts/race/**",
+        "resources/maps/**",
+        "resources/movement/**",
+        "tests/**",
+        "docs/ARCHITECTURE.md",
+        "docs/TECHNICAL_PLAN.md",
+        "docs/TESTING_GUIDE.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "spec_refs": [
+        "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+        "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md",
+        "Fourward_Development_Pack_V5_3/MASTER_PROMPT.md",
+        "docs/plans/PHASE_03.md"
+      ],
+      "acceptance": [
+        "Fixture-course suites at 60 and 120 ticks/s and at 12 and 18 m/s prove: a fork by lane (each lane of the range enters route B and the others stay on A), a merge with its lane map, a drop with the re-based height and a landing on the lower route, lane changes refused at route edges, and a hit, a fall and each recovery kind on a branch",
+        "Mapped progress is monotonic along every route and continuous across every fork and merge (across a route change it differs by at most the progress of that tick's movement); two racers reaching a merge in the same tick from different routes rank by the TD-005 rules without a jump (C7)",
+        "A racer advances its stage only by crossing the gate of its own stage on its own route, in order, and no connector or recovery changes the stage or places a racer beyond its next gate (tests for C1, C2, C4 and C5)",
+        "The course validation refuses each defect listed in the description with a named reason, one negative fixture each",
+        "Snapshot, restore and replay of states on branches and across route changes give equal hashes; the snapshot version is raised and bytes of the old version are refused",
+        "Regression anchor: on the greybox course the 14 Phase 01 scripts and the Phase 02 safe and skilled scripts keep their finish ticks and fractions at both rates (3794 and 3442 at 60 ticks/s; 7589 and 6885 at 120), the free-run and hazard-run pins of MotionState are unchanged, and any re-pinned race hash is listed with old value, new value and reason by docs/TESTING_GUIDE.md section 9.3",
+        "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec before and after recorded and under 60 s"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [
+        "development/autonomy/evidence/03-route-graph/COMMANDS.md",
+        "development/autonomy/evidence/03-route-graph/progress_continuity.txt"
+      ],
+      "major": true,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "03-route-graph",
+      "issues": [],
+      "status": "PENDING",
+      "sessions": 0,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [],
+      "created_by": "plan:PLAN-03",
+      "priority": 0,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "03-route-graph",
+      "phase": "03"
+    },
+    {
+      "kind": "build",
+      "title": "Rail grinding, grind hop, rail transfers and technical connectors with their FLOW rewards",
+      "description": "Implement 01 'Rail grinding and parkour' and the 'Perfect actions' rows Rail grind (10 base FLOW) and Perfect route transition (20) on the route graph of task 03-route-graph, by the rules of docs/plans/PHASE_03.md section 4.4. Rails are course data on a route: s range, lateral line, height profile, entry volumes with s, lateral and height tolerances, a minimum entry speed, a rail speed cap, required clearance, the target exit, and transfer connectors between two rails with a window. Add GrindState (01 'Implementation contracts') to RacerState and the canonical bytes (snapshot version raised) and a grinding motion mode. A racer snaps onto a rail only inside the entry tolerance and with suitable velocity, from a valid jump or a route entry. Forward travel continues at most at the rail cap. A lane input changes nothing except at a marked transfer connector. JUMP_CONTEXT on a rail is the grind hop, first in the airborne priority of 01 (grind hop, then the landing window, then the trick window), one action per press. The racer exits at the designated end, by a hop, or by a fall with the fall recovery at a validated anchor. A gate crossed while grinding counts like a gate crossed on foot. SkillActionValidator pays the rail grind once per rail id after the designated section is completed or after a clean exit, and nothing after a fall. It pays a perfect route transition (20) for a rail transfer, or a connector marked technical, that meets its timing and clearance condition. Each payment uses stable ids, the ledger (no second payment after respawn, restore or replay), reward groups, the per-hazard cap of 40 and a reason for every grant and refusal in the skill log. Append the new event types to RaceEvents. 01 gives no numbers for tolerances, entry speed, rail cap or transfer window: record plan values with reasons in a TD entry, as data with a data suite. Use a fixture course with two rails and one transfer (01: 'Begin with two rails and one transition in greybox'). This task owns row C3 of plan section 4.2. Extend docs/FLOW_SYSTEM.md and close KI-072 there: mark the row of 02-flow-audio-cues in its section 13 as done and name the audio cues in its header.",
+      "class": "F0",
+      "prereqs": [
+        "03-route-graph"
+      ],
+      "scope": [
+        "scripts/core/**",
+        "scripts/movement/**",
+        "scripts/flow/**",
+        "scripts/race/**",
+        "resources/flow/**",
+        "resources/movement/**",
+        "resources/maps/**",
+        "tests/**",
+        "docs/FLOW_SYSTEM.md",
+        "docs/ARCHITECTURE.md",
+        "docs/TECHNICAL_PLAN.md",
+        "docs/TESTING_GUIDE.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "spec_refs": [
+        "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+        "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md",
+        "docs/plans/PHASE_03.md",
+        "docs/FLOW_SYSTEM.md"
+      ],
+      "acceptance": [
+        "Rail entry at 12 and 18 m/s and both tick rates: a snap inside every entry tolerance with suitable velocity, and no snap just outside each tolerance (s, lateral, height, entry speed), tested at the boundary values",
+        "On a rail: a lane input outside a transfer connector changes nothing; a transfer inside its window moves the racer to the adjacent rail and outside the window it does not; the grind hop leaves the rail airborne; one action per press with the priority grind hop, landing window, trick window (tests)",
+        "Exit at the designated end, by hop-off and by fall: a fall from a rail recovers at a validated anchor at or behind the last valid progress and never beyond the next gate; gates crossed while grinding count in order; rail hopping never skips a gate or re-opens a paid id, including after respawn, snapshot restore and replay (C3)",
+        "Rewards: rail grind pays 10 base once per rail id after completion or a clean exit and nothing after a fall; perfect route transition pays 20 base once per id when its condition holds and no bonus outside it; the caps, ledger and combo rules of docs/FLOW_SYSTEM.md hold; every outcome has a reason in the skill log",
+        "A data suite checks every new tunable against a table that cites 01 or the TD entry; the regression anchor of plan section 3 item 4 holds (finish ticks and fractions of the 14 Phase 01 scripts and the two Phase 02 scripts; MotionState pins); every re-pin is listed with old and new values",
+        "docs/FLOW_SYSTEM.md describes the rules as built and KI-072 is closed; tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [
+        "development/autonomy/evidence/03-rail-grinding/COMMANDS.md",
+        "development/autonomy/evidence/03-rail-grinding/RAIL_WINDOWS.md"
+      ],
+      "major": true,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "03-rail-grinding",
+      "issues": [],
+      "status": "PENDING",
+      "sessions": 0,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [],
+      "created_by": "plan:PLAN-03",
+      "priority": 0,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "03-rail-grinding",
+      "phase": "03"
+    },
+    {
+      "kind": "build",
+      "title": "Slipstream drafting as passive FLOW with its exploit guards",
+      "description": "Implement 01 'Slipstream / overtaking' in scripts/flow through the passive-gain path of the FLOW meter, by docs/plans/PHASE_03.md section 4.4. A racer behind a rival on the same route, with a forward gap of 2 to 8 m and a lateral offset of at most 0.8 m, earns 3 FLOW/s after 0.5 s of continuous draft, and at most 12 FLOW per continuous encounter. A new encounter needs 2 s outside the eligible range. There is no reward through walls (a solid proxy between the two racers), across routes or levels, or behind anything but a racer. Drafting is passive: no combo step and no refresh of the combo grace; nothing at a full meter; no speed change. Decide it inside RaceSimulation.step from the states of all racers after the movement of the tick, independent of slot order. The encounter state is in the canonical bytes, with the snapshot version raised. Tunables are FlowConfig data with a data suite; draft events are appended to RaceEvents; reasons go to the skill log. Prove guards D1 to D6 of plan section 4.4 with scripted rival races at both tick rates. Races with recorded rivals (capture fixtures, scripted runs, the stress race) may change hash: re-pin them by docs/TESTING_GUIDE.md section 9.3 with old and new values and the reason. Solo races are unchanged. Extend docs/FLOW_SYSTEM.md, ARCH sections 4 and 5, a TD entry and the Phase 03 task log.",
+      "class": "F1",
+      "prereqs": [
+        "03-route-graph"
+      ],
+      "scope": [
+        "scripts/core/**",
+        "scripts/flow/**",
+        "scripts/race/**",
+        "resources/flow/**",
+        "tests/**",
+        "docs/FLOW_SYSTEM.md",
+        "docs/ARCHITECTURE.md",
+        "docs/TECHNICAL_PLAN.md",
+        "docs/TESTING_GUIDE.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "spec_refs": [
+        "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+        "docs/plans/PHASE_03.md",
+        "docs/FLOW_SYSTEM.md"
+      ],
+      "acceptance": [
+        "D1: no FLOW in the first 0.5 s of draft, then 3 FLOW/s and exactly 12 per continuous encounter at 60 and 120 ticks/s, with the boundaries tested on both sides (gaps of 2 and 8 m, lateral offset of 0.8 m)",
+        "D2: no new encounter before 2 s outside the eligible range; a leader-swapping loop over 60 s pays at most 12 per encounter so separated",
+        "D3: zero FLOW across routes or levels at overlapping track-local positions, through a solid proxy between the racers, and behind a hazard",
+        "D4 and D5: drafting never changes the combo or its grace, a full meter gets nothing, and permuting the slots gives every racer the same FLOW",
+        "D6: a snapshot restore or replay inside an encounter pays nothing twice; solo races keep their hashes and the regression anchor of plan section 3 item 4 holds; every re-pinned hash is listed with old and new value",
+        "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [
+        "development/autonomy/evidence/03-slipstream/COMMANDS.md"
+      ],
+      "major": true,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "03-slipstream",
+      "issues": [],
+      "status": "PENDING",
+      "sessions": 0,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [],
+      "created_by": "plan:PLAN-03",
+      "priority": 0,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "03-slipstream",
+      "phase": "03"
+    },
+    {
+      "kind": "build",
+      "title": "TrackSegmentDefinition, registry, assembler and eight authored greybox segments as the Phase 03 course",
+      "description": "Create scripts/track_generation as layer S (no node, clock or unseeded random call). Record its place after scripts/race in the layer order by a TD entry and add it to the architecture scan. It holds three parts. (1) TrackSegmentDefinition, with the fields of 03 'Segment data and assembly' that Phase 03 uses: id, district, entrance and exit lane indices and transforms, length, logical stage range, branch ids, connectors and gates, collision bounds, allowed neighbours, difficulty, traversal time estimate, hazard rows, skill opportunity ids and timings, recovery anchors, rails, max supported speed and validation metadata. The scene field stays empty; the greybox is drawn from data. (2) A segment registry. (3) An assembler that turns an ordered list of segment ids into a multi-route course of task 03-route-graph, with stable ids derived from (segment position, local id). Phase 04 replaces the fixed list with a seeded manifest, so build no generator, manifest or seed sweep. Author the eight templates of docs/plans/PHASE_03.md section 4.6 (S01, U05, U06, R02, R03, R04, F01, F02) as data under resources/maps/segments/, plus the fixed Phase 03 course. The course has: a main route of 45 to 75 s at 12 m/s; the U06 fork into an elevated 3-lane branch through a technical connector, with branch preview data; two rails and one transfer (R02, R03); a marked drop with perfect landing and the merge (R04); a 2-lane risky shortcut with rejoin (F01); a curve (U05, as presentation data); gates on every active route at every stage boundary, at least one of them inside the elevated branch; recovery anchors on every route; a standing hazard that causes a major hit and a sideways placement (KI-050); and skill opportunities with stable ids. Record the plan value of min_reaction_seconds (at least 0.5 s) for the branch-preview rule I4 in a TD entry. Check neighbour compatibility (exit equals entrance: lane count, indices, route, height). Make each template independently playable by wrapping it with a lead-in and a finish. Create docs/TRACK_SEGMENT_GUIDE.md (MASTER 16).",
+      "class": "F1",
+      "prereqs": [
+        "03-rail-grinding"
+      ],
+      "scope": [
+        "scripts/track_generation/**",
+        "scripts/race/**",
+        "resources/maps/**",
+        "tests/track_generation/**",
+        "tests/architecture/**",
+        "tests/data/**",
+        "tests/race/**",
+        "tests/flow/**",
+        "docs/TRACK_SEGMENT_GUIDE.md",
+        "docs/ARCHITECTURE.md",
+        "docs/TECHNICAL_PLAN.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "spec_refs": [
+        "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md",
+        "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+        "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+        "docs/plans/PHASE_03.md"
+      ],
+      "acceptance": [
+        "Eight TrackSegmentDefinition data files with the 03 ids and the roles of plan section 4.6 load, and the registry refuses duplicate ids and unknown neighbours (tests)",
+        "The assembler builds the Phase 03 course deterministically (equal bytes or hash on a repeat; stable ids from segment position and local id), the course validation reports no problem, and a neighbour mismatch is refused with a named reason (negative fixture)",
+        "Each template alone (with lead-in and finish) and the assembled course pass the safe-option check of every proxy on every route at 12 and 18 m/s and at 60 and 120 ticks/s",
+        "A data test shows the course holds every element listed in the description: a main route of 45 to 75 s at 12 m/s, the fork, the elevated 3-lane branch with two rails and one transfer, the marked drop and merge, the 2-lane risky shortcut with rejoin, the curve, gates on every active route (one inside the elevated branch), anchors on every route, and the KI-050 standing major hazard",
+        "scripts/track_generation is scanned by the architecture suite; docs/TRACK_SEGMENT_GUIDE.md describes each template, the data fields, the id scheme and the authoring rules; tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [
+        "development/autonomy/evidence/03-segment-templates/COMMANDS.md",
+        "development/autonomy/evidence/03-segment-templates/SEGMENTS.md"
+      ],
+      "major": true,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "03-segment-templates",
+      "issues": [],
+      "status": "PENDING",
+      "sessions": 0,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [],
+      "created_by": "plan:PLAN-03",
+      "priority": 0,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "03-segment-templates",
+      "phase": "03"
+    },
+    {
+      "kind": "build",
+      "title": "First reachability checker and the validation suites for no checkpoint skip and no impossible input",
+      "description": "This task owns gate criteria G2 and G3, with the definitions of docs/plans/PHASE_03.md sections 4.2 (C1 to C7) and 4.3 (I1 to I7); it may not change them. Build the first reachability checker in scripts/track_generation (03: 'graph connectivity with reachability simulation at baseline movement (ground/air/slide states and transition limits), conservative timing buffers at speed cap, branch exit/rejoin compatibility, ... safe spawn recovery validation'). From the reachable set of route, lane, mode and timers after each hazard row, it uses the real movement and collision code to prove a safe continuation with baseline movement only. It also checks sequence feasibility, window reachability, the branch-preview rule I4 with min_reaction_seconds, rail and connector reachability and their baseline alternatives, and the recovery anchors. Every safe path it reports is replayed in RaceSimulation without a hit. Run it on every template alone and on the Phase 03 course at 12 and 18 m/s and at both tick rates. Add default-run suites for C1 to C7 and I1 to I7, the negative fixtures of I7 and C2, and the seeded fuzz C6 (at least 2,000 sequences per rate, with an independent stage observer that knows only the gate positions). Add a tool, tests/track_generation/traversal_guards.gd -- --out=<file>, that writes JSONL lines and a summary verdict, with an --inject option (at least a gate-skipping connector and an impossible row) that must fail. Fix defects found in templates or rules inside this task, each with a test. Long sweeps go into the tool or behind -- --long. Extend docs/TRACK_SEGMENT_GUIDE.md with the validation rules.",
+      "class": "F0",
+      "prereqs": [
+        "03-segment-templates"
+      ],
+      "scope": [
+        "scripts/track_generation/**",
+        "scripts/race/**",
+        "scripts/movement/**",
+        "scripts/flow/**",
+        "scripts/core/**",
+        "resources/maps/**",
+        "tests/**",
+        "docs/TRACK_SEGMENT_GUIDE.md",
+        "docs/ARCHITECTURE.md",
+        "docs/TECHNICAL_PLAN.md",
+        "docs/TESTING_GUIDE.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "spec_refs": [
+        "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md",
+        "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+        "docs/plans/PHASE_03.md"
+      ],
+      "acceptance": [
+        "Default-run suites for C1 to C7 and I1 to I7 pass at 60 and 120 ticks/s and at 12 and 18 m/s on each of the eight templates alone and on the Phase 03 course",
+        "tools/dev/godot --headless -s res://tests/track_generation/traversal_guards.gd -- --out=<file> exits 0 with a summary verdict pass; with --inject for a gate-skipping connector and for an impossible row it exits 1 and names the defect (both runs recorded)",
+        "Each negative fixture of I7 and C2 is refused by the checker or by the course validation with its named reason",
+        "The C6 fuzz runs at least 2,000 seeded sequences per rate over every route: the independent observer agrees with the simulated stage in every tick, no run finishes without every checkpoint, and FLOW stays within the bound of distinct opportunities",
+        "Every safe path that the checker reports for the Phase 03 course is replayed in RaceSimulation and clears its section without a hit (cross-check recorded)",
+        "The regression anchor of plan section 3 item 4 holds; tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [
+        "development/autonomy/evidence/03-traversal-validation/COMMANDS.md",
+        "development/autonomy/evidence/03-traversal-validation/traversal_guards.jsonl",
+        "development/autonomy/evidence/03-traversal-validation/traversal_guards_injected.jsonl"
+      ],
+      "major": true,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "03-traversal-validation",
+      "issues": [],
+      "status": "PENDING",
+      "sessions": 0,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [],
+      "created_by": "plan:PLAN-03",
+      "priority": 0,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "03-traversal-validation",
+      "phase": "03"
+    },
+    {
+      "kind": "build",
+      "title": "Safe baseline and technical route runs, the route comparison tool and the 06 route experiment",
+      "description": "This task owns gate criterion G1, with the definition of docs/plans/PHASE_03.md section 4.1; it may not change it. Using the pilot tooling of Phase 02 (tests/flow/skill_run_pilot.gd, tests/race/recording_pilot.gd), record four scripts on the validated Phase 03 course, as RaceInputScript data under resources/maps/. (1) The safe baseline script: main route only, safe actions outside every perfect window, never E, Shift, a rail, a branch or the shortcut. (2) The safe cap script at 18 m/s. (3) The technical script: the U06 technical connector, the R02 rail, the R03 transfer, the R04 drop and rejoin, the F01 shortcut, and the skill actions the course offers, with no cards. (4) The recovery script: the technical script with one crash on the elevated branch that recovers and finishes. Scripts are pressed by a pilot tool, never by an AI. Write tests/track_generation/route_comparison.gd -- --out=<file>. Per run and rate it records the route ids taken, finish tick and fraction, clean flags, hashes on a repeat, FLOW by source and the technical minus safe time. It exits 0 only if 4.1 holds, including a technical clean finish strictly earlier than the safe one at both rates. Add a default-run test that replays the committed scripts to the same finishes. Add a four-racer run with scripted rivals on different routes that shows draft FLOW only on a shared route and no rank jump at a merge. Record the 06 experiment 'Are routes meaningful?' without cards in docs/BALANCE_NOTES.md: the safe, technical, risky-shortcut and recovery times and FLOW by source, beside the illustrative timings of 03. A dominant or useless route is a finding with a proposal. Segment data may be tuned inside this task with recorded evidence; the definition of 4.1 may not.",
+      "class": "F1",
+      "prereqs": [
+        "03-slipstream",
+        "03-traversal-validation"
+      ],
+      "scope": [
+        "tests/track_generation/**",
+        "tests/flow/**",
+        "tests/race/**",
+        "resources/maps/**",
+        "docs/BALANCE_NOTES.md",
+        "docs/TRACK_SEGMENT_GUIDE.md",
+        "docs/TECHNICAL_PLAN.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "spec_refs": [
+        "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md",
+        "Fourward_Development_Pack_V5_3/06_BALANCE_AND_PLAYTEST.md",
+        "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+        "docs/plans/PHASE_03.md"
+      ],
+      "acceptance": [
+        "route_comparison.gd exits 0 with verdict pass: the safe and the technical scripts reach validated clean finishes at 60 and 120 ticks/s with equal hashes on a repeat, and the safe cap script finishes clean at 18 m/s at both rates",
+        "The technical clean finish (tick plus fraction) is strictly earlier than the safe one at both rates, and the effective forward speed never exceeds 18 m/s in any run",
+        "The recovery script reaches a validated finish after its crash on the elevated branch, recovering on its route or at a validated anchor behind it; its time is recorded",
+        "The four-racer run shows draft FLOW only between racers on the same route and no rank change at a merge that the progress rules do not explain (table in the evidence)",
+        "A default-run test replays the committed scripts to their recorded finishes and hashes; docs/BALANCE_NOTES.md holds the route table and findings; tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [
+        "development/autonomy/evidence/03-route-runs/COMMANDS.md",
+        "development/autonomy/evidence/03-route-runs/route_comparison.jsonl"
+      ],
+      "major": true,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "03-route-runs",
+      "issues": [],
+      "status": "PENDING",
+      "sessions": 0,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [],
+      "created_by": "plan:PLAN-03",
+      "priority": 0,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "03-route-runs",
+      "phase": "03"
+    },
+    {
+      "kind": "build",
+      "title": "Greybox drawing of curves, routes and rails, the Phase 03 course in the shell, and the camera across curves and route changes",
+      "description": "Presentation of the Phase 03 course as temporary greybox drawn from data (TD-011 tier A). CourseVisuals draws every route of a multi-route course through centerline_transform: curved surfaces, lane lines, edges, elevation with supports, fork and merge dividers, branch preview arrows that use shape and not colour alone (03), gates across all routes, rails with their transfer cue, drops and the narrow walls of the risky shortcut, with the camera colliders that TD-038 needs. The debug collision display (F3) shows routes, connectors, rails and gates (the route display of MASTER 15). The race screen and the scripted runs can play the Phase 03 course by a documented user argument through the GameManager course seam; the greybox course stays the default. The follow camera (MASTER 6: 'smoothly follows curves and branches') follows curves, forks, merges, drops and rails without a cut; it cuts only at a placement. It keeps the view criteria V1 to V7 of docs/plans/PHASE_01.md section 4.3 at 12 and 18 m/s with the four frame sequences, also during boost and Overdrive (03: 'track visibility at max boost'). Judge KI-048 near elevated structures, and KI-067. Offscreen indicators stay correct for rivals on other routes and heights. Take captures with the committed scripts of task 03-route-runs at 1920x1080, 1280x720 and 2560x1080: the route split, the elevated branch, a rail grind, the transfer, the drop, the S-curve, the risky shortcut and the KI-050 placement, each labelled in-engine as temporary greybox. Make comparison sheets beside pitch page 8 and the pack reference 01_player_perspective.png, as first greybox evidence only; C08 and E02 stay Phase 08 acceptance (docs/VISUAL_REFERENCE_MAP.md).",
+      "class": "F2",
+      "prereqs": [
+        "03-route-runs"
+      ],
+      "scope": [
+        "scripts/environment/**",
+        "scripts/camera/**",
+        "scripts/app/**",
+        "scripts/debug/**",
+        "scripts/capture/**",
+        "scenes/capture/**",
+        "scenes/race/**",
+        "scenes/debug/**",
+        "scenes/track_segments/**",
+        "resources/camera/**",
+        "tests/environment/**",
+        "tests/camera/**",
+        "tests/app/**",
+        "tests/debug/**",
+        "tests/capture/**",
+        "README.md",
+        "docs/ARCHITECTURE.md",
+        "docs/TECHNICAL_PLAN.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "spec_refs": [
+        "Fourward_Development_Pack_V5_3/MASTER_PROMPT.md",
+        "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md",
+        "Fourward_Development_Pack_V5_3/08_APPROVED_ART_AND_UI.md",
+        "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+        "Fourward_Development_Pack_V5_3/13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md",
+        "docs/plans/PHASE_03.md",
+        "docs/VISUAL_REFERENCE_MAP.md"
+      ],
+      "acceptance": [
+        "tests/environment checks every route surface, rail, divider, preview marker and proxy mesh against its data (proxy against mesh) on every route, and that the world positions of the two sides of every fork, merge and drop coincide within a stated tolerance",
+        "tests/camera shows V1 to V7 on the S-curve, at forks, merges and drops and on rails at 12 and 18 m/s with the four frame sequences, and V2, V5 and V7 during boost and Overdrive there; there is no cut at a route change, and the cut at a placement still happens",
+        "The Phase 03 course plays from the documented command; its rendered scripted runs of the safe and technical scripts give the headless finishes and hashes; the ten rendered greybox finishes keep tick 3794 and their hashes",
+        "Captures and comparison sheets at 1920x1080, 1280x720 and 2560x1080 are saved, and CAPTURES.md describes each opened image with what it shows and how it differs from the references; KI-048, KI-050 and KI-067 are updated",
+        "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [
+        "development/autonomy/evidence/03-route-visuals-camera/COMMANDS.md",
+        "development/autonomy/evidence/03-route-visuals-camera/CAPTURES.md",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/",
+        "development/autonomy/evidence/03-route-visuals-camera/comparisons/"
+      ],
+      "major": true,
+      "visual": true,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "03-route-visuals-camera",
+      "issues": [],
+      "status": "PENDING",
+      "sessions": 0,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [],
+      "created_by": "plan:PLAN-03",
+      "priority": 0,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "03-route-visuals-camera",
+      "phase": "03"
+    },
+    {
+      "kind": "build",
+      "title": "Feedback for grinds, transfers, route transitions and drafting; FLOW effects in at most three multimeshes per racer (KI-071)",
+      "description": "Make the Phase 03 sources visible by the rules of TD-053 and TD-054. Add the GRIND callout of 01 and callouts for a rail transfer and a perfect route transition, in the reserved region above the FLOW panel, each with its own shape and label. Show a lean of the placeholder racer and grind sparks on a rail, using existing clips and no new animation asset. Show a subtle draft indicator while drafting, off with reduced effects. Bind the HUD progress to the shared mapped progress so it never jumps at a merge (08 section 5: real route progress; the branch-aware graphic is Phase 09). Make the skill read-out (F5) show grind and draft state. As the next fix of KI-071 (open deferred item 02-phase02-performance-fix1-2 under D-030: 287 against 285 draw calls by R19 item 3), draw the per-racer FLOW effects, the new grind sparks included, in at most three MultiMeshes per racer. For example: the sparks of every tier and the grind in one, with the colour per instance; the pips in one; the trail and the band in one. Keep every cap, the drawn instance counts, the pictures (before/after captures with pixel differences) and the pinned hashes. Record the draw calls of the effects before and after in an editor-binary smoke run of the stress corridor; this is not a gate measurement, which task 03-phase03-performance makes on exported builds. Take captures of the grind, transfer, route-transition and draft feedback at 1920x1080, 1280x720 and 2560x1080, beside pitch page 7 (RAIL GRIND panel) and 17_live_race.png, labelled in-engine with temporary assets.",
+      "class": "F2",
+      "prereqs": [
+        "03-route-visuals-camera"
+      ],
+      "scope": [
+        "scripts/racers/**",
+        "scripts/ui/**",
+        "scripts/debug/**",
+        "scripts/capture/**",
+        "scripts/app/**",
+        "scenes/capture/**",
+        "scenes/ui/**",
+        "resources/ui/**",
+        "assets/effects/**",
+        "tests/racers/**",
+        "tests/ui/**",
+        "tests/debug/**",
+        "tests/capture/**",
+        "tests/app/**",
+        "docs/FLOW_SYSTEM.md",
+        "docs/ARCHITECTURE.md",
+        "docs/TECHNICAL_PLAN.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "spec_refs": [
+        "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+        "Fourward_Development_Pack_V5_3/08_APPROVED_ART_AND_UI.md",
+        "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+        "Fourward_Development_Pack_V5_3/13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md",
+        "docs/plans/PHASE_03.md",
+        "docs/VISUAL_REFERENCE_MAP.md"
+      ],
+      "acceptance": [
+        "The GRIND, transfer and route-transition callouts appear only for confirmed grants of the local racer, each with its own shape and label outside the centre corridor (tests/ui); the draft indicator shows only while a draft accrues and is off with reduced effects",
+        "Rail lean and grind sparks stay at or below their caps over a scripted technical race (tests/racers); the HUD progress never jumps at a merge (test on the Phase 03 course)",
+        "The FLOW effects of one racer use at most three MultiMeshInstance3D nodes; caps, drawn instance counts and pinned hashes are unchanged; before/after captures of the Phase 02 effect states differ by no more pixels than stated and explained; the draw calls of the effects before and after are recorded",
+        "Captures and comparison sheets at the three sizes are saved and described in CAPTURES.md; KI-071 is updated with the change and its measured draw calls",
+        "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [
+        "development/autonomy/evidence/03-traversal-feedback/COMMANDS.md",
+        "development/autonomy/evidence/03-traversal-feedback/CAPTURES.md",
+        "development/autonomy/evidence/03-traversal-feedback/captures/",
+        "development/autonomy/evidence/03-traversal-feedback/comparisons/"
+      ],
+      "major": true,
+      "visual": true,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "03-traversal-feedback",
+      "issues": [],
+      "status": "PENDING",
+      "sessions": 0,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [],
+      "created_by": "plan:PLAN-03",
+      "priority": 0,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "03-traversal-feedback",
+      "phase": "03"
+    },
+    {
+      "kind": "build",
+      "title": "Synthesised feedback cues for grind, rail transfer, route transition and drafting",
+      "description": "Extend the audio module of task 02-flow-audio-cues (TD-056: AudioCueSet data, AudioCueSynth, AudioCueBank, AudioCueRouter, AudioVoicePool, AudioManager) with original cues synthesised at run time; no file is recorded or downloaded. The cues are: grind start and a bounded grind loop while grinding, rail transfer, perfect route transition, and a quiet draft start. Route them from confirmed events of the local racer only (the event types added by tasks 03-rail-grinding and 03-slipstream), never for a refused grant, a repeated id or another racer. The grind loop stops at exit, hop, fall and finish. Hazard cues keep priority over skill cues in the voice pool, and nothing is ducked. Cue parameters are data under resources/audio with a data suite; docs/ASSET_LICENSES.md records the synthesis. Do not change public interfaces, the simulation or any budget.",
+      "class": "O",
+      "prereqs": [
+        "03-rail-grinding",
+        "03-slipstream"
+      ],
+      "scope": [
+        "scripts/audio/**",
+        "resources/audio/**",
+        "tests/audio/**",
+        "tests/data/**",
+        "docs/ASSET_LICENSES.md",
+        "docs/FLOW_SYSTEM.md",
+        "docs/ARCHITECTURE.md",
+        "docs/TECHNICAL_PLAN.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "spec_refs": [
+        "Fourward_Development_Pack_V5_3/MASTER_PROMPT.md",
+        "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+        "docs/plans/PHASE_03.md"
+      ],
+      "acceptance": [
+        "Each new cue plays only for its confirmed event of the local racer (event-fixture tests), never for a refused grant, a repeated id or a rival; the grind loop stops at exit, hop, fall and finish",
+        "The voice cap holds and a hit cue is never dropped for a Phase 03 cue (test); synthesis gives identical bytes on every generation, with peaks below full scale (test)",
+        "A scripted race with a grind, a transfer and a draft gives the same simulation hashes with audio as without (presentation writes no state; the R6 architecture scan passes)",
+        "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s; what a person hears is reported as unverified (KI-007)"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [
+        "development/autonomy/evidence/03-traversal-audio-cues/COMMANDS.md",
+        "development/autonomy/evidence/03-traversal-audio-cues/CUES.md"
+      ],
+      "major": true,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "03-traversal-audio-cues",
+      "issues": [],
+      "status": "PENDING",
+      "sessions": 0,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [],
+      "created_by": "plan:PLAN-03",
+      "priority": 0,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "03-traversal-audio-cues",
+      "phase": "03"
+    },
+    {
+      "kind": "build",
+      "title": "Phase 03 performance on exported builds: traversal stress corridor, Phase 03 budgets and the deferred draw-call item",
+      "description": "The performance regression gate of Phase 03 (05; 09: 'benchmark at maximum speed, on elevated branches and during four-player late-race effects'; docs/plans/PHASE_03.md section 7, row G6). Add the Phase 03 items to the representative stress corridor of the benchmark harness as a new preset on top of stress_flow; the Phase 01 and Phase 02 presets stay unchanged. The items are: an elevated branch with supports and a curve, two rails with a transfer, a fork and a merge with dividers and preview arrows, four racers at 18 m/s on recorded scripts that split across routes with grinds, transfers and drafting, and the Phase 03 feedback, effects and cues at their caps. Write the rules of the campaign into the evidence before the first export and the first measured run, and change none after a run. Model them on R16 to R22 of Phase 02: warm runs, sweeps at render scale 1.0 and under the render-scale 2.0 proxy, median warm p99 against the unreserved share of 4.165 ms, close points decided by the median of nine warm runs, and the R19 accounting of the Phase 01 file. Export release and debug builds with tools/dev/export and run them with tools/dev/run_build; memory comes from the debug build (KI-027). Report entry 4 of docs/PERFORMANCE_REPORT.md against entry 3 with the comparison tool. Compare with the Phase 01 file, the Phase 02 additions file and a new machine-readable Phase 03 additions file. That file comes from a new dated section of docs/PERFORMANCE_BUDGETS.md, derived by the method of its section 6 (KI-069); nothing in earlier sections or files is edited. Re-judge R19 item 3 of the open deferred item 02-phase02-performance-fix1-2 on the new builds, after the effect change of task 03-traversal-feedback. Close it only if the measured peak, less the accounted additions, is within the Phase 01 limit of 285; otherwise it stays OPEN with the new numbers. Finish KI-064 (the Phase 01 corridor race and scripts/benchmark/latency_cost.gd take resources/flow/flow_config.tres) without changing the measured Phase 01 tree beyond that. A regression that cannot be fixed at the root inside scope is reported by D-030: blocked, kind deferrable, with measured value, target, evidence and next fix. No budget, limit, target, statistic or count is relaxed.",
+      "class": "F2",
+      "prereqs": [
+        "03-route-runs",
+        "03-traversal-feedback",
+        "03-traversal-audio-cues"
+      ],
+      "scope": [
+        "scripts/benchmark/**",
+        "scenes/benchmark/**",
+        "resources/benchmark/**",
+        "resources/maps/stress_corridor_course.tres",
+        "resources/maps/stress_corridor_opportunities.tres",
+        "resources/maps/stress_scripts/**",
+        "resources/maps/stress_traversal/**",
+        "scripts/environment/**",
+        "scripts/racers/**",
+        "assets/effects/**",
+        "tests/benchmark/**",
+        "tests/environment/**",
+        "tests/racers/**",
+        "docs/PERFORMANCE_REPORT.md",
+        "docs/PERFORMANCE_BUDGETS.md",
+        "docs/BENCHMARKING.md",
+        "docs/ARCHITECTURE.md",
+        "docs/TECHNICAL_PLAN.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "spec_refs": [
+        "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+        "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+        "docs/plans/PHASE_03.md",
+        "docs/PERFORMANCE_BUDGETS.md",
+        "docs/BENCHMARKING.md"
+      ],
+      "acceptance": [
+        "The rules of the campaign stand in COMMANDS.md before the first export and the first measured run, and no rule, limit, budget, target, statistic or count changes after a run",
+        "Exported release and debug builds are made with tools/dev/export, and every judged run uses tools/dev/run_build; in every judged run of the traversal preset, every Phase 03 item and FLOW effect is shown at its cap (checked per run)",
+        "docs/PERFORMANCE_REPORT.md entry 4 compares against entry 3 and the Phase 01, Phase 02 and new Phase 03 budget files with the comparison tool; docs/PERFORMANCE_BUDGETS.md gets a new dated section with the machine-readable Phase 03 additions file and a test of that file; sections 1 to 9 and the earlier files are unchanged",
+        "R19 item 3 of the deferred item 02-phase02-performance-fix1-2 is re-judged on the new builds and recorded either as closed with its evidence or as still OPEN with the measured gap; KI-064 and KI-069 are updated",
+        "The G6 outcome is stated by the written rules (inside the budgets, or blocked/deferrable with measured value, target, evidence path and next fix); tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [
+        "development/autonomy/evidence/03-phase03-performance/COMMANDS.md",
+        "development/autonomy/evidence/03-phase03-performance/tables.md",
+        "development/autonomy/evidence/03-phase03-performance/bench/INDEX.md"
+      ],
+      "major": true,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "03-phase03-performance",
+      "issues": [],
+      "status": "PENDING",
+      "sessions": 0,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [],
+      "created_by": "plan:PLAN-03",
+      "priority": 0,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "03-phase03-performance",
+      "phase": "03"
+    },
+    {
+      "kind": "build",
+      "title": "Gate-ready status, known issues, game design, roadmap and README for Phase 03",
+      "description": "Do for Phase 03 what task 02-status-docs did for Phase 02. Rewrite the head of docs/DEVELOPMENT_STATUS.md in gate-ready form for GATE-03, keeping the Phase 00 to 02 records and task logs. The head has: a summary; what exists; the verified environment; and a final verification table with the exact commands and outputs of this task. Those commands are tools/dev/import, tools/dev/run_tests, the route comparison tool, the traversal guard tool and its injected control, the ten greybox finishes headless and rendered, the rendered runs of the Phase 03 course, and each README command once. It also has a gate-readiness matrix with one row each for G1 to G7 and EXT1 of docs/plans/PHASE_03.md section 1, naming evidence paths, repeatable commands and open items; the matrix states no verdict. Consolidate docs/KNOWN_ISSUES.md for Phase 03 in a section for its register. Add the as-built Phase 03 sections of docs/GAME_DESIGN.md (routes, rails, transfers, drafting, the eight segments). Update docs/DEVELOPMENT_ROADMAP.md and README.md. Keep every open deferred item (D-030) visible, including 02-phase02-performance-fix1-2 unless task 03-phase03-performance closed it with evidence. Record a wrong statement in another document as a new KI entry instead of editing outside scope. Write consistency_check.md listing the source of every count, result and state.",
+      "class": "S",
+      "prereqs": [
+        "03-phase03-performance"
+      ],
+      "scope": [
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/GAME_DESIGN.md",
+        "docs/DEVELOPMENT_ROADMAP.md",
+        "README.md"
+      ],
+      "spec_refs": [
+        "Fourward_Development_Pack_V5_3/05_IMPLEMENTATION_PHASES.md",
+        "Fourward_Development_Pack_V5_3/13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md",
+        "docs/plans/PHASE_03.md"
+      ],
+      "acceptance": [
+        "The matrix has one row for each of G1 to G7 and EXT1, with evidence paths, commands a reviewer can repeat and the open or unverified items, and states no verdict",
+        "Every count, result and state in the changed documents is backed by a command of this task's COMMANDS.md, a file it read, or named evidence, as listed in consistency_check.md",
+        "Every open deferred item and every OPEN known issue of Phase 03 is visible in docs/DEVELOPMENT_STATUS.md and docs/KNOWN_ISSUES.md; nothing of Phases 04 to 10 or of 10_FUTURE_BACKLOG.md is described as built",
+        "tools/dev/import and tools/dev/run_tests exit 0 with failed=0 on the final tree; run_msec recorded"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [
+        "development/autonomy/evidence/03-status-docs/COMMANDS.md",
+        "development/autonomy/evidence/03-status-docs/consistency_check.md"
+      ],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "03-status-docs",
+      "issues": [],
+      "status": "PENDING",
+      "sessions": 0,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [],
+      "created_by": "plan:PLAN-03",
+      "priority": 0,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "03-status-docs",
+      "phase": "03"
     }
   ],
   "phases": {
@@ -19733,10 +20682,19 @@
       "started_at": "2026-12-23T09:41:51Z"
     },
     "02": {
+      "status": "ACCEPTED",
+      "accepted_at": "2026-12-26T23:49:20Z",
+      "gate_sha": "4dfbb29cd0c8c44612598522c564fde3f5a60b15",
+      "started_at": "2026-12-25T08:38:16Z",
+      "deferred_open": [
+        "02-phase02-performance-fix1-2"
+      ]
+    },
+    "03": {
       "status": "OPEN",
       "accepted_at": null,
       "gate_sha": null,
-      "started_at": "2026-12-25T08:38:16Z"
+      "started_at": "2026-12-26T23:49:30Z"
     }
   }
 }

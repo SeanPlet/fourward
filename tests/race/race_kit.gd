@@ -166,25 +166,60 @@ static func events_of(events: Array[RaceEvent], type: StringName) -> Array[RaceE
 ## the gates of its course alone, without the ranking code of the simulation: finished racers
 ## by finish tick, crossing fraction and slot; the others by stage, by the share of their stage
 ## that lies behind them, by the earlier tick of entering the stage, and by slot.
+##
+## The key of a racer is (group, first, share, second, slot): finished racers (group 0) by
+## (finish tick, fraction, 0, slot), the others (group 1) by (minus the stage, minus the share,
+## entry tick, slot), compared element by element, the first that differs deciding. Written out
+## by task 03-test-time-budget: the same keys in typed lists and the same comparisons, sorted by
+## insertion instead of `sort_custom` over lists of lists; the slot makes every key unique, so
+## any sort gives the same order.
 static func expected_ranking(state: RaceState, course: RaceCourse) -> PackedInt32Array:
-	var keys: Array[Array] = []
+	var groups: PackedInt32Array = PackedInt32Array()
+	var firsts: PackedInt64Array = PackedInt64Array()
+	var shares: PackedFloat64Array = PackedFloat64Array()
+	var seconds: PackedInt64Array = PackedInt64Array()
+	var slots: PackedInt32Array = PackedInt32Array()
 	for racer: RacerState in state.racers:
 		if racer.finished:
-			keys.append([0, racer.finish_tick, racer.finish_fraction, 0, racer.slot])
+			groups.append(0)
+			firsts.append(racer.finish_tick)
+			shares.append(racer.finish_fraction)
+			seconds.append(0)
+			slots.append(racer.slot)
 			continue
 		var from: float = 0.0 if racer.stage_index == 0 else course.gate_s(racer.stage_index - 1)
 		var share: float = clampf((racer.motion.s - from)
 				/ (course.gate_s(racer.stage_index) - from), 0.0, 1.0)
-		keys.append([1, -racer.stage_index, -share, racer.stage_entry_tick, racer.slot])
-	keys.sort_custom(func(first: Array, second: Array) -> bool:
-		for index: int in first.size():
-			if first[index] != second[index]:
-				return first[index] < second[index]
-		return false)
-	var slots: PackedInt32Array = PackedInt32Array()
-	for key: Array in keys:
-		slots.append(key[key.size() - 1])
-	return slots
+		groups.append(1)
+		firsts.append(-racer.stage_index)
+		shares.append(-share)
+		seconds.append(racer.stage_entry_tick)
+		slots.append(racer.slot)
+	var order: PackedInt32Array = PackedInt32Array()
+	for index: int in slots.size():
+		# Insertion: the new key goes before every key that it is less than.
+		var place: int = order.size()
+		while place > 0:
+			var other: int = order[place - 1]
+			var less: bool = false
+			if groups[index] != groups[other]:
+				less = groups[index] < groups[other]
+			elif firsts[index] != firsts[other]:
+				less = firsts[index] < firsts[other]
+			elif shares[index] != shares[other]:
+				less = shares[index] < shares[other]
+			elif seconds[index] != seconds[other]:
+				less = seconds[index] < seconds[other]
+			else:
+				less = slots[index] < slots[other]
+			if not less:
+				break
+			place -= 1
+		order.insert(place, index)
+	var ranking: PackedInt32Array = PackedInt32Array()
+	for index: int in order:
+		ranking.append(slots[index])
+	return ranking
 
 
 static func load_recording(script_name: String) -> RaceInputScript:

@@ -45,6 +45,23 @@ development/autonomy/evidence/02-test-time-budget/: SUITE_TIMES.md, test_times.g
   hazard_field reference search, course_safe_options (recording_pilot per tick), flow_speed random
   sequences, skill_guard_repeat. Use quick_run.gd to measure; record each in COMMANDS.md.
 
+## Session 2 (2026-12-27) so far
+- quick_run at start: `QUICK_RUN run_msec=55593 held_back=17 ... failed=0`.
+- 7a DONE test_hazard_field.gd: boxes per (route, tick) cached in one flat PackedFloat64Array,
+  ids/gap flags read once, footprint/overlap comparisons written out; `_searched_*` lost the unused
+  `proxies` param. Filtered suite 1761 -> 1336 ms, 12 tests failed=0 (reference == field for every
+  query before and after, so the new reference gives the old answers).
+- 7b DONE race_kit.gd `expected_ranking` written out (typed key lists + insertion sort, same
+  comparisons); test_race_progress.gd reuses one RaceState (`copy_state_to`) and `str(ranking)` once.
+  Filtered 2053 -> 1884 ms, 12 tests failed=0.
+- Probe setup_cost_probe.gd: `SETUP_COST rate=60 make_setup_usec=36 make_race_usec=3735 tick_usec=63`,
+  `rate=120 ... make_race_usec=3607 tick_usec=56` (4 idle racers).
+- test_times_session2.txt (02 tool): sum_of_tests_msec=50774 run_msec=55517, failed=1 = a 144-column
+  line in test_hazard_field.gd:487 (FIXED after). Overhead outside tests ~4.7 s (suite loading).
+- Remaining ideas (each ~0.2-0.5 s): race_simulation overlap (reuse 5 RaceStates), free_run "another
+  script" (continue from the plain run's prefix), layer_rules scan 677 ms (test-side text scan?),
+  course_safe_options, flow_speed random, skill_guard_repeat, perfect_windows.
+
 ## Plan (in order; each step: run the touched suites, then record)
 1. tests/movement/test_no_tunnelling.gd: extract `random_case_tally(rate) -> Dictionary` from
    check_random_cases (no arithmetic change); write probe evidence/.../tunnel_tally_probe.gd that prints

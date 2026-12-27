@@ -108,15 +108,18 @@ func test_a_clean_race_publishes_its_start_its_checkpoints_its_finish_and_its_en
 		var inputs: Array[InputFrame] = []
 		var all_events: Array[RaceEvent] = []
 		var view: RaceState = RaceState.new()
+		# The motion of the racer after each tick (task 03-test-time-budget: `copy_racer_to`, a
+		# fraction of `copy_state_to`; the whole state is copied once, after the race).
+		var moved: RacerState = RacerState.new()
 		var s_before: float = 0.0
 		var wrong_ticks: PackedStringArray = PackedStringArray()
 		var last_tick: int = start_tick + simulation.get_limit_ticks()
-		while simulation.get_tick() < last_tick and view.phase != RaceState.Phase.ENDED:
+		while simulation.get_tick() < last_tick and simulation.get_phase() != RaceState.Phase.ENDED:
 			var tick: int = simulation.get_tick()
 			player.write_frame(tick, inputs)
 			var events: Array[RaceEvent] = simulation.step(inputs)
-			simulation.copy_state_to(view)
-			var s_after: float = view.racers[0].motion.s
+			simulation.copy_racer_to(recording.slot, moved)
+			var s_after: float = moved.motion.s
 			for event: RaceEvent in events:
 				# A gate event belongs to the tick whose movement crossed the gate.
 				var gate: float = -1.0
@@ -129,6 +132,7 @@ func test_a_clean_race_publishes_its_start_its_checkpoints_its_finish_and_its_en
 					wrong_ticks.append("%s in tick %d" % [event.type, tick])
 			s_before = s_after
 			all_events.append_array(events)
+		simulation.copy_state_to(view)
 		check_eq(event_types(all_events), PackedStringArray(["race_started", "checkpoint_passed",
 				"checkpoint_passed", "checkpoint_passed", "finished", "race_ended"]),
 				"the events of a clean race, %s" % note)

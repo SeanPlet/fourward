@@ -281,11 +281,14 @@ func test_the_ranking_is_the_order_by_stage_and_progress_at_every_tick() -> void
 		var tracker: RaceProgressTracker = RaceProgressTracker.new(course)
 		# Through the countdown nobody moves: four racers with the same progress, in slot order.
 		var mismatches: PackedStringArray = PackedStringArray()
+		# One state that every tick is copied into (`copy_state_to` copies all of it).
+		var view: RaceState = RaceState.new()
+		var no_inputs: Array[InputFrame] = []
 		for index: int in simulation.get_start_tick():
-			Kit.step_idle(simulation, 1)
-			var waiting: RaceState = Kit.read_state(simulation)
-			if waiting.ranking != PackedInt32Array([0, 1, 2, 3]):
-				mismatches.append("countdown tick %d: %s" % [index, waiting.ranking])
+			simulation.step(no_inputs)
+			simulation.copy_state_to(view)
+			if view.ranking != PackedInt32Array([0, 1, 2, 3]):
+				mismatches.append("countdown tick %d: %s" % [index, view.ranking])
 		# The slowest racer starts 45 m ahead, the fastest at the start line.
 		var state: RaceState = Kit.read_state(simulation)
 		for index: int in state.racers.size():
@@ -299,12 +302,14 @@ func test_the_ranking_is_the_order_by_stage_and_progress_at_every_tick() -> void
 		var last_tick: int = simulation.get_start_tick() + simulation.get_limit_ticks()
 		while not ended and simulation.get_tick() < last_tick:
 			var tick: int = simulation.get_tick()
-			var events: Array[RaceEvent] = Kit.step_idle(simulation, 1)
-			state = Kit.read_state(simulation)
+			var events: Array[RaceEvent] = simulation.step(no_inputs)
+			simulation.copy_state_to(view)
+			state = view
 			var expected: PackedInt32Array = Kit.expected_ranking(state, course)
 			if state.ranking != expected:
 				mismatches.append("tick %d: %s, expected %s" % [tick, state.ranking, expected])
-			seen[str(state.ranking)] = int(seen.get(str(state.ranking), 0)) + 1
+			var ranking_text: String = str(state.ranking)
+			seen[ranking_text] = int(seen.get(ranking_text, 0)) + 1
 			for racer: RacerState in state.racers:
 				if racer.finished:
 					continue
@@ -393,7 +398,8 @@ func test_the_ranking_follows_scripted_racers_through_hits_and_a_fall_on_the_cou
 			var expected: PackedInt32Array = Kit.expected_ranking(view, course)
 			if view.ranking != expected:
 				mismatches.append("tick %d: %s, expected %s" % [tick, view.ranking, expected])
-			seen[str(view.ranking)] = int(seen.get(str(view.ranking), 0)) + 1
+			var ranking_text: String = str(view.ranking)
+			seen[ranking_text] = int(seen.get(ranking_text, 0)) + 1
 			for index: int in view.racers.size():
 				var racer: RacerState = view.racers[index]
 				var mapped: float = tracker.stage_progress(racer.stage_index, racer.motion.s)

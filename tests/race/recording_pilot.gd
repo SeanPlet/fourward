@@ -40,6 +40,14 @@ var ignored: PackedInt32Array = PackedInt32Array()
 var _params: MovementParams = null
 ## Per proxy: `id`, `lane`, `kind`, and `start`, `end` and `center` along the route.
 var _hazards: Array[Dictionary] = []
+## The same values in the same order, one typed list per field (task 03-test-time-budget: the
+## searches of every tick read these instead of the dictionaries of `_hazards`).
+var _ids: PackedInt64Array = PackedInt64Array()
+var _lanes: PackedInt32Array = PackedInt32Array()
+var _kinds: Array[StringName] = []
+var _starts: PackedFloat64Array = PackedFloat64Array()
+var _ends: PackedFloat64Array = PackedFloat64Array()
+var _centers: PackedFloat64Array = PackedFloat64Array()
 var _answers: Dictionary[int, Answer] = {}
 var _cleared: Dictionary[int, bool] = {}
 var _generator: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -62,6 +70,13 @@ func _init(course: RaceCourse, params: MovementParams, pilot_seed: int) -> void:
 		if first["start"] != second["start"]:
 			return float(first["start"]) < float(second["start"])
 		return int(first["id"]) < int(second["id"]))
+	for hazard: Dictionary in _hazards:
+		_ids.append(int(hazard["id"]))
+		_lanes.append(int(hazard["lane"]))
+		_kinds.append(hazard["kind"])
+		_starts.append(float(hazard["start"]))
+		_ends.append(float(hazard["end"]))
+		_centers.append(float(hazard["center"]))
 
 
 ## Forgets every answer of an earlier run and starts the random stream again: the pilot then
@@ -81,9 +96,8 @@ func decide(motion: MotionState) -> int:
 	var speed: float = maxf(motion.forward_speed, MIN_SPEED_MPS)
 	var lane: int = motion.lane_to
 	var half_length: float = 0.5 * _params.racer_length
-	var next: Dictionary = _next_in_lane(lane, motion.s)
-	if (not next.is_empty()
-			and float(next["start"]) - (motion.s + half_length) <= speed * LANE_LEAD_SECONDS):
+	var next: int = _next_in_lane(lane, motion.s)
+	if next >= 0 and _starts[next] - (motion.s + half_length) <= speed * LANE_LEAD_SECONDS:
 		return _answer(next, motion, speed)
 	if motion.is_changing_lane() or motion.mode != MotionState.Mode.GROUNDED:
 		return 0
@@ -106,11 +120,12 @@ func decide(motion: MotionState) -> int:
 	return 0
 
 
-## What the pilot presses for the proxy that its racer comes up to.
-func _answer(next: Dictionary, motion: MotionState, speed: float) -> int:
-	var id: int = next["id"]
+## What the pilot presses for the proxy that its racer comes up to, the one at `next` in the
+## typed lists.
+func _answer(next: int, motion: MotionState, speed: float) -> int:
+	var id: int = _ids[next]
 	var lane: int = motion.lane_to
-	var kind: StringName = next["kind"]
+	var kind: StringName = _kinds[next]
 	var target: int = _nearest_free_lane(lane, motion.s, speed)
 	if not _answers.has(id):
 		var action: Answer = Answer.SLIDE if kind == CollisionProxy.TAG_OVERHEAD else Answer.JUMP
@@ -127,21 +142,23 @@ func _answer(next: Dictionary, motion: MotionState, speed: float) -> int:
 	if motion.mode != MotionState.Mode.GROUNDED:
 		return 0
 	var lead: float = JUMP_LEAD_SECONDS if answer == Answer.JUMP else SLIDE_LEAD_SECONDS
-	if float(next["center"]) - motion.s > speed * lead:
+	if _centers[next] - motion.s > speed * lead:
 		return 0
 	_cleared[id] = true
 	return InputFrame.JUMP if answer == Answer.JUMP else InputFrame.SLIDE
 
 
-## The first proxy of a lane that the racer has not passed and that the pilot has not
-## answered yet; empty if there is none.
-func _next_in_lane(lane: int, s: float) -> Dictionary:
-	for hazard: Dictionary in _hazards:
-		var id: int = hazard["id"]
-		if (int(hazard["lane"]) == lane and float(hazard["end"]) > s - 0.5 * _params.racer_length
-				and not ignored.has(id) and not _cleared.has(id)):
-			return hazard
-	return {}
+## The place in the typed lists of the first proxy of a lane that the racer has not passed and
+## that the pilot has not answered yet; -1 if there is none. (Before task 03-test-time-budget
+## the dictionary of that proxy, or an empty one; the same proxy, found by the same comparisons.)
+func _next_in_lane(lane: int, s: float) -> int:
+	var behind: float = s - 0.5 * _params.racer_length
+	for index: int in _ids.size():
+		if _lanes[index] == lane and _ends[index] > behind:
+			var id: int = _ids[index]
+			if not ignored.has(id) and not _cleared.has(id):
+				return index
+	return -1
 
 
 ## True if the lane exists and no proxy stands in it from just behind the racer to `ahead`
@@ -149,9 +166,11 @@ func _next_in_lane(lane: int, s: float) -> Dictionary:
 func _is_free(lane: int, s: float, ahead: float) -> bool:
 	if not _params.is_lane(lane):
 		return false
-	for hazard: Dictionary in _hazards:
-		if (int(hazard["lane"]) == lane and not ignored.has(int(hazard["id"]))
-				and float(hazard["end"]) > s - BEHIND_M and float(hazard["start"]) < s + ahead):
+	var behind: float = s - BEHIND_M
+	var front: float = s + ahead
+	for index: int in _ids.size():
+		if (_lanes[index] == lane and _ends[index] > behind and _starts[index] < front
+				and not ignored.has(_ids[index])):
 			return false
 	return true
 

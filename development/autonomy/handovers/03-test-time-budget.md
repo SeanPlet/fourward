@@ -110,7 +110,59 @@ development/autonomy/evidence/02-test-time-budget/: SUITE_TIMES.md, test_times.g
     set_proxies (HazardField.new, game) ~210; whole tally 1424 (60) / 2029 (120) ms.
   - Frames: headless frames sleep `OS.low_processor_usage_mode_sleep_usec` (6900, A-010) because the
     window cannot draw; 204 frames ~1.4 s. NOT an allowed means of the task list -> last resort only.
-- Next: write out `overlapped` in test_recovery.gd; no_tunnelling tick loop; hazard_run resume; layer_rules.
+- 8a DONE test_recovery.gd `overlapped` written out (same sums/comparisons as Kit.volume/own_box/
+  footprint_holds/boxes_overlap). overlap_probe.gd: `OVERLAP_PROBE ticks=19800 differing_ticks=0
+  ticks_with_an_overlap=567 gap_course_overlap_ticks=150`. `--filter=tests/movement/test_recovery`: 14 tests
+  failed=0, suite 2538 ms (filtered; train 393, quiet 331, two racers 216 ms; head-on 887 ms).
+  filter_times.gd (new probe: per-test times of a filter) used for that.
+- FOUND the real lever: `load` of a .tres that nothing holds parses it again. shape_cost_probe.gd:
+  `Kit.shape` (hazard_kit) ~725-814 us per call vs ~10 us for a copy of a held master; `RaceKit.load_recording`
+  ~861-1058 us per call vs ~8-10 us. RaceInputScript fields are value types (duplicate() is independent);
+  no test checks resource_path/identity of a recording or shape; tools load a script back only after saving.
+- 8b DONE hazard_kit.shape from `_masters` (+ `_own_copy`: own tags and schedule, master too);
+  race_kit.load_recording from `master_of` + duplicate (doc comment says tools read back after writing).
+  `filter_times.gd -- --filter=tests/movement`: 19 suites 169 tests failed=0 (head-on 887 -> 628 ms).
+  NOTE filter_times prints EVERY test: add a limit (slowest 25) before using it again.
+- A 101-column line in race_kit.gd was fixed (hygiene). quick_run after 8a+8b:
+  `QUICK_RUN run_msec=54444 held_back=17 ... failed=0`.
+- load_cost_probe.gd (50 unheld loads each, usec): greybox_course 9051, simulation_config 671,
+  movement_config 835, flow_config 997, follow_camera_config 824, greybox_opportunities 3575,
+  hud_roster_placeholder 844, scenes/ui/race_hud.tscn 10120; held: 2 each. GAME code (shell, race
+  screen, HUD, captures) loads these on every build, nothing holds them between tests.
+- hold_probe.gd (loads and holds all 73 .tres/.tscn/.res of resources/ and scenes/ first, 1864 ms, then
+  the default run): `HOLD_PROBE run_msec=51132` (failed=1 only the 101-column line, since fixed).
+  So holding the data files saves ~3.3 s of run_msec (the 1.9 s of up-front loads were outside it).
+- 8c DONE (end of session 3) data holding, tree consistent and passing:
+  NEW tests/harness/data_hold.gd (find_files of res://resources + res://scenes .tres/.tscn/.res, hold,
+  fingerprint = hash over stored properties recursively, changed_paths, release); runner.gd
+  `hold_paths` (loaded at the start of run() INSIDE run_msec; at the end each changed held file is a
+  run problem; prints `TESTS_HELD files=<n> changed=<n>` before TESTS_SLOWEST); run_all.gd sets
+  hold_paths = DataHold.find_files() only when no --filter is given. NEW suite
+  tests/harness/test_data_hold.gd (4 tests) + fixture tests/harness/fixtures/fixture_changes_held_file.gd.
+  Audit: test_race_simulation.gd:470 and test_game_manager.gd:140 only read; scripts/app/
+  scripted_race_runs.gd:159 duplicates the movement config before changing it.
+  `tools/dev/run_tests` (full, final of session 3): exit 0, `TESTS_HELD files=73 changed=0`,
+  `TESTS_DURATION run_msec=53808`, `TESTS_SUMMARY suites=119 tests=872 failed=0`, held_back=17,
+  engine_warnings=0 (expected ERROR blocks only). `--filter=tests/harness`: 4 suites ok.
+  hold_cost_probe.gd: `HOLD_COST files=73 load_msec=1847 fingerprint_msec=42` (dearest loads are
+  scenes that compile scripts: game_manager.tscn 678 ms, benchmark.tscn 343, flow_capture.tscn 170,
+  stress_flow_race.tres 150, latency_probe.tscn 128).
+- Gain of holding is smaller than hoped (~0.6 s: 54444 quick_run before -> 53808 run_tests, which also
+  prints). NEXT SESSION FIRST: quick_run to get the quiet number; then try holding only the data
+  files and hot scenes (greybox_course, configs, opportunities, roster, theme, text, cues, race_hud.tscn,
+  race_screen.tscn, placeholder_racer.tscn, shapes, scripts) vs all 73 and keep the faster; record
+  both. Then the smaller items below; COMMANDS.md section 5 (session 3) is NOT written yet: write it
+  from these notes (probes: hygiene_cache, overhead (+MAKE_RACE), play_cost, tunnel_setup, overlap,
+  filter_times, shape_cost (+RECORDING_COST), load_cost, hold, hold_cost).
+  TESTING_GUIDE must document `TESTS_HELD` (output markers) and the holding rule.
+- OLD NEXT (kept for reference): (1) decide the holding design: a test-side holder of the shared data files (e.g. in
+  tests/run_all.gd or tests/harness/runner.gd, loaded once at the start INSIDE the measured run, held
+  to the end) = "shared master copies of data files". RISK to audit first: a test that mutates a
+  `load()`ed instance in place would then leak into later tests; grep `load(` results that are
+  changed (e.g. test_race_simulation.gd:470, test_game_manager.gd:140, test_course_visuals.gd:322,
+  ui set_up loads) and game code that writes into a loaded course/config. Hold only files proven
+  read-only, measure with quick_run, then full run_tests. (2) then smaller items (no_tunnelling loop,
+  hazard_run resume, layer_rules memo). (3) step 8 evidence/docs.
 
 ## Plan (in order; each step: run the touched suites, then record)
 1. tests/movement/test_no_tunnelling.gd: extract `random_case_tally(rate) -> Dictionary` from

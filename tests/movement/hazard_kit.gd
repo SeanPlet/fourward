@@ -36,13 +36,28 @@ static func box(id: int, tags: Array[StringName], bounds: PackedFloat64Array) ->
 	return proxy
 
 
-## A copy of a shape of resources/obstacles/ that a test may change, with its own schedule.
+## One copy of each shape file, made at its first use and never handed out (task
+## 03-test-time-budget): a `load` of a shape that nothing holds parsed the file again, about
+## 0.7 ms per call, against about 10 us for a copy (COMMANDS.md of that task).
+static var _masters: Dictionary[String, CollisionProxy] = {}
+
+
+## A copy of a shape of resources/obstacles/ that a test may change, with its own tags and its
+## own schedule, made from the master copy of the file.
 static func shape(path: String) -> CollisionProxy:
-	var proxy: CollisionProxy = (load(path) as CollisionProxy).duplicate() as CollisionProxy
-	proxy.tags = proxy.tags.duplicate()
-	if proxy.schedule != null:
-		proxy.schedule = proxy.schedule.duplicate() as ProxySchedule
-	return proxy
+	if not _masters.has(path):
+		_masters[path] = _own_copy(load(path) as CollisionProxy)
+	return _own_copy(_masters[path])
+
+
+## A copy of a proxy with its own tags and its own schedule: nothing that it holds is shared with
+## `proxy` or with a file that is loaded again.
+static func _own_copy(proxy: CollisionProxy) -> CollisionProxy:
+	var copy: CollisionProxy = proxy.duplicate() as CollisionProxy
+	copy.tags = copy.tags.duplicate()
+	if copy.schedule != null:
+		copy.schedule = copy.schedule.duplicate() as ProxySchedule
+	return copy
 
 
 static func schedule(start_seconds: float, travel_seconds: float, delta: PackedFloat64Array,

@@ -222,8 +222,18 @@ static func expected_ranking(state: RaceState, course: RaceCourse) -> PackedInt3
 	return ranking
 
 
+## A copy of the recorded script `script_name` of `SCRIPT_FOLDER`, or null if there is none. Made
+## from the master copy of the file (`master_of`, task 03-test-time-budget): a `load` of a script
+## that nothing holds parsed the file again, about 0.9 ms per call, against about 10 us for a
+## copy (COMMANDS.md of that task). Every field of a script is a value, so the copy is the
+## caller's own. The master is made at the first use in a process: a tool that rewrites a script
+## reads it back with this function only after writing it, as the recording tools do.
 static func load_recording(script_name: String) -> RaceInputScript:
-	return load(SCRIPT_FOLDER + script_name + ".tres") as RaceInputScript
+	var path: String = SCRIPT_FOLDER + script_name + ".tres"
+	var master: RaceInputScript = master_of(path) as RaceInputScript
+	if master == null:
+		return null
+	return master.duplicate() as RaceInputScript
 
 
 ## The set-up of the race of one recorded script: its slot alone, its seed, and the base speed

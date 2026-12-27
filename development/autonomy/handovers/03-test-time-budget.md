@@ -231,6 +231,26 @@ development/autonomy/evidence/02-test-time-budget/: SUITE_TIMES.md, test_times.g
   (session 4 + final), SUITE times table before/after, TESTING_GUIDE (method, TESTS_HELD, margin),
   KI-066, DEVELOPMENT_STATUS Phase 03 task log.
 
+## Session 5 (2026-12-27)
+- No code change. Checked once more for a lever (recorded scripts: Kit.play is lean, the rest is game step +
+  scripts/race/clean_finish_checker.gd; capture suites: scenes/capture fixtures): none -> finish docs, deferrable.
+- DONE 1: suite_table.gd -> suite_table.md: `SUITE_TABLE suites=119 tests_before=868 tests_after=872
+  sum_before_msec=53965 sum_after_msec=46778` (sums of TEST_TIME lines).
+- DONE 2: COMMANDS.md sections 5 (session 3), 6 (session 4 + final runs + per-suite), 7 (tests that left the
+  default run), 8 (result).
+- DONE 3: TESTING_GUIDE: update note (TB), section 1 last note (method + margin), TESTS_HELD marker row in
+  section 2, rule 5 of section 5 (moved test, held data files, Phase 03 time rule).
+- DONE 4: KNOWN_ISSUES: update note at top, KI-066 row section C (task sentence, impact, status "OPEN (deferred
+  target of 50 s, D-030)", next step), KI-066 row section I.
+- DONE 5: DEVELOPMENT_STATUS: new "## Phase 03 task log" before "## Where to look", with this task's row (says the
+  run after the last doc edit is COMMANDS.md section 9).
+- DONE 6: tools/dev/import exit 0; tools/dev/run_tests exit 0, run_msec=52562, 119 suites 872 tests failed=0
+  skipped=0 engine_warnings=0, TESTS_HELD files=73 changed=0, held_back=17 (COMMANDS.md section 9).
+  `git status --porcelain -- scripts resources scenes assets tests/core`: empty.
+- RETURNED: status blocked, blocker.kind deferrable (D-030): 51906/52792/55924 (+52562 after docs) vs <= 50000.
+- If revisited: the remaining cost is game code (RaceSimulation.step, CleanFinishChecker.observe, integrator,
+  HazardField.new) -> needs a task with scripts/ in scope; or an owner decision on headless frame sleep (A-010).
+
 ## Plan (in order; each step: run the touched suites, then record)
 1. tests/movement/test_no_tunnelling.gd: extract `random_case_tally(rate) -> Dictionary` from
    check_random_cases (no arithmetic change); write probe evidence/.../tunnel_tally_probe.gd that prints

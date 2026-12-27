@@ -19860,7 +19860,7 @@
       "root": "03-test-time-budget",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 4,
+      "sessions": 5,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -19912,6 +19912,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 4 claude-opus-5-5/xhigh"
+        },
+        {
+          "at": "2026-12-27T01:50:20Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Follow steps 1-6 of 'NEXT SESSION' in development/autonomy/handovers/03-test-time-budget.md:\n1. Run suite_table.gd.\n2. Write COMMANDS.md sections 5 and 6.\n3. Add the TESTING_GUIDE note on the method a"
+        },
+        {
+          "at": "2026-12-27T01:50:20Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 5 claude-opus-5-5/xhigh"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -19921,7 +19933,9 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/03-test-time-budget/COMMANDS.md",
+        "development/autonomy/evidence/03-test-time-budget/crash_snapshot_probe.gd",
         "development/autonomy/evidence/03-test-time-budget/filter_times.gd",
+        "development/autonomy/evidence/03-test-time-budget/final_runs.txt",
         "development/autonomy/evidence/03-test-time-budget/frame_probe.gd",
         "development/autonomy/evidence/03-test-time-budget/hold_cost_probe.gd",
         "development/autonomy/evidence/03-test-time-budget/hold_probe.gd",
@@ -19936,13 +19950,20 @@
         "development/autonomy/evidence/03-test-time-budget/quick_run.gd",
         "development/autonomy/evidence/03-test-time-budget/setup_cost_probe.gd",
         "development/autonomy/evidence/03-test-time-budget/shape_cost_probe.gd",
+        "development/autonomy/evidence/03-test-time-budget/suite_table.gd",
+        "development/autonomy/evidence/03-test-time-budget/suite_times.gd",
+        "development/autonomy/evidence/03-test-time-budget/test_times_after.txt",
         "development/autonomy/evidence/03-test-time-budget/test_times_before.txt",
         "development/autonomy/evidence/03-test-time-budget/test_times_session2.txt",
+        "development/autonomy/evidence/03-test-time-budget/test_times_session4.txt",
         "development/autonomy/evidence/03-test-time-budget/tunnel_cost_probe.gd",
         "development/autonomy/evidence/03-test-time-budget/tunnel_setup_probe.gd",
         "development/autonomy/evidence/03-test-time-budget/tunnel_tallies.txt",
         "development/autonomy/evidence/03-test-time-budget/tunnel_tally_probe.gd",
         "development/autonomy/handovers/03-test-time-budget.md",
+        "tests/architecture/architecture_scan.gd",
+        "tests/flow/test_flow_crash.gd",
+        "tests/flow/test_flow_speed.gd",
         "tests/harness/data_hold.gd",
         "tests/harness/data_hold.gd.uid",
         "tests/harness/fixtures/fixture_changes_held_file.gd",
@@ -19955,6 +19976,7 @@
         "tests/movement/movement_fixture.gd",
         "tests/movement/test_free_run.gd",
         "tests/movement/test_hazard_field.gd",
+        "tests/movement/test_hazard_run.gd",
         "tests/movement/test_no_tunnelling.gd",
         "tests/movement/test_recovery.gd",
         "tests/race/race_kit.gd",
@@ -19971,7 +19993,7 @@
       "lineage_started_at": "2026-12-27T00:13:23Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 3 of 03-test-time-budget. The default run is still above the 50 s target: the last full run on this tree read run_msec=53808 (59745 at the start of the task). No proof was removed. Changes this session:\n(8a) `overlapped` in tests/movement/test_recovery.gd is written out with the same arithmetic. overlap_probe.gd compared it with the old version on 19800 ticks and found 0 differing ticks.\n(8b) The real lever turned out to be `load` of a .tres that nothing holds, which parses the file again. hazard_kit.shape now copies from a held master copy (0.72 ms per call before, about 10 us after), and so does race_kit.load_recording (0.86-1.06 ms before, about 8-10 us after). The head-on recovery test fell from 887 to 628 ms.\n(8c) A new harness holder, tests/harness/data_hold.gd, is wired into runner.gd (`hold_paths`, loaded inside run_msec) and run_all.gd (only for unfiltered runs). It holds all 73 data files and scenes for the run. At the end the runner fails the run for any held file that a test changed in place, and prints `TESTS_HELD files=<n> changed=<n>`. A new suite tests/harness/test_data_hold.gd (4 tests) and a fixture cover this.\nProbes run this session:\n- The hygiene load test does not compile anything twice.\n- Time outside tests is 4.8 s, all first-time compiling.\n- 432 race set-ups take 0.75 s in all.\n- A recorded-script race is about 70 % simulation step (game code).\n- Holding the data files saves less than the 3.3 s an all-held probe suggested: about 0.6 s net. Their first loads, about 1.85 s, now count inside the run; fingerprints cost 42 ms.\nNot done yet: further savings to reach 50 s, COMMANDS.md section 5 (this session), test_times_after.txt, the three runs, the long run, the docs (TESTING_GUIDE, KI-066, Phase 03 task log). The handover lists the exact next steps.",
+        "summary": "Session 4 of 03-test-time-budget is stopped at the supervisor's request (context at 77%). The code work is finished, but the 50 s target is not met. On the final code tree the three consecutive default runs (tools/dev/run_tests) take run_msec 51906, 52792 and 55924, against a baseline of 59745. The third run was slowed by machine variation: test_layer_rules took 2058 ms in run 3 against 772 to 831 ms in runs 1 and 2. Every run exits 0 with 119 suites, 872 tests, failed=0, skipped=0, engine_warnings=0 and TESTS_HELD files=73 changed=0. The long run passes: exit 0, run_msec=92695, 889 tests, failed=0, included=17. Nothing under scripts/, resources/, scenes/, assets/ or tests/core/ changed (git diff --stat and git status for those folders print nothing). Changes this session, each checked against unchanged pins, tallies or byte-identical probes:\n- 9a: test_hazard_run's per-tick loop written out (one CanonicalWriter for the whole trace, bit counts in a packed array).\n- 9b: the R9 scan in architecture_scan.gd computed once per tree and filtered by the exceptions afterwards.\n- 9c: test_flow_crash keeps a snapshot every 64 ticks instead of replaying each race from tick 0 (crash_snapshot_probe: 6 of 6 cases byte-equal).\n- 9d: test_flow_speed reuses one InputFrame and copies only the racer it checks.\n\nTwo experiments were reverted or not kept: keeping the scripts compiled by the hygiene suite, and holding only the resources/ files. Neither was faster. The remaining gap of about 2 to 3 s is mostly game-side simulation and checker cost, plus a fixed cost of about 3.4 s for loading the suites. No other default-run suite proves the statement of any remaining whole-course sweep, so none could be moved to the long run. Still to do: the suite_table, COMMANDS.md sections 5 and 6, the TESTING_GUIDE note, the KI-066 update and the Phase 03 task log. The next session should then return blocked with blocker.kind \"deferrable\" under D-030.",
         "tests": [
           {
             "command": "tools/dev/import",
@@ -19979,49 +20001,55 @@
             "evidence": "exit 0, progress lines only (first_scan_filesystem, update_scripts_classes, loading_editor_layout DONE)"
           },
           {
-            "command": "tools/dev/run_tests",
+            "command": "tools/dev/run_tests (run 1 of 3, final code tree)",
             "result": "pass",
-            "evidence": "exit 0; TESTS_HELD files=73 changed=0; TESTS_LONG held_back=17 included=0; TESTS_DURATION run_msec=53808; TESTS_INFO passed=872 skipped=0 engine_warnings=0; TESTS_SUMMARY suites=119 tests=872 failed=0 (still above the 50000 target)"
+            "evidence": "exit 0, TESTS_DURATION run_msec=51906, TESTS_SUMMARY suites=119 tests=872 failed=0, skipped=0, engine_warnings=0; over the 50000 target"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/harness/test_data_hold",
+            "command": "tools/dev/run_tests (run 2 of 3)",
             "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=1 tests=4 failed=0 (before the missing-file case was removed; the full run above includes the final version)"
+            "evidence": "exit 0, run_msec=52792, suites=119 tests=872 failed=0; over the 50000 target"
           },
           {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-test-time-budget/filter_times.gd -- --filter=tests/movement",
+            "command": "tools/dev/run_tests (run 3 of 3)",
             "result": "pass",
-            "evidence": "FILTER_TIMES run_msec=18005 TESTS_SUMMARY suites=19 tests=169 failed=0"
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-test-time-budget/overlap_probe.gd",
-            "result": "pass",
-            "evidence": "OVERLAP_PROBE ticks=19800 differing_ticks=0 ticks_with_an_overlap=567 gap_course_overlap_ticks=150"
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-test-time-budget/quick_run.gd",
-            "result": "pass",
-            "evidence": "start of session: QUICK_RUN run_msec=54726; after 8a+8b: QUICK_RUN run_msec=54444, failed=0"
+            "evidence": "exit 0, run_msec=55924 (layer_rules 2058 ms load spike), suites=119 tests=872 failed=0; over the 50000 target"
           },
           {
             "command": "tools/dev/run_tests -- --long",
-            "result": "not_run",
-            "evidence": "not run in this session; required on the final tree"
+            "result": "pass",
+            "evidence": "exit 0, run_msec=92695, TESTS_LONG held_back=0 included=17, TESTS_SUMMARY suites=119 tests=889 failed=0"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/movement/test_hazard_run --long",
+            "result": "pass",
+            "evidence": "8 tests failed=0 (pinned final and trace hashes unchanged)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/architecture",
+            "result": "pass",
+            "evidence": "3 suites 32 tests failed=0"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-test-time-budget/crash_snapshot_probe.gd",
+            "result": "pass",
+            "evidence": "CRASH_SNAPSHOT_PROBE cases=6 equal=6"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/flow/test_flow_speed --long",
+            "result": "pass",
+            "evidence": "6 tests failed=0"
           }
         ],
         "self_check": null,
-        "next_action": "Read the handover's session 3 section. Run quick_run.gd. Compare holding all 73 files with holding only the hot data files and scenes, and keep the faster. Then continue the test-side savings (no_tunnelling tick loop, hazard_run resume, layer_rules memo) until three consecutive default runs read run_msec <= 50000. Write COMMANDS.md section 5 and document TESTS_HELD and the holding rule in TESTING_GUIDE. Then do step 8: test_times_after.txt, three runs, the long run, git diff --stat of the protected folders, KI-066 and the Phase 03 task log.",
-        "commit_message": "perf(tests): hold data files and copy shapes and scripts from master copies",
+        "next_action": "Follow steps 1-6 of 'NEXT SESSION' in development/autonomy/handovers/03-test-time-budget.md:\n1. Run suite_table.gd.\n2. Write COMMANDS.md sections 5 and 6.\n3. Add the TESTING_GUIDE note on the method and the TESTS_HELD marker.\n4. Mark KI-066 OPEN with 51906/52792/55924 ms against the 50000 ms target.\n5. Create the Phase 03 task log table in DEVELOPMENT_STATUS.md with this task's row.\n6. Run import and run_tests once more, then return blocked with blocker.kind \"deferrable\" (D-030).",
+        "commit_message": "perf(tests): cut default test run from 59.7 s to about 52 s",
         "evidence": [
-          "development/autonomy/handovers/03-test-time-budget.md (session 3 section: every probe output, exact state, next action)",
-          "shape_cost_probe.gd: SHAPE_COST kit_shape_usec_each=721-828 vs copy_of_held_usec_each=7-17; RECORDING_COST load_recording_usec_each=861-1058 vs copy 8-10",
-          "load_cost_probe.gd: unheld load usec greybox_course 9051, race_hud.tscn 10120, greybox_opportunities 3575, configs 671-997; held 2",
-          "hold_probe.gd: HOLD_PROBE held=73 load_msec=1864, run_msec=51132 (loads outside the measure; probe only)",
-          "hold_cost_probe.gd: HOLD_COST files=73 load_msec=1847 fingerprint_msec=42",
-          "hygiene_cache_probe.gd: scripts=338 cached=266 cached_msec=0 not_cached=72 not_cached_msec=2378",
-          "overhead_probe.gd: outside_tests_msec=4761; MAKE_RACE count=432 usec=748887 (temporary counter in race_kit.make_race, reverted)",
-          "play_cost_probe.gd: rate=60 play_usec=126318 steps_and_player_usec=91199; rate=120 play_usec=251874 steps_and_player_usec=171807",
-          "tunnel_setup_probe.gd: rate=60 whole_tally_usec=1423617 set_proxies 215040; rate=120 whole 2028994"
+          "development/autonomy/evidence/03-test-time-budget/final_runs.txt (the three default runs, the long run, the empty git diff/status of the protected folders, and the result)",
+          "development/autonomy/evidence/03-test-time-budget/test_times_after.txt: TEST_TIMES tests=872 sum_of_tests_msec=47098 sum_of_suites_msec=50511 run_msec=52445 failed=0",
+          "development/autonomy/evidence/03-test-time-budget/test_times_before.txt (baseline per-test times)",
+          "development/autonomy/evidence/03-test-time-budget/COMMANDS.md sections 1-4 (sections 5 and 6 still to write)",
+          "development/autonomy/handovers/03-test-time-budget.md (exact next steps 1-6)"
         ],
         "blocker": null,
         "verdict": null,

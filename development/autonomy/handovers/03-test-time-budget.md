@@ -58,6 +58,38 @@ development/autonomy/evidence/02-test-time-budget/: SUITE_TIMES.md, test_times.g
   `rate=120 ... make_race_usec=3607 tick_usec=56` (4 idle racers).
 - test_times_session2.txt (02 tool): sum_of_tests_msec=50774 run_msec=55517, failed=1 = a 144-column
   line in test_hazard_field.gd:487 (FIXED after). Overhead outside tests ~4.7 s (suite loading).
+- 7c DONE test_race_simulation.gd check_shared_race: 5 RaceStates reused via copy_state_to.
+  Filtered 2062 -> 1971 ms, 13 tests failed=0, held_back=2.
+- 7d DONE test_race_events.gd clean race: per tick `copy_racer_to` + `get_phase()`, whole state
+  copied once after the loop (not yet run alone; run tests/race filter next).
+- 7e DONE tests/race/recording_pilot.gd: typed lists (_ids,_lanes,_kinds,_starts,_ends,_centers)
+  beside `_hazards`; `_next_in_lane` returns an index (-1 none), `_answer(next: int, ...)`; same
+  scan order and comparisons. Evidence: original_recording_pilot.gd (HEAD copy) + pilot_probe.gd:
+  `PILOT_PROBE ticks=162000 presses=1380 differing_ticks=0 new_pilot_msec=836 old_pilot_msec=2031`.
+  course_safe_options filtered 1469 -> 1064 ms (3 tests ok); `--filter=tests/camera` 5 suites 34
+  tests failed=0 (stable_view 891, avoidance 531, boost 456).
+- `tools/dev/run_tests -- --filter=tests/race`: 13 suites, 98 tests, failed=0, held_back=4
+  (recorded 5439, simulation 1968, progress 1907, determinism 1873, safe_options 1018, events 447).
+- Checked, no lever: guard_repeat_kit (already lean), skill_pilot (tool only), bench stress corridor
+  (already shared `_shared`), capture fixtures (game code), compile cost (test files 80-200 ms each).
+- 7f DONE test_free_run.gd: run_once(rate, script, keep_tick) keeps kept_tick/kept_state/
+  kept_multiplier/kept_trace; `trace_from` resumes; `last_press_seconds`; new check that the plain
+  script resumed gives the plain trace. `--filter=tests/movement/test_free_run --long` 6 tests ok.
+- `--filter=tests/benchmark`: 14 suites, 115 tests, failed=0.
+- quick_run after 7a-7f: `QUICK_RUN run_msec=54699 ... failed=0`. COMMANDS.md section 4 written
+  (4.1-4.4). Still ~4.7 s above 50000 (target: ~48.5 s for margin in 3 runs).
+- End of session 2: tools/dev/import exit 0; tools/dev/run_tests exit 0, run_msec=54775, 118 suites,
+  868 tests, failed=0, skipped=0, engine_warnings=0, held_back=17 (COMMANDS.md 4.5).
+- NEXT SESSION: quick_run to confirm ~54.7 s, then more savings. Ideas, by size:
+  test_hazard_run (1.6 s: "another script or course" 443 ms -> resume like 7f for the script part;
+  read its loops), test_recovery (2.4 s: `overlapped()` per tick in watch() -> write out
+  own_box/volume like test_no_tunnelling), test_flow_speed random sequences (958 ms), perfect_windows
+  (559), skill_guard_boost (546), skill_guard_spam (503), stable_view v2 (524), layer_rules R9 test
+  (677 ms: two full `Scan.tools_findings` passes + raw_declared_classes x3; memoize per pass),
+  hygiene text tests (~600 ms). If test-side savings cannot reach 50 s, consider the long run only
+  for a test whose statement another default suite proves (none found so far) - else report
+  blocked/deferrable per D-030 with the measured margin.
+- Then step 8 (final evidence and docs) as in the plan below.
 - Remaining ideas (each ~0.2-0.5 s): race_simulation overlap (reuse 5 RaceStates), free_run "another
   script" (continue from the plain run's prefix), layer_rules scan 677 ms (test-side text scan?),
   course_safe_options, flow_speed random, skill_guard_repeat, perfect_windows.

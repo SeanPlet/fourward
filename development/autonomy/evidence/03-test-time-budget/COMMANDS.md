@@ -142,3 +142,73 @@ TESTS_SUMMARY suites=118 tests=868 failed=0
 ```
 
 Still above the target of 50000: more savings follow in the next session (handover).
+
+## 4. Session 2 (2026-12-27)
+
+### 4.1 Start
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/03-test-time-budget/quick_run.gd`: exit 0,
+`QUICK_RUN run_msec=55593 held_back=17 TESTS_SUMMARY suites=118 tests=868 failed=0`.
+
+### 4.2 Measurements (probes of this folder, nothing changed by them)
+
+- `tools/dev/godot --headless -s res://development/autonomy/evidence/03-test-time-budget/setup_cost_probe.gd`: exit 0,
+  `SETUP_COST rate=60 make_setup_usec=36 make_race_usec=3735 tick_usec=63` and
+  `SETUP_COST rate=120 make_setup_usec=38 make_race_usec=3607 tick_usec=56` (four idle racers): the set-up and
+  the step of a race are game code and are the bulk of the race suites.
+- `tools/dev/godot --headless -s res://development/autonomy/evidence/02-test-time-budget/test_times.gd -- --out=res://development/autonomy/evidence/03-test-time-budget/test_times_session2.txt`:
+  exit 1, `TEST_TIMES tests=868 sum_of_tests_msec=50774 run_msec=55517 TESTS_SUMMARY suites=118 tests=868 failed=1`.
+  The failure was a line of 144 columns in `tests/movement/test_hazard_field.gd` made by the change of 4.3
+  (`tools/dev/run_tests -- --filter=tests/hygiene`: `TEST_FAIL ...test_scripts_are_indented_with_tabs_and_stay_inside_100_columns
+  -- res://tests/movement/test_hazard_field.gd:487 has 144 columns`), fixed at once. About 4.7 s of the run lie
+  outside the tests: the loading of the suites.
+- `tools/dev/godot --headless -s res://development/autonomy/evidence/03-test-time-budget/load_probe.gd`: exit 0,
+  `LOAD_PROBE scripts=338 instantiable=338 first_pass_msec=7731 second_pass_msec=0`; slowest
+  `scripts/app/game_manager.gd` 727695 usec, then test files of 76 to 198 ms each (`tests/audio/test_audio_cues.gd`
+  197916, `tests/app/test_simulation_driver.gd` 185777): compiling is a fixed cost of every run.
+
+### 4.3 Changes (each with the same arithmetic and comparisons as before)
+
+| Step | File | Change | Check | Suite before -> after |
+|---|---|---|---|---|
+| 7a | `tests/movement/test_hazard_field.gd` | reference search: the boxes of a route at a tick made once (one flat list), ids and kinds read once, the comparisons of `footprint_holds` and `boxes_overlap` written out | `--filter=tests/movement/test_hazard_field`: 12 tests, failed=0 (the field equals the reference in every query, before and after) | 1761 -> 1336 ms |
+| 7b | `tests/race/race_kit.gd`, `tests/race/test_race_progress.gd` | `expected_ranking`: the same keys in typed lists, insertion sort with the same comparisons (unique keys); one `RaceState` reused per tick with `copy_state_to` | `--filter=tests/race/test_race_progress`: 12 tests, failed=0 | 2053 -> 1884 ms |
+| 7c | `tests/race/test_race_simulation.gd` | `check_shared_race`: five states reused with `copy_state_to` | `--filter=tests/race/test_race_simulation`: 13 tests, failed=0, held_back=2 | 2062 -> 1971 ms |
+| 7d | `tests/race/test_race_events.gd` | clean race: `copy_racer_to` and `get_phase()` per tick, the whole state copied once after the race | `--filter=tests/race`: 13 suites, 98 tests, failed=0 | suite 447 ms |
+| 7e | `tests/race/recording_pilot.gd` | typed lists beside `_hazards`; `_next_in_lane` gives the place in them; same order and comparisons | `pilot_probe.gd` below; `--filter=tests/race` (above), `--filter=tests/camera` (5 suites, 34 tests, failed=0), `--filter=tests/benchmark` (14 suites, 115 tests, failed=0) | safe options 1469 -> 1064 ms |
+| 7f | `tests/movement/test_free_run.gd` | the plain run keeps its state, multiplier and trace bytes at the tick of the last press; the changed script goes on from there (`trace_from`); a new check: the unchanged script resumed there gives the trace hash of the whole plain run | `--filter=tests/movement/test_free_run --long`: 6 tests, failed=0, included=1; default 5 tests | the test 538 ms before (session-2 times) |
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/03-test-time-budget/pilot_probe.gd` (the
+written-out pilot drives one racer per lane, rate and three settings of dodge, wander, hop, home lane and ignored
+proxies over the greybox course; `original_recording_pilot.gd`, the code of HEAD, is asked in every tick with the
+same state): exit 0, `PILOT_PROBE ticks=162000 presses=1380 differing_ticks=0 new_pilot_msec=836 old_pilot_msec=2031`.
+
+### 4.4 Measurement after 7a to 7f
+
+`quick_run.gd`: exit 0, `QUICK_RUN run_msec=54699 held_back=17 TESTS_SUMMARY suites=118 tests=868 failed=0`;
+slowest `test_recorded_scripts.gd` 5585, `test_no_tunnelling.gd` 4182, `test_scripts.gd` 2649, `test_recovery.gd`
+2427, `test_race_simulation.gd` 1965, `test_race_determinism.gd` 1900, `test_race_progress.gd` 1811,
+`test_hazard_run.gd` 1600. Still about 4.7 s above 50000.
+
+### 4.5 The supervisor's checks at the end of session 2
+
+`tools/dev/import`: exit 0, progress lines only (`first_scan_filesystem`, `update_scripts_classes`,
+`loading_editor_layout`, each `[ DONE ]`). `tools/dev/run_tests`: exit 0, the expected `ERROR:` blocks only ("probe
+error" twice, the `RacerVisual` block), last lines:
+
+```
+TESTS_SLOWEST rank=1 msec=5390 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=4175 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=2625 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=4 msec=2479 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=5 msec=1896 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=6 msec=1874 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=7 msec=1844 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=8 msec=1604 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=9 msec=1370 suite=res://tests/capture/test_camera_capture.gd
+TESTS_SLOWEST rank=10 msec=1346 suite=res://tests/capture/test_race_capture.gd
+TESTS_LONG held_back=17 included=0
+TESTS_DURATION run_msec=54775 since_engine_start_msec=54965
+TESTS_INFO passed=868 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=118 tests=868 failed=0
+```

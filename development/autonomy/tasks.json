@@ -745,8 +745,8 @@
       "review_of": null,
       "root": "GATE-02",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 1,
+      "status": "PASSED",
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {
         "review:status-doc-misstates-fix1-2-lineage-review": 1,
@@ -756,7 +756,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "4dfbb29cd0c8c44612598522c564fde3f5a60b15",
       "snapshot": null,
       "verdicts": [
         {
@@ -766,6 +766,14 @@
           "at": "2026-12-26T23:21:23Z",
           "sha": "32666ca543ac0acdac34ec181fdd2cee790a55f0",
           "record": "development/autonomy/reviews/GATE-02-1.json"
+        },
+        {
+          "n": 2,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-26T23:49:20Z",
+          "sha": "3c814e51d20275e9aaed25a4ddea281bd7f0cd68",
+          "record": "development/autonomy/reviews/GATE-02-2.json"
         }
       ],
       "history": [
@@ -780,6 +788,18 @@
           "from": "RUNNING",
           "to": "PENDING",
           "note": "NEEDS_FIX: repairs ['GATE-02-fix1-1']"
+        },
+        {
+          "at": "2026-12-26T23:35:57Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-26T23:49:20Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "phase gate PASS"
         }
       ],
       "created_by": "seed",
@@ -790,6 +810,7 @@
       "changed_files": [
         "development/autonomy/evidence/GATE-02/COMMANDS.md",
         "development/autonomy/evidence/GATE-02/FINDINGS.md",
+        "development/autonomy/evidence/GATE-02/SESSION2.md",
         "development/autonomy/evidence/GATE-02/flow_capture.log",
         "development/autonomy/evidence/GATE-02/flow_captures/c05_flow-hud_boost-active_1920x1080.png",
         "development/autonomy/evidence/GATE-02/flow_captures/c05_flow-hud_callout-clean-landing_1920x1080.png",
@@ -812,24 +833,87 @@
         "development/autonomy/evidence/GATE-02/flow_comparisons/cmp_c06_page-07_1920x1080.png",
         "development/autonomy/evidence/GATE-02/flow_comparisons/cmp_c07_page-06_1920x1080.png",
         "development/autonomy/evidence/GATE-02/flow_comparisons/cmp_c07_page-07_1920x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/IMAGES.md",
+        "development/autonomy/evidence/GATE-02/s2/flow_capture_1280x720.log",
+        "development/autonomy/evidence/GATE-02/s2/flow_capture_1920x1080.log",
+        "development/autonomy/evidence/GATE-02/s2/flow_capture_2560x1080.log",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1280x720/c05_flow-hud_boost-active_1280x720.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1280x720/c05_flow-hud_callout-clean-landing_1280x720.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1280x720/c05_flow-hud_callout-perfect-dodge_1280x720.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1280x720/c05_flow-hud_callout-perfect-slide_1280x720.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1280x720/c05_flow-hud_callout-trick_1280x720.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1280x720/c05_flow-hud_flow-below-40_1280x720.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1280x720/c05_flow-hud_flow-empty_1280x720.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1280x720/c05_flow-hud_flow-ready_1280x720.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1280x720/c06_flow-hud_gold-step-reduced_1280x720.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1280x720/c06_flow-hud_gold-step_1280x720.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1280x720/c06_flow-hud_powerstep-tier-1_1280x720.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1280x720/c06_flow-hud_powerstep-tier-2_1280x720.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1280x720/c07_flow-hud_overdrive-active-reduced_1280x720.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1280x720/c07_flow-hud_overdrive-active_1280x720.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1280x720/c07_flow-hud_overdrive-ready_1280x720.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1920x1080/c05_flow-hud_boost-active_1920x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1920x1080/c05_flow-hud_callout-clean-landing_1920x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1920x1080/c05_flow-hud_callout-perfect-dodge_1920x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1920x1080/c05_flow-hud_callout-perfect-slide_1920x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1920x1080/c05_flow-hud_callout-trick_1920x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1920x1080/c05_flow-hud_flow-below-40_1920x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1920x1080/c05_flow-hud_flow-empty_1920x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1920x1080/c05_flow-hud_flow-ready_1920x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1920x1080/c06_flow-hud_gold-step-reduced_1920x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1920x1080/c06_flow-hud_gold-step_1920x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1920x1080/c06_flow-hud_powerstep-tier-1_1920x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1920x1080/c06_flow-hud_powerstep-tier-2_1920x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1920x1080/c07_flow-hud_overdrive-active-reduced_1920x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1920x1080/c07_flow-hud_overdrive-active_1920x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_1920x1080/c07_flow-hud_overdrive-ready_1920x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_2560x1080/uw_c05_flow-hud-boost-active_2560x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_2560x1080/uw_c05_flow-hud-callout-clean-landing_2560x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_2560x1080/uw_c05_flow-hud-callout-perfect-dodge_2560x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_2560x1080/uw_c05_flow-hud-callout-perfect-slide_2560x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_2560x1080/uw_c05_flow-hud-callout-trick_2560x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_2560x1080/uw_c05_flow-hud-flow-below-40_2560x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_2560x1080/uw_c05_flow-hud-flow-empty_2560x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_2560x1080/uw_c05_flow-hud-flow-ready_2560x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_2560x1080/uw_c06_flow-hud-gold-step-reduced_2560x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_2560x1080/uw_c06_flow-hud-gold-step_2560x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_2560x1080/uw_c06_flow-hud-powerstep-tier-1_2560x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_2560x1080/uw_c06_flow-hud-powerstep-tier-2_2560x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_2560x1080/uw_c07_flow-hud-overdrive-active-reduced_2560x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_2560x1080/uw_c07_flow-hud-overdrive-active_2560x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_captures_2560x1080/uw_c07_flow-hud-overdrive-ready_2560x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_comparisons_1280x720/cmp_c05_17-live-race_1280x720.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_comparisons_1280x720/cmp_c05_page-02_1280x720.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_comparisons_1280x720/cmp_c05_page-06_1280x720.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_comparisons_1280x720/cmp_c06_page-07_1280x720.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_comparisons_1280x720/cmp_c07_page-06_1280x720.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_comparisons_1280x720/cmp_c07_page-07_1280x720.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_comparisons_1920x1080/cmp_c05_17-live-race_1920x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_comparisons_1920x1080/cmp_c05_page-02_1920x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_comparisons_1920x1080/cmp_c05_page-06_1920x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_comparisons_1920x1080/cmp_c06_page-07_1920x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_comparisons_1920x1080/cmp_c07_page-06_1920x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/flow_comparisons_1920x1080/cmp_c07_page-07_1920x1080.png",
+        "development/autonomy/evidence/GATE-02/s2/skill_comparison.jsonl",
+        "development/autonomy/evidence/GATE-02/s2/skill_guards.jsonl",
         "development/autonomy/evidence/GATE-02/skill_comparison.jsonl",
         "development/autonomy/evidence/GATE-02/skill_guards.jsonl",
         "development/autonomy/handovers/GATE-02.md"
       ],
       "lineage_started_at": "2026-12-26T23:08:14Z",
-      "under_review_sha": "32666ca543ac0acdac34ec181fdd2cee790a55f0",
-      "under_review_tree": "2cfe962e615217a1f2c244e161de9fe0efa82eb2",
+      "under_review_sha": "3c814e51d20275e9aaed25a4ddea281bd7f0cd68",
+      "under_review_tree": "229c686ab32dd7a2deff9e4adeae31cd26aca607",
       "last_result": {
         "status": null,
         "summary": null,
         "tests": null,
         "self_check": null,
-        "next_action": "Schedule one documents-only repair for GATE-02-1 and GATE-02-2. Correct DEVELOPMENT_STATUS.md lines 25 and 117 (including the Open cell), DEVELOPMENT_ROADMAP.md line 42 and its consistency_check row, and the README clause on the draw-call peak. No code, test, budget or measurement may change. Then run a fresh GATE-02 review, which only needs to re-read these sentences and confirm import and tests still pass. AC6 stays DEFERRED (KI-071, D-030). Watch the default test-run margin (KI-066: 59.8 s against 60 s).",
+        "next_action": "Accept the Phase 02 gate at 3c814e51 and close GATE-02-1 and GATE-02-2 on this passing review. Keep KI-071 (deferred item 02-phase02-performance-fix1-2: 287 vs 285 draw calls) and KI-066 OPEN. Then schedule PLAN-03.",
         "commit_message": null,
         "evidence": null,
         "blocker": null,
-        "verdict": "NEEDS_FIX",
-        "reason": "The mechanics of Phase 02 meet the gate, and I re-ran the evidence on the gate snapshot. Import passes and 868 tests pass with 0 failures. The guard tool shows empty weaving and action spam award zero FLOW (304 of 304 lines pass). The comparison tool shows the skilled run beats the safe run by 9.73 % at both tick rates, under the speed cap. The recovery suites and the long-run determinism tests pass (101 of 101). Fresh in-engine captures keep the approved HUD corner layout with real data on temporary assets, as allowed for Phases 01-02. Every phase task passed independent review, and no critical or major quality issue is open. The performance criterion is DEFERRED under D-030: the only gap is R19 item 3, 287 against 285 draw calls. I reproduced it from the release-build result file. It is honestly recorded as OPEN, and no budget changed. The gate still cannot pass, because AC7 fails: DEVELOPMENT_STATUS.md, in its summary and in the G4 row of the gate matrix, and DEVELOPMENT_ROADMAP.md say that 02-phase02-performance-fix1-2 still awaits its lineage re-review. That review exists: REV-02-phase02-performance-2 passed at ebbf65c, a snapshot taken after fix1-2 that holds its work. A minor README sentence also puts the draw-call breach under the render-scale 2.0 proxy, but it was measured at render scale 1.0."
+        "verdict": "PASS",
+        "reason": "Phase 02 passes its gate on snapshot 3c814e51. The repair GATE-02-fix1-1 changed documents only: no script, scene, resource, test or tool differs from the session-1 snapshot. It fixes both session-1 findings. DEVELOPMENT_STATUS lines 25, 117 and 514 and ROADMAP line 42 now say that REV-02-phase02-performance-2 is the lineage re-review of fix1-2. I checked every cited fact against its source: the review passed at 20:51:28Z on ebbf65c, a snapshot taken at 20:40:43Z that holds the fix1-2 work, whose checks had passed at 20:39:29Z. README now places the draw-call peak at density 4 and render scale 1.0. I re-ran the gate evidence on this snapshot. Import exits 0, and 868 tests pass with 0 failures in 59.27 s. The guard tool passes 304 of 304 lines with zero FLOW from weaving and spam. The comparison tool shows the skilled run beating the safe run by 9.73 % at both tick rates. The long FLOW run passes 101 of 101, including the second runs of the recovery scripts. Fresh rendered captures at 1920x1080, 1280x720 and 2560x1080 keep the approved corner layout, bound to real state, as the Phase 01-02 scope of 08 requires. The assets are temporary and labelled. Every phase task has passed independent review, and no critical or major issue is open apart from GATE-02-1, which is verified fixed here. AC6 and VIS-PERF are DEFERRED under D-030. The only unmet item is R19 item 3, 287 against 285 draw calls; I reproduced it from the release-build result file. It is recorded as OPEN, and the budget file has not changed since Phase 01 was accepted."
       }
     },
     {
@@ -864,8 +948,8 @@
       "review_of": null,
       "root": "PLAN-03",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -875,12 +959,20 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-26T23:49:30Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        }
+      ],
       "created_by": "seed",
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": []
+      "changed_files": [],
+      "lineage_started_at": "2026-12-26T23:49:30Z"
     },
     {
       "id": "GATE-03",
@@ -19649,10 +19741,19 @@
       "started_at": "2026-12-23T09:41:51Z"
     },
     "02": {
+      "status": "ACCEPTED",
+      "accepted_at": "2026-12-26T23:49:20Z",
+      "gate_sha": "4dfbb29cd0c8c44612598522c564fde3f5a60b15",
+      "started_at": "2026-12-25T08:38:16Z",
+      "deferred_open": [
+        "02-phase02-performance-fix1-2"
+      ]
+    },
+    "03": {
       "status": "OPEN",
       "accepted_at": null,
       "gate_sha": null,
-      "started_at": "2026-12-25T08:38:16Z"
+      "started_at": "2026-12-26T23:49:30Z"
     }
   }
 }

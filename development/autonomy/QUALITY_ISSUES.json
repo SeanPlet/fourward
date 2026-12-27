@@ -1009,8 +1009,9 @@
         "docs/DEVELOPMENT_ROADMAP.md",
         "development/autonomy/evidence/02-status-docs/consistency_check.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-26T23:21:23Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-26T23:21:23Z",
+      "closed_at": "2026-12-26T23:49:20Z"
     },
     {
       "review": "GATE-02",
@@ -1027,8 +1028,9 @@
       "files": [
         "README.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-26T23:21:23Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-26T23:21:23Z",
+      "closed_at": "2026-12-26T23:49:20Z"
     }
   ]
 }

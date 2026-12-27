@@ -589,6 +589,12 @@ func check_shared_race(rate: int, seconds: float) -> Dictionary:
 	var differences: PackedStringArray = PackedStringArray()
 	var shared_ticks: int = 0
 	var hit_ticks: Array[PackedInt32Array] = []
+	# One state for the joint race and one for each race alone, which every tick is copied into
+	# (`copy_state_to` copies the whole state; task 03-test-time-budget).
+	var state: RaceState = RaceState.new()
+	var solo_states: Array[RaceState] = []
+	for slot: int in slots:
+		solo_states.append(RaceState.new())
 	for index: int in start_tick + racing_ticks:
 		var tick: int = joint.get_tick()
 		# In the first two racing ticks the racers of the slots 1, 2 and 3 are sent into the
@@ -602,12 +608,13 @@ func check_shared_race(rate: int, seconds: float) -> Dictionary:
 			for hit: RaceEvent in hits:
 				hit_slots.append(hit.actor_slot)
 			hit_ticks.append(hit_slots)
-		var state: RaceState = Kit.read_state(joint)
+		joint.copy_state_to(state)
 		var same_place: bool = true
 		for place: int in slots.size():
 			# A race of one racer reads the frame of its own slot from the same list.
 			solos[place].step(inputs)
-			var alone: RacerState = Kit.read_state(solos[place]).racers[0]
+			solos[place].copy_state_to(solo_states[place])
+			var alone: RacerState = solo_states[place].racers[0]
 			if racer_bytes(state.racers[place]) != racer_bytes(alone):
 				differences.append("tick %d, slot %d" % [tick, slots[place]])
 			var here: MotionState = state.racers[place].motion

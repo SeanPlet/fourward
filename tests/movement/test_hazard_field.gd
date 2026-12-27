@@ -327,6 +327,8 @@ func test_the_queries_give_the_answers_of_a_search_through_all_proxies() -> void
 		var hits: int = 0
 		var gaps: int = 0
 		var overlaps: int = 0
+		# The boxes of a route at a tick, made at the first query of that route and tick.
+		var boxes_by_tick: Dictionary[int, PackedFloat64Array] = {}
 		for query: int in 1500:
 			var tick: int = generator.randi_range(0, fx.ticks(6.0))
 			var route: int = generator.randi_range(0, 1)
@@ -339,18 +341,20 @@ func test_the_queries_give_the_answers_of_a_search_through_all_proxies() -> void
 			var skip: int = generator.randi_range(-1, 60)
 			var hit: int = field.first_solid_hit(route, tick, from[0], from[1], from[2], to[0],
 					to[1], to[2], HALF, HALF, tall, skip)
-			if hit != _searched_hit(field, proxies, search, route, tick, from, to, tall, skip):
+			if hit != _searched_hit(field, search, route, tick, from, to, tall, skip):
 				wrong_hits += 1
 			hits += 1 if hit != HazardField.NONE else 0
-			var boxes: Dictionary[int, PackedFloat64Array] = _boxes_at(proxies, search,
-					fx.simulation, route, tick)
+			var key: int = 2 * tick + route
+			if not boxes_by_tick.has(key):
+				boxes_by_tick[key] = _boxes_at(proxies, search, fx.simulation, route, tick)
+			var boxes: PackedFloat64Array = boxes_by_tick[key]
 			var gap: int = field.gap_at(route, tick, to[0], to[1], skip)
-			if gap != _searched_gap(proxies, search, boxes, route, to, skip):
+			if gap != _searched_gap(search, boxes, route, to, skip):
 				wrong_gaps += 1
 			gaps += 1 if gap != HazardField.NONE else 0
 			var overlap: int = field.overlap_at(route, tick, to[0], to[1], to[2], HALF, HALF,
 					tall)
-			if overlap != _searched_overlap(proxies, search, boxes, route, to, tall):
+			if overlap != _searched_overlap(search, boxes, route, to, tall):
 				wrong_overlaps += 1
 			overlaps += 1 if overlap != HazardField.NONE else 0
 			# In the turned list the volume is met at the same moment. (Which of two boxes
@@ -450,32 +454,43 @@ func _search_lists(proxies: Array[CollisionProxy], simulation: SimulationConfig)
 		if proxies[index].schedule == null:
 			fixed[index] = Kit.own_box(proxies[index], simulation, 0)
 	lists["fixed"] = fixed
+	# Task 03-test-time-budget: the id and the kind of each proxy, read once (`ids`, `gap`).
+	var ids: PackedInt64Array = PackedInt64Array()
+	var gap: PackedByteArray = PackedByteArray()
+	for proxy: CollisionProxy in proxies:
+		ids.append(proxy.id)
+		gap.append(1 if proxy.is_gap() else 0)
+	lists["ids"] = ids
+	lists["gap"] = gap
 	return lists
 
 
-## The box of every proxy of the route at the start of `tick`, by index.
+## The box of every proxy of the route at the start of `tick`: the six bounds of the proxy with
+## index i at 6 i to 6 i + 5 (task 03-test-time-budget: one list instead of one per proxy, made
+## once per route and tick; the same boxes as before).
 func _boxes_at(proxies: Array[CollisionProxy], search: Dictionary, simulation: SimulationConfig,
-		route: int, tick: int) -> Dictionary[int, PackedFloat64Array]:
+		route: int, tick: int) -> PackedFloat64Array:
 	var fixed: Dictionary = search["fixed"]
-	var boxes: Dictionary[int, PackedFloat64Array] = {}
+	var boxes: PackedFloat64Array = PackedFloat64Array()
+	boxes.resize(6 * proxies.size())
 	for index: int in search["all"][route]:
-		if fixed.has(index):
-			boxes[index] = fixed[index]
-		else:
-			boxes[index] = Kit.own_box(proxies[index], simulation, tick)
+		var bounds: PackedFloat64Array = (fixed[index] if fixed.has(index)
+				else Kit.own_box(proxies[index], simulation, tick))
+		for bound: int in 6:
+			boxes[6 * index + bound] = bounds[bound]
 	return boxes
 
 
 ## The first solid hit by a search through every proxy of the list: the earliest moment, and
 ## of several proxies at that moment the first of the list. The proxies of another route and
 ## the gaps are never a solid hit; `search["solid"]` lists the others of the route in order.
-func _searched_hit(field: HazardField, proxies: Array[CollisionProxy], search: Dictionary,
-		route: int, tick: int, from: PackedFloat64Array, to: PackedFloat64Array, tall: float,
-		skip_id: int) -> int:
+func _searched_hit(field: HazardField, search: Dictionary, route: int, tick: int,
+		from: PackedFloat64Array, to: PackedFloat64Array, tall: float, skip_id: int) -> int:
 	var best: int = HazardField.NONE
 	var best_entry: float = INF
+	var ids: PackedInt64Array = search["ids"]
 	for index: int in search["solid"][route]:
-		if proxies[index].id == skip_id:
+		if ids[index] == skip_id:
 			continue
 		var entry: float = field.sweep_entry(index, tick, from[0], from[1], from[2], to[0],
 				to[1], to[2], HALF, HALF, tall)
@@ -485,27 +500,45 @@ func _searched_hit(field: HazardField, proxies: Array[CollisionProxy], search: D
 	return best
 
 
-func _searched_gap(proxies: Array[CollisionProxy], search: Dictionary,
-		boxes: Dictionary[int, PackedFloat64Array], route: int, place: PackedFloat64Array,
-		skip_id: int) -> int:
+## Written out by task 03-test-time-budget: the comparisons of `Kit.footprint_holds` on the
+## bounds of `boxes` (see `_boxes_at`).
+func _searched_gap(search: Dictionary, boxes: PackedFloat64Array, route: int,
+		place: PackedFloat64Array, skip_id: int) -> int:
+	var ids: PackedInt64Array = search["ids"]
+	var s: float = place[0]
+	var lateral: float = place[1]
 	for index: int in search["gaps"][route]:
-		if proxies[index].id == skip_id:
+		if ids[index] == skip_id:
 			continue
-		if Kit.footprint_holds(boxes[index], place[0], place[1]):
+		var at: int = 6 * index
+		if (s > boxes[at] and s < boxes[at + 1] and lateral > boxes[at + 2]
+				and lateral < boxes[at + 3]):
 			return index
 	return HazardField.NONE
 
 
-func _searched_overlap(proxies: Array[CollisionProxy], search: Dictionary,
-		boxes: Dictionary[int, PackedFloat64Array], route: int, place: PackedFloat64Array,
-		tall: float) -> int:
-	var racer: PackedFloat64Array = [place[0] - HALF, place[0] + HALF, place[1] - HALF,
-			place[1] + HALF, place[2], place[2] + tall]
+## Written out by task 03-test-time-budget: for a gap the comparisons of `Kit.footprint_holds`,
+## for a solid proxy those of `Kit.boxes_overlap` between the racer volume (low and high bound
+## along, across and upward: `s_low` to `up_high`) and the bounds of `boxes`, axis by axis.
+func _searched_overlap(search: Dictionary, boxes: PackedFloat64Array, route: int,
+		place: PackedFloat64Array, tall: float) -> int:
+	var gap: PackedByteArray = search["gap"]
+	var s: float = place[0]
+	var lateral: float = place[1]
+	var s_low: float = place[0] - HALF
+	var s_high: float = place[0] + HALF
+	var across_low: float = place[1] - HALF
+	var across_high: float = place[1] + HALF
+	var up_low: float = place[2]
+	var up_high: float = place[2] + tall
 	for index: int in search["all"][route]:
-		var bounds: PackedFloat64Array = boxes[index]
-		if proxies[index].is_gap():
-			if Kit.footprint_holds(bounds, place[0], place[1]):
+		var at: int = 6 * index
+		if gap[index] == 1:
+			if (s > boxes[at] and s < boxes[at + 1] and lateral > boxes[at + 2]
+					and lateral < boxes[at + 3]):
 				return index
-		elif Kit.boxes_overlap(racer, bounds):
+		elif not (s_low >= boxes[at + 1] or boxes[at] >= s_high
+				or across_low >= boxes[at + 3] or boxes[at + 2] >= across_high
+				or up_low >= boxes[at + 5] or boxes[at + 4] >= up_high):
 			return index
 	return HazardField.NONE

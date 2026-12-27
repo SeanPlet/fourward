@@ -36,13 +36,28 @@ static func box(id: int, tags: Array[StringName], bounds: PackedFloat64Array) ->
 	return proxy
 
 
-## A copy of a shape of resources/obstacles/ that a test may change, with its own schedule.
+## One copy of each shape file, made at its first use and never handed out (task
+## 03-test-time-budget): a `load` of a shape that nothing holds parsed the file again, about
+## 0.7 ms per call, against about 10 us for a copy (COMMANDS.md of that task).
+static var _masters: Dictionary[String, CollisionProxy] = {}
+
+
+## A copy of a shape of resources/obstacles/ that a test may change, with its own tags and its
+## own schedule, made from the master copy of the file.
 static func shape(path: String) -> CollisionProxy:
-	var proxy: CollisionProxy = (load(path) as CollisionProxy).duplicate() as CollisionProxy
-	proxy.tags = proxy.tags.duplicate()
-	if proxy.schedule != null:
-		proxy.schedule = proxy.schedule.duplicate() as ProxySchedule
-	return proxy
+	if not _masters.has(path):
+		_masters[path] = _own_copy(load(path) as CollisionProxy)
+	return _own_copy(_masters[path])
+
+
+## A copy of a proxy with its own tags and its own schedule: nothing that it holds is shared with
+## `proxy` or with a file that is loaded again.
+static func _own_copy(proxy: CollisionProxy) -> CollisionProxy:
+	var copy: CollisionProxy = proxy.duplicate() as CollisionProxy
+	copy.tags = copy.tags.duplicate()
+	if copy.schedule != null:
+		copy.schedule = copy.schedule.duplicate() as ProxySchedule
+	return copy
 
 
 static func schedule(start_seconds: float, travel_seconds: float, delta: PackedFloat64Array,
@@ -83,18 +98,21 @@ static func own_share(plan: ProxySchedule, simulation: SimulationConfig, tick: i
 
 
 ## The six bounds of a proxy at the start of `tick`: s, lateral and height, each low and high.
+## Each bound of a scheduled proxy is its authored bound plus its share of the displacement of its
+## axis (written out without a loop by task 03-test-time-budget: the same sums in the same order).
 static func own_box(proxy: CollisionProxy, simulation: SimulationConfig,
 		tick: int) -> PackedFloat64Array:
-	var bounds: PackedFloat64Array = [proxy.s_min, proxy.s_max, proxy.lateral_min,
-			proxy.lateral_max, proxy.height_min, proxy.height_max]
-	if proxy.schedule == null:
-		return bounds
-	var share: float = own_share(proxy.schedule, simulation, tick)
-	var delta: PackedFloat64Array = [proxy.schedule.delta_s, proxy.schedule.delta_lateral,
-			proxy.schedule.delta_height]
-	for index: int in bounds.size():
-		bounds[index] += delta[index >> 1] * share
-	return bounds
+	var plan: ProxySchedule = proxy.schedule
+	if plan == null:
+		return PackedFloat64Array([proxy.s_min, proxy.s_max, proxy.lateral_min,
+				proxy.lateral_max, proxy.height_min, proxy.height_max])
+	var share: float = own_share(plan, simulation, tick)
+	var along: float = plan.delta_s * share
+	var across: float = plan.delta_lateral * share
+	var upward: float = plan.delta_height * share
+	return PackedFloat64Array([proxy.s_min + along, proxy.s_max + along,
+			proxy.lateral_min + across, proxy.lateral_max + across,
+			proxy.height_min + upward, proxy.height_max + upward])
 
 
 ## The six bounds of a racer volume: `place` holds s, lateral and height of the racer.
@@ -125,39 +143,52 @@ static func footprint_holds(bounds: PackedFloat64Array, s: float, lateral: float
 ## the tick. Method: the moments at which two faces of the boxes pass each other cut the tick
 ## into pieces; inside a piece the boxes overlap either all the time or never, so one test of
 ## the resting boxes in the middle of each piece decides it.
+##
+## Written out by task 03-test-time-budget, with the same arithmetic as before: the moment at which
+## two faces pass is (second_from - first_from) / closing for the closing speed
+## (first_to - first_from) - (second_to - second_from), kept if it lies strictly inside the tick;
+## a bound at a share of the tick is from + (to - from) * share, and the boxes at the middle of a
+## piece overlap unless on some axis one low bound is at or beyond the other high bound
+## (`boxes_overlap`), axis by axis without building the boxes of the moment.
 static func reference_entry(racer_from: PackedFloat64Array, racer_to: PackedFloat64Array,
 		proxy_from: PackedFloat64Array, proxy_to: PackedFloat64Array) -> float:
-	var moments: Array[float] = [0.0, 1.0]
+	var moments: PackedFloat64Array = PackedFloat64Array([0.0, 1.0])
 	for axis: int in AXES:
 		var low: int = 2 * axis
 		var high: int = low + 1
-		_add_passing(moments, racer_from[low], racer_to[low], proxy_from[high], proxy_to[high])
-		_add_passing(moments, racer_from[high], racer_to[high], proxy_from[low], proxy_to[low])
+		# The low face of the racer and the high face of the proxy, then the other two.
+		var closing: float = ((racer_to[low] - racer_from[low])
+				- (proxy_to[high] - proxy_from[high]))
+		if closing != 0.0:
+			var moment: float = (proxy_from[high] - racer_from[low]) / closing
+			if moment > 0.0 and moment < 1.0:
+				moments.append(moment)
+		closing = (racer_to[high] - racer_from[high]) - (proxy_to[low] - proxy_from[low])
+		if closing != 0.0:
+			var moment: float = (proxy_from[low] - racer_from[high]) / closing
+			if moment > 0.0 and moment < 1.0:
+				moments.append(moment)
 	moments.sort()
 	for index: int in moments.size() - 1:
 		if moments[index + 1] <= moments[index]:
 			continue
 		var middle: float = 0.5 * (moments[index] + moments[index + 1])
-		if boxes_overlap(_between(racer_from, racer_to, middle),
-				_between(proxy_from, proxy_to, middle)):
+		if _overlap_at(racer_from, racer_to, proxy_from, proxy_to, middle):
 			return moments[index]
 	return NO_ENTRY
 
 
-## Adds the moment inside the tick at which two faces that move in a straight line pass.
-static func _add_passing(moments: Array[float], first_from: float, first_to: float,
-		second_from: float, second_to: float) -> void:
-	var closing: float = (first_to - first_from) - (second_to - second_from)
-	if closing == 0.0:
-		return
-	var moment: float = (second_from - first_from) / closing
-	if moment > 0.0 and moment < 1.0:
-		moments.append(moment)
-
-
-static func _between(from: PackedFloat64Array, to: PackedFloat64Array,
-		share: float) -> PackedFloat64Array:
-	var bounds: PackedFloat64Array = PackedFloat64Array()
-	for index: int in from.size():
-		bounds.append(from[index] + (to[index] - from[index]) * share)
-	return bounds
+## True if the two moving boxes overlap at the given share of the tick, as `boxes_overlap` decides
+## for the boxes of that moment.
+static func _overlap_at(racer_from: PackedFloat64Array, racer_to: PackedFloat64Array,
+		proxy_from: PackedFloat64Array, proxy_to: PackedFloat64Array, share: float) -> bool:
+	for axis: int in AXES:
+		var low: int = 2 * axis
+		var high: int = low + 1
+		var racer_low: float = racer_from[low] + (racer_to[low] - racer_from[low]) * share
+		var racer_high: float = racer_from[high] + (racer_to[high] - racer_from[high]) * share
+		var proxy_low: float = proxy_from[low] + (proxy_to[low] - proxy_from[low]) * share
+		var proxy_high: float = proxy_from[high] + (proxy_to[high] - proxy_from[high]) * share
+		if racer_low >= proxy_high or proxy_low >= racer_high:
+			return false
+	return true

@@ -13,11 +13,17 @@ const MAX_REPORTED: int = 30
 const SNAKE_CASE_CHARACTERS: String = "abcdefghijklmnopqrstuvwxyz0123456789_"
 const CLASS_NAME_KEYWORD: String = "class_name "
 
+## The scripts under `SCRIPT_ROOTS` and the lines of each, found and read once for the tests of
+## this suite (task 03-test-time-budget): every test runs on a new instance, and no test writes a
+## script, so each test checks the same text that it would read again itself.
+static var _all_scripts: PackedStringArray = PackedStringArray()
+static var _lines: Dictionary[String, PackedStringArray] = {}
+
 var _reported: int = 0
 
 
 func test_every_script_loads_without_an_error() -> void:
-	var paths: PackedStringArray = find_scripts(SCRIPT_ROOTS)
+	var paths: PackedStringArray = all_scripts()
 	check(paths.size() >= 20, "scripts found under %s: %d" % [str(SCRIPT_ROOTS), paths.size()])
 	for path: String in paths:
 		var script: GDScript = load(path) as GDScript
@@ -34,7 +40,7 @@ func test_every_script_loads_without_an_error() -> void:
 func test_no_script_silences_the_typing_rule() -> void:
 	# Built from two parts, so that this file does not contain the annotation it looks for.
 	var annotation: String = "@warning" + "_ignore"
-	for path: String in find_scripts(SCRIPT_ROOTS):
+	for path: String in all_scripts():
 		var lines: PackedStringArray = _lines_of(path)
 		for index: int in lines.size():
 			if lines[index].contains(annotation) and lines[index].contains("untyped_declaration"):
@@ -43,7 +49,7 @@ func test_no_script_silences_the_typing_rule() -> void:
 
 
 func test_scripts_are_indented_with_tabs_and_stay_inside_100_columns() -> void:
-	for path: String in find_scripts(SCRIPT_ROOTS):
+	for path: String in all_scripts():
 		var lines: PackedStringArray = _lines_of(path)
 		for index: int in lines.size():
 			var line: String = lines[index]
@@ -58,7 +64,7 @@ func test_scripts_are_indented_with_tabs_and_stay_inside_100_columns() -> void:
 
 
 func test_script_files_have_snake_case_names() -> void:
-	for path: String in find_scripts(SCRIPT_ROOTS):
+	for path: String in all_scripts():
 		var base_name: String = path.get_file().get_basename()
 		for character: String in base_name:
 			if not SNAKE_CASE_CHARACTERS.contains(character):
@@ -72,7 +78,7 @@ func test_every_class_name_is_registered_with_its_path() -> void:
 	for entry: Dictionary in ProjectSettings.get_global_class_list():
 		registered[str(entry["class"])] = str(entry["path"])
 	var declared: int = 0
-	for path: String in find_scripts(SCRIPT_ROOTS):
+	for path: String in all_scripts():
 		for line: String in _lines_of(path):
 			if not line.begins_with(CLASS_NAME_KEYWORD):
 				continue
@@ -129,11 +135,21 @@ static func find_scripts(roots: PackedStringArray) -> PackedStringArray:
 	return found
 
 
+## Every script under `SCRIPT_ROOTS` (`find_scripts`), found at the first use in this run.
+func all_scripts() -> PackedStringArray:
+	if _all_scripts.is_empty():
+		_all_scripts = find_scripts(SCRIPT_ROOTS)
+	return _all_scripts
+
+
+## The lines of a script without their line ends, read at the first use in this run.
 func _lines_of(path: String) -> PackedStringArray:
-	var lines: PackedStringArray = FileAccess.get_file_as_string(path).split("\n")
-	for index: int in lines.size():
-		lines[index] = lines[index].trim_suffix("\r")
-	return lines
+	if not _lines.has(path):
+		var lines: PackedStringArray = FileAccess.get_file_as_string(path).split("\n")
+		for index: int in lines.size():
+			lines[index] = lines[index].trim_suffix("\r")
+		_lines[path] = lines
+	return _lines[path]
 
 
 ## One failure per finding, up to a limit that keeps the output readable.

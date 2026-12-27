@@ -39,6 +39,9 @@ var tick: int = 0
 var events: int = 0
 ## The strongest speed multiplier that the next steps pass on.
 var multiplier: float = 1.0
+## The input frame of the next step, made once and filled for each tick (task
+## 03-test-time-budget): `MovementIntegrator` reads only its pressed bits and keeps no frame.
+var _input: InputFrame = InputFrame.new()
 
 
 ## The racer starts on the ground in the middle lane, already at the base speed.
@@ -104,12 +107,14 @@ func moment() -> int:
 
 ## One tick with the given presses. Returns the events of the tick.
 func step(pressed: int = 0, held: int = 0) -> int:
-	var input: InputFrame = InputFrame.create(tick, pressed, held)
+	_input.tick = tick
+	_input.pressed = pressed
+	_input.held = held
 	if hazards != null:
-		events = integrator.step_on_course(state, input, multiplier, tick, hazards, anchors,
+		events = integrator.step_on_course(state, _input, multiplier, tick, hazards, anchors,
 				report)
 	else:
-		events = integrator.step(state, input, multiplier, ground)
+		events = integrator.step(state, _input, multiplier, ground)
 	tick += 1
 	return events
 

@@ -19,6 +19,7 @@ extends SceneTree
 const Runner := preload("res://tests/harness/runner.gd")
 const Report := preload("res://tests/harness/report.gd")
 const UserArgsScript := preload("res://scripts/app/user_args.gd")
+const DataHold := preload("res://tests/harness/data_hold.gd")
 
 const ARG_FILTER: String = "filter"
 const ARG_SELF_TEST_FAIL: String = "self-test-fail"
@@ -63,5 +64,9 @@ func _main() -> void:
 	var runner: Runner = Runner.new(self)
 	runner.filter = arguments.get_text(ARG_FILTER)
 	runner.long_run = arguments.has(ARG_LONG)
+	# A run of every suite holds the data files and scenes from its start to its end, so that a
+	# `load` of one does not parse it again (task 03-test-time-budget; TESTING_GUIDE section 5).
+	if not arguments.has(ARG_FILTER):
+		runner.hold_paths = DataHold.find_files()
 	var report: Report = await runner.run(suite_paths)
 	quit(report.exit_code())

@@ -7,6 +7,7 @@ const Suite := preload("res://tests/harness/suite.gd")
 const CaseRecord := preload("res://tests/harness/case_record.gd")
 const Report := preload("res://tests/harness/report.gd")
 const EngineErrorCapture := preload("res://tests/harness/engine_error_capture.gd")
+const DataHold := preload("res://tests/harness/data_hold.gd")
 
 const TESTS_ROOT: String = "res://tests"
 const SUITE_FILE_PREFIX: String = "test_"
@@ -26,6 +27,9 @@ var quiet: bool = false
 ## that a coroutine makes after its test is over (a missing `await`) is seen until then; releasing
 ## a suite object cancels the coroutines of that object that are still waiting, without a trace.
 var drain_frames: int = DEFAULT_DRAIN_FRAMES
+## Data files and scenes that the run loads at its start and holds to its end (`DataHold`; task
+## 03-test-time-budget). Empty: none. A held file that a test changed in place fails the run.
+var hold_paths: PackedStringArray = PackedStringArray()
 ## Every line this run reported, in order.
 var lines: PackedStringArray = PackedStringArray()
 var capture: EngineErrorCapture = EngineErrorCapture.new()
@@ -60,9 +64,23 @@ func run(suite_paths: PackedStringArray) -> Report:
 	var report: Report = Report.new()
 	var started_usec: int = Time.get_ticks_usec()
 	OS.add_logger(capture)
+	# Inside the time of the run: holding the files costs their first load.
+	var data_hold: DataHold = null
+	if not hold_paths.is_empty():
+		data_hold = DataHold.new()
+		for path: String in data_hold.hold(hold_paths):
+			report.run_problems.append("the data file %s to be held does not load" % path)
+		_collect_outside_errors(report, "while the data files were loaded")
 	for path: String in suite_paths:
 		await _run_suite(path, report)
 	_collect_outside_errors(report, "after the last test")
+	if data_hold != null:
+		var changed: PackedStringArray = data_hold.changed_paths()
+		for path: String in changed:
+			report.run_problems.append("the held data file %s was changed in place during the run"
+					% path)
+		_emit("TESTS_HELD files=%d changed=%d" % [data_hold.held_count(), changed.size()])
+		data_hold.release()
 	OS.remove_logger(capture)
 	report.engine_warnings = capture.warning_count()
 	for line: String in report.slowest_lines(Report.SLOWEST_COUNT):

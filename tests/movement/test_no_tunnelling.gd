@@ -184,6 +184,16 @@ func test_a_thin_plate_at_the_highest_closing_speed_is_hit_in_the_tick_of_the_fo
 
 func check_random_cases(rate: int) -> void:
 	var course: Fixture = Fixture.new(rate)
+	var tally: Dictionary[String, int] = random_case_tally(rate)
+	_check_tally(course, tally)
+
+
+## The `CASES` random cases of one rate, counted by `TALLY_KEYS`. Also run by the evidence probe
+## development/autonomy/evidence/03-test-time-budget/tunnel_tally_probe.gd, which prints the
+## counts: equal counts before and after a change of this loop or of hazard_kit.gd show that the
+## change left every case as it was (task 03-test-time-budget).
+func random_case_tally(rate: int) -> Dictionary[String, int]:
+	var course: Fixture = Fixture.new(rate)
 	var free: Fixture = Fixture.new(rate)
 	var generator: RandomNumberGenerator = RandomNumberGenerator.new()
 	generator.seed = SEED + rate
@@ -192,6 +202,12 @@ func check_random_cases(rate: int) -> void:
 	for key: String in TALLY_KEYS:
 		tally[key] = 0
 	var start: MotionState = MotionState.new()
+	# The values of `Kit.volume` for the racer of this rate, taken once: the volume of a tick is
+	# written out below with the same sums (task 03-test-time-budget).
+	var half_length: float = 0.5 * free.params.racer_length
+	var half_width: float = 0.5 * free.params.racer_width
+	var standing_height: float = free.params.body_height(false)
+	var low_height: float = free.params.body_height(true)
 	for case_index: int in CASES:
 		# One case in ten has the three limits at once for its whole window: the racer at the
 		# speed cap, the thinnest proxy, and that proxy at its highest speed against the racer.
@@ -219,14 +235,20 @@ func check_random_cases(rate: int) -> void:
 					or course.state.height != free.state.height):
 				tally["diverged"] += 1
 			# The volume of a tick is low for exactly the ticks that the slide still has.
-			var low: bool = index < low_ticks
-			var place_from: PackedFloat64Array = [free.state.s, free.state.lateral,
-					free.state.height]
+			var body: float = low_height if index < low_ticks else standing_height
+			var s: float = free.state.s
+			var lateral: float = free.state.lateral
+			var height: float = free.state.height
+			var racer_from: PackedFloat64Array = PackedFloat64Array([s - half_length,
+					s + half_length, lateral - half_width, lateral + half_width, height,
+					height + body])
 			free.step()
-			var place_to: PackedFloat64Array = [free.state.s, free.state.lateral,
-					free.state.height]
-			var racer_from: PackedFloat64Array = Kit.volume(place_from, free.params, low)
-			var racer_to: PackedFloat64Array = Kit.volume(place_to, free.params, low)
+			s = free.state.s
+			lateral = free.state.lateral
+			height = free.state.height
+			var racer_to: PackedFloat64Array = PackedFloat64Array([s - half_length,
+					s + half_length, lateral - half_width, lateral + half_width, height,
+					height + body])
 			var proxy_from: PackedFloat64Array = proxy_to
 			proxy_to = Kit.own_box(proxy, course.simulation, tick + 1)
 			# Two boxes that share no place along the route at any moment of the tick cannot
@@ -253,6 +275,10 @@ func check_random_cases(rate: int) -> void:
 			tally["misses"] += 1
 			if course.state.to_bytes() != free.state.to_bytes():
 				tally["diverged"] += 1
+	return tally
+
+
+func _check_tally(course: Fixture, tally: Dictionary[String, int]) -> void:
 	var note: String = "%s: %s" % [course.label(), str(tally)]
 	check_eq(tally["missed"], 0, "cases whose paths intersect and that report no hit, %s" % note)
 	check_eq(tally["false_hits"], 0, "cases that report a hit without an intersection, %s" % note)

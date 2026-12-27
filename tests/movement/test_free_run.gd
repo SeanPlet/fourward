@@ -112,8 +112,13 @@ func test_another_script_gives_another_hash() -> void:
 	check_eq(changed_entries, 1, "presses of the script that were changed")
 	for rate: int in Fixture.RATES:
 		var plain: Dictionary = plain_run(rate)
-		var changed: Dictionary = run_once(rate, changed_script)
-		check_ne(changed["trace"], plain["trace"],
+		check_eq(plain["kept_tick"], Fixture.new(rate).ticks(last_press_seconds(changed_script)),
+				"the plain run kept its state at the tick of the changed press, %d Hz" % rate)
+		# Resumed with the unchanged script, the run gives the trace hash of the whole plain run.
+		check_eq(trace_from(rate, build_script(), plain), plain["trace"],
+				"the plain script resumed at the kept tick, at %d ticks per second" % rate)
+		var changed_trace: String = trace_from(rate, changed_script, plain)
+		check_ne(changed_trace, plain["trace"],
 				"trace hash after one press was changed, at %d ticks per second" % rate)
 
 
@@ -154,11 +159,54 @@ func check_run(rate: int) -> void:
 			% [metres, note])
 
 
-## The first run of the unchanged script at one rate, made once per rate.
+## The first run of the unchanged script at one rate, made once per rate. It keeps its state at
+## the tick of the last press of the script (`run_once`, `keep_tick`) for `trace_from`.
 func plain_run(rate: int) -> Dictionary:
 	if not _plain_runs.has(rate):
-		_plain_runs[rate] = run_once(rate, build_script())
+		var script: Array[Dictionary] = build_script()
+		_plain_runs[rate] = run_once(rate, script,
+				Fixture.new(rate).ticks(last_press_seconds(script)))
 	return _plain_runs[rate]
+
+
+## The time of the last entry of the script that presses something.
+func last_press_seconds(script: Array[Dictionary]) -> float:
+	for index: int in range(script.size() - 1, -1, -1):
+		if script[index].has("pressed"):
+			return script[index]["seconds"]
+	return -1.0
+
+
+## The trace hash of a run of `script` that has the presses and the multipliers of the plain run
+## before the tick that the plain run kept (task 03-test-time-budget). Those ticks had the same
+## inputs, so the run takes their bytes and the state after them from the plain run (the bytes of
+## the trace up to that tick, a copy of the motion state, the multiplier, the tick) and steps on
+## from there with the same loop as `run_once`; a whole new run gives the same bytes, since the
+## movement depends on nothing but its state and its inputs (the long-run test of a second run).
+func trace_from(rate: int, script: Array[Dictionary], plain: Dictionary) -> String:
+	var fx: Fixture = Fixture.new(rate)
+	var keep: int = plain["kept_tick"]
+	fx.state.copy_from(plain["kept_state"])
+	fx.multiplier = plain["kept_multiplier"]
+	fx.tick = keep
+	var presses: Dictionary[int, int] = {}
+	var multipliers: Dictionary[int, float] = {}
+	for entry: Dictionary in script:
+		var at_tick: int = fx.ticks(entry["seconds"])
+		if at_tick < keep:
+			continue
+		if entry.has("pressed"):
+			presses[at_tick] = presses.get(at_tick, 0) | int(entry["pressed"])
+		else:
+			multipliers[at_tick] = entry["multiplier"]
+	var trace: PackedByteArray = (plain["kept_trace"] as PackedByteArray).duplicate()
+	for index: int in range(keep, fx.ticks(RUN_SECONDS)):
+		if multipliers.has(index):
+			fx.multiplier = multipliers[index]
+		var events: int = fx.step(presses.get(index, 0))
+		trace.append_array(fx.state.to_bytes())
+		trace.append(events & 0xFF)
+	return SimHash.to_hex(SimHash.hash_bytes(trace))
 
 
 ## The script of the run: entries `{seconds, pressed}` and `{seconds, multiplier}`, in order of
@@ -210,7 +258,9 @@ func random_press(generator: RandomNumberGenerator) -> int:
 ## One run from rest. Returns the two hashes as text, the same two over the fields of the free
 ## movement alone, the number of ticks, how often each event happened, the ticks in a recovery
 ## or protected, the highest speed and the metres covered.
-func run_once(rate: int, script: Array[Dictionary]) -> Dictionary:
+## With `keep_tick` at or above 0 it also returns, as they are before that tick is stepped, a copy
+## of the motion state, the multiplier and the bytes of the trace (`kept_*`, for `trace_from`).
+func run_once(rate: int, script: Array[Dictionary], keep_tick: int = -1) -> Dictionary:
 	var fx: Fixture = Fixture.new(rate)
 	fx.place(fx.params.middle_lane(), false)
 	# Seconds become ticks here, once, for this rate.
@@ -232,7 +282,13 @@ func run_once(rate: int, script: Array[Dictionary]) -> Dictionary:
 	var recoveries: int = 0
 	var highest_speed: float = 0.0
 	var total: int = fx.ticks(RUN_SECONDS)
+	var kept: Dictionary = {"kept_tick": -1}
 	for index: int in total:
+		if index == keep_tick:
+			var copy: MotionState = MotionState.new()
+			copy.copy_from(fx.state)
+			kept = {"kept_tick": index, "kept_state": copy, "kept_multiplier": fx.multiplier,
+					"kept_trace": trace.duplicate()}
 		if multipliers.has(index):
 			fx.multiplier = multipliers[index]
 		var events: int = fx.step(presses.get(index, 0))
@@ -248,7 +304,7 @@ func run_once(rate: int, script: Array[Dictionary]) -> Dictionary:
 		free_trace.append_array(bytes.slice(0, FREE_MOVEMENT_BYTE_SIZE))
 		free_trace.append(events & 0xFF)
 	var last: PackedByteArray = fx.state.to_bytes()
-	return {
+	var result: Dictionary = {
 		"final": SimHash.to_hex(fx.state.state_hash()),
 		"trace": SimHash.to_hex(SimHash.hash_bytes(trace)),
 		"free_final": SimHash.to_hex(SimHash.hash_bytes(last.slice(0, FREE_MOVEMENT_BYTE_SIZE))),
@@ -259,3 +315,5 @@ func run_once(rate: int, script: Array[Dictionary]) -> Dictionary:
 		"highest_speed": highest_speed,
 		"s": fx.state.s,
 	}
+	result.merge(kept)
+	return result

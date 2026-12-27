@@ -11,8 +11,8 @@ extends "res://tests/harness/suite.gd"
 ## clean script a second time, for its state hashes alone (`repeat_hashes`). The default run
 ## checks one run of each script and rate against everything else of the definition and
 ## against its pinned hash at the finish, whose bytes hold the finish tick and the fraction of
-## the racer; tests/race/test_race_determinism.gd runs a race of four of these scripts twice
-## per rate in the default run.
+## the racer; tests/race/test_race_determinism.gd runs a race of four of these scripts once per
+## rate in the default run against its pins (and a second time in the long run).
 ##
 ## Re-pinning (docs/TESTING_GUIDE.md section 9.3): the hash at the finish of each script is
 ## pinned per rate. It changes only when the rules of the movement or of the race, a tunable, a

@@ -499,26 +499,30 @@ func run_once(rate: int, script: Array[Dictionary], course: Dictionary,
 			return {}
 		fx.tick = from["tick"]
 		fx.multiplier = from["multiplier"]
-	var counts: Dictionary[int, int] = {}
-	for bit_index: int in EVENT_BIT_COUNT:
-		counts[1 << bit_index] = 0
+	# Written out by task 03-test-time-budget, with the same values: the events of each bit are
+	# counted in a list and put into `counts` after the run, every tick writes its trace into one
+	# writer for the whole run (the bytes of the trace are the same as when each tick wrote its
+	# own and appended them), and the states halfway inside are looked for until all are found.
+	var bit_counts: PackedInt32Array = PackedInt32Array()
+	bit_counts.resize(EVENT_BIT_COUNT)
 	var harms: Dictionary[String, int] = {}
 	for family: String in FAMILY_NAMES:
 		harms[family] = 0
 	var wrong_reports: PackedStringArray = PackedStringArray()
 	var snapshots: Dictionary[String, Dictionary] = {}
-	var trace: PackedByteArray = PackedByteArray()
+	var writer: CanonicalWriter = CanonicalWriter.new()
 	var protected_ticks: int = 0
 	var highest_speed: float = 0.0
 	var total: int = fx.ticks(RUN_SECONDS)
+	var report: StepReport = fx.report
 	for index: int in range(fx.tick, total):
 		if multipliers.has(index):
 			fx.multiplier = multipliers[index]
 		var events: int = fx.step(presses.get(index, 0))
-		for bit: int in counts:
-			if (events & bit) != 0:
-				counts[bit] += 1
-		var report: StepReport = fx.report
+		if events != 0:
+			for bit_index: int in EVENT_BIT_COUNT:
+				if (events & (1 << bit_index)) != 0:
+					bit_counts[bit_index] += 1
 		var problem: String = report_problem(fx, index, events, by_id)
 		if problem != "":
 			wrong_reports.append("tick %d: %s" % [index, problem])
@@ -528,7 +532,6 @@ func run_once(rate: int, script: Array[Dictionary], course: Dictionary,
 			protected_ticks += 1
 		highest_speed = maxf(highest_speed, fx.state.forward_speed)
 		# Per tick: the bytes of the state, then everything that the step reported.
-		var writer: CanonicalWriter = CanonicalWriter.new()
 		fx.state.write_to(writer)
 		writer.write_s32(events)
 		writer.write_s32(report.proxy_id)
@@ -537,18 +540,21 @@ func run_once(rate: int, script: Array[Dictionary], course: Dictionary,
 		writer.write_f64(report.contact_s)
 		writer.write_f64(report.contact_lateral)
 		writer.write_f64(report.contact_height)
-		trace.append_array(writer.to_bytes())
-		for label: String in INSIDE:
-			if not snapshots.has(label) and is_halfway_inside(fx, label):
-				snapshots[label] = {
-					"tick": fx.tick,
-					"multiplier": fx.multiplier,
-					"bytes": fx.state.to_bytes(),
-					"trace_size": trace.size(),
-				}
+		if snapshots.size() < INSIDE.size():
+			for label: String in INSIDE:
+				if not snapshots.has(label) and is_halfway_inside(fx, label):
+					snapshots[label] = {
+						"tick": fx.tick,
+						"multiplier": fx.multiplier,
+						"bytes": fx.state.to_bytes(),
+						"trace_size": writer.size(),
+					}
+	var counts: Dictionary[int, int] = {}
+	for bit_index: int in EVENT_BIT_COUNT:
+		counts[1 << bit_index] = bit_counts[bit_index]
 	return {
 		"final": SimHash.to_hex(fx.state.state_hash()),
-		"trace_bytes": trace,
+		"trace_bytes": writer.to_bytes(),
 		"ticks": fx.tick,
 		"counts": counts,
 		"harms": harms,

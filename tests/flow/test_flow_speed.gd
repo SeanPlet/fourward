@@ -249,8 +249,11 @@ func _check_random_sequences(rate: int, count: int, seconds: float) -> void:
 	var economy: FlowEconomy = FlowKit.economy(rate)
 	var ticks: int = FlowKit.Kit.load_simulation(rate).seconds_to_ticks(seconds)
 	var generator: RandomNumberGenerator = RandomNumberGenerator.new()
-	var view: RaceState = RaceState.new()
-	var inputs: Array[InputFrame] = [null]
+	# One racer and one input frame filled in every tick (task 03-test-time-budget): the race
+	# reads the frame in its step and keeps none, and the racer of slot 0 is all that is checked.
+	var racer: RacerState = RacerState.new()
+	var frame: InputFrame = InputFrame.new()
+	var inputs: Array[InputFrame] = [frame]
 	var above_cap: int = 0
 	var at_cap: int = 0
 	var meter_outside: int = 0
@@ -270,15 +273,14 @@ func _check_random_sequences(rate: int, count: int, seconds: float) -> void:
 			return
 		for index: int in ticks:
 			var draw: int = generator.randi_range(0, 19)
-			inputs[0] = InputFrame.create(simulation.get_tick(),
-					InputFrame.BOOST if draw < 2 else 0)
+			frame.tick = simulation.get_tick()
+			frame.pressed = InputFrame.BOOST if draw < 2 else 0
 			if draw >= 15:
 				simulation.submit_skill_event(0, _random_grant(0, generator))
 			for event: RaceEvent in simulation.step(inputs):
 				if counts.has(event.type):
 					counts[event.type] += 1
-			simulation.copy_state_to(view)
-			var racer: RacerState = view.racers[0]
+			simulation.copy_racer_to(0, racer)
 			var speed: float = racer.motion.forward_speed
 			above_cap += 1 if speed > params.speed_cap else 0
 			at_cap += 1 if speed == params.speed_cap else 0

@@ -106,6 +106,13 @@ of section 10.4, and the new section 16 (the suite of the feedback cues and the 
 outputs of that task are in `development/autonomy/evidence/02-flow-audio-cues/`, called **FAC**: `COMMANDS.md`,
 `CUES.md`, `rendered_finish_runs.jsonl` and `finish_runs.jsonl`. No other section was changed._
 
+_Updated by task `03-test-time-budget` on 2026-12-27 (Phase 03, KI-066): a last note under the table of section 1
+(the time of the default run before and after the task, the method and the margin), the marker `TESTS_HELD` in
+section 2, and the held data files and the time rule of Phase 03 in rule 5 of section 5. The outputs of that task
+are in `development/autonomy/evidence/03-test-time-budget/`, called **TB**: `COMMANDS.md`, `final_runs.txt`,
+`test_times_before.txt`, `test_times_after.txt` and `suite_table.md` (every suite before and after). No other
+section was changed._
+
 No third-party test framework is used; none can be downloaded. The harness is about 600 lines of typed GDScript
 (`tests/run_all.gd` and the five files `runner.gd`, `suite.gd`, `report.gd`, `case_record.gd` and
 `engine_error_capture.gd` in `tests/harness/`).
@@ -284,6 +291,43 @@ suites=118 tests=868 failed=0` (`run_tests_session7.log` of
 `development/autonomy/evidence/02-phase02-performance-fix1-2/`; section 9.8). No saving was made, and the long run was
 not made (KI-066).
 
+On 2026-12-27 task `03-test-time-budget` (the first task of Phase 03, KI-066) set out to bring the default run to
+**at most 50 seconds** with every proof kept (`docs/plans/PHASE_03.md` section 5, task 1). Its run before the
+first change printed `TESTS_DURATION run_msec=59649` with `TESTS_SUMMARY suites=118 tests=868 failed=0` (**TB**
+section 1.2; PLAN-03 read 59745). The method is the one of task `02-test-time-budget`: measure per test and per
+suite first (**TB** `test_times_before.txt`, probes of **TB** sections 2, 4.2, 5.2 and 6.1), then save only where
+the same arithmetic and the same comparisons give the same results, every pin and tolerance unchanged:
+
+- **Shared master copies of the data files.** A `load()` of a `.tres` or `.tscn` that nothing holds parses the
+  file again (~0.7 to 10 ms a time, **TB** section 5.2). The default run now loads the 73 data files and scenes
+  of `res://resources` and `res://scenes` once at its start and holds them to its end (`tests/harness/data_hold.gd`,
+  `hold_paths` of `runner.gd`; a filtered run holds nothing), and fails for every held file that a test changed in
+  place (`TESTS_HELD`, section 2). A test that changes what it loaded changes a copy (`duplicate()`), as
+  `RaceCourse`, `MovementConfig` and the kits already did. The shape and recording kits copy a held master
+  (`Kit.shape`, `RaceKit.load_recording`).
+- **Written-out hot loops in test helpers**: the no-tunnelling geometry (`hazard_kit.gd`, the random cases),
+  the overlap per tick of `test_recovery.gd`, the reference search of `test_hazard_field.gd`, the expected ranking
+  of `race_kit.gd`, the recording pilot of `tests/race/recording_pilot.gd` (asked in 162000 ticks beside the old
+  code: `differing_ticks=0`), the trace of `test_hazard_run.gd`, the tools scan of `architecture_scan.gd`; one
+  state, racer or input frame reused per tick where a test read a whole new copy.
+- **Cheaper set-ups**: kept snapshots instead of replays from tick 0 (`test_flow_crash.gd`, every 64th tick; the
+  changed script of `test_free_run.gd` goes on from the plain run's state at its last press), each script file read
+  once by the hygiene suite.
+- **The long run**: one test left the default run, the second run of the four-racer race of
+  `test_race_determinism.gd`; the default run checks the one run per rate against its pinned hashes and the new pin
+  `END_TICKS` (**TB** section 7).
+
+On its final tree the default run prints `TESTS_SUMMARY suites=119 tests=872 failed=0` with
+`TESTS_HELD files=73 changed=0` and `TESTS_LONG held_back=17` and took `run_msec=51906`, `52792` and `55924` in three
+runs one after the other (**TB** section 6.3, `final_runs.txt`): 7.7 s and 6.9 s below the run before the task in runs
+1 and 2, but **1.9, 2.8 and 5.9 s above the target of 50 s** (run 3 was slow in its first suites with nothing
+changed: the variation of the machine). The target is not met and is recorded as an open gap (KI-066). What is left
+is mostly game code that a test task may not change: the step of the simulation and `CleanFinishChecker` in the
+recorded races, the game integrator in the random cases, the compiling of the scripts (~3.4 s outside the tests,
+~2.4 s in the load test of the hygiene suite) and the frames of a headless run (~1.4 s). **The margin to the rule of
+60 s is 4.1 to 8.1 s**; the margin to 50 s is negative. The long run has 889 tests and took `run_msec=92695` (exit 0).
+`suite_table.md` of **TB** lists every suite before and after.
+
 `tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
 `tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.
 User arguments stand after `--` and are read with `OS.get_cmdline_user_args()` through the class `UserArgs`
@@ -336,6 +380,7 @@ TESTS_SUMMARY suites=8 tests=70 failed=0
 | `TEST_SKIP <suite path>::<test method> -- <reason>` | A test that reported itself as not run. Never counted as passed |
 | `TEST_SUITE <suite path> tests=<n> failed=<n> skipped=<n>` | One line per suite that ran at least one test |
 | `TEST_SUITE_TIME <suite path> msec=<n>` | Since task `02-test-time-budget`: directly after the `TEST_SUITE` line of each suite, its duration in whole milliseconds, from the start of its load to its `TEST_SUITE` line (its tests and the frames after them included) |
+| `TESTS_HELD files=<n> changed=<n>` | Since task `03-test-time-budget`: after the last suite and before the `TESTS_SLOWEST` lines, only in a run without `--filter`: how many data files and scenes of `res://resources` and `res://scenes` the run loaded at its start and held to its end, and how many of them a test changed in place. Each changed file also gives a line `TEST_FAIL <run>::<harness> -- the held data file <path> was changed in place during the run` and fails the run (rule 5 of section 5) |
 | `TESTS_SLOWEST rank=<n> msec=<n> suite=<suite path>` | Since task `02-test-time-budget`: after the last suite, the ten slowest suites of the run (fewer if fewer ran), the slowest first; suites of equal duration in the order of their paths |
 | `TESTS_LONG held_back=<n> included=<n>` | Since task `02-test-time-budget`: after the `TESTS_SLOWEST` lines, only if a selected suite has tests of the long run: how many the run held back (without `--long`) or ran (with it) |
 | `TESTS_DURATION run_msec=<n> since_engine_start_msec=<n>` | Time of the suites, and time since the engine started |
@@ -535,6 +580,21 @@ parse error (`-- --self-test-errors`). Both are in EB `COMMANDS.md` section 8.
    against their pinned finishes and hashes, section 9.9). **Time rule of Phase 02:** every task records `run_msec` of the
    default run before its first change and after its last one, and keeps the default run under 60 seconds
    (section 1, last note).
+   Task `03-test-time-budget` moved one more (`TESTS_LONG held_back=17`, **TB** section 7):
+   `test_a_second_run_gives_the_same_hashes_and_the_same_end_at_both_rates` of
+   `tests/race/test_race_determinism.gd`; the default run checks one run of the race per rate against its pinned
+   hashes and its pinned end tick `END_TICKS`.
+   **Held data files** (since task `03-test-time-budget`). The default run loads every `.tres`, `.tscn` and `.res`
+   file of `res://resources` and `res://scenes` once at its start and holds it to its end, so that a `load()` in a
+   test returns the held instance instead of parsing the file again (`tests/harness/data_hold.gd`). A test
+   therefore never changes what `load()` returns: it changes a copy (`duplicate()`, or the copy functions of the
+   kits). The run takes a fingerprint of every held file at its start and fails for each file that differs at its
+   end (`TESTS_HELD`, section 2). A filtered run holds nothing, so the same test passes alone and in the default run.
+   **Time rule of Phase 03** (`docs/plans/PHASE_03.md` section 3 convention 5): every task records `run_msec`
+   before and after its work, and the default run stays under 60 seconds; long sweeps go behind `-- --long` or into
+   a tool whose output is kept as evidence. The target of task `03-test-time-budget`, at most 50 seconds, was not
+   met (51.9 to 55.9 s on its final tree, section 1, last note; KI-066 OPEN), so a Phase 03 task that adds suites
+   has about 4 to 8 seconds of the 60 and saves time by the means of that note first.
 6. **No error markers in the default run.** A fixture that makes the engine print `SCRIPT ERROR:` or
    `Parse Error:` is never loaded by the default run; put it behind an argument like the two fixtures of
    `--self-test-errors`, and keep a file that does not compile in a folder with a `.gdignore` file.

@@ -1,0 +1,193 @@
+{
+  "recorded_at": "2026-12-27T02:10:16Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-03-test-time-budget",
+    "reviewed_task_id": "03-test-time-budget",
+    "reviewed_sha": "47b1e3647d5aac5d8240e59ff2ff1158b15116c1",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "tools/dev/import exits 0, and tools/dev/run_tests exits 0 with failed=0, skipped=0 and engine_warnings=0 on the final tree",
+        "status": "PASS",
+        "evidence": [
+          "Reviewer: tools/dev/import exit 0, progress lines only (first_scan_filesystem, loading_editor_layout, each [ DONE ])",
+          "Reviewer: tools/dev/run_tests exit 0: TESTS_HELD files=73 changed=0, TESTS_DURATION run_msec=52282, TESTS_INFO passed=872 skipped=0 engine_warnings=0 filter=<none>, TESTS_SUMMARY suites=119 tests=872 failed=0",
+          "Only ERROR lines: the expected 'probe error of the error log test', 'probe error after the log was removed' and the RacerVisual no_such_racer.tscn block",
+          "development/autonomy/evidence/03-test-time-budget/COMMANDS.md section 9 (builder run after the last edit: 52562, same counts)",
+          "development/autonomy/evidence/REV-03-test-time-budget/REVIEW_CHECKS.md section 1 rows 1-2"
+        ],
+        "notes": "Reproduced on the reviewed working tree. Counts match the builder: 119 suites, 872 tests, held_back=17."
+      },
+      {
+        "id": "AC2",
+        "requirement": "TESTS_DURATION run_msec is at most 50000 in each of three consecutive default runs on the final tree, all three recorded in COMMANDS.md (baseline before the task 59745 from PLAN-03)",
+        "status": "DEFERRED",
+        "evidence": [
+          "development/autonomy/evidence/03-test-time-budget/final_runs.txt (runs 1-3: 51906, 52792, 55924; each exit 0, failed=0)",
+          "development/autonomy/evidence/03-test-time-budget/COMMANDS.md sections 6.3, 8 and 9 (52562 after the last document edit)",
+          "Reviewer run: tools/dev/run_tests run_msec=52282 (data files held); tools/dev/run_tests -- --filter=res://tests/ run_msec=53133 (nothing held)",
+          "development/autonomy/DEFERRED.md entry 2026-12-27T01:59:26Z 03-test-time-budget (OPEN, target unchanged at 50000)",
+          "docs/KNOWN_ISSUES.md KI-066 rows of sections C and I: OPEN (deferred target of 50 s, D-030)"
+        ],
+        "notes": "Measured gap: the target is at most 50000 ms in each of three consecutive runs. Builder runs: 51906, 52792 and 55924 (1906, 2792 and 5924 ms above), then 52562. My run: 52282 (2282 ms above). All three runs are recorded in COMMANDS.md 6.3. Baseline: 59649 measured (PLAN-03 read 59745), so about 7 s was saved. The gap is measured with real evidence that I reproduced. It is recorded as OPEN, with the target unchanged and never claimed as met, in DEFERRED.md, KI-066, TESTING_GUIDE section 1 and the Phase 03 task log. Only the open D-030 item 03-test-time-budget leaves this criterion unmet."
+      },
+      {
+        "id": "AC3",
+        "requirement": "Every test that leaves the default run is listed with the statement it proves and either the default-run suite that still proves it or its place in the long run; tools/dev/run_tests -- --long passes on the final tree (recorded)",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/03-test-time-budget/COMMANDS.md section 7 (the one moved test, test_a_second_run_gives_the_same_hashes_and_the_same_end_at_both_rates: its statement, its place in LONG_TESTS, and the default-run proofs: pinned hashes plus END_TICKS and the replay test)",
+          "git diff HEAD --stat -G LONG_TESTS -- tests and -G 'func test_': only tests/race/test_race_determinism.gd changed (2 renamed, 1 new long test, none removed)",
+          "suite_table.md: per-suite test counts unchanged except the new test_data_hold.gd (+4)",
+          "Reviewer: tools/dev/run_tests -- --long exit 0, TESTS_LONG held_back=0 included=17, run_msec=92482, passed=889 skipped=0 engine_warnings=0, suites=119 tests=889 failed=0, test_race_determinism.gd tests=6 failed=0",
+          "final_runs.txt long run (builder): 92695, 889 tests, failed=0",
+          "tests/app/test_scripted_race_runs.gd:99 still checks a second in-process run in the default run"
+        ],
+        "notes": "Held-back count went from 16 to 17. 889 = 872 + 17. TESTING_GUIDE rule 5 of section 5 also records the move."
+      },
+      {
+        "id": "AC4",
+        "requirement": "No file under scripts/, resources/, scenes/, assets/ or tests/core/ changes (git diff --stat recorded), and no pinned hash, tolerance, tick count or assertion is weakened",
+        "status": "PASS",
+        "evidence": [
+          "Reviewer: git status --porcelain -- scripts resources scenes assets tests/core: no output",
+          "Reviewer: git diff HEAD --stat -- scripts resources scenes assets tests/core: no output",
+          "final_runs.txt 'Files that must not change' and COMMANDS.md 6.3 record the same",
+          "git diff HEAD --stat -G const: only new constants (KEEP_EVERY_TICKS, END_TICKS, LONG_TESTS, DataHold preloads); PINNED and every tolerance unchanged",
+          "git diff HEAD --stat -G checks: test_flow_crash.gd (+1 check), test_free_run.gd (+2 checks), test_race_determinism.gd (checks moved to the long test, plus the END_TICKS pin)",
+          "Diff read of all 20 changed test files and 3 new harness files: the written-out loops keep the same sums, moments and comparisons (hazard_kit boxes_overlap/footprint_holds, test_recovery overlapped, test_hazard_field reference search, race_kit expected_ranking, recording_pilot scans); the reused InputFrame/RaceState objects are only read by game code (scripts/race/race_simulation.gd:209-230, scripts/movement/movement_integrator.gd:99-115)",
+          "tunnel_tallies.txt: all 24 counts per rate identical before and after",
+          "Reviewer: a match-all filter run (no data held) also passes 872/872, so the hold changes no test outcome"
+        ],
+        "notes": "Every test-side rewrite I checked is equivalent. The snapshot and resume changes (test_flow_crash, test_free_run) are guarded by added checks. Moving one test to the long run is the path AC3 permits, not a weakened assertion."
+      },
+      {
+        "id": "AC5",
+        "requirement": "Per-suite durations before and after are recorded; docs/TESTING_GUIDE.md describes the method and the new margin; KI-066 is updated with the measured margin; docs/DEVELOPMENT_STATUS.md has the Phase 03 task log table with this task's row",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/03-test-time-budget/suite_table.md (119 suites before/after; sums 53965 -> 46778)",
+          "test_times_before.txt (TEST_TIMES tests=868 sum_of_tests_msec=54294 run_msec=59035) and test_times_after.txt (tests=872 sum_of_tests_msec=47098 sum_of_suites_msec=50511 run_msec=52445, TESTS_HELD files=73 changed=0)",
+          "docs/TESTING_GUIDE.md: update note; section 1 last note (method: held master copies, written-out loops, kept snapshots, the long-run move; margin: 1.9/2.8/5.9 s above 50 s, 4.1 to 8.1 s below 60 s); TESTS_HELD marker row in section 2; rule 5 of section 5",
+          "docs/KNOWN_ISSUES.md line 319 (KI-066 section C: measured 51906/52792/55924, OPEN deferred, next step) and line 482 (section I row)",
+          "docs/DEVELOPMENT_STATUS.md line 516 '## Phase 03 task log' with the same columns as the Phase 00/01/02 logs, and the 03-test-time-budget row at line 527"
+        ],
+        "notes": "The margin arithmetic checks out: 59649-51906=7743, 60000-55924=4076, 55924-51906=4018."
+      },
+      {
+        "id": "EXTRA-DATA-HOLD-SAFETY",
+        "requirement": "The new shared data hold keeps every proof: inside run_msec, fails on in-place changes, and no test depends on it",
+        "status": "PASS",
+        "evidence": [
+          "tests/harness/runner.gd:65-94: started_usec is taken before the hold, so the hold counts in run_msec; a changed held file becomes a run problem printed as TEST_FAIL <run>::<harness>",
+          "tests/harness/test_data_hold.gd: 4 tests, passing in both the default and the filtered run",
+          "Reviewer: tools/dev/run_tests -- --filter=tests/harness exit 0, 43 tests failed=0",
+          "Reviewer: tools/dev/run_tests -- --filter=res://tests/ (holds nothing) exit 0, 872 tests failed=0, run_msec=53133"
+        ],
+        "notes": "No test asserts on load timing (grep of tests for msec/usec checks). The architecture and hygiene caches read static files that no test writes."
+      },
+      {
+        "id": "EXTRA-VISUAL-MATRIX",
+        "requirement": "Visual acceptance matrix (13 section 3)",
+        "status": "N/A",
+        "evidence": [
+          "docs/plans/PHASE_03.md section 5 table: task 1 03-test-time-budget, class O, Visual 'no'"
+        ],
+        "notes": "This task changes only tests, the harness and documents. It adds no scene, capture, HUD, athlete or environment change, so there is no image to compare."
+      }
+    ],
+    "issues": [],
+    "images_inspected": [],
+    "commands_run": [
+      {
+        "command": "git status --porcelain",
+        "outcome": "task files modified/untracked as listed in the task; nothing else"
+      },
+      {
+        "command": "git rev-parse HEAD",
+        "outcome": "1706b89dc919a33a774c34028aa55c8559b506bf"
+      },
+      {
+        "command": "git diff HEAD --stat",
+        "outcome": "27 files changed, 1028 insertions(+), 250 deletions(-)"
+      },
+      {
+        "command": "git cat-file -t 47b1e3647d5aac5d8240e59ff2ff1158b15116c1",
+        "outcome": "commit"
+      },
+      {
+        "command": "git diff HEAD -- <each changed test/harness file and docs/TESTING_GUIDE.md, docs/KNOWN_ISSUES.md, DEFERRED.md, HANDOVER.md>",
+        "outcome": "read in full; equivalent rewrites, one test moved to the long run, no pin/tolerance changed"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "exit 0, progress lines only"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "exit 0; TESTS_HELD files=73 changed=0; run_msec=52282; passed=872 skipped=0 engine_warnings=0; suites=119 tests=872 failed=0; only the 3 expected ERROR blocks"
+      },
+      {
+        "command": "tools/dev/run_tests -- --long",
+        "outcome": "exit 0; included=17; run_msec=92482; passed=889 skipped=0 engine_warnings=0; suites=119 tests=889 failed=0"
+      },
+      {
+        "command": "tools/dev/run_tests -- --filter=tests/harness",
+        "outcome": "exit 0; 4 suites 43 tests failed=0; test_data_hold.gd tests=4 failed=0; no TESTS_HELD line"
+      },
+      {
+        "command": "tools/dev/run_tests -- --filter=res://tests/",
+        "outcome": "exit 0; nothing held; run_msec=53133; passed=872 skipped=0 engine_warnings=0; failed=0"
+      },
+      {
+        "command": "git status --porcelain -- scripts resources scenes assets tests/core",
+        "outcome": "no output"
+      },
+      {
+        "command": "git diff HEAD --stat -- scripts resources scenes assets tests/core",
+        "outcome": "no output"
+      },
+      {
+        "command": "git diff HEAD --stat -G LONG_TESTS -- tests",
+        "outcome": "only tests/race/test_race_determinism.gd"
+      },
+      {
+        "command": "git diff HEAD --stat -G \"func test_\" -- tests",
+        "outcome": "only tests/race/test_race_determinism.gd"
+      },
+      {
+        "command": "git diff HEAD --stat -G \"^[[:space:]]*const \" -- tests",
+        "outcome": "test_flow_crash.gd, runner.gd, test_race_determinism.gd, run_all.gd (new constants only)"
+      },
+      {
+        "command": "git diff HEAD --stat -G \"check_near|check_eq|check_ne|check\\(|fail\\(\" -- tests",
+        "outcome": "test_flow_crash.gd, test_free_run.gd, test_race_determinism.gd (reviewed: checks added or moved to the long test)"
+      },
+      {
+        "command": "git status --porcelain --untracked-files=all",
+        "outcome": "unchanged by the reviewer's runs"
+      },
+      {
+        "command": "git rev-parse HEAD:tests/race/recording_pilot.gd",
+        "outcome": "46922cc9e9741b3ce5d162456342c4a2f8abe2ce"
+      },
+      {
+        "command": "mkdir -p development/autonomy/evidence/REV-03-test-time-budget",
+        "outcome": "DENIED (no approval surface); folder created by the Write tool instead"
+      },
+      {
+        "command": "git hash-object development/autonomy/evidence/03-test-time-budget/original_recording_pilot.gd",
+        "outcome": "DENIED (no approval surface); comparison of the probe copy not made, the pilot diff was read line by line instead"
+      }
+    ],
+    "reason": "I reproduced the work on the reviewed tree. tools/dev/import exits 0. The default run exits 0 with 872 tests, failed=0, skipped=0 and engine_warnings=0, and TESTS_HELD files=73 changed=0. The long run passes 889 tests. A run that holds no data files also passes all 872 tests, so the new hold changes no result. Nothing under scripts/, resources/, scenes/, assets/ or tests/core/ changed. I read every changed test file: the written-out loops and reused objects keep the same arithmetic and comparisons, no pin or tolerance changed, and checks were added (END_TICKS, the resume check, the empty-snapshot check). Exactly one test left the default run; it is listed with its statement and its place in the long run, and it passes there. Per-suite times before and after, the TESTING_GUIDE method and margin, the KI-066 update and the Phase 03 task log row are all present and accurate. The only unmet criterion is AC2, the 50 s target: 51906, 52792 and 55924 by the builder, 52282 in my run. The open D-030 item 03-test-time-budget alone covers it, and it is recorded honestly as OPEN with the target unchanged, so AC2 is DEFERRED rather than failed.",
+    "next_action": "Accept 03-test-time-budget against snapshot 47b1e3647d5aac5d8240e59ff2ff1158b15116c1 with AC2 deferred (KI-066 OPEN, DEFERRED.md item). Then schedule the next eligible Phase 03 task (03-route-graph). Each later task must record run_msec before and after its work and keep the default run under 60 s (convention 5)."
+  },
+  "reviewer": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  }
+}

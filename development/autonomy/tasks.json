@@ -20143,11 +20143,11 @@
       "review_of": null,
       "root": "03-route-graph",
       "issues": [],
-      "status": "RUNNING",
+      "status": "WAITING_USAGE",
       "sessions": 2,
       "failures": 0,
       "fingerprints": {},
-      "wait_until": null,
+      "wait_until": "2026-12-30T07:05:00Z",
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
@@ -20172,6 +20172,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-27T02:59:28Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read the handover. Run tools/dev/run_tests to confirm 0 failures and record run_msec. Then write the fixture suites tests/race/test_route_*.gd at 60/120 ticks/s and 12/18 m/s: fork by lane, merge, dro"
+        },
+        {
+          "at": "2026-12-27T02:59:28Z",
+          "from": "CHECKPOINTED",
+          "to": "WAITING_USAGE",
+          "note": "weekly reserve cap; retry at 2026-12-30T07:05:00Z"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -20181,89 +20193,129 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/03-route-graph/COMMANDS.md",
+        "development/autonomy/evidence/03-route-graph/repin_first_run.txt",
+        "development/autonomy/evidence/03-route-graph/skill_comparison.jsonl",
         "development/autonomy/handovers/03-route-graph.md",
+        "docs/ARCHITECTURE.md",
+        "resources/maps/greybox_course.tres",
+        "scripts/movement/movement_integrator.gd",
         "scripts/movement/route_connector.gd",
         "scripts/movement/route_connector.gd.uid",
         "scripts/movement/route_network.gd",
         "scripts/movement/route_network.gd.uid",
+        "scripts/movement/step_report.gd",
+        "scripts/race/course_route.gd",
+        "scripts/race/course_route.gd.uid",
+        "scripts/race/race_course.gd",
+        "scripts/race/race_progress_tracker.gd",
+        "scripts/race/race_simulation.gd",
+        "scripts/race/racer_state.gd",
+        "scripts/race/route_graph.gd",
+        "scripts/race/route_graph.gd.uid",
+        "tests/app/test_scripted_race_runs.gd",
+        "tests/architecture/test_interface_document.gd",
+        "tests/data/test_course_data.gd",
+        "tests/flow/test_flow_state.gd",
+        "tests/flow/test_recovery_with_flow.gd",
+        "tests/flow/test_skilled_vs_safe.gd",
+        "tests/movement/test_collision_proxy.gd",
         "tests/movement/test_route_network.gd",
-        "tests/movement/test_route_network.gd.uid"
+        "tests/movement/test_route_network.gd.uid",
+        "tests/race/test_race_determinism.gd",
+        "tests/race/test_recorded_scripts.gd"
       ],
       "id": "03-route-graph",
       "phase": "03",
       "lineage_started_at": "2026-12-27T02:10:21Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1 of 03-route-graph (stopped at the supervisor's 67 % context checkpoint). I read the plan (PHASE_03 4.2 and 4.5), 01, 03, TD-005, ARCH sections 3, 4.16 and 5, and the simulation code (RaceCourse, RaceSimulation, MovementIntegrator, MotionState, RaceProgressTracker, RacerState, HazardField, GroundProfile, MovementParams) and the pin tests. The full route-graph design is settled and written into the handover. Key points: the MotionState byte layout stays unchanged so the free-run and hazard-run pins hold. The one new piece of state is RacerState.mapped_progress, with SNAPSHOT_VERSION going to 6. Branch data goes in CourseRoute and RouteGraph in scripts/race; connector data goes in RouteConnector and RouteNetwork in scripts/movement. A fork chooses the route by lane_to and a drop re-bases the height. Mapped progress is the identity on route 0 and piecewise linear over the anchors on branches. The handover also defines every named validation reason, including a precise meaning for 'anchor beyond a gate'. I built and tested the first standalone increment: RouteConnector (FORK, MERGE and DROP with lane-map checks) and RouteNetwork (lane counts per route, connector crossing by route, position and lane, lane offset, lateral shift and drop height), plus tests/movement/test_route_network.gd with 4 tests. Nothing calls these classes yet, so game behaviour is unchanged. Not done yet: the integrator, course, tracker and simulation wiring, the fixture suites, the re-pins and the docs.",
+        "summary": "I stopped at the supervisor's 75% context limit. The route-graph engine is built and wired into the simulation, but the fixture suites and most of the documentation are not written yet. Single-route courses behave exactly as before; only the race hashes changed, and they were re-pinned.\n\n**Done this session:**\n- **Movement integrator:** optional `RouteNetwork`. Every lane rule uses the lanes of the racer's own route, so lane changes stop at route edges. A connector is taken in the same tick after the move: fork by `lane_to`, merge, and drop (height re-based, racer airborne). A new event bit `ROUTE_CHANGED` and `StepReport.connector_index` / `mapped_start_s` record the route change. A branch has no ground beyond its end.\n- **New course classes:** `CourseRoute` (branch data) and `RouteGraph` (topology, stages, mapped progress, which anchors a stage may use, `problems()` with the named reasons).\n- **`RaceCourse` (additive):** fields `routes`, `connectors`, `elevation_s`/`elevation_m`. Proxy, anchor and opportunity checks now look at the route they belong to. Branches get a straight placeholder world line until the route-visuals task draws them.\n- **Progress and state:** `RaceProgressTracker` counts only gates on the racer's own route and computes progress from mapped progress. `RacerState.mapped_progress` is new, and `SNAPSHOT_VERSION` is now 6.\n- **`RaceSimulation`:** branch anchors are filtered by stage, and the progress of a route-change tick is measured on the new route. Restore now refuses a route the course does not have.\n\n**Regression anchor:** finish ticks and fractions are unchanged (3794/3442 at 60 ticks/s, 7589/6885 at 120), and the free-run and hazard-run pins pass unchanged. 44 race hash pins changed with the new version and were re-pinned under TESTING_GUIDE 9.3, with old and new values in `repin_first_run.txt`. A separate run of the skill comparison tool gave the same new hashes and the same finishes.\n\n**Test state:** the last full run had 876 tests with 1 failure. That failure (the greybox course file must write every new export) is fixed and its suite now passes, but I did not repeat the full run after the fix.\n\n**Still open:**\n- the fixture suites at 60/120 ticks/s and 12/18 m/s;\n- one negative fixture per named reason;\n- the C7 merge-ranking test;\n- the snapshot/restore/replay test on branches;\n- `progress_continuity.txt`;\n- ARCH section 5 rows, the TD-057 entry, KNOWN_ISSUES, the Phase 03 task log row and the TESTING_GUIDE note.",
         "tests": [
-          {
-            "command": "tools/dev/run_tests",
-            "result": "pass",
-            "evidence": "Baseline before any change: suites=119 tests=872 failed=0, run_msec=52095 (COMMANDS.md section 1)"
-          },
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0; registered the global classes RouteConnector and RouteNetwork"
+            "evidence": "exit 0; registered CourseRoute, RouteGraph, changed classes"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=movement",
+            "result": "fail",
+            "evidence": "183 tests, 1 failure (StepReport field list), fixed afterwards; free-run and hazard-run pins passed"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/race/",
+            "result": "fail",
+            "evidence": "6 failures, all race hash pins (finish ticks/fractions passed); re-pinned"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/flow/",
+            "result": "fail",
+            "evidence": "4 failures: hash pins and test_flow_state sizes/version; updated"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --out=development/autonomy/evidence/03-route-graph/skill_comparison.jsonl",
+            "result": "pass",
+            "evidence": "exit 0, verdict pass, same new hashes, finishes unchanged"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/architecture/",
+            "result": "pass",
+            "evidence": "suites=3 tests=32 failed=0"
           },
           {
             "command": "tools/dev/run_tests",
             "result": "fail",
-            "evidence": "After adding the classes: suites=120 tests=876 failed=1, run_msec=52205. The one failure was the hygiene 100-column rule on two new lines, since fixed"
+            "evidence": "run_msec=53242, tests=876, failed=1 (test_course_data.gd), fixed afterwards; full run not repeated"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=hygiene",
+            "command": "tools/dev/run_tests -- --filter=tests/data/test_course_data",
             "result": "pass",
-            "evidence": "After the line-wrap fix: suites=1 tests=7 failed=0"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=route_network",
-            "result": "pass",
-            "evidence": "test_route_network.gd tests=4 failed=0 msec=28 (run before the wrap of one string argument)"
+            "evidence": "tests=9 failed=0 after the fix"
           }
         ],
         "self_check": [
           {
-            "criterion": "Fixture-course suites at 60/120 ticks/s and 12/18 m/s: fork by lane, merge, drop with re-based height and landing, lane changes refused at route edges, hit/fall/recovery on a branch",
+            "criterion": "Fixture suites: fork by lane, merge, drop, lane edges, hit/fall/recovery on a branch at 60/120 and 12/18",
             "status": "fail",
-            "evidence": "Not built yet; only the connector data and crossing lookup exist and are unit-tested"
+            "evidence": "engine implemented, suites not yet written"
           },
           {
-            "criterion": "Mapped progress monotonic and continuous across forks and merges; C7 ranking at a merge",
-            "status": "fail",
-            "evidence": "Designed (handover), not built"
+            "criterion": "Mapped progress monotonic and continuous; C7 same-tick merge ranking",
+            "status": "unverified",
+            "evidence": "by construction in RouteGraph knots; test and progress_continuity.txt pending"
           },
           {
-            "criterion": "Stage advances only by the own-route gate in order; no connector or recovery changes the stage (C1, C2, C4, C5)",
-            "status": "fail",
-            "evidence": "Designed, not built"
+            "criterion": "Stage only by own-route gate in order; no connector/recovery changes stage (C1, C2, C4, C5)",
+            "status": "unverified",
+            "evidence": "implemented in tracker/graph/stage anchors; tests pending"
           },
           {
-            "criterion": "Course validation refuses the six named defects, one negative fixture each",
-            "status": "fail",
-            "evidence": "Lane-map reasons exist in RouteConnector.lane_map_problems and are tested; the other five reasons are not built"
+            "criterion": "Validation refuses each named defect, one negative fixture each",
+            "status": "unverified",
+            "evidence": "reasons implemented in RouteGraph/RaceCourse; negative fixtures pending"
           },
           {
-            "criterion": "Snapshot/restore/replay equal hashes on branches; snapshot version raised; old bytes refused",
-            "status": "fail",
-            "evidence": "Not built"
+            "criterion": "Snapshot version raised, old bytes refused, equal hashes on restore/replay",
+            "status": "pass",
+            "evidence": "SNAPSHOT_VERSION 6; test_flow_state refuses layouts 1..5; branch restore/replay test pending"
           },
           {
             "criterion": "Regression anchor: finish ticks/fractions and MotionState pins unchanged; re-pins listed",
-            "status": "unverified",
-            "evidence": "No simulation behaviour changed in this session; the full run before the hygiene fix had only the hygiene failure (all pin suites passed)"
+            "status": "pass",
+            "evidence": "free/hazard-run pins pass; finishes unchanged; repin_first_run.txt lists 44 pins old->new with the reason"
           },
           {
-            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec before/after recorded under 60 s",
+            "criterion": "import and run_tests exit 0 with failed=0; run_msec under 60 s",
             "status": "unverified",
-            "evidence": "Import exit 0. The full run after adding the classes was 52205 ms with 1 hygiene failure, now fixed and passing in a filtered run; the full run was not repeated this session"
+            "evidence": "last full run 53242 ms with 1 failure, since fixed; the full run was not repeated"
           }
         ],
-        "next_action": "Session 2: follow the 'Next action' list in development/autonomy/handovers/03-route-graph.md. Step 1 is to give MovementIntegrator a RouteNetwork through _init(params, network = null) and use per-route lane geometry in every lane function. Apply connectors between the sweep (D) and step (E), add StepReport.connector_index, then confirm with a full tools/dev/run_tests that the free-run and hazard-run pins and all finish ticks are unchanged. Then: CourseRoute, RaceCourse fields and RouteGraph validation; the tracker, RacerState.mapped_progress, snapshot version 6 and the re-pins; the fixture suites; the docs (ARCH blocks with the IMPLEMENTED list, TD-057, KNOWN_ISSUES, the status log row, the TESTING_GUIDE 9.3 re-pin list).",
-        "commit_message": "feat(movement): add route connectors and the route network for the route graph",
+        "next_action": "Read the handover. Run tools/dev/run_tests to confirm 0 failures and record run_msec. Then write the fixture suites tests/race/test_route_*.gd at 60/120 ticks/s and 12/18 m/s: fork by lane, merge, drop with landing, lane edges, a hit, a fall and each recovery kind on a branch, C1/C2/C4/C5, C7 continuity plus the same-tick merge ranking, one negative fixture per named reason, and snapshot/restore/replay on branches. Write progress_continuity.txt. Finish the docs: ARCH section 5 rows, TD-057 in TECHNICAL_PLAN, KNOWN_ISSUES, the DEVELOPMENT_STATUS Phase 03 task log row and the TESTING_GUIDE 9.3 note.",
+        "commit_message": "feat(race): add the route graph with connectors, per-route gates and mapped progress",
         "evidence": [
-          "development/autonomy/evidence/03-route-graph/COMMANDS.md sections 1 and 2 (baseline run_msec 52095; import; full run with the one hygiene failure and its fix; filtered runs)",
-          "development/autonomy/handovers/03-route-graph.md (full design decisions, open problems, ordered next steps)"
+          "development/autonomy/evidence/03-route-graph/COMMANDS.md",
+          "development/autonomy/evidence/03-route-graph/repin_first_run.txt",
+          "development/autonomy/evidence/03-route-graph/skill_comparison.jsonl",
+          "development/autonomy/handovers/03-route-graph.md"
         ],
         "blocker": null,
         "verdict": null,

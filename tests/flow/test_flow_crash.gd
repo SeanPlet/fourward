@@ -24,6 +24,8 @@ const TURBO_TICKS_LEFT: int = 30
 const CAUSES: Dictionary[String, StringName] = {
 	"recovery_minor": &"minor", "recovery_major": &"major", "recovery_fall": &"fall",
 }
+## The first pass over a script keeps a snapshot of its race this often (`_find_first_harm`).
+const KEEP_EVERY_TICKS: int = 64
 
 
 func get_timeout_msec() -> int:
@@ -82,10 +84,13 @@ func _check_crash(script_name: String, rate: int) -> void:
 	var params: MovementParams = simulation.get_params()
 	var cooldown: int = race_setup.config.seconds_to_ticks(0.5)
 	var lockout: int = race_setup.config.seconds_to_ticks(1.5)
-	var harm_tick: int = _find_first_harm(simulation, player)
+	var kept: Dictionary[int, PackedByteArray] = {}
+	var harm_tick: int = _find_first_harm(simulation, player, kept)
 	if not check(harm_tick >= 0, "the script has a hit or a fall, %s" % note):
 		return
-	var before: PackedByteArray = _snapshot_before(race_setup, recording, harm_tick)
+	var before: PackedByteArray = _snapshot_before(simulation, player, kept, harm_tick)
+	if not check(not before.is_empty(), "the state before the hit or fall, %s" % note):
+		return
 	# With a running boost, a chain and a mini-turbo.
 	var chain_id: int = race_setup.course.opportunity_set.opportunities[0].id
 	_restore_with_flow(simulation, before, true, harm_tick - 1, chain_id)
@@ -169,11 +174,16 @@ func _check_crash(script_name: String, rate: int) -> void:
 	check(flow.meter == KEPT and not flow.boost.is_active(), "no boost started, %s" % note)
 
 
-## The tick of the first hit or fall of the script, or -1 if the race ends without one.
-func _find_first_harm(simulation: RaceSimulation, player: InputScriptPlayer) -> int:
+## The tick of the first hit or fall of the script, or -1 if the race ends without one. Keeps
+## the snapshot of the race before its first step and before every `KEEP_EVERY_TICKS`-th tick in
+## `kept`, by tick, for `_snapshot_before`.
+func _find_first_harm(simulation: RaceSimulation, player: InputScriptPlayer,
+		kept: Dictionary[int, PackedByteArray]) -> int:
 	var last: int = simulation.get_start_tick() + simulation.get_limit_ticks()
 	while simulation.get_tick() < last:
 		var tick: int = simulation.get_tick()
+		if kept.is_empty() or tick % KEEP_EVERY_TICKS == 0:
+			kept[tick] = simulation.snapshot()
 		for event: RaceEvent in _step_script(simulation, player, tick, 0):
 			if event.type == RaceEvents.HIT or event.type == RaceEvents.FELL:
 				return tick
@@ -182,12 +192,19 @@ func _find_first_harm(simulation: RaceSimulation, player: InputScriptPlayer) -> 
 	return -1
 
 
-## The snapshot of a fresh race of the script just before `harm_tick`.
-func _snapshot_before(race_setup: RaceSetup, recording: RaceInputScript,
-		harm_tick: int) -> PackedByteArray:
-	var simulation: RaceSimulation = FlowKit.Kit.make_race(race_setup)
-	var player: InputScriptPlayer = InputScriptPlayer.new(recording, race_setup.config,
-			simulation.get_start_tick())
+## The snapshot of the race of the script just before `harm_tick`: the latest snapshot that
+## `_find_first_harm` kept at or before that tick, restored and stepped on with the inputs of the
+## script up to it. Until task 03-test-time-budget a fresh race was stepped there from its first
+## tick; a restored race steps on as the race that it came from (TD-031), so the bytes are the
+## same, and the first pass is not made twice. Empty if no snapshot was kept or one is refused.
+func _snapshot_before(simulation: RaceSimulation, player: InputScriptPlayer,
+		kept: Dictionary[int, PackedByteArray], harm_tick: int) -> PackedByteArray:
+	var from: int = -1
+	for tick: int in kept:
+		if tick <= harm_tick and tick > from:
+			from = tick
+	if from < 0 or simulation.restore(kept[from]) != OK:
+		return PackedByteArray()
 	while simulation.get_tick() < harm_tick:
 		_step_script(simulation, player, simulation.get_tick(), 0)
 	return simulation.snapshot()

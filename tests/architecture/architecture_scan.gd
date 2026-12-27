@@ -89,6 +89,8 @@ const BACKTICKED_PATTERN: String = "`([^`]+)`"
 static var _split_cache: Dictionary[String, Dictionary] = {}
 static var _identifier_cache: Dictionary[String, Array] = {}
 static var _mark_patterns: Dictionary[String, RegEx] = {}
+## The findings of R9 of each tree and layer table before the exceptions (`_tools_entries`).
+static var _tools_cache: Dictionary[String, Array] = {}
 ## The marks of `_split` in code (a comment or a quote) and inside a string of each quote (a
 ## backslash, a line break, the quote).
 const CODE_MARKS_PATTERN: String = "[#\"']"
@@ -385,7 +387,27 @@ static func raw_declared_classes(root: String, layers: Dictionary[String, String
 ##   in `scripts/debug`: everything outside that folder reaches the module through `call`.
 static func tools_findings(root: String, layers: Dictionary[String, String],
 		allowed_paths: Dictionary[String, String] = {}) -> PackedStringArray:
+	var key: String = "%s|%s" % [root, str(layers)]
+	if not _tools_cache.has(key):
+		_tools_cache[key] = _tools_entries(root, layers)
 	var findings: PackedStringArray = PackedStringArray()
+	var entries: Array[Dictionary] = _tools_cache[key]
+	for entry: Dictionary in entries:
+		var text: String = entry["text"]
+		if text != "" and allowed_paths.get(text, "") == str(entry["relative"]):
+			continue
+		findings.append(str(entry["finding"]))
+	return findings
+
+
+## Every finding of `tools_findings` without an exception, in its order, as
+## `{"finding": String, "text": String, "relative": String}`: `text` is the string literal of a
+## path finding (empty for every other finding) and `relative` the script that holds it, so that
+## `tools_findings` drops what `allowed_paths` allows. Made once per tree and layer table and
+## kept in `_tools_cache` (task 03-test-time-budget): the suites ask for the same tree with and
+## without the exceptions, and no test changes a script.
+static func _tools_entries(root: String, layers: Dictionary[String, String]) -> Array[Dictionary]:
+	var findings: Array[Dictionary] = []
 	var tool_classes: Dictionary[String, String] = raw_declared_classes(root, layers, [TOOLS])
 	var debug_prefix: String = "scripts/%s/" % DEBUG_FOLDER
 	var debug_classes: Dictionary[String, String] = {}
@@ -408,14 +430,16 @@ static func tools_findings(root: String, layers: Dictionary[String, String],
 			for token: Dictionary in identifiers(parts["code"]):
 				var name: String = token["name"]
 				if not token["after_dot"] and tool_classes.has(name):
-					findings.append("%s:%d R9: names %s, declared in %s" % [relative,
-							token["line"], name, tool_classes[name]])
+					findings.append({"finding": "%s:%d R9: names %s, declared in %s"
+							% [relative, token["line"], name, tool_classes[name]],
+							"text": "", "relative": relative})
 			var strings: Array[Dictionary] = parts["strings"]
 			for literal: Dictionary in strings:
 				var text: String = literal["text"]
 				var path_note: String = tools_path_problem(text, tool_folders)
-				if path_note != "" and allowed_paths.get(text, "") != relative:
-					findings.append("%s:%d R9: %s" % [relative, literal["line"], path_note])
+				if path_note != "":
+					findings.append({"finding": "%s:%d R9: %s" % [relative, literal["line"],
+							path_note], "text": text, "relative": relative})
 	var outside_debug: PackedStringArray = PackedStringArray()
 	for path: String in layer_scripts(root, layers, TOOLS):
 		if not relative_path(root, path).begins_with(debug_prefix):
@@ -428,8 +452,9 @@ static func tools_findings(root: String, layers: Dictionary[String, String],
 		for token: Dictionary in identifiers(split_source(source)["code"]):
 			var name: String = token["name"]
 			if not token["after_dot"] and debug_classes.has(name):
-				findings.append("%s:%d R9: names the debug class %s, declared in %s" % [
-						relative_path(root, path), token["line"], name, debug_classes[name]])
+				findings.append({"finding": "%s:%d R9: names the debug class %s, declared in %s"
+						% [relative_path(root, path), token["line"], name, debug_classes[name]],
+						"text": "", "relative": relative_path(root, path)})
 	return findings
 
 

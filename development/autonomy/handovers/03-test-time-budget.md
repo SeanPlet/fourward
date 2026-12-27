@@ -164,6 +164,24 @@ development/autonomy/evidence/02-test-time-budget/: SUITE_TIMES.md, test_times.g
   read-only, measure with quick_run, then full run_tests. (2) then smaller items (no_tunnelling loop,
   hazard_run resume, layer_rules memo). (3) step 8 evidence/docs.
 
+## Session 4 (2026-12-27)
+- quick_run (old, no hold) at start: `QUICK_RUN run_msec=54148 held_back=17 ... suites=119 tests=872 failed=0`.
+- quick_run.gd now holds the data files like run_all.gd (DataHold.find_files) and takes `--top=<n>`:
+  `-- --top=119`: `TESTS_HELD files=73 changed=0`, `QUICK_RUN run_msec=53053 ... failed=0`; sum of the 119
+  suite times ~51.0 s, so ~2.0 s lie outside suites (the hold loads ~1.85 s).
+- Experiment (REVERTED, test_scripts.gd as before): the load test of hygiene kept every loaded script for
+  the rest of the run (Engine meta): `QUICK_RUN run_msec=52964` -> no double compile of later suites.
+- Gap: ~4 s to 49 s. Remaining ideas: hold tuning; flow_crash second pass (`_snapshot_before` replays the
+  race from tick 0: periodic snapshots instead); hazard_run resume; layer_rules memo; frames (119 drain
+  frames x 6.9 ms = 0.8 s; engine sleep NOT an allowed means - do not change).
+- 9a DONE test_hazard_run.gd run_once: one CanonicalWriter for the whole trace (`writer.size()` for
+  trace_size, `to_bytes()` at the end), bit counts in a PackedInt32Array (skipped when events == 0),
+  halfway search only while snapshots < 4. `--filter=tests/movement/test_hazard_run --long`: 8 tests
+  failed=0 (pins of final+trace unchanged); default filtered: 7 tests, suite 1370 ms (full run before ~1.55 s).
+- 9b DONE tests/architecture/architecture_scan.gd: tools_findings = cached `_tools_entries(root, layers)`
+  (static `_tools_cache`, entries {finding, text, relative}) filtered by allowed_paths (same order/text).
+  `--filter=tests/architecture`: 3 suites 32 tests failed=0; layer_rules 771 ms (full run before ~1.0 s).
+
 ## Plan (in order; each step: run the touched suites, then record)
 1. tests/movement/test_no_tunnelling.gd: extract `random_case_tally(rate) -> Dictionary` from
    check_random_cases (no arithmetic change); write probe evidence/.../tunnel_tally_probe.gd that prints

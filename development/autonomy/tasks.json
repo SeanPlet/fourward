@@ -19860,7 +19860,7 @@
       "root": "03-test-time-budget",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 3,
+      "sessions": 4,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -19900,6 +19900,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 3 claude-opus-5-5/xhigh"
+        },
+        {
+          "at": "2026-12-27T01:23:08Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read the handover's session 3 section. Run quick_run.gd. Compare holding all 73 files with holding only the hot data files and scenes, and keep the faster. Then continue the test-side savings (no_tunn"
+        },
+        {
+          "at": "2026-12-27T01:23:09Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-opus-5-5/xhigh"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -19909,116 +19921,107 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/03-test-time-budget/COMMANDS.md",
+        "development/autonomy/evidence/03-test-time-budget/filter_times.gd",
         "development/autonomy/evidence/03-test-time-budget/frame_probe.gd",
+        "development/autonomy/evidence/03-test-time-budget/hold_cost_probe.gd",
+        "development/autonomy/evidence/03-test-time-budget/hold_probe.gd",
+        "development/autonomy/evidence/03-test-time-budget/hygiene_cache_probe.gd",
+        "development/autonomy/evidence/03-test-time-budget/load_cost_probe.gd",
         "development/autonomy/evidence/03-test-time-budget/load_probe.gd",
         "development/autonomy/evidence/03-test-time-budget/original_recording_pilot.gd",
+        "development/autonomy/evidence/03-test-time-budget/overhead_probe.gd",
+        "development/autonomy/evidence/03-test-time-budget/overlap_probe.gd",
         "development/autonomy/evidence/03-test-time-budget/pilot_probe.gd",
+        "development/autonomy/evidence/03-test-time-budget/play_cost_probe.gd",
         "development/autonomy/evidence/03-test-time-budget/quick_run.gd",
         "development/autonomy/evidence/03-test-time-budget/setup_cost_probe.gd",
+        "development/autonomy/evidence/03-test-time-budget/shape_cost_probe.gd",
         "development/autonomy/evidence/03-test-time-budget/test_times_before.txt",
         "development/autonomy/evidence/03-test-time-budget/test_times_session2.txt",
         "development/autonomy/evidence/03-test-time-budget/tunnel_cost_probe.gd",
+        "development/autonomy/evidence/03-test-time-budget/tunnel_setup_probe.gd",
         "development/autonomy/evidence/03-test-time-budget/tunnel_tallies.txt",
         "development/autonomy/evidence/03-test-time-budget/tunnel_tally_probe.gd",
         "development/autonomy/handovers/03-test-time-budget.md",
+        "tests/harness/data_hold.gd",
+        "tests/harness/data_hold.gd.uid",
+        "tests/harness/fixtures/fixture_changes_held_file.gd",
+        "tests/harness/fixtures/fixture_changes_held_file.gd.uid",
+        "tests/harness/runner.gd",
+        "tests/harness/test_data_hold.gd",
+        "tests/harness/test_data_hold.gd.uid",
         "tests/hygiene/test_scripts.gd",
         "tests/movement/hazard_kit.gd",
         "tests/movement/movement_fixture.gd",
         "tests/movement/test_free_run.gd",
         "tests/movement/test_hazard_field.gd",
         "tests/movement/test_no_tunnelling.gd",
+        "tests/movement/test_recovery.gd",
         "tests/race/race_kit.gd",
         "tests/race/recording_pilot.gd",
         "tests/race/test_race_determinism.gd",
         "tests/race/test_race_events.gd",
         "tests/race/test_race_progress.gd",
         "tests/race/test_race_simulation.gd",
-        "tests/race/test_recorded_scripts.gd"
+        "tests/race/test_recorded_scripts.gd",
+        "tests/run_all.gd"
       ],
       "id": "03-test-time-budget",
       "phase": "03",
       "lineage_started_at": "2026-12-27T00:13:23Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 2 is done, but the task is not finished: the default test run takes 54.8 s against the 50 s target. It was 59.7 s before the task and 55.6 s at the start of this session.\n\nThis session made six more test-side savings, each with the same arithmetic and comparisons as before:\n- **7a, `test_hazard_field.gd`:** the reference search makes each set of boxes once per route and tick, and its comparisons are written out (1761 → 1336 ms).\n- **7b, `race_kit.gd` and `test_race_progress.gd`:** `expected_ranking` uses typed key lists and an insertion sort with the same comparisons, and one race state is reused per tick (2053 → 1884 ms).\n- **7c, `test_race_simulation.gd`:** the shared-race check reuses five state copies.\n- **7d, `test_race_events.gd`:** the clean race copies only the racer's progress each tick and the whole state once at the end.\n- **7e, `recording_pilot.gd`:** the pilot reads typed lists instead of dictionaries. A probe compared it with the original pilot from HEAD over 162,000 ticks: `differing_ticks=0`. The course safe-options suite went from 1469 to 1064 ms.\n- **7f, `test_free_run.gd`:** the \"another script\" test now goes on from the plain run's kept state at the tick of the changed press. A new check shows that the unchanged script, resumed there, gives the plain run's full trace hash.\n\nThe tree is green: import exits 0, and the default run has 868 tests with failed=0, skipped=0 and engine_warnings=0. No pin, tolerance, tick count or assertion was changed, and no test left the default run.\n\nMost of the remaining time is game code (a race set-up costs about 3.7 ms, a tick about 60 µs) and compiling the suites (about 7 s of every run). That leaves about 4.7 s to find in many small test-side savings. The candidates are in the handover.",
+        "summary": "Session 3 of 03-test-time-budget. The default run is still above the 50 s target: the last full run on this tree read run_msec=53808 (59745 at the start of the task). No proof was removed. Changes this session:\n(8a) `overlapped` in tests/movement/test_recovery.gd is written out with the same arithmetic. overlap_probe.gd compared it with the old version on 19800 ticks and found 0 differing ticks.\n(8b) The real lever turned out to be `load` of a .tres that nothing holds, which parses the file again. hazard_kit.shape now copies from a held master copy (0.72 ms per call before, about 10 us after), and so does race_kit.load_recording (0.86-1.06 ms before, about 8-10 us after). The head-on recovery test fell from 887 to 628 ms.\n(8c) A new harness holder, tests/harness/data_hold.gd, is wired into runner.gd (`hold_paths`, loaded inside run_msec) and run_all.gd (only for unfiltered runs). It holds all 73 data files and scenes for the run. At the end the runner fails the run for any held file that a test changed in place, and prints `TESTS_HELD files=<n> changed=<n>`. A new suite tests/harness/test_data_hold.gd (4 tests) and a fixture cover this.\nProbes run this session:\n- The hygiene load test does not compile anything twice.\n- Time outside tests is 4.8 s, all first-time compiling.\n- 432 race set-ups take 0.75 s in all.\n- A recorded-script race is about 70 % simulation step (game code).\n- Holding the data files saves less than the 3.3 s an all-held probe suggested: about 0.6 s net. Their first loads, about 1.85 s, now count inside the run; fingerprints cost 42 ms.\nNot done yet: further savings to reach 50 s, COMMANDS.md section 5 (this session), test_times_after.txt, the three runs, the long run, the docs (TESTING_GUIDE, KI-066, Phase 03 task log). The handover lists the exact next steps.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0, progress lines only (COMMANDS.md 4.5)"
+            "evidence": "exit 0, progress lines only (first_scan_filesystem, update_scripts_classes, loading_editor_layout DONE)"
           },
           {
             "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "exit 0, TESTS_DURATION run_msec=54775, TESTS_INFO passed=868 skipped=0 engine_warnings=0, TESTS_SUMMARY suites=118 tests=868 failed=0, held_back=17 (COMMANDS.md 4.5); still above the 50000 target"
+            "evidence": "exit 0; TESTS_HELD files=73 changed=0; TESTS_LONG held_back=17 included=0; TESTS_DURATION run_msec=53808; TESTS_INFO passed=872 skipped=0 engine_warnings=0; TESTS_SUMMARY suites=119 tests=872 failed=0 (still above the 50000 target)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/race",
+            "command": "tools/dev/run_tests -- --filter=tests/harness/test_data_hold",
             "result": "pass",
-            "evidence": "13 suites, 98 tests, failed=0, held_back=4"
+            "evidence": "TESTS_SUMMARY suites=1 tests=4 failed=0 (before the missing-file case was removed; the full run above includes the final version)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/camera",
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-test-time-budget/filter_times.gd -- --filter=tests/movement",
             "result": "pass",
-            "evidence": "5 suites, 34 tests, failed=0"
+            "evidence": "FILTER_TIMES run_msec=18005 TESTS_SUMMARY suites=19 tests=169 failed=0"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/benchmark",
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-test-time-budget/overlap_probe.gd",
             "result": "pass",
-            "evidence": "14 suites, 115 tests, failed=0"
+            "evidence": "OVERLAP_PROBE ticks=19800 differing_ticks=0 ticks_with_an_overlap=567 gap_course_overlap_ticks=150"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/movement/test_free_run --long",
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-test-time-budget/quick_run.gd",
             "result": "pass",
-            "evidence": "6 tests, failed=0, included=1"
+            "evidence": "start of session: QUICK_RUN run_msec=54726; after 8a+8b: QUICK_RUN run_msec=54444, failed=0"
           },
           {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-test-time-budget/pilot_probe.gd",
-            "result": "pass",
-            "evidence": "PILOT_PROBE ticks=162000 presses=1380 differing_ticks=0 new_pilot_msec=836 old_pilot_msec=2031"
-          },
-          {
-            "command": "tools/dev/run_tests -- --long (full long run on the final tree)",
+            "command": "tools/dev/run_tests -- --long",
             "result": "not_run",
-            "evidence": "left for the final session (step 8)"
+            "evidence": "not run in this session; required on the final tree"
           }
         ],
-        "self_check": [
-          {
-            "criterion": "tools/dev/import exits 0, tools/dev/run_tests exits 0 with failed=0, skipped=0, engine_warnings=0",
-            "status": "pass",
-            "evidence": "COMMANDS.md 4.5"
-          },
-          {
-            "criterion": "run_msec <= 50000 in three consecutive default runs",
-            "status": "fail",
-            "evidence": "run_msec=54775 at the end of session 2"
-          },
-          {
-            "criterion": "Tests leaving the default run listed; --long passes on the final tree",
-            "status": "unverified",
-            "evidence": "no further test moved this session; the long run is still to be run on the final tree"
-          },
-          {
-            "criterion": "No change under scripts/, resources/, scenes/, assets/, tests/core; nothing weakened",
-            "status": "unverified",
-            "evidence": "only tests/ helper and suite files changed; git diff --stat to be recorded in step 8"
-          },
-          {
-            "criterion": "Before/after per-suite durations, TESTING_GUIDE, KI-066, Phase 03 task log",
-            "status": "unverified",
-            "evidence": "before recorded; after and docs pending (step 8)"
-          }
-        ],
-        "next_action": "Run quick_run.gd to confirm about 54.7 s. Then continue the test-side savings listed in the handover: test_hazard_run resume for the script part, overlapped() in test_recovery written out, the two architecture-scan passes of test_layer_rules made once, flow_speed random sequences, the hygiene text tests. Record each in COMMANDS.md. Once at or below about 48.5 s, do step 8: three default runs, the long run, git diff --stat for scripts/resources/scenes/assets/tests/core, test_times_after.txt, TESTING_GUIDE, KI-066 and the Phase 03 task log in DEVELOPMENT_STATUS. If the target cannot be reached, report deferrable per D-030 with the measured margin.",
-        "commit_message": "perf(tests): write out test-side hot loops of the hazard field, ranking, pilot and free run",
+        "self_check": null,
+        "next_action": "Read the handover's session 3 section. Run quick_run.gd. Compare holding all 73 files with holding only the hot data files and scenes, and keep the faster. Then continue the test-side savings (no_tunnelling tick loop, hazard_run resume, layer_rules memo) until three consecutive default runs read run_msec <= 50000. Write COMMANDS.md section 5 and document TESTS_HELD and the holding rule in TESTING_GUIDE. Then do step 8: test_times_after.txt, three runs, the long run, git diff --stat of the protected folders, KI-066 and the Phase 03 task log.",
+        "commit_message": "perf(tests): hold data files and copy shapes and scripts from master copies",
         "evidence": [
-          "development/autonomy/evidence/03-test-time-budget/COMMANDS.md (sections 1-4, session 2 in section 4)",
-          "development/autonomy/evidence/03-test-time-budget/test_times_before.txt",
-          "development/autonomy/evidence/03-test-time-budget/test_times_session2.txt",
-          "development/autonomy/evidence/03-test-time-budget/pilot_probe.gd + original_recording_pilot.gd",
-          "development/autonomy/evidence/03-test-time-budget/setup_cost_probe.gd",
-          "development/autonomy/evidence/03-test-time-budget/quick_run.gd (QUICK_RUN run_msec=54699 after 7a-7f)"
+          "development/autonomy/handovers/03-test-time-budget.md (session 3 section: every probe output, exact state, next action)",
+          "shape_cost_probe.gd: SHAPE_COST kit_shape_usec_each=721-828 vs copy_of_held_usec_each=7-17; RECORDING_COST load_recording_usec_each=861-1058 vs copy 8-10",
+          "load_cost_probe.gd: unheld load usec greybox_course 9051, race_hud.tscn 10120, greybox_opportunities 3575, configs 671-997; held 2",
+          "hold_probe.gd: HOLD_PROBE held=73 load_msec=1864, run_msec=51132 (loads outside the measure; probe only)",
+          "hold_cost_probe.gd: HOLD_COST files=73 load_msec=1847 fingerprint_msec=42",
+          "hygiene_cache_probe.gd: scripts=338 cached=266 cached_msec=0 not_cached=72 not_cached_msec=2378",
+          "overhead_probe.gd: outside_tests_msec=4761; MAKE_RACE count=432 usec=748887 (temporary counter in race_kit.make_race, reverted)",
+          "play_cost_probe.gd: rate=60 play_usec=126318 steps_and_player_usec=91199; rate=120 play_usec=251874 steps_and_player_usec=171807",
+          "tunnel_setup_probe.gd: rate=60 whole_tally_usec=1423617 set_proxies 215040; rate=120 whole 2028994"
         ],
         "blocker": null,
         "verdict": null,

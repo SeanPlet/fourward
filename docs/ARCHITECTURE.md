@@ -575,6 +575,9 @@ var motion: MotionState = MotionState.new()
 var stage_index: int = 0
 ## Mapped progress inside the stage, 0 to 1.
 var stage_progress: float = 0.0
+## Added by task `03-route-graph` (TD-057; section 4.26): mapped progress along the course in metres of
+## the main route, set with `stage_progress`; on route 0 the position along it.
+var mapped_progress: float = 0.0
 ## The tick in which the racer entered its stage: the first tie-breaker of the ranking.
 var stage_entry_tick: int = 0
 var checkpoints_passed: int = 0
@@ -826,8 +829,9 @@ extends RefCounted
 
 ## The first value of the bytes of `snapshot()`. It changes with the byte layout: 2 since the FLOW state is part
 ## of `RacerState` (TD-047), 3 since the skill attempts are (TD-048), 4 since the Powerstep state and the
-## Powerstep flag of an attempt are (TD-049), 5 since the launch of a racer is (TD-050).
-const SNAPSHOT_VERSION: int = 5
+## Powerstep flag of an attempt are (TD-049), 5 since the launch of a racer is (TD-050), 6 since its mapped
+## progress across routes is (TD-057).
+const SNAPSHOT_VERSION: int = 6
 
 ## Builds the race. Returns `ERR_INVALID_PARAMETER` and stays unusable if the set-up has a problem
 ## (`get_setup_problems`).
@@ -1620,6 +1624,9 @@ const PROTECTION_ENDED: int = 1 << 11
 ## The racer ran over the lip of a ramp on the ground and took off in this tick (task `02-trick-landing`,
 ## TD-050).
 const LAUNCHED: int = 1 << 12
+## Added by task `03-route-graph` (TD-057, section 4.26): the racer crossed a connector and is on another
+## route.
+const ROUTE_CHANGED: int = 1 << 13
 
 ## A numerical tolerance in metres, not a tunable: a descending racer this close to the surface
 ## has landed.
@@ -1629,9 +1636,13 @@ const LANDING_TOLERANCE: float = 0.000000001
 const PLACEMENT_TOLERANCE: float = 0.000000001
 
 
-func _init(params: MovementParams) -> void
+## `network`: the routes and connectors of the course (task `03-route-graph`), or null for one route with
+## the lanes of the tunables, the movement of Phase 01 and 02 to the bit.
+func _init(params: MovementParams, network: RouteNetwork = null) -> void
 
 func get_params() -> MovementParams
+
+func get_network() -> RouteNetwork
 
 ## Advances `state` by exactly one tick of free movement: no proxies, and a racer that runs off the ground
 ## of `ground` falls without end. `speed_multiplier` is the strongest active speed multiplier (01): 1.0 is
@@ -1843,6 +1854,10 @@ var contact_height: float = 0.0
 ## A fall: the index of the anchor, in the list that the step was given, at which the racer was placed.
 ## `NONE`: no anchor of the list lies at or behind the place of the fall.
 var anchor_index: int = NONE
+## Added by task `03-route-graph` (TD-057): the connector of a route change in this tick, and the position
+## of the racer before the tick re-based on to its new route. `NONE`: no route change.
+var connector_index: int = NONE
+var mapped_start_s: float = 0.0
 
 
 ## Back to the values of a tick in which nothing happened.
@@ -2154,6 +2169,9 @@ const MIN_GATE_SPACING_M: float = 1.0
 const ANCHOR_CLEARANCE_M: float = 1.0
 ## The proxies of a row have the ids `(row + 1) * ROW_ID_STEP + lane`.
 const ROW_ID_STEP: int = 10
+## Added by task `03-route-graph` (TD-057): the proxies of a row of a branch have the ids
+## `route * ROUTE_ID_STEP + proxy_id(row, lane)`.
+const ROUTE_ID_STEP: int = 100000
 
 @export var course_id: StringName = &""
 ## Lanes of the route (MASTER 6) and their width (01 "Baseline movement"). A race needs them equal to the
@@ -2183,9 +2201,31 @@ const ROW_ID_STEP: int = 10
 ## Added by task `02-perfect-dodge-slide` (TD-048): the skill opportunities of the hazards, data under
 ## resources/maps/. Null: a course without opportunities, on which no perfect action exists.
 @export var opportunity_set: SkillOpportunitySet = null
+## Added by task `03-route-graph` (TD-057, section 4.26): the branches (route i + 1 is entry i), the
+## forks, merges and drops between the routes, and the elevation profile of route 0. Empty: the course of
+## one route of Phase 01 and 02, unchanged in every function.
+@export var routes: Array[CourseRoute] = []
+@export var connectors: Array[RouteConnector] = []
+@export var elevation_s: PackedFloat64Array = PackedFloat64Array()
+@export var elevation_m: PackedFloat64Array = PackedFloat64Array()
 
 ## Metres from the centreline to the centre of the lane; positive is to the right.
 func lane_center(lane: int) -> float
+
+## Added by task `03-route-graph`: the routes, whether `RouteGraph` checks the course, the lanes of a
+## route (0 for one that the course does not have), the lane centre on a route, the id of a proxy of a row
+## of a route, and the network that the movement reads (null for a course of one route).
+func route_count() -> int
+
+func has_route_graph() -> bool
+
+func lane_count_on(route_id: int) -> int
+
+func lane_center_on(route_id: int, lane: int) -> float
+
+func proxy_id_on(route_id: int, row: int, lane: int) -> int
+
+func build_route_network() -> RouteNetwork
 
 ## The number of stages: one more than there are checkpoints.
 func stage_count() -> int
@@ -2202,8 +2242,10 @@ func build_proxies() -> Array[CollisionProxy]
 
 ## Where the centreline of a route is in the world after `s` metres, and how it is turned: the basis points
 ## to the right (x), up (y) and against the direction of travel (z). The one place where track-local
-## coordinates become world coordinates. This course is straight and runs along the negative z axis.
-func centerline_transform(_route_id: int, s: float) -> Transform3D
+## coordinates become world coordinates. This course is straight and runs along the negative z axis, at the
+## height of its elevation profile; a branch is a straight placeholder line beside its parent from its fork
+## until task `03-route-visuals-camera` (task `03-route-graph`).
+func centerline_transform(route_id: int, s: float) -> Transform3D
 
 ## The world position of a track-local position (TD-005), for the presentation only.
 func to_world(route_id: int, s: float, lateral: float, height: float) -> Vector3
@@ -2248,8 +2290,16 @@ extends RefCounted
 ## What `crossing_fraction` returns when the movement does not cross the gate.
 const NO_CROSSING: float = -1.0
 
-## The positions of the gates: every checkpoint, then the finish gate.
-func _init(course: RaceCourse) -> void
+## The positions of the gates: every checkpoint, then the finish gate. `graph` (task `03-route-graph`): the
+## route graph of a course with branches, built here if it is not given; a racer crosses the gates of the
+## route it is on, and its progress is the mapped progress of `RouteGraph` (section 4.26).
+func _init(course: RaceCourse, graph: RouteGraph = null) -> void
+
+## Task `03-route-graph`: the route graph (null for a course of one route), and the mapped progress of a
+## position (on route 0 the position).
+func get_graph() -> RouteGraph
+
+func mapped_progress(route_id: int, s: float) -> float
 
 func stage_count() -> int
 
@@ -3741,6 +3791,203 @@ What the task changed in classes of earlier sections:
 | `FlowChange`, `RaceEvents` | `SKILL_MISSED`, `LANDING_PENALTY` appended (sections 4.16 and 4.22) | Item 6 of the task: a missed window and a landing penalty are events with a reason |
 | `RaceCourse` | `problems()` refuses a launch before the start or beyond the finish, a proxy that reaches the ramp or the landing surface, and an anchor on the ramp (section 4.16) | Every hazard keeps its safe option; a recovery never places a racer on a ramp |
 | `CourseVisuals` | Draws the ramp and the landing surface from the data (section 4.18) | Item 5 of the task (proxy against mesh as in Phase 01) |
+
+### 4.26 Routes: the route graph of task `03-route-graph`
+
+TD-057 and docs/plans/PHASE_03.md section 4.5. A course holds route 0 (the fields of `RaceCourse`) and
+branches (`CourseRoute`, route i + 1 is `routes[i]`), each with its length, lanes (2 to 5 on a branch, lane
+width 2.2 m) and elevation profile, and connectors (`RouteConnector`): a **fork** takes the racers in a lane
+range of a route at its point on to the start of a branch, a **merge** takes every racer at the end of a branch
+on to a route listed before it, a **drop** does the same from a branch that ends above its target. Every branch
+has exactly one fork in and one merge or drop out. The movement reads the graph as a `RouteNetwork`; the race
+reads it as a `RouteGraph`. A course without branches builds neither and is the course of Phase 01 and 02, to
+the bit (regression anchor, plan section 3 item 4).
+
+**In the step** (`MovementIntegrator`, section 4.12): every lane rule uses the lanes of the racer's route, so a
+lane change stops at the edges of that route. After the move of (D) and its sweep on the route the tick
+started on, a racer that is not waiting in a recovery, is on or above the surface (`height >=
+-LANDING_TOLERANCE`) and crosses the point of a connector in its target lane `lane_to` takes it in the same
+tick: `s` becomes `to_s + (s - from_s)`, the lateral position and both lanes move by the shift of the lane map
+(the racer keeps its place in the world), queued lane shifts that would leave the new route are dropped, and
+at a drop the height rises by the drop height and a racer on the ground leaves it (`LEFT_GROUND`, coyote time
+as at a ledge). The step returns `ROUTE_CHANGED` and fills `StepReport.connector_index` and `mapped_start_s`.
+Beyond the end of a branch there is no ground: a racer that comes there below the surface falls on its branch.
+A stumble that a fork took on to a route without the lane it came from does not turn back.
+
+**Progress** (`RaceProgressTracker`, `RouteGraph`): mapped progress is metres of route 0; on a branch it is
+piecewise linear through its progress anchors (fork, its gates, merge or drop), so it rises along every route
+and is equal on both sides of a connector. A branch is active at a gate whose progress lies between those of its
+two ends and has a position for exactly those gates. A racer crosses only the gate of its stage on the route it
+is on; a tick that changed the route is measured on the new route from `mapped_start_s`. `stage_progress` is
+the mapped progress between the two gates on route 0 (on route 0 the arithmetic of Phase 01). A fall places the
+racer at the last anchor of its own route at or behind the place where it lost the ground, among the anchors of
+its stage (`RouteGraph.anchor_usable`). The ranking is the one of TD-005, unchanged.
+
+**What the course checks refuse** (`RaceCourse.problems`, `RouteGraph.problems`), each with a named reason: a
+connector that leads into another stage, a gate missing on an active route, overlapping connectors (ends less
+than 1 m apart on a route), a lane map out of range (or not consecutive, or a merge or drop that does not map
+every lane), an anchor beyond a gate (on a branch at or beyond the finish gate by its mapped progress), and an
+elevation step without a connector (two knots at one position, or a fork or merge between surfaces of different
+height); also a broken topology, a drop that does not go down, a branch without an anchor, gates, proxies,
+anchors, skill spans and ramps within 1 m of a connector end, and skill opportunities or launches off route 0.
+
+```gdscript
+class_name RouteConnector
+extends Resource
+## Implemented by task `03-route-graph`. A fork, merge or drop of the route graph (TD-057). The lane map takes
+## `from_lanes[i]` to `to_lanes[i]`, consecutive lanes to consecutive lanes.
+
+## Appended to, never renumbered: a course file holds the value.
+enum Kind { FORK, MERGE, DROP }
+
+@export var kind: Kind = Kind.FORK
+@export var from_route: int = 0
+## The fork point, or the end of the route of a merge or a drop.
+@export var from_s: float = 0.0
+@export var to_route: int = 1
+## 0 for a fork, the joining point otherwise.
+@export var to_s: float = 0.0
+@export var from_lanes: PackedInt32Array = PackedInt32Array()
+@export var to_lanes: PackedInt32Array = PackedInt32Array()
+
+static func create(new_kind: Kind, new_from_route: int, new_from_s: float, new_to_route: int,
+		new_to_s: float, new_from_lanes: PackedInt32Array,
+		new_to_lanes: PackedInt32Array) -> RouteConnector
+
+## Reasons why the lane map cannot join the two routes ("the lane map is out of range: ...").
+func lane_map_problems(from_lane_count: int, to_lane_count: int) -> PackedStringArray
+```
+
+```gdscript
+class_name RouteNetwork
+extends RefCounted
+## Implemented by task `03-route-graph`. The routes as the movement needs them: lanes per route and the
+## connectors, converted once at set-up (`RouteGraph.build_network`); nothing writes to it afterwards.
+
+const NONE: int = -1
+
+func _init(lane_counts: PackedInt32Array, lane_width: float, connectors: Array[RouteConnector],
+		drop_heights: PackedFloat64Array) -> void
+
+## The arithmetic of `MovementParams.lane_center` for a route of `lanes` lanes.
+static func lane_center(lane: int, lanes: int, lane_width: float) -> float
+
+func route_count() -> int
+
+func lane_count(route_id: int) -> int
+
+func connector_count() -> int
+
+## Where the surface of a route ends (INF for route 0).
+func end_s(route_id: int) -> float
+
+## The connector of the route whose point lies after `s0` and at or before `s1` and that takes `lane`.
+func crossed(route_id: int, s0: float, s1: float, lane: int) -> int
+
+func kind_at(index: int) -> RouteConnector.Kind
+
+func to_route_at(index: int) -> int
+
+func from_s_at(index: int) -> float
+
+func to_s_at(index: int) -> float
+
+func lane_offset_at(index: int) -> int
+
+func lateral_shift_at(index: int) -> float
+
+func drop_height_at(index: int) -> float
+```
+
+```gdscript
+class_name CourseRoute
+extends Resource
+## Implemented by task `03-route-graph`. A branch of a course: data under resources/maps/.
+
+@export var length_m: float = 0.0
+@export var lane_count: int = 3
+## The stages of the gates that the branch is active at, and their positions on it.
+@export var gate_stages: PackedInt32Array = PackedInt32Array()
+@export var gate_s: PackedFloat64Array = PackedFloat64Array()
+## The elevation profile (simulation data, read by the drops).
+@export var elevation_s: PackedFloat64Array = PackedFloat64Array()
+@export var elevation_m: PackedFloat64Array = PackedFloat64Array()
+## Hazard rows with the shape keys of the course.
+@export var row_s: PackedFloat64Array = PackedFloat64Array()
+@export var row_cells: PackedStringArray = PackedStringArray()
+
+static func create(new_length_m: float, new_lane_count: int, new_gate_stages: PackedInt32Array,
+		new_gate_s: PackedFloat64Array, new_elevation_s: PackedFloat64Array = PackedFloat64Array(),
+		new_elevation_m: PackedFloat64Array = PackedFloat64Array()) -> CourseRoute
+
+## A piecewise linear profile of knots: exact at a knot, level beyond the ends, 0.0 without knots.
+static func profile_at(knots_s: PackedFloat64Array, knots_v: PackedFloat64Array,
+		s: float) -> float
+```
+
+```gdscript
+class_name RouteGraph
+extends RefCounted
+## Implemented by task `03-route-graph`. Routes, connectors, the gates of every route and the mapped progress
+## of a course, built once from it; nothing writes to it afterwards. The functions after `problems()` are for
+## a course without problems.
+
+const CONNECTOR_CLEARANCE_M: float = 1.0
+const ELEVATION_TOLERANCE_M: float = 0.000000001
+const MIN_BRANCH_LANES: int = 2
+const MAX_BRANCH_LANES: int = 5
+## The position of a gate on a route that does not have it.
+const NO_GATE: float = INF
+
+func _init(course: RaceCourse) -> void
+
+func problems() -> PackedStringArray
+
+func route_count() -> int
+
+func lane_count(route_id: int) -> int
+
+func length(route_id: int) -> float
+
+func stage_count() -> int
+
+## Per stage, the position on the route of the gate that ends it, or `NO_GATE`.
+func gates_of(route_id: int) -> PackedFloat64Array
+
+func gate_on(route_id: int, stage: int) -> float
+
+func entry_stage(route_id: int) -> int
+
+## The stage of a position by the gates of its route.
+func stage_at(route_id: int, s: float) -> int
+
+func mapped_progress(route_id: int, s: float) -> float
+
+func progress_knots_s(route_id: int) -> PackedFloat64Array
+
+func progress_knots_p(route_id: int) -> PackedFloat64Array
+
+func elevation(route_id: int, s: float) -> float
+
+func anchor_usable(anchor: RecoveryAnchor, stage: int) -> bool
+
+func build_network() -> RouteNetwork
+
+func connector_ends(route_id: int) -> Dictionary[int, float]
+
+func clearance_problems(route_id: int, from_s: float, to_s: float,
+		what: String) -> PackedStringArray
+
+static func profile_problems(route_id: int, knots_s: PackedFloat64Array,
+		knots_m: PackedFloat64Array) -> PackedStringArray
+```
+
+Refinements of other classes by this task: `MovementIntegrator` (`_init(params, network = null)`,
+`get_network`, `ROUTE_CHANGED`; section 4.12), `StepReport` (`connector_index`, `mapped_start_s`; section
+4.14), `RaceCourse` (the route fields and functions, the checks above, the branch placeholder of
+`centerline_transform`; section 4.16), `RaceProgressTracker` (`_init(course, graph = null)`, `get_graph`,
+`mapped_progress`), `RacerState.mapped_progress` and `RaceSimulation.SNAPSHOT_VERSION` 6 (section 4.4; a
+restore refuses a route that the course does not have and bytes of versions 1 to 5).
 
 ## 5. Implementing phase of each module
 

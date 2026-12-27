@@ -23,8 +23,8 @@ extends RefCounted
 ## The first value of the bytes of `snapshot()`. It changes with the byte layout: 2 since the
 ## FLOW state is part of `RacerState` (TD-047), 3 since the skill attempts are (TD-048), 4 since
 ## the Powerstep state and the Powerstep flag of an attempt are (TD-049), 5 since the launch of a
-## racer is (TD-050).
-const SNAPSHOT_VERSION: int = 5
+## racer is (TD-050), 6 since its mapped progress across routes is (TD-057).
+const SNAPSHOT_VERSION: int = 6
 
 const _HARM: int = (MovementIntegrator.HIT_MINOR | MovementIntegrator.HIT_MAJOR
 		| MovementIntegrator.FELL)
@@ -39,8 +39,10 @@ var _integrator: MovementIntegrator = null
 var _hazards: HazardField = null
 var _tracker: RaceProgressTracker = null
 ## Per stage: the anchors that a racer of that stage may use, the ones that do not lie beyond
-## the gate that ends the stage (TD-005).
+## the gate that ends the stage (TD-005), on a branch by `RouteGraph.anchor_usable` (TD-057).
 var _stage_anchors: Array[Array] = []
+## The routes of the course: route 0 and its branches.
+var _route_count: int = 1
 var _scales: PackedFloat64Array = PackedFloat64Array()
 var _limit_ticks: int = 0
 var _report: StepReport = StepReport.new()
@@ -82,13 +84,19 @@ func setup(race_setup: RaceSetup) -> Error:
 	if not _setup_problems.is_empty():
 		return ERR_INVALID_PARAMETER
 	_params = MovementParams.new(race_setup.movement, race_setup.config)
-	_integrator = MovementIntegrator.new(_params)
-	_tracker = RaceProgressTracker.new(course)
+	# A course of one route has no graph and no network: its movement is the one of a single
+	# route (TD-057).
+	var graph: RouteGraph = RouteGraph.new(course) if not course.routes.is_empty() else null
+	_route_count = course.route_count()
+	_integrator = MovementIntegrator.new(_params,
+			graph.build_network() if graph != null else null)
+	_tracker = RaceProgressTracker.new(course, graph)
 	_stage_anchors.clear()
 	for stage: int in _tracker.stage_count():
 		var usable: Array[RecoveryAnchor] = []
 		for anchor: RecoveryAnchor in course.anchors:
-			if anchor.s <= _tracker.gate_s(stage):
+			if (anchor.s <= _tracker.gate_s(stage) if anchor.route_id == 0 or graph == null
+					else graph.anchor_usable(anchor, stage)):
 				usable.append(RecoveryAnchor.create(anchor.route_id, anchor.s, anchor.lane))
 		_stage_anchors.append(usable)
 	_limit_ticks = race_setup.config.seconds_to_ticks(course.time_limit_seconds)
@@ -263,7 +271,10 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 			_decide_queued(racer, racing)
 		if racing:
 			_flow.after_movement(flow)
-			var crossed: int = _tracker.advance(racer, s0, tick)
+			# After a route change the movement is measured on the new route (TD-057).
+			var crossed: int = _tracker.advance(racer,
+					s0 if (bits & MovementIntegrator.ROUTE_CHANGED) == 0
+					else _report.mapped_start_s, tick)
 			var checkpoints: int = crossed - 1 if racer.finished else crossed
 			for back: int in range(checkpoints, 0, -1):
 				var passed: RaceEvent = _event(RaceEvents.CHECKPOINT_PASSED, tick, racer.slot)
@@ -358,8 +369,9 @@ func snapshot() -> PackedByteArray:
 
 ## Takes the state of a snapshot of a race with the same set-up. Returns `ERR_UNCONFIGURED`
 ## before a set-up, and `ERR_INVALID_DATA` for bytes that are not a snapshot of this race:
-## another version (snapshots of versions 1 to 4 included, TD-047 to TD-050), another match or
-## race, another countdown, other racers, a stage that the course does not have, a ranking that
+## another version (snapshots of versions 1 to 5 included, TD-047 to TD-050 and TD-057), another
+## match or race, another countdown, other racers, a stage or a route that the course does not
+## have, a ranking that
 ## is not every racer once, a phase that does not fit the tick, a negative tick or event id, a
 ## FLOW meter above the maximum, a paid key of another race or racer, a skill attempt of an
 ## opportunity that the course does not have or that starts after the tick, a Powerstep charge
@@ -390,6 +402,7 @@ func restore(snapshot_bytes: PackedByteArray) -> Error:
 		var racer: RacerState = restored.racers[index]
 		if (racer.slot != _state.racers[index].slot or racer.stage_index < 0
 				or racer.stage_index >= _tracker.stage_count()
+				or racer.motion.route_id < 0 or racer.motion.route_id >= _route_count
 				or restored.ranking.count(racer.slot) != 1
 				or racer.flow.meter > _flow.get_config().meter_max_flow):
 			return ERR_INVALID_DATA

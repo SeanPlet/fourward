@@ -1,0 +1,71 @@
+03-route-graph: race hash pins that changed with snapshot version 6 (TD-057)
+
+Reason (docs/TESTING_GUIDE.md section 9.3): the snapshot version rises from 5 to 6 and every
+RacerState holds the new field `mapped_progress` (f64, after `stage_progress`) in its canonical
+bytes; on route 0 its value is the position `s`, so every race hash changes while every movement
+and every finish stays (the finish ticks and fractions of the same tests pass unchanged; the
+MotionState pins of test_free_run.gd and test_hazard_run.gd pass unchanged).
+
+Source: the first run after the change, `tools/dev/run_tests -- --filter=tests/race/` (exit 1, 6
+failed tests, every failure a hash pin), session 2. Lines: file, pin, old -> new.
+
+tests/race/test_race_determinism.gd
+  60 final    2c53afe19aa7a652 -> 53685d6595170aad
+  60 samples  313e816bb3c3b5db -> 4fde1421efb2f5a7
+  120 final   73c960e5bffd1a59 -> 35b055abd49b656c
+  120 samples 556adcd369a635bc -> 4f142ddc96082859
+
+tests/race/test_recorded_scripts.gd (60 ticks/s)
+  clean_01 5bf99f830121033b -> 5c7db2970edf610a
+  clean_02 1d14a8b930b40b5e -> 4d3579c729f4946f
+  clean_03 16afa0d14374fc52 -> 57d4e81ee966fce9
+  clean_04 389a67b085e59260 -> 6d9ec44b4bad8587
+  clean_05 6ff6a463f83d12d7 -> 25d2627a834ab3e2
+  clean_06 15c248c7cb67aeca -> 351cb3d22016b59d
+  clean_07 0c62edef116b2367 -> 43b2573e4577ebab
+  clean_08 72531e7715607686 -> 397b147bca65defc
+  clean_09 1dc35ee440c8a2f8 -> 5af23d6ee1524f19
+  clean_10 013ab044684fedc8 -> 74bc7419ca637fde
+  clean_18 4e71ac140a868027 -> 281a51d9341346e3
+  recovery_minor 23cedce4e5a354cc -> 1d5a885b80804448
+  recovery_major 5d371487ee8da694 -> 2b085fef059d9c86
+  recovery_fall 1eec8dcfdae251ee -> 1f99b6f7d497c4b3
+
+tests/race/test_recorded_scripts.gd (120 ticks/s)
+  clean_01 5cfbcbd39b287b6d -> 7b22b01bfb47f886
+  clean_02 2b0a67e44afe24fb -> 68be0528332af4fa
+  clean_03 35dcb9d5d67f7294 -> 0a50fa78b781739d
+  clean_04 595a05b3ca9eb6be -> 29f629738aaea5fa
+  clean_05 03456234d114ef9e -> 1e89f5dee50a68a7
+  clean_06 0c64d85c8820f598 -> 47d2c4c2f5dbaf40
+  clean_07 60a2ee556d075399 -> 6bef5f83fe593ebe
+  clean_08 4f03067096ea586e -> 2e0feae56aac183a
+  clean_09 26ab967caf583f23 -> 3fd4e90b97b41c60
+  clean_10 419efc4e05b2c5b5 -> 5c44fd8346a77c50
+  clean_18 611b06cbbfd28460 -> 7e55ec068c1b5e8d
+  recovery_minor 7cb8402eeb6aaee6 -> 6f2e815e1f088cae
+  recovery_major 192dadedd34cc362 -> 33b3b05faaea12f3
+  recovery_fall 12d3cb77b2fed570 -> 4b68647f96c12d2c
+
+tests/app/test_scripted_race_runs.gd (from the full run of session 2)
+  60 final 5bf99f830121033b -> 5c7db2970edf610a (the same race as clean_01)
+  120 final 5cfbcbd39b287b6d -> 7b22b01bfb47f886 (the same race as clean_01; the pin of
+  test_recorded_scripts.gd, which the suite names as equal)
+
+Source: `tools/dev/run_tests -- --filter=tests/flow/` (exit 1, 4 failed tests: three hash pins
+and the documented sizes/version of test_flow_state.gd), session 2.
+
+tests/flow/test_recovery_with_flow.gd
+  recovery_skill 60  277fac59d9caaccb -> 61913ac744d19124
+  recovery_skill 120 663faa43474a5ca7 -> 6ff830e5f25e40e7
+
+tests/flow/test_skilled_vs_safe.gd (finish hash, hash of the samples)
+  skill_safe 60     1eaa28e77639e601 -> 66aa3c3adaa491a8, 40c822af366732d6 -> 1e85945448de2c3d
+  skill_skilled 60  066966f02f83f9b3 -> 5f1e3e07ae79aec6, 79a1c8f4388fe996 -> 43dcdfb631025b64
+  skill_safe 120    4d840a1989cc141a -> 6e0664c7d2033826, 3cc8516ca671f0eb -> 36a2a1771af4700a
+  skill_skilled 120 4e1006288edd1ca3 -> 1cfb1a9f58b2c360, 77cb7067bcdd0ca4 -> 3a160353e577ca9f
+
+tests/flow/test_flow_state.gd (documented sizes; +8 bytes per racer, the f64 mapped_progress)
+  bytes of a racer without FLOW 387 -> 395
+  a snapshot of one racer 448 -> 456; of four racers 1633 -> 1665
+  the version of the layout 5 -> 6

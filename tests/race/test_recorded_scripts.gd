@@ -45,24 +45,27 @@ const RECOVERIES: Dictionary[String, Dictionary] = {
 ## Re-pinned by task 02-trick-landing: the state holds the launch of each racer and the snapshot
 ## version is 5 (TD-050); the ramp lies where no script goes, so every finish stays (old and new
 ## values of the 28 pins in repin_first_run.txt and COMMANDS.md of its evidence folder).
+## Re-pinned by task 03-route-graph: the state holds the mapped progress of each racer and the
+## snapshot version is 6 (TD-057); on route 0 that progress is the position, so every movement and
+## finish stays (old and new values of the 28 pins in repin_first_run.txt of its evidence folder).
 const PINNED: Dictionary[int, Dictionary] = {
 	60: {
-		"clean_01": "5bf99f830121033b", "clean_02": "1d14a8b930b40b5e",
-		"clean_03": "16afa0d14374fc52", "clean_04": "389a67b085e59260",
-		"clean_05": "6ff6a463f83d12d7", "clean_06": "15c248c7cb67aeca",
-		"clean_07": "0c62edef116b2367", "clean_08": "72531e7715607686",
-		"clean_09": "1dc35ee440c8a2f8", "clean_10": "013ab044684fedc8",
-		"clean_18": "4e71ac140a868027", "recovery_minor": "23cedce4e5a354cc",
-		"recovery_major": "5d371487ee8da694", "recovery_fall": "1eec8dcfdae251ee",
+		"clean_01": "5c7db2970edf610a", "clean_02": "4d3579c729f4946f",
+		"clean_03": "57d4e81ee966fce9", "clean_04": "6d9ec44b4bad8587",
+		"clean_05": "25d2627a834ab3e2", "clean_06": "351cb3d22016b59d",
+		"clean_07": "43b2573e4577ebab", "clean_08": "397b147bca65defc",
+		"clean_09": "5af23d6ee1524f19", "clean_10": "74bc7419ca637fde",
+		"clean_18": "281a51d9341346e3", "recovery_minor": "1d5a885b80804448",
+		"recovery_major": "2b085fef059d9c86", "recovery_fall": "1f99b6f7d497c4b3",
 	},
 	120: {
-		"clean_01": "5cfbcbd39b287b6d", "clean_02": "2b0a67e44afe24fb",
-		"clean_03": "35dcb9d5d67f7294", "clean_04": "595a05b3ca9eb6be",
-		"clean_05": "03456234d114ef9e", "clean_06": "0c64d85c8820f598",
-		"clean_07": "60a2ee556d075399", "clean_08": "4f03067096ea586e",
-		"clean_09": "26ab967caf583f23", "clean_10": "419efc4e05b2c5b5",
-		"clean_18": "611b06cbbfd28460", "recovery_minor": "7cb8402eeb6aaee6",
-		"recovery_major": "192dadedd34cc362", "recovery_fall": "12d3cb77b2fed570",
+		"clean_01": "7b22b01bfb47f886", "clean_02": "68be0528332af4fa",
+		"clean_03": "0a50fa78b781739d", "clean_04": "29f629738aaea5fa",
+		"clean_05": "1e89f5dee50a68a7", "clean_06": "47d2c4c2f5dbaf40",
+		"clean_07": "6bef5f83fe593ebe", "clean_08": "2e0feae56aac183a",
+		"clean_09": "3fd4e90b97b41c60", "clean_10": "5c44fd8346a77c50",
+		"clean_18": "7e55ec068c1b5e8d", "recovery_minor": "6f2e815e1f088cae",
+		"recovery_major": "33b3b05faaea12f3", "recovery_fall": "4b68647f96c12d2c",
 	},
 }
 ## The finish tick and the fraction of every script, per tick rate, as Phase 01 left them: the

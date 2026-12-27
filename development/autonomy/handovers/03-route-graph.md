@@ -72,6 +72,62 @@ version 6. Greybox and stress corridor stay single-route and bit-identical.
   Not yet done for these classes: ARCH section 4 blocks and the IMPLEMENTED list of
   tests/architecture/test_interface_document.gd (add both when documenting).
 - Filtered runs: `tools/dev/run_tests -- --filter=<text>` (text matches the suite path).
+- Session 2: integrator done: `_init(params, network = null)`, member `_lanes` (route lanes, set at
+  tick start and at a route change), helpers `_is_lane/_lane_center/_nearest_lane` (same arithmetic as
+  MovementParams), connector block after (D) (`crossed(route, start_s, s, lane_to)`, height >=
+  -LANDING_TOLERANCE, not RECOVERING) -> `_take_connector` (ROUTE_CHANGED = 1 << 13; queued shifts
+  truncated; drop: height += dh, `_leave_ground` if not airborne); no ground beyond `network.end_s(route)`
+  (end of a branch = point of its merge/drop); `_stumble` turns back only to a lane of the route.
+  StepReport.connector_index + mapped_start_s (start_s re-based to the new route). RouteNetwork.end_s.
+  `tools/dev/run_tests -- --filter=movement`: 183 tests, only failure the StepReport field list test
+  (fixed in tests/movement/test_collision_proxy.gd); free-run and hazard-run pins PASS unchanged.
+- Session 2 (written, NOT yet imported/tested): scripts/race/course_route.gd (CourseRoute: length_m,
+  lane_count, gate_stages, gate_s, elevation_s/m, row_s/cells, create(), static profile_at()),
+  scripts/race/route_graph.gd (RouteGraph: problems() with the named phrases "elevation step without a
+  connector", "lane map is out of range" (via RouteConnector), "overlapping connectors", "gate missing
+  on an active route", "leads into another stage"; topology one fork in/one merge-or-drop out, parent
+  listed before; stage_at/entry_stage/gates_of (INF = no gate)/mapped_progress (route 0 identity,
+  branch knots)/anchor_usable/build_network/clearance_problems/connector_ends; CONNECTOR_CLEARANCE_M 1).
+  RaceCourse: fields routes, connectors, elevation_s/m; route_count, has_route_graph, lane_count_on,
+  lane_center_on, proxy_id_on (ROUTE_ID_STEP 100000), build_route_network (null when no routes),
+  build_proxies via _place_rows, centerline_transform (route 0 + elevation; branch placeholder line),
+  problems(): graph + branch rows + branch proxy bounds + clearance; anchors route-aware ("anchor
+  beyond a gate" phrase for branch anchor with P >= finish_s; "route %d has no recovery anchor");
+  _skill_route_problems (opportunities/launches on route 0, clear of connector ends).
+  RacerState.mapped_progress (after stage_progress, bytes/copy/read). Tracker: _init(course, graph=null),
+  get_graph, mapped_progress, advance uses gates of the racer's route + P.
+- Session 2: RaceSimulation DONE (SNAPSHOT_VERSION 6, `_route_count`, graph/network/tracker wiring,
+  branch stage anchors by graph.anchor_usable, tracker s0 = _report.mapped_start_s on ROUTE_CHANGED,
+  restore refuses route_id outside the course). Imported OK. Race + flow suites: only hash pins and
+  test_flow_state sizes failed; finish ticks/fractions UNCHANGED. RE-PINNED (old/new in evidence
+  repin_first_run.txt): test_recorded_scripts (28), test_race_determinism (4), test_scripted_race_runs
+  (2), test_skilled_vs_safe (8, confirmed by a separate run of the comparison tool: evidence
+  skill_comparison.jsonl, exit 0, same finishes), test_recovery_with_flow (2), test_flow_state (sizes
+  395/456/1665, version 6, refusal test now versions 1..5 incl. layout 5 = without mapped_progress).
+  These re-pins are NOT yet confirmed by a green run (step 3 of TESTING_GUIDE 9.3 = the next run).
+- Remaining known failure: tests/architecture/test_interface_document.gd: ARCH section 4 blocks of
+  RacerState (+mapped_progress), RaceSimulation (SNAPSHOT_VERSION 6), MovementIntegrator (_init with
+  network, ROUTE_CHANGED, get_network), StepReport (connector_index, mapped_start_s), RaceCourse
+  (ROUTE_ID_STEP, routes, connectors, elevation_s/m, route_count, has_route_graph, lane_count_on,
+  lane_center_on, proxy_id_on, build_route_network, centerline_transform(route_id...)),
+  RaceProgressTracker (_init(course, graph = null), get_graph, mapped_progress). ARCH headings: 4.12
+  movement l.1323, 4.14 collision l.1701, 4.16 race l.2031, 4.25 l.3566, section 5 at l.3745. Add new
+  section 4.26 "Routes of task 03-route-graph" with blocks RouteConnector, RouteNetwork, CourseRoute,
+  RouteGraph ("Implemented by task `03-route-graph`") and append the 4 names to IMPLEMENTED in
+  tests/architecture/test_interface_document.gd.
+- Session 2 END STATE: ARCH blocks DONE (refined blocks in 4.4/4.6/4.12/4.14/4.16 + new section 4.26
+  "Routes" with RouteConnector/RouteNetwork/CourseRoute/RouteGraph; IMPLEMENTED list extended);
+  tests/architecture all pass. Full run (session 2, after re-pins + ARCH): run_msec=53242, tests=876,
+  failed=1 = tests/data/test_course_data.gd (greybox .tres must write every export) -> FIXED: added
+  `routes = []`, `connectors = []`, `elevation_s/m = PackedFloat64Array()` to
+  resources/maps/greybox_course.tres and the 4 names to LAYOUT_PROPERTIES; that suite now passes.
+  Full run NOT repeated after that fix (expected 876/0). Re-pins confirmed green in that full run.
+- NEXT (in order): (1) done; (2) full tools/dev/run_tests to confirm 0 failures, record run_msec; (3) fixture
+  suites tests/race/test_route_*.gd (fork by lane, merge, drop + landing, lane edges, hit/fall/each
+  recovery on a branch, C1/C2/C4/C5, C7 continuity + same-tick merge ranking, negative fixtures for the
+  6 named reasons, snapshot/restore/replay on branches) at 60/120 Hz and 12/18 m/s; evidence
+  progress_continuity.txt; (4) docs: ARCH 5 rows, TD-057 in TECHNICAL_PLAN, KNOWN_ISSUES, DEV_STATUS
+  Phase 03 task log row, TESTING_GUIDE 9.3 note; COMMANDS.md with run_msec after.
 
 ## Next action (in this order, small checkpointed steps)
 1. Integrator: `_init(params, network: RouteNetwork = null)`; per-route `lanes` in every lane function

@@ -51,3 +51,7 @@ row_s = PackedFloat64Array(40, 60, 80, 100, 120, 140, 160, 180, 200, 220, 240, 2
 row_cells = PackedStringArray("..L..", ".O.O.", "B...B", "..O..", "LL.LL", ".B.B.", "O.L.O", "..B..", "L...L", ".OOO.", "BB...", "...BB", ".L.L.", "..G..", "O...O", ".B.B.", "L.O.L", "L...L", ".O.O.", "..T..", "B.B.B", ".L.L.", "OO.OO", "..B..", "L...L", ".B.B.", "O.L.O", "..O..", "BB.BB", ".LLL.", "O.B.O", ".L.L.")
 anchors = Array[ExtResource("3_anchor")]([SubResource("Resource_anchor_1"), SubResource("Resource_anchor_2"), SubResource("Resource_anchor_3"), SubResource("Resource_anchor_4")])
 opportunity_set = ExtResource("9_opportunities")
+routes = []
+connectors = []
+elevation_s = PackedFloat64Array()
+elevation_m = PackedFloat64Array()

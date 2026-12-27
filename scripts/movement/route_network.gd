@@ -22,6 +22,9 @@ var _shifts: PackedFloat64Array = PackedFloat64Array()
 var _drop_heights: PackedFloat64Array = PackedFloat64Array()
 ## Per route: the indices of the connectors that leave it.
 var _leaving: Array[PackedInt32Array] = []
+## Per route: where its surface ends, the point of the merge or drop that leaves it; INF for a
+## route that no merge or drop leaves.
+var _ends: PackedFloat64Array = PackedFloat64Array()
 
 
 ## `drop_heights[i]` is how far the end of the route of connector i lies above the place where it
@@ -32,6 +35,7 @@ func _init(lane_counts: PackedInt32Array, lane_width: float, connectors: Array[R
 	_lane_counts = lane_counts.duplicate()
 	for _route: int in lane_counts.size():
 		_leaving.append(PackedInt32Array())
+		_ends.append(INF)
 	for index: int in connectors.size():
 		var connector: RouteConnector = connectors[index]
 		var lanes: int = connector.from_lanes.size()
@@ -49,6 +53,8 @@ func _init(lane_counts: PackedInt32Array, lane_width: float, connectors: Array[R
 		_drop_heights.append(drop_heights[index] if index < drop_heights.size() else 0.0)
 		if connector.from_route >= 0 and connector.from_route < _leaving.size():
 			_leaving[connector.from_route].append(index)
+			if connector.kind != RouteConnector.Kind.FORK:
+				_ends[connector.from_route] = minf(_ends[connector.from_route], connector.from_s)
 
 
 ## Metres from the centreline of a route of `lanes` lanes to the centre of `lane`; positive is to
@@ -68,6 +74,13 @@ func lane_count(route_id: int) -> int:
 
 func connector_count() -> int:
 	return _kinds.size()
+
+
+## Where the surface of a route ends: beyond it the route has no ground (a racer that comes there
+## below the surface, and so did not take the merge or drop, falls). INF for a route without an
+## end and for a route that the network does not have.
+func end_s(route_id: int) -> float:
+	return _ends[route_id] if route_id >= 0 and route_id < _ends.size() else INF
 
 
 ## The connector of route `route_id` that a racer crosses when it moves from `s0` to `s1` in `lane`:

@@ -181,6 +181,55 @@ development/autonomy/evidence/02-test-time-budget/: SUITE_TIMES.md, test_times.g
 - 9b DONE tests/architecture/architecture_scan.gd: tools_findings = cached `_tools_entries(root, layers)`
   (static `_tools_cache`, entries {finding, text, relative}) filtered by allowed_paths (same order/text).
   `--filter=tests/architecture`: 3 suites 32 tests failed=0; layer_rules 771 ms (full run before ~1.0 s).
+- 9c DONE test_flow_crash.gd: `_find_first_harm` keeps a snapshot before the first step and every 64th
+  tick (`KEEP_EVERY_TICKS`, `kept`); `_snapshot_before(simulation, player, kept, harm_tick)` restores the
+  latest kept one <= harm_tick and steps on. crash_snapshot_probe.gd: `CRASH_SNAPSHOT_PROBE cases=6
+  equal=6` (old replay 293 ms in all, new 5 ms). `--filter=tests/flow/test_flow_crash`: 4 tests ok, 408 ms
+  (was ~700).
+- test_times_session4.txt (02 tool, no hold, after 9a-9c): `TEST_TIMES tests=872 sum_of_tests_msec=48417
+  run_msec=53200 ... failed=0`. Expected with hold ~52 s: gap ~2.8 s to a safe 49.3 s.
+- Checked, no lever: capture suites (game fixture plays the race), skill_guard_repeat (kit lean), recorded
+  scripts (game step + game checker), no duplicate statement found for a long-run move (recovery scripts
+  to the finish are only in test_recorded_scripts; flow_crash plays them only to the harm).
+- suite_times.gd (new tool: 02 format + SUITE_TIME per suite, with hold) -> test_times_after.txt (first
+  version, before 9d): `TEST_TIMES tests=872 sum_of_tests_msec=46936 sum_of_suites_msec=50329
+  run_msec=52228 ... failed=0`, `TESTS_HELD files=73 changed=0`. suite_table.gd writes suite_table.md.
+- quick_run `--roots=res://resources` (56 files held): run_msec=52576 vs 52228 with all 73 -> keep all.
+- 9d DONE test_flow_speed.gd random sequences: one InputFrame filled per tick, `copy_racer_to(0, racer)`
+  instead of the whole state. `--long` 6 tests ok; default filtered suite 1211 -> 1010 ms.
+- FINAL RUNS (code tree final after 9d; docs not yet edited): tools/dev/import exit 0 (progress lines only).
+  run_tests #1: exit 0, run_msec=51906, 119 suites 872 tests failed=0 skipped=0 engine_warnings=0,
+  held_back=17, TESTS_HELD files=73 changed=0. #2: exit 0, run_msec=52792, same counts. Both recorded in
+  evidence final_runs.txt. #3: exit 0, run_msec=55924 (load spike: layer_rules 2058). ALL THREE in
+  final_runs.txt with a Result section (target not met). DONE: --long (exit 0, run_msec=92695, 889 tests,
+  failed=0, included=17) and git diff/status of protected folders (empty), both in final_runs.txt.
+  DONE (end of session 4): suite_times.gd on the final code tree -> test_times_after.txt: `TEST_TIMES
+  tests=872 sum_of_tests_msec=47098 sum_of_suites_msec=50511 run_msec=52445 ... failed=0`,
+  `TESTS_HELD files=73 changed=0`.
+- NEXT SESSION (no code change needed; code tree is final; do NOT rerun the three runs unless code changes):
+  1. `tools/dev/godot --headless -s res://development/autonomy/evidence/03-test-time-budget/suite_table.gd`
+     -> suite_table.md (never run yet; fix if it fails to parse).
+  2. COMMANDS.md: section 5 (session 3 probes, from the notes above) and section 6 (session 4: 9a-9d, probes
+     crash_snapshot / quick_run roots, final_runs.txt summary: 51906, 52792, 55924; long run 92695/889;
+     git diff empty; test_times_after; suite_table). List of tests that left the default run (only
+     test_a_second_run_gives_the_same_hashes_and_the_same_end_at_both_rates of test_race_determinism: its
+     statement is shown by the pinned hashes + END_TICKS of the one run per rate; place in the long run).
+  3. docs/TESTING_GUIDE.md: section 1 last note + rule 5 of section 5 (method of this task: data holding
+     `TESTS_HELD files=<n> changed=<n>` marker in the output-marker table of section 2, master copies,
+     written-out loops, kept snapshots, LONG test; margin: runs 1.9/2.8/5.9 s ABOVE 50 s, 7.7 s saved).
+  4. docs/KNOWN_ISSUES.md KI-066: OPEN, measured 51906/52792/55924 vs <= 50000, evidence path, what was
+     tried, next fix (e.g. game-side cost of the step/checker; a fixed cost of ~3.4 s suite loading).
+  5. docs/DEVELOPMENT_STATUS.md: create the 'Phase 03 task log' table (columns of the Phase 02 log) with
+     this task's row.
+  6. tools/dev/import, tools/dev/run_tests once more (after doc edits); return status blocked, blocker.kind
+     "deferrable" (D-030) with measured 51906/52792/55924 vs 50000, evidence final_runs.txt.
+  again -> test_times_after.txt, suite_table.gd -> suite_table.md, COMMANDS.md 5/6, docs, deferrable return.
+- DECISION: remaining items are ~0.1-0.2 s each; finish the deliverable now and, if the three runs stay
+  above 50000, return blocked/deferrable (D-030) with the measured margin, KI-066 OPEN.
+- NEXT: final evidence (import; 3 default runs; --long; 02 tool -> test_times_after.txt; git diff --stat
+  -- scripts resources scenes assets tests/core), COMMANDS.md sections 5 (session 3 probes) and 6
+  (session 4 + final), SUITE times table before/after, TESTING_GUIDE (method, TESTS_HELD, margin),
+  KI-066, DEVELOPMENT_STATUS Phase 03 task log.
 
 ## Plan (in order; each step: run the touched suites, then record)
 1. tests/movement/test_no_tunnelling.gd: extract `random_case_tally(rate) -> Dictionary` from

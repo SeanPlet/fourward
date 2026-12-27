@@ -18,13 +18,17 @@ func _initialize() -> void:
 
 func _main() -> void:
 	var top: int = 15
+	var roots: PackedStringArray = DataHold.ROOTS
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--top="):
 			top = int(argument.trim_prefix("--top="))
+		elif argument.begins_with("--roots="):
+			# An experiment: hold only the files below these folders (comma-separated).
+			roots = PackedStringArray(argument.trim_prefix("--roots=").split(",", false))
 	await process_frame
 	var runner: Runner = Runner.new(self)
 	runner.quiet = true
-	runner.hold_paths = DataHold.find_files()
+	runner.hold_paths = DataHold.find_files(roots)
 	var report: Report = await runner.run(Runner.discover())
 	for line: String in runner.lines:
 		if line.begins_with("TEST_FAIL") or line.begins_with("TESTS_HELD"):

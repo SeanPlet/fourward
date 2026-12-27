@@ -931,16 +931,47 @@ func pair_course(fx: Fixture) -> Array[CollisionProxy]:
 
 ## The number of proxies that the racer of the fixture overlaps where it is now, at the end of
 ## the last tick: a solid proxy with its volume, a gap with its place alone.
+##
+## Written out by task 03-test-time-budget, with the arithmetic of hazard_kit.gd: the volume of
+## the racer as `Kit.volume` gives it, the box of a proxy as `Kit.own_box` gives it (its authored
+## bounds plus its share of the displacement of each axis), and the comparisons of
+## `Kit.footprint_holds` and `Kit.boxes_overlap`, without building the lists of six bounds.
 func overlapped(fx: Fixture, proxies: Array[CollisionProxy]) -> int:
-	var racer: PackedFloat64Array = Kit.volume([fx.state.s, fx.state.lateral, fx.state.height],
-			fx.params, fx.state.low_profile)
+	var s: float = fx.state.s
+	var lateral: float = fx.state.lateral
+	var height: float = fx.state.height
+	var half_length: float = 0.5 * fx.params.racer_length
+	var half_width: float = 0.5 * fx.params.racer_width
+	var rear: float = s - half_length
+	var front: float = s + half_length
+	var side_low: float = lateral - half_width
+	var side_high: float = lateral + half_width
+	var top: float = height + fx.params.body_height(fx.state.low_profile)
 	var count: int = 0
 	for proxy: CollisionProxy in proxies:
-		var box: PackedFloat64Array = Kit.own_box(proxy, fx.simulation, fx.tick)
+		var s_min: float = proxy.s_min
+		var s_max: float = proxy.s_max
+		var lateral_min: float = proxy.lateral_min
+		var lateral_max: float = proxy.lateral_max
+		var height_min: float = proxy.height_min
+		var height_max: float = proxy.height_max
+		var plan: ProxySchedule = proxy.schedule
+		if plan != null:
+			var share: float = Kit.own_share(plan, fx.simulation, fx.tick)
+			var along: float = plan.delta_s * share
+			var across: float = plan.delta_lateral * share
+			var upward: float = plan.delta_height * share
+			s_min += along
+			s_max += along
+			lateral_min += across
+			lateral_max += across
+			height_min += upward
+			height_max += upward
 		if proxy.has_tag(TAG_GAP):
-			if Kit.footprint_holds(box, fx.state.s, fx.state.lateral):
+			if s > s_min and s < s_max and lateral > lateral_min and lateral < lateral_max:
 				count += 1
-		elif Kit.boxes_overlap(racer, box):
+		elif not (rear >= s_max or s_min >= front or side_low >= lateral_max
+				or lateral_min >= side_high or height >= height_max or height_min >= top):
 			count += 1
 	return count
 

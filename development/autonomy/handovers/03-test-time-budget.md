@@ -94,6 +94,24 @@ development/autonomy/evidence/02-test-time-budget/: SUITE_TIMES.md, test_times.g
   script" (continue from the plain run's prefix), layer_rules scan 677 ms (test-side text scan?),
   course_safe_options, flow_speed random, skill_guard_repeat, perfect_windows.
 
+## Session 3 (2026-12-27)
+- quick_run at start: `QUICK_RUN run_msec=54726 held_back=17 ... failed=0` (recorded 5421, tunnelling 4116,
+  hygiene 2616, recovery 2542, simulation 1887, determinism 1885, progress 1807, hazard_run 1585).
+- Probes (evidence folder; to record in COMMANDS.md section 5):
+  - hygiene_cache_probe.gd: after the 75 suites before tests/hygiene (`run_msec=26172`), 266 of 338 scripts
+    are cached (load 0 ms), 72 not (2378 ms: later suites + tools). No double compile -> no lever.
+  - overhead_probe.gd: time outside tests 4761 ms in all (first compile; game_manager 804); run 54875.
+    With a temporary counter in race_kit.make_race (REVERTED, `git diff` of make_race must show nothing):
+    `MAKE_RACE count=432 usec=748887` (test_race_simulation 61, flow_kit 82, launch_kit 54, perfect_kit 50).
+  - play_cost_probe.gd: `PLAY_COST rate=60 ticks=3795 play_usec=126318 steps_and_player_usec=91199
+    with_copy_usec=108050`, `rate=120 ticks=7590 play_usec=251874 steps_and_player_usec=171807
+    with_copy_usec=199307`: a recorded-script race is ~70 % simulation step (game code).
+  - tunnel_setup_probe.gd: per rate over 10,000 cases random_start ~90 ms, random_proxy ~140, copy ~30,
+    set_proxies (HazardField.new, game) ~210; whole tally 1424 (60) / 2029 (120) ms.
+  - Frames: headless frames sleep `OS.low_processor_usage_mode_sleep_usec` (6900, A-010) because the
+    window cannot draw; 204 frames ~1.4 s. NOT an allowed means of the task list -> last resort only.
+- Next: write out `overlapped` in test_recovery.gd; no_tunnelling tick loop; hazard_run resume; layer_rules.
+
 ## Plan (in order; each step: run the touched suites, then record)
 1. tests/movement/test_no_tunnelling.gd: extract `random_case_tally(rate) -> Dictionary` from
    check_random_cases (no arithmetic change); write probe evidence/.../tunnel_tally_probe.gd that prints

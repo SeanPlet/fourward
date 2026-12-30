@@ -90,6 +90,9 @@ const ANCHOR_2_LATE_S: float = 32.0
 ## The gap of the main route, in lane 2, and its anchor.
 const MAIN_GAP_S: float = 84.0
 const MAIN_ANCHOR_S: float = 76.0
+## An anchor of the main route whose position lies between the anchor and the gap of route 1 by
+## the number alone: a fall on route 1 must not use it.
+const MAIN_ANCHOR_BESIDE_S: float = 30.0
 ## Half the length of the gap shape of resources/obstacles/gap.tres.
 const GAP_HALF_LENGTH_M: float = 2.5
 ## The key of the standing major blocker, which the fixture adds to the shapes of the greybox.
@@ -151,6 +154,7 @@ static func build() -> RaceCourse:
 		RecoveryAnchor.create(2, ANCHOR_2_EARLY_S, 1),
 		RecoveryAnchor.create(2, ANCHOR_2_LATE_S, 0),
 		RecoveryAnchor.create(3, 4.0, 0),
+		RecoveryAnchor.create(0, MAIN_ANCHOR_BESIDE_S, 0),
 	]
 	course.anchors = anchors
 	return course

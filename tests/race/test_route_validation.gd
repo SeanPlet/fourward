@@ -1,7 +1,7 @@
 extends "res://tests/harness/suite.gd"
 ## What `RaceCourse.problems()` accepts and refuses of a course with routes (task 03-route-graph;
-## docs/plans/PHASE_03.md sections 4.2 and 4.5; docs/TECHNICAL_PLAN.md TD-057): the fixture course of
-## tests/race/route_kit.gd has no problem and its graph holds the values of the tables of the kit;
+## docs/plans/PHASE_03.md sections 4.2 and 4.5; docs/TECHNICAL_PLAN.md TD-057): the fixture course
+## of tests/race/route_kit.gd has no problem and its graph holds the values of the kit's tables;
 ## one negative fixture for each named reason of the task (a connector into another stage, a gate
 ## missing on an active route, overlapping connectors, a lane map out of range, an anchor beyond a
 ## gate, an elevation step without a connector), each a copy of the fixture with one value changed;
@@ -25,8 +25,8 @@ const MORE_DEFECTS: Dictionary[String, String] = {
 	"merge_from_the_middle": "connector 1 must leave route 1 at its end",
 	"gates_out_of_order": "the mapped progress of route 2 must rise along it",
 	"unknown_gate": "route 1 names gate 7, which the course does not have once",
-	"anchor_off_the_route": "anchor 5 must lie on route 1",
-	"anchor_on_no_route": "anchor 5 names route 9, which the course does not have",
+	"anchor_off_the_route": "anchor 6 must lie on route 1",
+	"anchor_on_no_route": "anchor 6 names route 9, which the course does not have",
 	"short_route": "route 3 must be at least 2.0 m long",
 	"partial_merge": "a merge or a drop must map every lane of route 1",
 }
@@ -146,7 +146,7 @@ func test_an_anchor_beyond_a_gate_is_refused() -> void:
 	# Route 3 has the finish gate at 18 m: no racer of any stage may be put beyond it.
 	var course: RaceCourse = Routes.build()
 	course.anchors.append(RecoveryAnchor.create(3, 22.0, 0))
-	check_refused(course, "anchor 5 lies at or beyond the finish gate of route 3: an anchor beyond"
+	check_refused(course, "anchor 6 lies at or beyond the finish gate of route 3: an anchor beyond"
 			+ " a gate", "an anchor beyond the finish gate of a branch")
 	var on_the_gate: RaceCourse = Routes.build()
 	on_the_gate.anchors.append(RecoveryAnchor.create(3, 18.0, 0))

@@ -142,6 +142,104 @@ version 6. Greybox and stress corridor stay single-route and bit-identical.
 - Suites planned: test_route_connectors (fork by lane, merge map, drop+landing, lane edges, hit/fall/
   recoveries on a branch), test_route_progress (P static, tour trace with independent stage observer,
   C1/C2/C4/C5/C7, same-tick merge ranking), test_route_validation (6 named negatives), test_route_snapshots.
+- CHECKPOINT (session 3, supervisor checkpoint): the fixture was COMPRESSED after the note above; the
+  values that count are the tables of tests/race/route_kit.gd (WRITTEN): main 190 m, checkpoints 64/124,
+  finish 176, main gap lane 2 @84 + anchor (0,76,2), extra main anchor (0,30,0) (index 5), main
+  elevation 0 -> 0.5 m from 100 to 110. Route 1: 2 lanes, 50 m, fork main 24 lanes [3,4], merge main
+  70, gate 0 @42, rows "L." @8, ".M" @20 (M = standing major blocker, key added by the kit), "G." @34,
+  anchor (1,27,0). Route 2: 3 lanes, 44 m, fork main 96 lanes [0,1,2], elevation 0 -> 3 m at 20, DROP
+  2.5 m to main 144, gate 1 @26, gap "G.." @38, anchors (2,6,1) and (2,32,0). Route 3: 2 lanes, 28 m,
+  fork main 160 lanes [0,1], merge main 186 (beyond the finish), finish gate @18, level 0.5 m, anchor
+  (3,4,0). Kit API: build, make_setup, make_race (countdown + 1 tick done), place, lane_center, gate_on,
+  reference_stage/progress/slope/share, connector_between, expected_ranking, step_pressed, racer_of.
+- DONE + GREEN: tests/race/test_route_validation.gd (10 tests, 96 ms; `tools/dev/run_tests --
+  --filter=test_route_validation` exit 0 BEFORE the extra anchor (0,30,0) was added to the kit; the
+  anchor indices in that suite were then moved from 5 to 6: re-run it).
+- NOT YET WRITTEN: tests/race/test_route_connectors.gd, tests/race/route_tour.gd (one race of four
+  racers over every route, judged per tick against the kit tables: stage observer, progress
+  monotonic/continuous, C2, C4, ranking), tests/race/test_route_progress.gd, tests/race/
+  test_route_snapshots.gd, tests/race/route_progress_report.gd (tool that writes evidence
+  progress_continuity.txt via --out=), then docs (ARCH 5 rows, TD-057, KNOWN_ISSUES, DEVELOPMENT_STATUS
+  Phase 03 task log row, TESTING_GUIDE 9.3 re-pin paragraph + route suites), COMMANDS.md section 4
+  with run_msec after, bite runs (TESTING_GUIDE 9.2 rule 6, marked MUTATION, reverted).
+- CHECKPOINT 2 (session 3, context 70%): tests/race/test_route_connectors.gd WRITTEN (9 tests: fork by
+  lane x 3 forks x 5 lanes, lane change at a fork, merge lane map (connectors 1 and 5), drop height
+  2.5 m + landing after the ticks of g t^2 / 2, airborne at the drop, lane edges on all four routes,
+  queued change dropped at a fork, minor/major/fall + recoveries on route 1, racer beyond the end of
+  a branch). Run `tools/dev/run_tests -- --filter=test_route_` (exit 1): 23 tests, 1 failed = my own
+  check in cross_fork (compared world y too; route 2 rises after its fork) -> FIXED to compare x/z
+  only, NOT RE-RUN YET. All other 8 connector tests and the 10 validation tests passed (connectors
+  374 ms, validation 60 ms). No simulation defect found so far.
+- EXACT NEXT ACTION: (a) `tools/dev/run_tests -- --filter=test_route_` must give failed=0;
+  (b) write tests/race/route_tour.gd + tests/race/test_route_progress.gd (static P monotonic and
+  shared at forks/merges/gates; tour judged per tick; C1 placed cases: gate of own stage on a branch
+  passes, a later gate / the gate of another route / the finish position of route 3 on route 0 change
+  nothing; C4: stage-1 racer written at 33 m of route 2 falls at the gap 38 -> anchor 6 m, not 32 m;
+  C5: finish on route 3 with tick and fraction, a stage-1 racer does not finish there; C7: two racers
+  at merge 1 in one tick, three cases, ranking = Routes.expected_ranking before and after);
+  (c) tests/race/test_route_snapshots.gd (placed racers on branches, snapshot at 3 ticks, restore into
+  a new race, replay, equal hashes per tick; version 6; route_id 4 refused; greybox refuses route 1);
+  (d) tool tests/race/route_progress_report.gd --out=development/autonomy/evidence/03-route-graph/
+  progress_continuity.txt; (e) full run, run_msec; (f) docs + COMMANDS.md section 4; (g) bite runs.
+- SESSION 3 END STATE (returned partial on the supervisor's wrap-up message, context 76%):
+  WRITTEN AND GREEN: tests/race/route_kit.gd, tests/race/route_tour.gd,
+  tests/race/test_route_validation.gd (10), tests/race/test_route_connectors.gd (9),
+  tests/race/test_route_progress.gd (8). Last runs: `tools/dev/import` exit 0;
+  `tools/dev/run_tests -- --filter=test_route_` exit 0, 31 tests (with test_route_network), failed=0,
+  suite times 385 / 1085 / 61 ms; `tools/dev/run_tests -- --filter=tests/hygiene/` exit 0 (7 tests).
+  NO scripts/ file was changed in session 3: no simulation defect was found by the new suites.
+  FULL DEFAULT RUN NOT REPEATED after the new suites (last full run = session start, 876 tests,
+  failed=0, run_msec=57960). Evidence: COMMANDS.md section 4.
+- TIME (do this first in session 4): the new suites add ~1.5 s; the default run must stay under 60 s
+  and was 57960 ms before them (52095 baseline; noise of several seconds between runs). Cut
+  test_route_progress.gd (1085 ms, of which the four tours are about 0.8 s): in route_tour.gd keep the
+  progress of each slot from the tick before instead of computing `reference_progress` twice per racer
+  and tick; in route_kit.expected_ranking compute the four shares once per call (now two per
+  comparison); replace `str(ranking)` + dictionary per tick by a count of ranking changes. In
+  test_route_connectors.gd end the recovery test at the second "recovered fall" instead of at the merge
+  (then the last three checks become: both on route 1, stage 0). Both tick rates and both speeds stay
+  in the default run (TESTING_GUIDE section 5 rule 5): never drop a rate to save time. A test may go
+  to LONG_TESTS only where a default test still shows its statement, said in its comment.
+- REMAINING (in order): (1) time cuts above, then `tools/dev/run_tests` full, record run_msec;
+  (2) tests/race/test_route_snapshots.gd: four racers placed on branches (slot 0 route 1 lane 0 at
+  30.5 m before the gap; slot 1 route 2 lane 1 six steps before its end; slot 2 main lane 0 ten steps
+  before the fork at 160 m, LANE_RIGHT in tick 2; slot 3 route 1 lane 1 fourteen steps before its end,
+  JUMP in tick 12), hashes per tick over 0.75 s, snapshots at ticks 0, 8, 16 restored into a NEW race
+  and replayed with the same inputs to equal hashes; snapshot bytes start with version 6
+  (`CanonicalReader.new(bytes).read_s32()`), round trip equal bytes; refused: the same state written
+  with version 5, route_id 4 and -1 on the fixture, route_id 1 on the greybox course; state hash
+  unchanged after a refusal. (tests/flow/test_flow_state.gd already refuses layouts 1 to 5.)
+  (3) tool tests/race/route_progress_report.gd (extends SceneTree, pattern of
+  tests/race/finish_runs.gd: UserArgsScript, `--out=<file>` required, exit 0/1/2): runs
+  `Tour.new(rate, speed).run()` for the 4 combinations and prints/writes one line per row of
+  `tour.changes` and `tour.falls`, one summary line per run (ticks, changes, falls, counts of the five
+  violation lists, rankings) and a last summary line; run it with
+  `tools/dev/godot --headless -s res://tests/race/route_progress_report.gd --
+  --out=development/autonomy/evidence/03-route-graph/progress_continuity.txt` (expected evidence).
+  (4) bite runs (TESTING_GUIDE 9.2 rule 6; mark each temporary change MUTATION, revert, grep MUTATION
+  must find nothing): e.g. drop height not added in `_take_connector`; route filter of `_fall`
+  removed; `RouteNetwork.crossed` ignoring the lane range; tracker using the gates of route 0 on a
+  branch; the overlap check of RouteGraph removed. Record both runs in COMMANDS.md.
+  (5) docs: ARCH section 5 rows; TD-057 in docs/TECHNICAL_PLAN.md (decisions: route model, route
+  choice by `lane_to` at the fork, connector applied after the sweep, 1 m clearance (assumes a tick
+  moves less than 1 m), mapped progress knots, anchor rule "beyond a gate" = progress at or beyond the
+  finish gate, every branch needs an anchor, proxies ids route*100000, opportunities stay on route 0,
+  MotionState bytes unchanged, snapshot version 6); docs/KNOWN_ISSUES.md (skill opportunities and
+  launches only on route 0; branch world shape is a straight placeholder until 03-route-visuals-camera;
+  SkillActionValidator in a route-change tick: check or record); docs/DEVELOPMENT_STATUS.md Phase 03
+  task log row; docs/TESTING_GUIDE.md: section 9.3 paragraph "The re-pin of task 03-route-graph" (old
+  and new values are in evidence repin_first_run.txt; reason: `mapped_progress` in RacerState, snapshot
+  version 5 -> 6; finish ticks and fractions and the MotionState pins unchanged) and the tests/race row
+  of 9.1 (4 new suites, kit, tour, tool); (6) COMMANDS.md section 5 with run_msec after.
+- Facts measured in session 3 (useful for the docs): the race of four shows 11 route changes
+  (connector 0 once, 1 once, 2/3/4 three times each), 2 falls (route 1 -> anchor 27 m, route 2 ->
+  anchor 32 m), 1 hit, 4 different rankings, at each of the 4 rate/speed combinations; a fall from the
+  2.5 m drop lands after ceil(sqrt(2 * 2.5 / g) / dt) ticks on the parabola g t^2 / 2.
+- Tour plan (route_tour.gd): slots 0..3 start in lanes 2,1,3,0. Slot 0: RIGHT when route 0, lane_to 2,
+  s >= 71 (stays on main). Slot 1: no input (route 2, drop, route 3). Slot 2: route 1 (minor hit, fall),
+  LEFT when route 0, lane_to 3, s >= 87.5, then LEFT when route 0, lane_to 2, s >= 153 (routes 2 and
+  3). Slot 3: falls into the gap of route 2, JUMP when grounded on route 2 at s >= 42.5 (in the air at
+  the drop). 11 route changes per race expected.
 
 ## Next action (in this order, small checkpointed steps)
 1. Integrator: `_init(params, network: RouteNetwork = null)`; per-route `lanes` in every lane function

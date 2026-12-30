@@ -246,6 +246,11 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 		var anchors: Array[RecoveryAnchor] = _stage_anchors[racer.stage_index]
 		var bits: int = _integrator.step_on_course(motion, input, multiplier, racing_tick,
 				_hazards, anchors, _report, _ground)
+		if (bits & MovementIntegrator.ROUTE_CHANGED) != 0:
+			# The start of the tick in the frame of the route that the racer is on now, for
+			# everything below that measures the movement of the tick (TD-057).
+			s0 = _report.mapped_start_s
+			lateral0 += _integrator.get_network().lateral_shift_at(_report.connector_index)
 		if (bits & _HARM) != 0:
 			_add_harm(pending, bits, tick, racer.slot)
 			if racing:
@@ -271,10 +276,7 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 			_decide_queued(racer, racing)
 		if racing:
 			_flow.after_movement(flow)
-			# After a route change the movement is measured on the new route (TD-057).
-			var crossed: int = _tracker.advance(racer,
-					s0 if (bits & MovementIntegrator.ROUTE_CHANGED) == 0
-					else _report.mapped_start_s, tick)
+			var crossed: int = _tracker.advance(racer, s0, tick)
 			var checkpoints: int = crossed - 1 if racer.finished else crossed
 			for back: int in range(checkpoints, 0, -1):
 				var passed: RaceEvent = _event(RaceEvents.CHECKPOINT_PASSED, tick, racer.slot)

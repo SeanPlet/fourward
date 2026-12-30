@@ -66,4 +66,15 @@ func problems() -> PackedStringArray:
 	if movement != null and course != null and (movement.lane_count != course.lane_count
 			or movement.lane_width_m != course.lane_width_m):
 		found.append("the lanes of the course must be the lanes of the movement tunables")
+	# A course with branches keeps gates, proxies, anchors and skill spans a clearance away from
+	# the ends of its connectors, so that the tick that changes the route meets none of them:
+	# that holds while the movement of one tick and half a racer fit into the clearance (TD-057).
+	if (config != null and movement != null and course != null and not course.routes.is_empty()
+			and config.ticks_per_second >= 1):
+		var reach: float = (movement.speed_cap_mps * config.tick_seconds()
+				+ 0.5 * movement.racer_length_m)
+		if not reach <= RouteGraph.CONNECTOR_CLEARANCE_M:
+			found.append(("a tick at the speed cap moves a racer %s m with half its length, more"
+					+ " than the %s m that a course with branches keeps clear at its connectors")
+					% [reach, RouteGraph.CONNECTOR_CLEARANCE_M])
 	return found

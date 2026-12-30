@@ -531,7 +531,9 @@ func _resolve(tick: int, slot: int, skills: SkillState, flow: FlowComponent,
 			_multiplier = 0
 			if (bits & _HARM) != 0:
 				reason = REASON_HIT
-			elif rear >= opportunity.clearance_s:
+			elif rear >= opportunity.clearance_s or motion.route_id != opportunity.route_id:
+				# A racer on another route left the route of the opportunity through a connector,
+				# and every connector end lies beyond the clearance boundary (TD-057).
 				if not skid or tick >= skills.start_ticks[entry] + _params.lane_change_ticks - 1:
 					cleared = true
 					reason = REASON_OUTSIDE_WINDOW

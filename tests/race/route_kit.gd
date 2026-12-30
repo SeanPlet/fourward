@@ -253,19 +253,26 @@ static func reference_share(racer: RacerState) -> float:
 ## stage that lies behind them on the scale of the main route, by the earlier tick of entering the
 ## stage and by slot.
 static func expected_ranking(state: RaceState) -> PackedInt32Array:
-	var order: Array[RacerState] = []
-	for racer: RacerState in state.racers:
+	# The share of each racer once, then an insertion by `_ranks_before`: the place of a racer in
+	# `order` is its place in the list of the racers.
+	var shares: PackedFloat64Array = PackedFloat64Array()
+	var order: PackedInt32Array = PackedInt32Array()
+	for index: int in state.racers.size():
+		var racer: RacerState = state.racers[index]
+		shares.append(0.0 if racer.finished else reference_share(racer))
 		var place_at: int = order.size()
-		while place_at > 0 and _ranks_before(racer, order[place_at - 1]):
+		while place_at > 0 and _ranks_before(racer, shares[index],
+				state.racers[order[place_at - 1]], shares[order[place_at - 1]]):
 			place_at -= 1
-		order.insert(place_at, racer)
+		order.insert(place_at, index)
 	var ranking: PackedInt32Array = PackedInt32Array()
-	for racer: RacerState in order:
-		ranking.append(racer.slot)
+	for index: int in order:
+		ranking.append(state.racers[index].slot)
 	return ranking
 
 
-static func _ranks_before(first: RacerState, second: RacerState) -> bool:
+static func _ranks_before(first: RacerState, first_share: float, second: RacerState,
+		second_share: float) -> bool:
 	if first.finished != second.finished:
 		return first.finished
 	if first.finished:
@@ -276,8 +283,6 @@ static func _ranks_before(first: RacerState, second: RacerState) -> bool:
 		return first.slot < second.slot
 	if first.stage_index != second.stage_index:
 		return first.stage_index > second.stage_index
-	var first_share: float = reference_share(first)
-	var second_share: float = reference_share(second)
 	if first_share != second_share:
 		return first_share > second_share
 	if first.stage_entry_tick != second.stage_entry_tick:

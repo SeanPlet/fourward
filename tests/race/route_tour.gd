@@ -55,6 +55,11 @@ var finish_routes: PackedInt32Array = [-1, -1, -1, -1]
 ## The stage of each slot by the observer, and whether it saw the slot finish.
 var _stages: PackedInt32Array = [0, 0, 0, 0]
 var _finished: PackedByteArray = [0, 0, 0, 0]
+## The progress of each slot by the tables after the tick before.
+var _progress: PackedFloat64Array = [0.0, 0.0, 0.0, 0.0]
+## The ranking of the ticks before, and how many ticks it has held.
+var _ranking: PackedInt32Array = PackedInt32Array()
+var _ranking_ticks: int = 0
 
 
 func _init(new_rate: int, new_speed: float) -> void:
@@ -86,6 +91,8 @@ func run() -> void:
 	var inputs: Array[InputFrame] = []
 	for slot: int in SLOTS:
 		inputs.append(InputFrame.new())
+	for racer: RacerState in after.racers:
+		_progress[racer.slot] = Routes.reference_progress(racer.motion.route_id, racer.motion.s)
 	var last_tick: int = simulation.get_start_tick() + simulation.get_limit_ticks()
 	while not ended and simulation.get_tick() < last_tick:
 		var tick: int = simulation.get_tick()
@@ -110,9 +117,20 @@ func run() -> void:
 		if after.ranking != expected:
 			ranking_mismatches.append("tick %d: ranking %s, by the tables %s"
 					% [tick, after.ranking, expected])
-		var text: String = str(after.ranking)
-		rankings[text] = int(rankings.get(text, 0)) + 1
+		if after.ranking != _ranking:
+			_count_ranking()
+			_ranking = after.ranking.duplicate()
+		_ranking_ticks += 1
 		events.append_array(tick_events)
+	_count_ranking()
+
+
+## Adds the ticks of the ranking that has held until now to `rankings`.
+func _count_ranking() -> void:
+	if _ranking_ticks > 0:
+		var text: String = str(_ranking)
+		rankings[text] = int(rankings.get(text, 0)) + _ranking_ticks
+	_ranking_ticks = 0
 
 
 ## What a racer presses in the next tick, from where it is.
@@ -144,8 +162,10 @@ func _judge(tick: int, was: RacerState, now: RacerState, fell: bool) -> void:
 	var slot: int = now.slot
 	var where: String = "tick %d, slot %d" % [tick, slot]
 	var route: int = now.motion.route_id
-	var progress_before: float = Routes.reference_progress(was.motion.route_id, was.motion.s)
+	# The progress by the tables of where the racer was: computed when it came there.
+	var progress_before: float = _progress[slot]
 	var progress: float = Routes.reference_progress(route, now.motion.s)
+	_progress[slot] = progress
 	if absf(now.mapped_progress - progress) > Routes.TOLERANCE:
 		progress_violations.append("%s: mapped progress %s, by the tables %s"
 				% [where, now.mapped_progress, progress])

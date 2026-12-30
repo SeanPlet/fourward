@@ -241,16 +241,69 @@ version 6. Greybox and stress corridor stay single-route and bit-identical.
   3). Slot 3: falls into the gap of route 2, JUMP when grounded on route 2 at s >= 42.5 (in the air at
   the drop). 11 route changes per race expected.
 
-## Next action (in this order, small checkpointed steps)
-1. Integrator: `_init(params, network: RouteNetwork = null)`; per-route `lanes` in every lane function
-   (`_press_lane`, `_move_lateral`, `_stumble` turn-back only to a lane of the route, `_free_lane`, `_fall`,
-   `_crash`, landing `ramp_under`, `_follow_ramp`); connector between (D) and (E); StepReport.connector_index.
-   Run tests: free-run/hazard-run pins must stay unchanged.
-2. scripts/race/course_route.gd, RaceCourse fields (routes, connectors, elevation_s/m) + lane_center_on,
-   build_route_network, centerline_transform for branches; scripts/race/route_graph.gd with problems().
-3. Tracker (per-route gates, P, path pieces), RacerState.mapped_progress, SNAPSHOT_VERSION 6, restore route
-   check, RaceSimulation wiring and stage anchors; re-pin race hashes (TESTING_GUIDE 9.3).
-4. Fixture suites tests/race/test_route_*.gd at 60/120 Hz and 12/18 m/s; negative fixtures; C7 test; write
-   evidence progress_continuity.txt.
-5. Docs: ARCH 4 blocks (+ IMPLEMENTED list in tests/architecture/test_interface_document.gd) and 5 rows,
-   TD-057, KNOWN_ISSUES, DEVELOPMENT_STATUS Phase 03 task log row, TESTING_GUIDE 9.3 re-pin list.
+## Session 4 log (the list "Next action" of session 1 that stood here is done and was removed)
+- Verified at the start, tree of session 3 unchanged: `tools/dev/import` exit 0; `tools/dev/run_tests --
+  --filter=test_route_` exit 0 (31 tests, failed=0; suites 373 / 1073 / 65 / 20 ms); **`tools/dev/run_tests`
+  exit 0: `TESTS_SUMMARY suites=123 tests=903 failed=0`, `TESTS_DURATION run_msec=55706`,
+  `TESTS_HELD files=73 changed=0`, `TESTS_LONG held_back=17`** (the first full run with the three route
+  suites; not yet written into COMMANDS.md: add it as section 5.1).
+- CHANGED IN SESSION 4, **NOT YET IMPORTED OR TESTED** (run `tools/dev/import`, then
+  `tools/dev/run_tests -- --filter=test_route_`, then `--filter=tests/hygiene/`, then the full run):
+  1. tests/race/route_tour.gd: `_progress` (progress of each slot kept from the tick before), rankings
+     counted when the ranking changes (`_ranking`, `_ranking_ticks`, `_count_ranking()`); `rankings` keeps its
+     meaning (text of a ranking -> ticks).
+  2. tests/race/route_kit.gd: `expected_ranking` computes the share of each racer once
+     (`_ranks_before(first, first_share, second, second_share)`).
+  3. scripts/race/race_simulation.gd `step`: directly after `step_on_course`, in a tick with
+     `ROUTE_CHANGED`: `s0 = _report.mapped_start_s` and `lateral0 += network.lateral_shift_at(
+     _report.connector_index)`; the tracker call is `advance(racer, s0, tick)` again. REASON (a defect found
+     by reading, session 4): the validator and the launch judge got `s0` of the OLD route in a merge/drop
+     tick while `motion.route_id` was already 0, so a SLIDE pressed in the merge tick of route 1 (s0 about
+     49.9 on the scale of route 1) matched an opportunity of route 0 that lies around 50 m and was paid
+     (IN_WINDOW, cleared at once because the racer is at 70 m).
+  4. scripts/flow/skill_action_validator.gd `_resolve`: `elif rear >= opportunity.clearance_s or
+     motion.route_id != opportunity.route_id:` (an open attempt of a racer that left the route of the
+     opportunity through a connector counts as cleared: every connector end lies at least 1 m beyond the
+     clearance boundary or before the approach; before, such an attempt, only possible with E held while
+     the lane change still runs at the fork, stayed open on the branch and was judged against branch
+     positions).
+  5. scripts/race/race_setup.gd `problems()`: for a course with branches,
+     `speed_cap_mps * tick_seconds + racer_length_m / 2` must be at most
+     `RouteGraph.CONNECTOR_CLEARANCE_M`, else the reason "a tick at the speed cap moves a racer %s m with
+     half its length, more than the %s m that a course with branches keeps clear at its connectors"
+     (18 m/s: refused below 26 ticks/s, e.g. at 20; 30, 60 and 120 pass). This makes the 1 m clearance
+     assumption of TD-057 a checked rule.
+- TESTS STILL TO WRITE for 3 to 5 (new suite tests/race/test_route_skills.gd, plus one test in
+  test_route_validation.gd):
+  a. merge tick: fixture course + a main row at 51.0 m with an overhead sign "O" in lane 3 + a
+     hand-made `SkillOpportunitySet` (course_id = Routes.COURSE_ID) with one SLIDE opportunity (route 0,
+     approach_s 45.0, clearance_s 52.5, lanes [3], proxy_ids [course.proxy_id(0, 3)], group id 1): a racer
+     half a step before the end of route 1 presses SLIDE in the merge tick -> no attempt in
+     `racer.skills`, meter 0, no `perfect_action` event; control: a racer on route 0 lane 3 at the same
+     number of metres presses SLIDE -> 15 FLOW when it clears the sign. (Rows of the main route must stay in
+     order: 51 then 84; keep proxies 1 m clear of connector ends and of the anchors.)
+  b. open attempt across a fork (item 4): natural run with a slow lane change
+     (`race_setup.movement.lane_change_seconds = 0.8`), a full blocker "B" in main lane 2 at about 20.5 m,
+     a DODGE opportunity (approach about 8, clearance 22.5, lanes [2], target_lanes [1, 3]), E held in
+     every tick (`InputFrame.held`; look at tests/flow/test_powerstep_rules.gd for how E is held), LANE_RIGHT
+     pressed at the last safe tick (found by trying start ticks: the last one without a hit): the dodge
+     record and the Powerstep record must come in the tick in which the lane change completes, with the
+     racer on route 1; without item 4 they do not. If this costs too much context, keep item 4, test it by
+     a state written through restore, or say so in KNOWN_ISSUES.
+  c. test_route_validation.gd: a set-up of the fixture at 20 ticks/s is refused with the reason of item 5;
+     the greybox course at 20 ticks/s does not get that reason.
+- THEN (unchanged order): tests/race/test_route_snapshots.gd (plan in "REMAINING (2)" above; take the
+  snapshot ticks from the run, not as literals: the window start, the tick before and the tick after each
+  route change; also: `mapped_progress + 1.0` written through restore changes the hash; a state on route 1
+  written in the layout of version 5 (no `mapped_progress`) with label 5 and 6 is refused; route_id 4 and
+  -1 refused; route_id 1 refused on the greybox course; hash unchanged after each refusal); the tool
+  tests/race/route_progress_report.gd -> evidence progress_continuity.txt; bite runs (MUTATION, revert,
+  grep); docs (ARCH section 5 rows + the RaceSetup/validator notes, TD-057, KNOWN_ISSUES,
+  DEVELOPMENT_STATUS Phase 03 task log row, TESTING_GUIDE 9.1 row + 9.3 paragraph); COMMANDS.md section 5
+  (the 55706 ms run, the runs after the changes, the bite runs); final `tools/dev/import` +
+  `tools/dev/run_tests` with run_msec.
+- Review notes of session 4 (for TD-057): the route change is applied after the sweep; a major hit in the
+  tick stops the racer before the connector (RECOVERING: no route change); `start_s` is re-based before
+  `_note_ground_lost`; `_fall` uses anchors of the racer's route only; a drop gives coyote time like any
+  edge (`_leave_ground`); `_match` of the validator filters by `motion.route_id`, so no attempt opens on a
+  branch (opportunities and launches stay on route 0: `RaceCourse._skill_route_problems`).

@@ -1,93 +1,81 @@
 # Handover: REV-03-rail-grinding (independent review of 03-rail-grinding)
 
-Reviewed snapshot: 4f5ad66de63213ccfce5c4313b493063e8e2de37 (reviewed_task_id 03-rail-grinding).
-Reviewer is read-only; it wrote only this file (on the supervisor's instruction) and nothing else.
-The evidence folder development/autonomy/evidence/REV-03-rail-grinding/ is still empty.
+Reviewed snapshot: 3ae562876c4a20fd08e1b2d4d21ce2c432ace980 (reviewed_task_id 03-rail-grinding). Session 1 reviewed
+4f5ad66de63213ccfce5c4313b493063e8e2de37; `git diff 4f5ad66 3ae5628 --stat` shows that the two differ only in
+development/autonomy/HANDOVER.md, RUN_LOG.jsonl, tasks.json and this file, so every finding of session 1 holds for
+the new snapshot.
+Reviewer is read-only; it wrote this file (on the supervisor's instruction) and files in
+development/autonomy/evidence/REV-03-rail-grinding/ only.
 
-## STATE AT THE END OF SESSION 1 (returned partial on the supervisor's wrap-up at 76 % context)
+## STATE IN SESSION 2 (supervisor checkpoint at 66 % context)
 
-**READ THIS BLOCK ONLY. Every mandatory check of the six criteria is done and passed; no defect was found.
-What is left is optional: two small reviewer probes, the builder's tool once, the notes file, the verdict.**
+**READ THIS BLOCK ONLY. Every mandatory check of the six criteria is done and passed (session 1 by reading, session
+2 by reproducing the runs and reading the core again); no defect of the task is found. Left: finish the reviewer
+probe (optional extra evidence), write the notes, return the verdict PASS.**
 
-### Commands of session 1 and their outcomes (all from the repository root)
-- `git diff 4f5ad66de63213ccfce5c4313b493063e8e2de37 --stat`: no tracked file differs from the snapshot except the
-  supervisor ledgers RUN_LOG.jsonl and tasks.json (the new files are listed only because they are untracked).
-  `git ls-tree -r 4f5ad66... -- <the new files>` shows them in the snapshot. `git hash-object` was DENIED, so the
-  untracked files were not hash-compared with the snapshot (taken from the task statement).
+### Commands of session 2 and their outcomes (all from the repository root)
+- `git status --short`: the files of the task as in the task statement; nothing else.
+- `git diff 3ae562876c4a20fd08e1b2d4d21ce2c432ace980 --stat`: tracked files differ only in RUN_LOG.jsonl and
+  tasks.json (supervisor ledgers); untracked task files are listed as deleted only because they are not in the
+  index (`git hash-object` was denied in session 1, so they are not hash-compared).
 - `tools/dev/import`: exit 0, no error line.
 - `tools/dev/run_tests`: exit 0. `TESTS_HELD files=73 changed=0`; `TESTS_LONG held_back=17 included=0`;
-  `TESTS_DURATION run_msec=58843 since_engine_start_msec=59059`; `TESTS_INFO passed=963 skipped=0
-  engine_warnings=0 filter=<none>`; `TESTS_SUMMARY suites=132 tests=963 failed=0`. Rail suites in that run:
-  test_rail_defaults 6 tests, test_rail_field 5, test_rail_entry 9, test_rail_grinding 11, test_rail_rewards 10,
-  test_rail_snapshots 6, test_rail_validation 5 (52), each `failed=0`. (Builder: 58373 ms. Limit 60000.)
-- `git diff HEAD -U0 -- tests/race/test_recorded_scripts.gd tests/race/test_race_determinism.gd
-  tests/app/test_scripted_race_runs.gd tests/flow/test_recovery_with_flow.gd tests/flow/test_skilled_vs_safe.gd
-  tests/movement/test_motion_state_bytes.gd`: only hash values and comments changed: 28 + 4 + 2 + 2 + 8 = 44
-  hashes. Finish ticks and fractions in the diff are unchanged (3794 / 0.537312303970785, 3442 /
-  0.780780945548513, 7589 / 0.0652886996249287, 6885 / 0.8440775067232819). test_motion_state_bytes.gd gained one
-  check (`GRINDING == 4`); tests/movement/test_free_run.gd and test_hazard_run.gd are not in the diff.
-- docs/TESTING_GUIDE.md lines 1072 to 1136 (section 9.3, "The re-pin of task `03-rail-grinding`"): the table
-  holds all 44 values, old and new; every value of the diff above was compared with its row and matches.
-- Grep `MUTATION` over scripts/, tests/, resources/: 0 matches. Grep `run_msec=58373`: one match each in
-  docs/KNOWN_ISSUES.md, docs/DEVELOPMENT_STATUS.md, docs/TESTING_GUIDE.md and the builder's COMMANDS.md.
-- Grep KI-072: docs/KNOWN_ISSUES.md line 253 "KI-072 is closed", its rows RESOLVED (lines 505 to 561);
-  docs/FLOW_SYSTEM.md lines 37 to 52 name the cues of `02-flow-audio-cues`, line 643 marks its row done
-  "(KI-072, closed)".
+  `TESTS_DURATION run_msec=58600 since_engine_start_msec=58818`; `TESTS_INFO passed=963 skipped=0
+  engine_warnings=0 filter=<none>`; `TESTS_SUMMARY suites=132 tests=963 failed=0`. Rail suites 6 + 5 + 9 + 11 +
+  10 + 6 + 5 = 52 tests, each `failed=0`. (Builder 58373 ms, session 1 58843 ms; limit 60000.)
+- `tools/dev/godot --headless -s res://tests/race/rail_windows_tool.gd --
+  --out=development/autonomy/evidence/REV-03-rail-grinding/RAIL_WINDOWS_reviewer.md`: exit 0,
+  `RAIL_WINDOWS_SUMMARY rows=12 holds=12` (a first try exited 2 only because the evidence folder did not exist).
+- `tools/dev/godot --headless -s res://development/autonomy/evidence/REV-03-rail-grinding/probe.gd --
+  --out=development/autonomy/evidence/REV-03-rail-grinding/probe_output.txt --seeds=14`: exit 1, first version
+  of the probe. Cases 1 and 2 (hop from rail A at 58 m; the line twice) are `ok` in all 8 rows: gate 0 once,
+  stage 1, rail `granted` once at the landing tick, meter 10; line 40 FLOW, both gates, equal hashes. The random
+  runs printed `PROBE_FAIL` lines of two kinds, BOTH MISTAKES OF THE PROBE, not of the simulation:
+  (a) "the meter changed by 10, the records say 20": the economy writes its own record (`outcome granted`,
+  scripts/flow/flow_economy.gd line 622) beside the record of the judge, and the probe added both;
+  (b) "open exit -1, the observer has 70x" / "a record rail_grind / granted ... that the rules do not ask for":
+  a kept jump press jumps on the landing tick (scripts/movement/movement_integrator.gd lines 345 to 347), so the
+  racer is in the air again at the end of the tick in which it landed; the simulation pays the clean exit at that
+  landing (correct by FLOW_SYSTEM section 20), the probe did not see the landing.
+  No other kind was among the first 60 failure lines (later lines are cut off by the cap of 60).
 
-### Read in full
-- Code: scripts/movement/{grind_rail,rail_transfer,grind_state,rail_field}.gd, scripts/flow/grind_judge.gd; the
-  diffs of movement_integrator.gd (and `_advance` whole), motion_state.gd, step_report.gd, route_connector.gd,
-  race_simulation.gd (and `step` whole), racer_state.gd, race_events.gd, race_setup.gd, race_course.gd,
-  skill_action_validator.gd, launch_judge.gd, flow_change.gd, flow_config.gd, the two .tres files.
-- Tests: tests/race/rail_kit.gd, test_rail_entry.gd, test_rail_grinding.gd, test_rail_rewards.gd,
-  test_rail_snapshots.gd, test_rail_validation.gd, tests/movement/test_rail_field.gd,
-  tests/data/test_rail_defaults.gd.
-- Documents: docs/FLOW_SYSTEM.md sections 20 to 20.10 (lines 1446 to 1690): every rule there was compared with
-  the code as read and agrees. NOT read: 20.11, 20.12, ARCHITECTURE 4.27, TD-058, the KI-075 row, RAIL_WINDOWS.md.
+### Read in session 2 (fresh context)
+- Pack 01 (inputs, perfect actions, rail grinding, FLOW economy, acceptance tests); docs/plans/PHASE_03.md
+  sections 1 to 5.
+- Code in full: scripts/flow/grind_judge.gd, scripts/movement/{rail_field,grind_rail,rail_transfer,grind_state}.gd;
+  the diffs of movement_integrator.gd, race_simulation.gd (`step` whole), racer_state.gd, race_events.gd,
+  race_course.gd, race_setup.gd, launch_judge.gd, skill_action_validator.gd, flow_change.gd, flow_config.gd,
+  motion_state.gd, step_report.gd, route_connector.gd, both .tres files.
+- Tests in full: tests/race/rail_kit.gd, rail_windows_tool.gd, test_rail_entry.gd.
+- docs/KNOWN_ISSUES.md: the head note of the task and the row KI-075. Nothing contradicts session 1.
 
-### Per-criterion result so far (all PASS on current evidence)
-- AC1 PASS: test_rail_entry.gd drives s (both ends), lateral (both sides), height (top on the end height,
-  bottom on the start height) and speed (9.0 against 9.0 - 1e-9) through the race, 1e-9 inside and outside, at
-  60/120 ticks/s and 12/18 m/s; test_rail_field.gd holds the exact boundary values of `RailField.entry`.
-- AC2 PASS: test_rail_grinding.gd: lane input = snapshot of an idle twin; transfer at 50 - 1e-9 no, 50 yes,
-  55.4 - 1e-9 yes, 55.4 no; completion on rail B; hop airborne; crafted priority hop > landing > trick, press 4
-  a `duplicate`.
-- AC3 PASS: end on the ground, end above it, hop, fall (anchor 86 m, stage 1, `fell`); gate on a rail and in a
-  hop; the line with both gates to the finish; respawn / restore / replay pay nothing twice.
-- AC4 PASS: 10 once, `duplicate`; `fell` and `hit` unpaid; transfer 20; technical connector N-1 ticks paid, N
-  `outside_window`, ground `not_airborne`, gap `fell`; cap 40 at x3; shared group; full meter; `finished`;
-  `not_cleared`. Three judge paths are driven by no suite (builder's KI-075): unreachable on a valid course.
-- AC5 PASS: data suite (9 plan values, each row cites its TD-058 table row; 10 and 20 in test_flow_defaults.gd);
-  regression anchor and re-pin list as above.
-- AC6 PASS: FLOW_SYSTEM.md section 20 as built, KI-072 closed, import and run reproduced, run_msec recorded.
+### Per-criterion result (all PASS on current evidence)
+- AC1 PASS: tests/race/test_rail_entry.gd (s both ends, lateral both sides, height top and bottom, speed 9.0
+  against 9.0 - 1e-9, through the race, both rates and speeds), tests/movement/test_rail_field.gd, tool table 1.
+- AC2 PASS: tests/race/test_rail_grinding.gd (session 1); tool table 2; probe counts (hops, lane presses).
+- AC3 PASS: tests of session 1; probe case 1.
+- AC4 PASS: tests/race/test_rail_rewards.gd (session 1); tool table 3; probe case 2.
+- AC5 PASS: data suite; regression anchor; 44 re-pins old and new in docs/TESTING_GUIDE.md 9.3 (session 1).
+- AC6 PASS: docs/FLOW_SYSTEM.md section 20 as built, KI-072 closed, import and run reproduced (58843, 58600 ms).
 
-### Observations from reading (not verified by a run; none fails a criterion of this task)
-1. `RaceCourse._rail_clearance_problems` tests each rail in its own lane at its own height. During a transfer
-   between two rails of DIFFERENT heights the racer is at a height between them, so a solid proxy in lane a above
-   `Ha + required_clearance_m`, or in lane b below `Hb`, can lie in its path unflagged. With equal heights (the
-   fixture, 0.8 m both) there is no gap. Belongs to I5 of `03-traversal-validation`; candidate minor note.
-2. The builder's open question (a snap that ends an E-held lane change): the skid is counted in ticks
-   (`PowerstepState.skid_ticks_left`, run down in `FlowEconomy.after_movement`), so no skid can stay stuck; an
-   open dodge attempt resolves by position and tick count. Read only, not run.
-3. The margin of the default run is thin (58.4 to 58.8 s of 60 s): KI-066, already recorded by the builder.
+### Observations (none fails a criterion of this task; minor notes for the verdict)
+1. `RaceCourse._rail_clearance_problems` checks each rail in its own lane at its own height; a transfer between
+   rails of different heights passes heights between them that no check covers (I5, `03-traversal-validation`).
+2. KI-075 (builder): three judge paths driven by no suite; a snap out of an E-held lane change unverified.
+3. Default run margin thin (58.4 to 58.8 s of 60 s): KI-066.
 
-### EXACT NEXT ACTION (session 2; keep every output small; do not re-read what is listed above)
-1. Optional: `tools/dev/godot --headless -s res://tests/race/rail_windows_tool.gd --
-   --out=development/autonomy/evidence/REV-03-rail-grinding/RAIL_WINDOWS_reviewer.md` (expect exit 0 and
-   `RAIL_WINDOWS_SUMMARY rows=12 holds=12`).
-2. Optional: one reviewer probe, a SceneTree script written to
-   development/autonomy/evidence/REV-03-rail-grinding/probe.gd and run with `tools/dev/godot --headless -s
-   res://development/autonomy/evidence/REV-03-rail-grinding/probe.gd` (pattern: tests/race/rail_windows_tool.gd;
-   fixture `preload("res://tests/race/rail_kit.gd")`). Cases worth one line of output each: (a) a hop from rail A
-   at 58 m at 12 m/s: gate 0 counts once, stage 1, the rail is paid once at the landing; (b) observation 1 above
-   on a copy of the fixture with rail B at 2.0 m and a proxy in the path of the transfer (does `problems()` name
-   it?). A failure of (a) would be a defect of AC3; (b) is a note for `03-traversal-validation`.
-3. Write development/autonomy/evidence/REV-03-rail-grinding/REVIEW_NOTES.md (the commands and outcomes of this
-   block and of session 2).
-4. Return the verdict: PASS if the probes find nothing against AC1 to AC6 (reviewed_sha
-   4f5ad66de63213ccfce5c4313b493063e8e2de37, reviewed_task_id 03-rail-grinding, task_id REV-03-rail-grinding).
+### EXACT NEXT ACTION
+1. Rewrite probe.gd with the two fixes: (a) add up `flow_change` only of records with `outcome == granted`;
+   (b) a landing is also "in the air before, in the air after with `vertical_speed == params.jump_speed`" (use it
+   for the pending exit, the pending transition and the fork crossing); report the open-exit cross-check once per
+   run; cap the failure lines at 12. Run with `--seeds=14`, then `--seeds=140`
+   (expect `PROBE_SUMMARY failures=0`). A remaining failure that is the simulation's fault is a defect.
+2. `tools/dev/run_tests -- --filter=tests/hygiene/` with probe.gd present (expect exit 0, 7 tests).
+3. Rewrite development/autonomy/evidence/REV-03-rail-grinding/REVIEW_NOTES.md (commands and outcomes above).
+4. Return the verdict: PASS (reviewed_sha 3ae562876c4a20fd08e1b2d4d21ce2c432ace980, reviewed_task_id
+   03-rail-grinding, task_id REV-03-rail-grinding), with the three observations as notes. If the context runs
+   short, skip step 1 and 2: the probe is extra evidence, not a mandatory check.
 
 ### Not run / not verified
 - `tools/dev/run_tests -- --long` (no criterion of this task asks for it; builder: 980 tests, failed=0).
-- The builder's rail windows tool and any reviewer probe.
 - Human feel of rails and transfers (KI-007): external.

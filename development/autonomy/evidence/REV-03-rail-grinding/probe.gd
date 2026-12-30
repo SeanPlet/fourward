@@ -16,6 +16,11 @@ extends SceneTree
 ##    get, the meter against the records, the recovery after a fall; then the same inputs again
 ##    with a rewind (snapshot, a stretch of ticks, restore, replay): equal hashes and records.
 ## Exit code 0 if nothing failed, 1 otherwise, 2 if the arguments are wrong.
+##
+## Second version. The first one made two mistakes of its own, which this one corrects: it added
+## the record of the economy (`outcome granted`) to the record of the judge when it compared the
+## meter, and it did not see a landing whose kept jump press jumps in the same tick
+## (`MovementIntegrator`: "A kept jump press jumps on the landing tick").
 
 const Kit := preload("res://tests/race/race_kit.gd")
 const Rails := preload("res://tests/race/rail_kit.gd")
@@ -26,7 +31,7 @@ const TRANSITION: StringName = &"route_transition"
 const NONE: int = -1
 const SCENARIOS: int = 7
 const RUN_SECONDS: float = 45.0
-const MAX_FAILURE_LINES: int = 60
+const MAX_FAILURE_LINES: int = 12
 const GROUNDED: int = MotionState.Mode.GROUNDED
 const AIRBORNE: int = MotionState.Mode.AIRBORNE
 const GRINDING: int = MotionState.Mode.GRINDING
@@ -35,6 +40,7 @@ var _failures: int = 0
 var _lines: PackedStringArray = PackedStringArray()
 var _counts: Dictionary[String, int] = {}
 var _context: String = ""
+var _jump_speed: float = 0.0
 
 # The observer of one run.
 var _paid: Dictionary[int, bool] = {}
@@ -45,8 +51,10 @@ var _takeoff_tick: int = NONE
 var _stage: int = 0
 var _finished: bool = false
 var _sink_s: float = NAN
+var _first_gates: int = 0
 var _gate_events: int = 0
 var _matched_records: int = 0
+var _cross_reported: bool = false
 var _expected: Array[Array] = []
 
 
@@ -61,6 +69,8 @@ func _initialize() -> void:
 		return
 	_say("# Reviewer probe of REV-03-rail-grinding")
 	_say("")
+	_say("Seeds per block: %d. Every line below comes from `RaceSimulation.step`." % seeds)
+	_say("")
 	for rate: int in Kit.RATES:
 		for speed: float in Rails.SPEEDS:
 			_hop_before_gate(rate, speed)
@@ -70,8 +80,8 @@ func _initialize() -> void:
 			for blocker: bool in [false, true]:
 				_fuzz_block(rate, speed, blocker, seeds)
 	_say("")
-	_say("## What the random runs met (events and records, all blocks)")
-	var keys: Array[String] = _counts.keys()
+	_say("## What the random runs met (all blocks)")
+	var keys: Array = _counts.keys()
 	keys.sort()
 	for key: String in keys:
 		_say("- %s: %d" % [key, _counts[key]])
@@ -160,21 +170,22 @@ func _line_twice(rate: int, speed: float) -> void:
 		var events: Array[RaceEvent] = Rails.play_line(simulation, speed, pressed, hashes)
 		var racer: RacerState = Rails.racer(simulation)
 		finals.append(simulation.state_hash())
-		var meter_before_finish: int = 0
+		var meter_at_last_record: int = 0
 		for entry: SkillLogEntry in simulation.get_skill_log():
 			if entry.outcome == GRIND or entry.outcome == TRANSITION:
-				meter_before_finish = entry.meter_after
+				meter_at_last_record = entry.meter_after
+		var gate_events: int = Kit.events_of(events, RaceEvents.CHECKPOINT_PASSED).size()
 		note = "A `%s`, transfer `%s`, B `%s`, meter after the last record %d, gates %d" % [
 				Rails.reasons(simulation, GRIND, Rails.RAIL_A),
 				Rails.reasons(simulation, TRANSITION, Rails.TRANSFER),
-				Rails.reasons(simulation, GRIND, Rails.RAIL_B), meter_before_finish,
-				Kit.events_of(events, RaceEvents.CHECKPOINT_PASSED).size()]
+				Rails.reasons(simulation, GRIND, Rails.RAIL_B), meter_at_last_record,
+				gate_events]
 		ok = (ok and racer.finished and racer.checkpoints_passed == 2
 				and Rails.reasons(simulation, GRIND, Rails.RAIL_A) == "granted"
 				and Rails.reasons(simulation, TRANSITION, Rails.TRANSFER) == "granted"
 				and Rails.reasons(simulation, GRIND, Rails.RAIL_B) == "granted"
-				and meter_before_finish == 2 * Rails.GRIND_FLOW + Rails.TRANSITION_FLOW
-				and Kit.events_of(events, RaceEvents.CHECKPOINT_PASSED).size() == 2
+				and meter_at_last_record == 2 * Rails.GRIND_FLOW + Rails.TRANSITION_FLOW
+				and gate_events == 2
 				and Kit.events_of(events, RaceEvents.FELL).is_empty()
 				and Kit.events_of(events, RaceEvents.HIT).is_empty())
 	ok = ok and finals[0] == finals[1]
@@ -190,6 +201,7 @@ func _fuzz_block(rate: int, speed: float, blocker: bool, seeds: int) -> void:
 	if simulation == null:
 		_fail("the race cannot be set up")
 		return
+	_jump_speed = simulation.get_params().jump_speed
 	var base: PackedByteArray = simulation.snapshot()
 	var window: int = Kit.load_simulation(rate).seconds_to_ticks(Rails.WINDOW_SECONDS)
 	var failures_before: int = _failures
@@ -211,8 +223,9 @@ func _fuzz_run(simulation: RaceSimulation, base: PackedByteArray, rate: int, spe
 		_fail("the base snapshot is refused")
 		return 0
 	var scenario: int = seed_value % SCENARIOS
-	var e_held: bool = (seed_value / SCENARIOS) % 3 == 1
-	var boost: bool = (seed_value / SCENARIOS) % 4 == 3
+	var group: int = floori(float(seed_value) / float(SCENARIOS))
+	var e_held: bool = group % 3 == 1
+	var boost: bool = group % 4 == 3
 	var first_bits: int = 0
 	var forced_jump: int = NONE
 	var forced_left: int = NONE
@@ -301,8 +314,10 @@ func _reset_observer(racer: RacerState) -> void:
 	_stage = racer.stage_index
 	_finished = false
 	_sink_s = NAN
+	_first_gates = racer.checkpoints_passed
 	_gate_events = 0
 	_matched_records = 0
+	_cross_reported = false
 	_expected.clear()
 	if racer.stage_index != Rails.stage_at(racer.motion.s):
 		_fail("the racer was placed in stage %d at %s m" % [racer.stage_index, racer.motion.s])
@@ -379,10 +394,10 @@ func _observe(simulation: RaceSimulation, tick: int, bits: int, before: RacerSta
 					after.motion.vertical_speed])
 		if Rails.tagged(events, RaceEvents.GRIND_ENDED, rail_before, &"hop").size() != 1:
 			_fail("tick %d: no grind_ended hop of rail %d" % [tick, rail_before])
-	elif rail_before != NONE and not Kit.events_of(events, RaceEvents.GRIND_ENDED).is_empty():
+	else:
 		for event: RaceEvent in Kit.events_of(events, RaceEvents.GRIND_ENDED):
 			if not event.context_tags.is_empty() and event.context_tags[0] == &"hop":
-				_fail("tick %d: grind_ended hop without a JUMP_CONTEXT press" % tick)
+				_fail("tick %d: grind_ended hop without a JUMP_CONTEXT press on a rail" % tick)
 	# A lane press on a rail.
 	var starts: int = Kit.events_of(events, RaceEvents.TRANSFER_STARTED).size()
 	var expect_start: bool = false
@@ -407,13 +422,19 @@ func _observe(simulation: RaceSimulation, tick: int, bits: int, before: RacerSta
 		if (after.grind.transfer_id != Rails.TRANSFER or after.motion.lane_to != Rails.B_LANE
 				or rail_after != Rails.RAIL_A):
 			_fail("tick %d: the transfer did not start as said" % tick)
-	# What an earlier tick left open.
-	var landed: bool = mode_before == AIRBORNE and mode_after == GROUNDED and not harm
+	# A landing: on the ground at the end of the tick, or in the air again from the kept jump
+	# press that jumps on the landing tick (then the vertical speed is the jump speed exactly; a
+	# jump or a hop that starts before the move has lost one step of gravity by the end).
+	var landed: bool = (mode_before == AIRBORNE and not harm and (mode_after == GROUNDED
+			or (mode_after == AIRBORNE and after.motion.vertical_speed == _jump_speed)))
 	var snapped: bool = rail_before == NONE and rail_after != NONE
+	if landed and mode_after == AIRBORNE:
+		_count("landing with a kept jump press")
 	if snapped:
 		_count("snap")
 		if harm or Kit.events_of(events, RaceEvents.GRIND_STARTED).size() != 1:
 			_fail("tick %d: a snap with harm or without its event" % tick)
+	# What an earlier tick left open.
 	if _pending_rail != NONE:
 		if harm:
 			_expect(_pending_rail, GRIND, harm_reason)
@@ -443,6 +464,7 @@ func _observe(simulation: RaceSimulation, tick: int, bits: int, before: RacerSta
 			_expect_payment(Rails.TRANSFER, TRANSITION)
 		elif hop_press:
 			if before.grind.transfer_id != NONE:
+				_count("hop out of a transfer")
 				_expect(before.grind.transfer_id, TRANSITION,
 						PackedStringArray(["not_cleared"]))
 			if harm:
@@ -464,22 +486,23 @@ func _observe(simulation: RaceSimulation, tick: int, bits: int, before: RacerSta
 	if (mode_after == AIRBORNE and after.motion.vertical_speed > 0.0
 			and (mode_before != AIRBORNE or before.motion.vertical_speed <= 0.0)):
 		_takeoff_tick = tick
-	elif (ready and mode_before != AIRBORNE and mode_after == GROUNDED and landed == false
-			and (bits & (InputFrame.JUMP_CONTEXT | InputFrame.JUMP)) != 0):
-		pass
 	# The technical fork.
 	if before.motion.route_id == 0 and after.motion.route_id == 1:
-		_count("fork crossed")
 		var in_air: bool = mode_before == AIRBORNE or _takeoff_tick == tick
 		if harm:
+			_count("fork crossed with harm")
 			_expect(Rails.TRANSITION, TRANSITION, harm_reason)
 		elif not in_air:
+			_count("fork crossed on the ground")
 			_expect(Rails.TRANSITION, TRANSITION, PackedStringArray(["not_airborne"]))
 		elif _takeoff_tick == NONE or tick - _takeoff_tick >= window:
+			_count("fork crossed in the air, take-off before the window")
 			_expect(Rails.TRANSITION, TRANSITION, PackedStringArray(["outside_window"]))
-		elif mode_after == GROUNDED:
+		elif landed:
+			_count("fork crossed in the air inside the window")
 			_expect_payment(Rails.TRANSITION, TRANSITION)
 		else:
+			_count("fork crossed in the air inside the window")
 			_pending_transition = true
 	# The finish closes what is open.
 	if finished_now:
@@ -492,14 +515,17 @@ func _observe(simulation: RaceSimulation, tick: int, bits: int, before: RacerSta
 			_pending_transition = false
 		if rail_after != NONE:
 			_expect(rail_after, GRIND, PackedStringArray(["finished"]))
-	# The open exit and the open transition of the simulation are the observer's.
-	if after.grind.exit_rail_id != _pending_rail:
-		_fail("tick %d: open exit %d, the observer has %d" % [tick, after.grind.exit_rail_id,
-				_pending_rail])
-	if (after.grind.transition_id != NONE) != _pending_transition:
-		_fail("tick %d: open transition %d, the observer has %s" % [tick,
-				after.grind.transition_id, _pending_transition])
-	# The records of this tick against what the rules ask for.
+			if after.grind.transfer_id != NONE:
+				_expect(after.grind.transfer_id, TRANSITION, PackedStringArray(["finished"]))
+	# The open exit and the open transition of the simulation are the observer's (one line a run).
+	if not _cross_reported and (after.grind.exit_rail_id != _pending_rail
+			or (after.grind.transition_id != NONE) != _pending_transition):
+		_cross_reported = true
+		_fail("tick %d: open exit %d and transition %d, the observer has %d and %s" % [tick,
+				after.grind.exit_rail_id, after.grind.transition_id, _pending_rail,
+				_pending_transition])
+	# The records of this tick against what the rules ask for. The economy writes one record
+	# (`granted`) per movement of the meter; the judge writes the record of the outcome.
 	var meter_change: int = after.flow.meter - before.flow.meter
 	var payments: int = 0
 	var logged: int = 0
@@ -511,7 +537,8 @@ func _observe(simulation: RaceSimulation, tick: int, bits: int, before: RacerSta
 			index -= 1
 		for at: int in range(index + 1, log.size()):
 			var entry: SkillLogEntry = log[at]
-			logged += entry.flow_change
+			if entry.outcome == SkillLog.OUTCOME_GRANTED:
+				logged += entry.flow_change
 			if entry.outcome != GRIND and entry.outcome != TRANSITION:
 				continue
 			_count("record %s / %s" % [entry.outcome, entry.reason])
@@ -522,8 +549,8 @@ func _observe(simulation: RaceSimulation, tick: int, bits: int, before: RacerSta
 				missing[0], missing[2]])
 	_expected.clear()
 	if not harm and not finished_now and not boost and meter_change != logged:
-		_fail("tick %d: the meter changed by %d, the records say %d" % [tick, meter_change,
-				logged])
+		_fail("tick %d: the meter changed by %d, the records of the economy say %d" % [tick,
+				meter_change, logged])
 	var paid_events: int = 0
 	for event: RaceEvent in Kit.events_of(events, RaceEvents.PERFECT_ACTION):
 		if event.context_tags.is_empty():
@@ -559,7 +586,8 @@ func _check_record(tick: int, entry: SkillLogEntry, harm: bool) -> int:
 	if entry.base_flow != base:
 		_fail("tick %d: base FLOW %d of a %s" % [tick, entry.base_flow, entry.outcome])
 	if entry.reason == &"granted":
-		var multiplier: int = mini(5, 1 + (entry.combo_after - 1) / 3)
+		var prior: int = entry.combo_after - 1
+		var multiplier: int = mini(5, 1 + floori(float(prior) / 3.0))
 		var full: int = mini(base * multiplier, 40)
 		if harm:
 			_fail("tick %d: a payment in a tick with a hit or a fall" % tick)
@@ -570,6 +598,7 @@ func _check_record(tick: int, entry: SkillLogEntry, harm: bool) -> int:
 				and entry.flow_change >= 0 and entry.meter_after == 100):
 			_fail("tick %d: paid %d of %d x %d, meter %d" % [tick, entry.flow_change, base,
 					multiplier, entry.meter_after])
+		_count("payment of %d FLOW (base %d x %d)" % [entry.flow_change, base, multiplier])
 		return 1
 	if entry.reason == &"meter_full_combo_only":
 		if harm or entry.flow_change != 0 or entry.meter_after != 100:
@@ -586,11 +615,13 @@ func _check_record(tick: int, entry: SkillLogEntry, harm: bool) -> int:
 func _observe_progress(tick: int, before: RacerState, after: RacerState,
 		events: Array[RaceEvent], harm: bool, fell: bool) -> void:
 	var gates: Array[RaceEvent] = Kit.events_of(events, RaceEvents.CHECKPOINT_PASSED)
-	for gate: RaceEvent in gates:
+	for index: int in gates.size():
 		_gate_events += 1
-		_count("gate passed in mode %d" % after.motion.mode)
-		if int(gate.magnitude) != _gate_events + _stage_at_start():
-			pass
+		_count("gate event")
+		var wanted: int = after.checkpoints_passed - (gates.size() - 1 - index)
+		if int(gates[index].magnitude) != wanted:
+			_fail("tick %d: gate event %s, expected %d" % [tick, gates[index].magnitude,
+					wanted])
 	var s0: float = before.motion.s
 	var s1: float = after.motion.s
 	var ambiguous: bool = false
@@ -610,17 +641,18 @@ func _observe_progress(tick: int, before: RacerState, after: RacerState,
 						_count("gate crossed in the air")
 				gate_s = _gate_s(after.motion.route_id, _stage)
 			var next_s: float = _gate_s(after.motion.route_id, _stage)
-			if not is_nan(next_s) and (absf(next_s - s1) < Rails.EPSILON
+			if not _finished and not is_nan(next_s) and (absf(next_s - s1) < Rails.EPSILON
 					or absf(next_s - s0) < Rails.EPSILON):
 				ambiguous = true
 		else:
 			_count("moved back")
-			if not harm:
+			if not harm and Kit.events_of(events, RaceEvents.RECOVERED).is_empty():
 				_fail("tick %d: moved back from %s to %s m without a hit or a fall" % [tick,
 						s0, s1])
 			if after.stage_index != before.stage_index:
 				_fail("tick %d: a recovery changed the stage" % tick)
 	else:
+		_count("route change")
 		if after.stage_index != before.stage_index:
 			_fail("tick %d: a connector changed the stage" % tick)
 	# The fall: the anchor lies at or behind the place where the racer sank below the surface.
@@ -640,12 +672,14 @@ func _observe_progress(tick: int, before: RacerState, after: RacerState,
 					next_gate])
 		if after.stage_index != before.stage_index:
 			_fail("tick %d: a fall changed the stage" % tick)
+		_count("fall recovered at %.1f m of route %d" % [s1, after.motion.route_id])
 		_sink_s = NAN
 	elif after.motion.height >= 0.0:
 		_sink_s = NAN
 	if ambiguous:
 		_count("gate within 1e-9 m of a tick end (stage taken from the race)")
-		_stage = after.stage_index if not after.finished else _stage
+		if not after.finished:
+			_stage = after.stage_index
 		_finished = after.finished
 	if after.finished != _finished:
 		_fail("tick %d: finished %s, the observer says %s (s %s to %s)" % [tick,
@@ -656,13 +690,12 @@ func _observe_progress(tick: int, before: RacerState, after: RacerState,
 				after.stage_index, after.checkpoints_passed, _stage, s0, s1])
 
 
-func _stage_at_start() -> int:
-	return 0
-
-
 func _end_of_run(simulation: RaceSimulation, racer: RacerState) -> void:
 	if not racer.finished:
 		_count("run that did not finish in %d s" % int(RUN_SECONDS))
+	if _gate_events != racer.checkpoints_passed - _first_gates:
+		_fail("%d gate events for %d gates" % [_gate_events,
+				racer.checkpoints_passed - _first_gates])
 	var total: int = 0
 	var granted: Dictionary[String, int] = {}
 	for entry: SkillLogEntry in simulation.get_skill_log():

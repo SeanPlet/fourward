@@ -792,3 +792,45 @@ version 6. Greybox and stress corridor stay single-route and bit-identical.
        (failed=0, run_msec under 60000; 55596 now), record in COMMANDS.md section 9 and here, return
        complete. commit_message: `feat(race): add the route graph with forks, merges and drops to the
        simulation`.
+
+## Session 8 log (continues the "DO NEXT" list of the session 7 end state, items 1 to 5)
+- Item 1 DONE at the start, tree of session 7 unchanged: **`tools/dev/run_tests -- --long` exit 0:
+  `TESTS_SUMMARY suites=125 tests=928 failed=0`, `TESTS_DURATION run_msec=96422`, `TESTS_HELD files=73
+  changed=0`, `TESTS_LONG held_back=0 included=17`**. No long test holds a pin that version 6 changed:
+  nothing to re-pin. (Not yet in COMMANDS.md: section 9.1.)
+- Items 2 and 3 DONE (documents only; no suite reads either file): the row of `03-route-graph` in the
+  Phase 03 task log of docs/DEVELOPMENT_STATUS.md; docs/TESTING_GUIDE.md: a header note at the top and in
+  the header of section 9, the dated time note at the end of the notes of section 1, one sentence in rule 5
+  of section 5 (about 4 s of the 60 left), the list "Since task `03-route-graph`" after the table of 9.1,
+  the paragraphs "The re-pin of task `03-route-graph`" with the table of all 44 old and new values at the
+  end of 9.3 (all 44 new values checked against the pins in the five test files by a search), the fifth
+  tool row of 9.6.
+- **CHECKPOINT (session 8, supervisor message at 68% context). EXACT STATE:**
+  - NO script and NO test changed in session 8. Changed in session 8: docs/DEVELOPMENT_STATUS.md (the row),
+    docs/TESTING_GUIDE.md (the additions above), the evidence file progress_continuity.txt (written again
+    by the tool, same content) and this file. No suite reads any of them (a search of tests/ for
+    `res://docs/` finds ARCHITECTURE.md, TECHNICAL_PLAN.md and FLOW_SYSTEM.md only).
+  - Review by reading, session 8 (the whole diff of the integrator, the step report, the tracker, the race
+    step, RacerState, RaceSetup, the validator, RaceCourse; RouteGraph and RouteNetwork in full; the route
+    filter of HazardField; `CourseRoute.profile_at`): **no defect found**.
+  - DONE: the report tool again on the final code, `tools/dev/godot --headless -s
+    res://tests/race/route_progress_report.gd --
+    --out=res://development/autonomy/evidence/03-route-graph/progress_continuity.txt`: exit 0, 91 lines,
+    `ROUTE_PROGRESS_SUMMARY routes=4 connectors=6 runs=4 changes=44 falls=8 merges=24 failed=0
+    verdict=pass` (every line as in the run of session 6).
+  - DONE: `tools/dev/import` exit 0 (`first_scan_filesystem` and `loading_editor_layout` DONE; no
+    `SCRIPT ERROR:` or `Parse Error:` line).
+  - (superseded by the end state below) NEXT was: the full default run, COMMANDS.md section 9, return.
+- **SESSION 8 END STATE: THE TASK IS COMPLETE (returned status complete). Nothing is open.**
+  - **Final default run, after every document edit: `tools/dev/run_tests` exit 0, `TESTS_SUMMARY
+    suites=125 tests=911 failed=0`, `TESTS_DURATION run_msec=55569`, `TESTS_HELD files=73 changed=0`,
+    `TESTS_LONG held_back=17`** (route suites: connectors 316, progress 974, skills 79, snapshots 348,
+    validation 44, network 1 ms). `tools/dev/import` exit 0 before it. Before the task: 52095.
+  - Long run of this session on the same code: exit 0, 928 tests, failed=0, run_msec=96422.
+  - COMMANDS.md section 9 (9.1 to 9.3) is written and holds every run of session 8. After the final run
+    only COMMANDS.md and this file were edited (no suite reads them).
+  - The documents (DEVELOPMENT_STATUS row, TESTING_GUIDE section 1 note, KNOWN_ISSUES) name 55596, the
+    default run of session 7 on the same code, as the time after the task; 55569 is its repeat.
+  - If a later session is started all the same: verify with `tools/dev/import` and `tools/dev/run_tests`,
+    change nothing, return complete. Commit message: `feat(race): add the route graph with forks, merges
+    and drops to the simulation`.

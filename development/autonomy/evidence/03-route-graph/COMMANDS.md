@@ -500,3 +500,74 @@ TESTS_SUMMARY suites=125 tests=911 failed=0
   file and the handover were edited; no suite reads them (a search of `tests/` for `res://docs/` finds
   `ARCHITECTURE.md`, `TECHNICAL_PLAN.md` and `FLOW_SYSTEM.md` only). The supervisor's run of the configured
   checks after the session is the authoritative one.
+
+## 9. Session 8: the long run, the last documents, a review by reading, the final runs
+
+Worker session 8 (`claude-fable-5-2`), same HEAD `0d2fab8`. No script and no test changed in this session.
+
+### 9.1 The long run on the final code (the tree as session 7 left it, no file changed yet)
+
+`tools/dev/run_tests -- --long` (exit 0), the first long run of the task:
+
+```
+TESTS_HELD files=73 changed=0
+TESTS_SLOWEST rank=1 msec=13843 suite=res://tests/flow/test_flow_speed.gd
+TESTS_SLOWEST rank=2 msec=10053 suite=res://tests/flow/test_skilled_vs_safe.gd
+TESTS_SLOWEST rank=3 msec=8745 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_LONG held_back=0 included=17
+TESTS_DURATION run_msec=96422 since_engine_start_msec=96638
+TESTS_INFO passed=928 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=125 tests=928 failed=0
+```
+
+It holds the 911 tests of the default run and the 17 long ones. No long test holds a pin that the layout of
+version 6 changed (`test_skilled_vs_safe.gd` 7 tests, `test_recovery_with_flow.gd` 4, `test_recorded_scripts.gd`
+11 and `test_race_determinism.gd` 6 passed with their long tests), so nothing was re-pinned. The route suites in
+it: connectors 316 ms, progress 976, skills 76, snapshots 368, validation 38, network 1.
+
+### 9.2 Documents of session 8, and a review by reading
+
+- `docs/DEVELOPMENT_STATUS.md`: the row of the task in the Phase 03 task log.
+- `docs/TESTING_GUIDE.md`: a note of the task at the top and in the header of section 9; the dated note of the
+  run times at the end of the time notes of section 1; one sentence in rule 5 of section 5 (about 4 s of the 60 s
+  are left); the list "Since task `03-route-graph`" after the table of section 9.1; at the end of section 9.3 the
+  re-pin of the task with a table of all 44 values, old and new (the list of `repin_first_run.txt`); the fifth
+  tool row of section 9.6 (the progress report).
+- The 44 new values of that table were compared with the pins by a search of the five test files for values of
+  16 hexadecimal digits: every new value is a pin of `test_race_determinism.gd` (4), `test_recorded_scripts.gd`
+  (28), `test_scripted_race_runs.gd` (2), `test_recovery_with_flow.gd` (2) or `test_skilled_vs_safe.gd` (8), and
+  an old value stands in a comment only.
+- Read once more in this session: the whole change of the integrator and the step report, of the tracker, of
+  the race step, `RacerState`, `RaceSetup`, the validator and `RaceCourse`; `RouteGraph` and `RouteNetwork` in
+  full; the route filter of `HazardField`; `CourseRoute.profile_at`. No defect found.
+
+### 9.3 The final runs
+
+- `tools/dev/godot --headless -s res://tests/race/route_progress_report.gd --
+  --out=res://development/autonomy/evidence/03-route-graph/progress_continuity.txt` (exit 0), on the final code
+  (the fix of section 8.2 came after the run of section 7.1): 91 lines, every line as in section 7.1,
+  `ROUTE_PROGRESS_SUMMARY routes=4 connectors=6 runs=4 changes=44 falls=8 merges=24 failed=0 verdict=pass`.
+- `tools/dev/import` (exit 0), after the documents: `first_scan_filesystem` and `loading_editor_layout` reached
+  DONE; no `SCRIPT ERROR:` and no `Parse Error:` line.
+- `tools/dev/run_tests` (exit 0), the last run of the task, after the documents of section 9.2:
+
+```
+TESTS_HELD files=73 changed=0
+TESTS_SLOWEST rank=1 msec=5528 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=4178 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=2996 suite=res://tests/hygiene/test_scripts.gd
+TESTS_LONG held_back=17 included=0
+TESTS_DURATION run_msec=55569 since_engine_start_msec=55789
+TESTS_INFO passed=911 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=125 tests=911 failed=0
+```
+
+  In it: `test_route_connectors.gd` 10 tests 316 ms, `test_route_progress.gd` 8 tests 974 ms,
+  `test_route_skills.gd` 3 tests 79 ms, `test_route_snapshots.gd` 3 tests 348 ms, `test_route_validation.gd` 11
+  tests 44 ms, `tests/movement/test_route_network.gd` 4 tests 1 ms (39 tests, 1762 ms); `test_free_run.gd` (5),
+  `test_hazard_run.gd` (7), `test_recorded_scripts.gd` (10), `test_race_determinism.gd` (5),
+  `test_skilled_vs_safe.gd` (5), `test_recovery_with_flow.gd` (3), `test_flow_state.gd` (9) and
+  `test_scripted_race_runs.gd` (4) passed. **`run_msec` before the task 52095; after it 55569** (55596 in
+  section 8.3 on the same code), 4.4 s under 60 s.
+- After this run only this file and the handover were edited. The documents name 55596, the run of section 8.3
+  on the same code, as the time after the task; this run is its repeat after the last document edit.

@@ -113,6 +113,12 @@ are in `development/autonomy/evidence/03-test-time-budget/`, called **TB**: `COM
 `test_times_before.txt`, `test_times_after.txt` and `suite_table.md` (every suite before and after). No other
 section was changed._
 
+_Updated by task `03-route-graph` on 2026-12-30 (Phase 03, TD-057, the routes of a course): a dated note at the end
+of the time notes of section 1, and in section 9 the additions that its header names (the route suites in section
+9.1, the re-pin with its table of old and new values in section 9.3, the progress report in section 9.6). The
+outputs of that task are in `development/autonomy/evidence/03-route-graph/`; **RG** is its `COMMANDS.md`, beside
+`progress_continuity.txt`, `repin_first_run.txt` and `skill_comparison.jsonl`. No other section was changed._
+
 No third-party test framework is used; none can be downloaded. The harness is about 600 lines of typed GDScript
 (`tests/run_all.gd` and the five files `runner.gd`, `suite.gd`, `report.gd`, `case_record.gd` and
 `engine_error_capture.gd` in `tests/harness/`).
@@ -327,6 +333,17 @@ recorded races, the game integrator in the random cases, the compiling of the sc
 ~2.4 s in the load test of the hygiene suite) and the frames of a headless run (~1.4 s). **The margin to the rule of
 60 s is 4.1 to 8.1 s**; the margin to 50 s is negative. The long run has 889 tests and took `run_msec=92695` (exit 0).
 `suite_table.md` of **TB** lists every suite before and after.
+
+On 2026-12-30 task `03-route-graph` (TD-057) added six route suites with 39 tests (section 9.1), about 1.8 s of the
+default run together. Before its first change the default run took `run_msec=52095` (119 suites, 872 tests, **RG**
+section 1); on its final code `run_msec=55596` with `TESTS_SUMMARY suites=125 tests=911 failed=0`,
+`TESTS_HELD files=73 changed=0` and `TESTS_LONG held_back=17` (**RG** section 8.3; 55706, 56112, 55815 and 55916 in
+the four default runs before it that held those suites, **RG** sections 5.1, 6.1, 7.1 and 8.1; the runs of its last
+session are in **RG** section 9). The long run has 928 tests and took `run_msec=96422` (exit 0). **The margin to the
+rule of 60 s is about 4 s**; the target of 50 s stays open (KI-066). The task moved no test to the long run: it made
+its own suites cheaper instead (the snapshot suite from about 1.1 s to 0.4 s, by comparing the bytes of the state
+where it had computed a hash in every replayed tick, **RG** section 6.2), and every route test runs at both rates
+and both speeds in the default run.
 
 `tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
 `tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.
@@ -594,7 +611,8 @@ parse error (`-- --self-test-errors`). Both are in EB `COMMANDS.md` section 8.
    before and after its work, and the default run stays under 60 seconds; long sweeps go behind `-- --long` or into
    a tool whose output is kept as evidence. The target of task `03-test-time-budget`, at most 50 seconds, was not
    met (51.9 to 55.9 s on its final tree, section 1, last note; KI-066 OPEN), so a Phase 03 task that adds suites
-   has about 4 to 8 seconds of the 60 and saves time by the means of that note first.
+   has about 4 to 8 seconds of the 60 and saves time by the means of that note first. Since task `03-route-graph`
+   (2026-12-30) the default run takes 55.6 to 56.1 s, so about 4 seconds of the 60 are left (section 1, last note).
 6. **No error markers in the default run.** A fixture that makes the engine print `SCRIPT ERROR:` or
    `Parse Error:` is never loaded by the default run; put it behind an argument like the two fixtures of
    `--self-test-errors`, and keep a file that does not compile in a folder with a `.gdignore` file.
@@ -722,6 +740,10 @@ the row `tests/race` and the counts of `tests/data` in section 9.1, the sentence
 section 9.2, the pins of the race in section 9.3, the suite of the course in section 9.4 and the new section
 9.6. The counts of the rows `tests/race` and `tests/data` are those of 2026-12-24._
 
+_Extended by task `03-route-graph` on 2026-12-30 (TD-057, the routes of a course): the list after the table of
+section 9.1 (six route suites, their kit and their judge), the re-pin of that task with its table of old and new
+values at the end of section 9.3, and the last row of section 9.6 (the progress report)._
+
 ### 9.1 The six areas
 
 Five areas since Phase 01; `tests/flow` since task `02-flow-meter-boost`.
@@ -734,6 +756,55 @@ Five areas since Phase 01; `tests/flow` since task `02-flow-meter-boost`.
 | `tests/race` | 8, 70 | The race (TD-033, TD-034); every test that steps a race does so at 60 and at 120 ticks per second: the greybox course as data, the ids of its proxies, its world mapping through the one centreline function and what `RaceCourse.problems()` refuses (`test_race_course.gd`); a safe option at every hazard at 12 and at 18 m/s (`test_course_safe_options.gd`); checkpoints in order, the finish with its hand-computed fraction, the ranking after every tick and its tie rule, the finish order (`test_race_progress.gd`); set-up, countdown, the copy of the state, inputs, the hard limit, racers that do not block each other, the snapshot and what `restore` refuses (`test_race_simulation.gd`); two runs with equal and pinned hashes and the replay of 30 ticks from a snapshot restored into a new race (`test_race_determinism.gd`); the seven event types with their ticks, ids and order (`test_race_events.gd`); `RaceEventBus` (`test_race_event_bus.gd`); the 14 recorded scripts, the ten clean finishes, the script at 18 m/s, the three recovery scenarios and what `CleanFinishChecker` refuses (`test_recorded_scripts.gd`) | `race_kit.gd`: loads the course, the tunables and the recorded scripts (the course as a copy that a test may change), builds a set-up and a race, reads the state and writes a changed one back through `restore` (`read_state`, `write_state`), steps without input (`step_idle`), plays a recorded script under a `CleanFinishChecker` (`play`), and computes the ranking that a state must have from positions and gates alone (`expected_ranking`); `recording_pilot.gd`: the pilot that pressed the recorded scripts and that drives a racer past every hazard in the safe-option suite. Three tools that are not suites: `record_scripts.gd`, `finish_runs.gd`, `step_cost.gd` (section 9.6). Since task `02-flow-meter-boost` the suites give racers different speeds with `RaceSetup.speed_scales`, which replaced `speed_multipliers` with the same values and meaning (TD-045), the catalogue test knows the fifteen types of `RaceEvents`, and the hashes are pinned for the layout of snapshot version 2 (TD-047; section 9.3). Since task `02-perfect-dodge-slide` the catalogue test knows sixteen types (`perfect_action`), the hashes are pinned for the layout of snapshot version 3 (TD-048), `test_recorded_scripts.gd` also pins the finish tick and fraction of each of the 14 scripts at both rates (`FINISHES`), and `race_kit.load_open_course` gives its course no opportunities (section 9.3). Since task `02-skill-gate-suites` the folder test of `test_recorded_scripts.gd` is `test_the_folder_holds_fifteen_scripts_that_a_race_can_play` (the fifteenth is `recovery_skill`, `race_kit.SKILL_RECOVERY_SCRIPT`, which `tests/flow/test_recovery_with_flow.gd` plays and pins; every other test of the suite plays the 14 as before), `race_kit.gd` keeps one master copy of each data file and returns copies of it, so that a set-up no longer parses the three files again (**SG** section 10), and a fourth tool, `setup_cost_probe.gd` (section 9.6). Since task `02-skilled-vs-safe` the folder test is `test_the_folder_holds_seventeen_scripts_that_a_race_can_play` (the sixteenth and seventeenth are `skill_safe` and `skill_skilled`, `race_kit.SKILL_RUN_SCRIPTS`, which `tests/flow/test_skilled_vs_safe.gd` plays and pins; every other test of the suite plays the 14 as before), `test_a_script_with_a_problem_names_it` knows six faults of the holds of a script, and `test_a_script_player_holds_bits_from_the_start_of_a_hold_to_the_tick_before_its_end` shows at both rates how `InputScriptPlayer` holds a bit (section 9.3) |
 | `tests/flow` | 6, 35 (34 in the default run; 1 behind `--long`) since task `02-flow-meter-boost` | The FLOW economy of 01 (TD-044 to TD-047; `docs/FLOW_SYSTEM.md`, whose section each suite names), every case at 60 and at 120 ticks per second, with grants fed through `RaceSimulation.submit_skill_event` or to the economy alone: the combo with its tiers before the increment, its cap as data and its grace to the tick (`test_flow_combo.gd`); reward groups, the caps of 40 and 25, the full meter, the ledger and every refusal reason (`test_flow_caps_ledger.gd`); boost and Overdrive through the BOOST bit, refused presses and no extension (`test_flow_boost.gd`); the strongest multiplier under the cap of 18 m/s, the eased approach and 200 seeded random sequences per rate, 1,000 longer ones behind `--long` (`test_flow_speed.gd`); the crash rules in the three recovery scripts of Phase 01 (`test_flow_crash.gd`); the FLOW bytes, snapshot version 2, the refused version 1, restore and replay without a key paid twice, the order of the events of a tick and the bounded skill log outside every hash (`test_flow_state.gd`). Since task `02-perfect-dodge-slide` (TD-048; `docs/FLOW_SYSTEM.md` section 14): 9 suites, 50 tests (48 in the default run; 2 behind `--long`). `test_flow_state.gd` takes the layout of snapshot version 3 and refuses versions 1 and 2; `test_skill_opportunities.gd` (5 tests): the data file is what the authoring rules derive from the course, the ids are unique and pinned and name a proxy, lanes and a reward group, every hazard is an opportunity or stands in `docs/FLOW_SYSTEM.md` section 14.2 with its reason, the course refuses a set with a problem; `test_perfect_windows.gd` (2 tests, 1 more behind `--long`): the hand-computed windows of a full blocker, the scheduled blocker and an overhead sign at 12 and 18 m/s and both rates by the formula of the kit (first and last tick of the window paid 15 on the clearance tick, one tick before `outside_window`, one tick after a hit), and every window of the greybox course, each direction of a dodge, at 12, 15 and 18 m/s against the formula and the sweep of the integrator (its edges in the default run, every tick in the long run); `test_perfect_rules.gd` (7 tests): every reason in the skill log with one `perfect_action` and one `flow_granted` event per grant, no grant before the clearance tick, one reward per opportunity (repeats, recovery, respawn), restore and replay, weaving and slide spam that pay nothing, the speed rule of TD-048 and an action during a boost. Since task `02-skill-gate-suites` (gate criteria G1 and G3, section 9.8; on 2026-12-25 `tools/dev/run_tests -- --filter=tests/flow` gives 18 suites and 87 tests in the default run, 7 more behind `--long`): the six suites of E1 to E5 and of the recovery with FLOW, `test_skill_guard_weave.gd`, `test_skill_guard_spam.gd`, `test_skill_guard_repeat.gd`, `test_skill_guard_fuzz.gd`, `test_skill_guard_boost.gd` and `test_recovery_with_flow.gd`. Since task `02-skilled-vs-safe` (gate criterion G2, section 9.9): `test_skilled_vs_safe.gd` (5 tests, 2 more behind `--long`) | `flow_kit.gd`: the economy alone for one rate, a race on a course without hazards through its countdown and first racing tick, FLOW put in through a restore, a step with BOOST pressed, hazard, launch and passive grants with their keys, the records of the skill log; it reaches `tests/race/race_kit.gd` for the greybox course and the recorded scripts. Since task `02-perfect-dodge-slide`: `perfect_kit.gd` (a fixture course with a blocker, an overhead sign and the scheduled blocker, a racer placed by restore, the last safe initiation by the formula of the tests, the pairs of lanes of the actions of an opportunity, the sweep of one action by the integrator), `opportunity_author.gd` (the authoring rules of section 14.2 of `docs/FLOW_SYSTEM.md`). Three tools that are not suites: `write_opportunities.gd`, `script_flow.gd`, `windows_tool.gd` (section 9.7). Since task `02-skill-gate-suites`: the guard kits `guard_kit.gd`, `guard_boost_kit.gd`, `guard_repeat_kit.gd`, `guard_fuzz_kit.gd` and `guard_recovery_kit.gd`, the pilot `skill_pilot.gd` and the open fixture course `fixtures/guard_course.gd` (section 9.8); `flow_kit.gd` keeps one master copy of the data file of `FlowConfig` and hands out copies (**SG** section 10); two more tools, `skill_guards.gd` and `record_skill_recovery.gd` (section 9.7). Since task `02-skilled-vs-safe`: the pilot of the safe and the skilled run `skill_run_pilot.gd` and the kit `skill_comparison_kit.gd`, and three tools, `record_skill_runs.gd`, `skill_comparison.gd` and `balance_tables.gd` (section 9.9) |
 | `tests/architecture` | 3, 31 since task `02-flow-meter-boost` (29 since task `01-placeholder-racer-rig`; 27 before it; 23 before task `01-playable-race-loop`) | The layer rules R1, R2 and R5 on the project and, since task `01-playable-race-loop`, R9 (nothing outside `scripts/debug` names a debug class; the one path by which the shell loads the debug module), R10 (no autoload) and no scene change through the scene tree (section 9.5); since task `01-placeholder-racer-rig` R6 for `scripts/racers` (no script of the racer visuals writes simulation state; section 9.5); the scanner itself on small fixture trees, and section 4 of `docs/ARCHITECTURE.md` against the scripts; since task `02-flow-meter-boost` `scripts/flow` as a simulation folder (R1, R2, R5) and R12, the order `core`, `movement`, `flow`, `race` of the simulation folders (section 9.5); since task `02-perfect-dodge-slide` the blocks of `SkillOpportunity`, `SkillOpportunitySet`, `SkillState` and `SkillActionValidator` (section 4.23 of `docs/ARCHITECTURE.md`) are in `IMPLEMENTED` | `architecture_scan.gd`, `interface_blocks.gd`; `fixtures/` |
+
+**Since task `03-route-graph`** (2026-12-30; TD-057; `docs/ARCHITECTURE.md` section 4.26; the counts are those of
+that day: `tools/dev/run_tests -- --filter=test_route_` gives 6 suites and 39 tests, all in the default run, about
+1.8 s of it). A course may hold routes, and the routes have suites of their own. The greybox course stays a course
+of one route, so every suite of the table above runs as before.
+
+- `tests/movement/test_route_network.gd` (4 tests, no race): the lane centre of a route with any lane count is the
+  arithmetic of the movement; a fork takes its lanes at its point and no others; a merge takes every lane at the
+  end of its route; the checks of a lane map name their reason.
+- Five suites of `tests/race` on one fixture course. Every test that steps a race does so at 60 and at 120 ticks
+  per second and at 12 and at 18 m/s (`Routes.SPEEDS`: the base speed and the speed cap of 01):
+  - `test_route_connectors.gd` (10 tests): each lane of a fork's range enters the branch and the others stay; a
+    lane change at a fork goes where it leads; a merge puts every lane of a branch on the lane of its map; a drop
+    lifts the racer by the height of the step and it lands on the lower route after the ticks of the fall; a racer
+    in the air at a drop keeps its flight; a racer that comes down in the tick of a connector takes it; a lane
+    change stops at the edges of the racer's route; a queued change that would leave the branch is dropped at its
+    fork; a minor hit, a major hit and a fall on a branch recover on that branch; a racer beyond the end of a
+    branch has no ground.
+  - `test_route_progress.gd` (8 tests): the mapped progress rises along every route and is shared at forks,
+    merges and gates; a race of four over every route passes every gate in order on the route of the racer (C2);
+    its progress is continuous across every route change (C7: in a route-change tick it grows by no more than the
+    progress of that tick's movement); a fall puts the racer back on its route behind its progress; a gate counts
+    only for a racer of its stage on its route (C1); a fall on a branch never puts a racer beyond the gate of its
+    stage (C4); the finish gate spans the branch that reaches it (C5); two racers that reach a merge in one tick
+    from two routes rank by the rules of TD-005 before and after it (C7).
+  - `test_route_validation.gd` (11 tests): the fixture course has no problem; one negative fixture for each named
+    reason of `RaceCourse.problems()` (a connector into another stage, a gate missing on an active route,
+    overlapping connectors, a lane map out of range, an anchor beyond a gate, an elevation step without a
+    connector); more defects with their reasons; a branch of a branch; the set-up refuses a tick longer than the
+    clearance of the connectors.
+  - `test_route_snapshots.gd` (3 tests): a race restored into a new race replays every tick on branches and
+    across route changes to equal bytes and hashes; a snapshot has version 6 and holds the mapped progress;
+    `restore` refuses the layout of version 5 and a route that the course does not have.
+  - `test_route_skills.gd` (3 tests): the skill validator across a route change (KI-073).
+- Helpers in `tests/race` (not suites): `route_kit.gd` (bound as `Routes`) builds the fixture course (a main route
+  of five lanes with three branches: a fork and a merge, a fork and a drop of 2.5 m, a fork and a merge beyond the
+  finish gate), puts the racers of a state on its routes (`place`; a suite writes the state back with
+  `write_state` of `race_kit.gd`, which goes through `restore`), and holds the tables that the checks compute on
+  their own: the gates of every route, the stage of a position, the mapped progress, the lane maps and the ranking
+  a state must have. **The expected value of a check never comes from `RouteGraph` or `RouteNetwork`**, the
+  classes under test: a later suite of a course with branches keeps that rule. `route_tour.gd` runs one race of
+  four racers over every route and judges every tick against those tables (an observer of the stage that is
+  independent of the tracker, the progress, the connectors, the recoveries, the ranking). The tool
+  `route_progress_report.gd` is in section 9.6.
+- The route suites pin no hash: they compare runs with each other and with the tables of the kit. Their bite runs
+  (rule 6 of section 9.2) are in `development/autonomy/evidence/03-route-graph/COMMANDS.md`, sections 6.4, 7.2 and
+  8.2: eleven rules, each failing its test when broken or before its fix. One of them, `RouteNetwork.crossed`
+  without the upper bound of the lane range, did not fail any test at first; the missing case (a fork of the
+  lanes 1 and 2 of five) was added.
 
 ### 9.2 Rules for a simulation suite
 
@@ -887,6 +958,57 @@ digest of every hash sample), taken from `skill_comparison.jsonl` (**SVS** secti
 tunable, a rule, the pilot or the byte layout changes on purpose, after the scripts are recorded again; the head of
 the suite says how.
 
+**The re-pin of task `03-route-graph`** (TD-057 item 11; 2026-12-30). `RacerState` gained `mapped_progress` (the
+progress of the racer in metres of the main route, 8 bytes, written after `stage_progress`), part of its canonical
+bytes and of the state hash, and `SNAPSHOT_VERSION` went from 5 to 6. Every race pin therefore changed, also on a
+course of one route, where the new value is the position `s` itself: the two values per rate of
+`tests/race/test_race_determinism.gd` (4), the 28 finish hashes of `tests/race/test_recorded_scripts.gd`, the two
+values of `HEADLESS_FINAL_HASH` of `tests/app/test_scripted_race_runs.gd` (the hashes of `clean_01`), the two hashes
+of `recovery_skill` in `tests/flow/test_recovery_with_flow.gd` and the eight hashes of `PINS` in
+`tests/flow/test_skilled_vs_safe.gd`: 44 values, each in the table below with its old and its new value.
+`tests/flow/test_flow_state.gd` holds the new sizes (a racer without FLOW 387 to 395 bytes, a snapshot of one racer
+448 to 456, of four racers 1,633 to 1,665) and refuses the versions 1 to 5. The pins were taken by the four steps
+above: the first run printed the new values (`tools/dev/run_tests -- --filter=tests/race/` and
+`-- --filter=tests/flow/`), and other processes gave the same ones (the comparison tool of section 9.9 for the
+safe and the skilled script, and every default run of the later sessions). **RG** is
+`development/autonomy/evidence/03-route-graph/COMMANDS.md` (sections 3 and 4.1); the list is also
+`repin_first_run.txt` beside it, and the comment beside each pin names the reason.
+
+**What did not change is the proof that the movement is the old one.** No movement rule, tunable, shape, course row
+or script changed. `FINISHES` of the 14 scripts held at both rates (3794 and 0.537312303970785 at 60 ticks per
+second for the ten clean ones); the safe and the skilled script still finish at ticks 3794 and 3442 at 60 ticks per
+second and 7589 and 6885 at 120, with their fractions; `recovery_skill` still finishes at 3932 and 7864; and the
+free-run and hazard-run pins of `MotionState` held, because `MotionState` has no new byte (the route of a racer was
+in its bytes since Phase 01). A finish that moves on the greybox course is a finding, not a re-pin (plan section 3
+item 4).
+
+| Pin | 60 ticks per second: old, new | 120 ticks per second: old, new |
+|---|---|---|
+| `test_race_determinism.gd`, the last state | `2c53afe19aa7a652`, `53685d6595170aad` | `73c960e5bffd1a59`, `35b055abd49b656c` |
+| `test_race_determinism.gd`, the samples | `313e816bb3c3b5db`, `4fde1421efb2f5a7` | `556adcd369a635bc`, `4f142ddc96082859` |
+| `clean_01` (`test_recorded_scripts.gd`, and `HEADLESS_FINAL_HASH`) | `5bf99f830121033b`, `5c7db2970edf610a` | `5cfbcbd39b287b6d`, `7b22b01bfb47f886` |
+| `clean_02` | `1d14a8b930b40b5e`, `4d3579c729f4946f` | `2b0a67e44afe24fb`, `68be0528332af4fa` |
+| `clean_03` | `16afa0d14374fc52`, `57d4e81ee966fce9` | `35dcb9d5d67f7294`, `0a50fa78b781739d` |
+| `clean_04` | `389a67b085e59260`, `6d9ec44b4bad8587` | `595a05b3ca9eb6be`, `29f629738aaea5fa` |
+| `clean_05` | `6ff6a463f83d12d7`, `25d2627a834ab3e2` | `03456234d114ef9e`, `1e89f5dee50a68a7` |
+| `clean_06` | `15c248c7cb67aeca`, `351cb3d22016b59d` | `0c64d85c8820f598`, `47d2c4c2f5dbaf40` |
+| `clean_07` | `0c62edef116b2367`, `43b2573e4577ebab` | `60a2ee556d075399`, `6bef5f83fe593ebe` |
+| `clean_08` | `72531e7715607686`, `397b147bca65defc` | `4f03067096ea586e`, `2e0feae56aac183a` |
+| `clean_09` | `1dc35ee440c8a2f8`, `5af23d6ee1524f19` | `26ab967caf583f23`, `3fd4e90b97b41c60` |
+| `clean_10` | `013ab044684fedc8`, `74bc7419ca637fde` | `419efc4e05b2c5b5`, `5c44fd8346a77c50` |
+| `clean_18` | `4e71ac140a868027`, `281a51d9341346e3` | `611b06cbbfd28460`, `7e55ec068c1b5e8d` |
+| `recovery_minor` | `23cedce4e5a354cc`, `1d5a885b80804448` | `7cb8402eeb6aaee6`, `6f2e815e1f088cae` |
+| `recovery_major` | `5d371487ee8da694`, `2b085fef059d9c86` | `192dadedd34cc362`, `33b3b05faaea12f3` |
+| `recovery_fall` | `1eec8dcfdae251ee`, `1f99b6f7d497c4b3` | `12d3cb77b2fed570`, `4b68647f96c12d2c` |
+| `recovery_skill` (`test_recovery_with_flow.gd`) | `277fac59d9caaccb`, `61913ac744d19124` | `663faa43474a5ca7`, `6ff830e5f25e40e7` |
+| `skill_safe`, the finish (`test_skilled_vs_safe.gd`) | `1eaa28e77639e601`, `66aa3c3adaa491a8` | `4d840a1989cc141a`, `6e0664c7d2033826` |
+| `skill_safe`, the samples | `40c822af366732d6`, `1e85945448de2c3d` | `3cc8516ca671f0eb`, `36a2a1771af4700a` |
+| `skill_skilled`, the finish | `066966f02f83f9b3`, `5f1e3e07ae79aec6` | `4e1006288edd1ca3`, `1cfb1a9f58b2c360` |
+| `skill_skilled`, the samples | `79a1c8f4388fe996`, `43dcdfb631025b64` | `77cb7067bcdd0ca4`, `3a160353e577ca9f` |
+
+The reason is the same for every row: the layout of snapshot version 6 with `mapped_progress` in `RacerState`. The
+route suites of this task pin no hash (section 9.1).
+
 ### 9.4 The data suites
 
 `tests/data/test_movement_defaults.gd` and `tests/data/test_simulation_defaults.gd` each hold one table. A row
@@ -973,7 +1095,9 @@ Three scripts in `tests/race` are tools, not suites: each `extends SceneTree`, i
 `tools/dev/godot --headless -s <script>`, and is not part of the default run. The hygiene suite loads them
 like every script, so a tool that no longer compiles fails the default run; what a tool does is shown only
 by running it. Their outputs of 2026-12-24 are in RS sections 5.2 to 5.5. A fourth, the probe of the set-up
-cost, was added by task `02-skill-gate-suites` (last row; its output is in **SG** section 10).
+cost, was added by task `02-skill-gate-suites` (fourth row; its output is in **SG** section 10). A fifth, the
+progress report of a course with branches, was added by task `03-route-graph` (last row; its output of 2026-12-30
+is `development/autonomy/evidence/03-route-graph/progress_continuity.txt`).
 
 | Tool | Command | Result |
 |---|---|---|
@@ -981,6 +1105,7 @@ cost, was added by task `02-skill-gate-suites` (last row; its output is in **SG*
 | Step and replay cost | `tools/dev/godot --headless -s res://tests/race/step_cost.gd -- --out=<file>`; optional `--runs=<n>` (default 5) | `STEP_COST` lines (microseconds per `RaceSimulation.step`, median of the runs, for one racer, four scripted racers and four racers without input at 60 and at 120 ticks per second), `REPLAY_COST` lines (a `restore` and a `restore` with a replay of `max_replay_ticks` ticks, over about 200 snapshots of a race) and how a race of four without input ends. Exit code 1 if a replay ends in another hash than the first run, 2 for wrong arguments. **The numbers are headless editor-binary numbers, not frame times**: nothing is drawn and no frame is made, and they are never compared with a frame budget |
 | Recording the input scripts | `tools/dev/godot --headless -s res://tests/race/record_scripts.gd` | Rewrites the 14 files of `resources/maps/greybox_scripts/` (section 9.3, "Re-pinning the race"). Run it only when the course, a tunable or a rule changes on purpose |
 | The set-up cost of a race of the kits (task `02-skill-gate-suites`) | `tools/dev/godot --headless -s res://tests/race/setup_cost_probe.gd` (no arguments) | `SETUP_COST rate=<n> make_setup=<us> problems=<us> hazard_field=<us> make_race=<us> usec_each` per rate (the parts of a set-up on the greybox course through `tests/race/race_kit.gd`, 20 each), `PART <loader> usec_each=<us>` for each loader of the kit, `PART_HELD` for the same while the probe holds the three data files, and `HELD make_setup_and_race`. Always exit code 0; it judges nothing. Headless editor-binary numbers, not frame times. It showed that a `load` of a data file that nothing holds parses it again (about 2.7 ms per set-up), which is why `race_kit.gd`, `flow_kit.gd` and `movement_fixture.gd` keep one master copy of each data file and hand out copies of it (**SG** section 10) |
+| The progress report of a course with branches, rows C1, C2, C4, C5 and C7 of `docs/plans/PHASE_03.md` section 4.2 (task `03-route-graph`) | `tools/dev/godot --headless -s res://tests/race/route_progress_report.gd -- --out=<file>`, for example `--out=res://development/autonomy/evidence/<task-id>/progress_continuity.txt`; no other argument | On the fixture course of `tests/race/route_kit.gd`, judged by the tables of that kit and by `tests/race/route_tour.gd` (section 9.1), never by `RouteGraph`: one `ROUTE_PROGRESS_ROUTE` line per route (the mapped progress sampled every 0.25 m: how many samples do not rise, how many are off the tables, the least and the largest progress per metre, the progress anchors), one `ROUTE_PROGRESS_CONNECTOR` line per connector (the progress and the stage on both of its sides), then for each tick rate and speed (60 and 120 ticks per second, 12 and 18 m/s) a race of four racers over every route with one `ROUTE_PROGRESS_CHANGE` line per route change (where the racer was and is, the progress it gained in that tick against the progress of the tick's movement and against one step), one `ROUTE_PROGRESS_FALL` line per fall, one `ROUTE_PROGRESS_RUN` line (ticks, route changes, falls, the counts of the five kinds of violation, the number of different rankings, the route on which each racer finished) and six `ROUTE_PROGRESS_MERGE` lines (two racers that reach the merge of route 1 in one tick from two routes, three cases, each with either slot on the branch: the ranking before and after against the order of TD-005 by the tables), and `ROUTE_PROGRESS_SUMMARY routes=<n> connectors=<n> runs=<n> changes=<n> falls=<n> merges=<n> failed=<n> verdict=<pass or fail>`. A line that does not hold is repeated behind `ROUTE_PROGRESS_FAIL`; `ROUTE_PROGRESS_FINDING` and `ROUTE_PROGRESS_COURSE_PROBLEM` name a finding of the judge and a problem of the course. Every line is also written to the file (91 lines on 2026-12-30). **Exit code 0 only if every line holds**, 1 if one does not, 2 for wrong arguments or a file that cannot be written (`ROUTE_PROGRESS_ERROR`). `--out` is required. Run it again when a rule of the routes, the tracker or the fixture course changes |
 
 A log line of the ten-finish command holds `script`, `course`, `seed`, `tick_rate`, `base_speed_mps`,
 `start_tick`, `finish_tick`, `finish_fraction`, `race_seconds`, `checkpoints`, `hits`, `falls`, `recoveries`,

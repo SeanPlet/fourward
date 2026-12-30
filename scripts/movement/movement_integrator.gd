@@ -793,7 +793,9 @@ func _release_rail(grind: GrindState, report: StepReport) -> void:
 
 ## A lane press of a racer on the rail at `rail`: inside the window of a marked transfer in that
 ## direction it starts the lane change to the neighbouring rail. Every other lane press on a rail
-## is dropped (none is queued); one towards a transfer of the rail outside its window is reported.
+## is dropped (none is queued); one towards a transfer of the rail outside its window is reported
+## in `StepReport.missed_transfer_id`, which nothing else writes: the racer may leave the rail
+## later in this tick, and `_release_rail` then sets `StepReport.transfer_id`.
 func _press_transfer(state: MotionState, grind: GrindState, rail: int, direction: int,
 		report: StepReport) -> int:
 	if grind.transfer_id != GrindState.NONE:
@@ -804,7 +806,7 @@ func _press_transfer(state: MotionState, grind: GrindState, rail: int, direction
 		if missed == RailField.NONE:
 			return 0
 		if report != null:
-			report.transfer_id = _rails.transfer_id_at(missed)
+			report.transfer_id = _rails.transfer_id_at(missed)  # MUTATION
 		return TRANSFER_MISSED
 	state.lane_to = _rails.lane_at(_rails.transfer_target_at(transfer))
 	state.lane_change_ticks_done = 0

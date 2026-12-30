@@ -3,8 +3,10 @@ extends "res://tests/harness/suite.gd"
 ## 03-rail-grinding; docs/FLOW_SYSTEM.md section 20; docs/TECHNICAL_PLAN.md TD-058; 01 "Rail
 ## grinding and parkour"; row C3 of docs/plans/PHASE_03.md section 4.2), at 60 and 120 ticks per
 ## second and at 12 and 18 m/s: a lane input acts only at the marked transfer and inside its
-## window, JUMP_CONTEXT is the grind hop before any window of a launch, the three exits (the
-## designated end, a hop, a fall), gates crossed on a rail, and the speed cap of a rail.
+## window (a press that misses the window is a record of that transfer in every tick, also in the
+## tick of the rail end: task 03-rail-grinding-fix1-1), JUMP_CONTEXT is the grind hop before any
+## window of a launch, the three exits (the designated end, a hop, a fall), gates crossed on a
+## rail, and the speed cap of a rail.
 
 const Kit := preload("res://tests/race/race_kit.gd")
 const Rails := preload("res://tests/race/rail_kit.gd")
@@ -14,6 +16,9 @@ const TRANSITION: StringName = SkillActionValidator.OUTCOME_ROUTE_TRANSITION
 const ACTION: StringName = RaceEvents.PERFECT_ACTION
 ## Where the racers of the lane input cases ride: on both rails, before the window of the transfer.
 const BEFORE_WINDOW_S: float = 45.0
+## A record of the skill log as one text (`_records_after`): its tick, outcome, reason, opportunity
+## id, key, reward group, start tick and the FLOW that it paid.
+const RECORD: String = "%d %s / %s of %d, key %d, group %d, start %d, paid %d"
 
 
 func get_timeout_msec() -> int:
@@ -89,6 +94,62 @@ func test_a_transfer_starts_only_inside_its_window() -> void:
 							"with the reason outside_window, %s" % note)
 					check_eq(racer.motion.lateral, Rails.lane_center(0, Rails.A_LANE),
 							"it stays on the line of rail A, %s" % note)
+
+
+func test_a_missed_transfer_press_in_the_tick_of_the_rail_end_names_the_transfer() -> void:
+	# Review finding REV-03-rail-grinding-1. A press towards the transfer far outside its window
+	# is one record of the transfer in every tick, also in the tick in which the racer reaches the
+	# designated end of its rail; a press away from it is no record. Ticks of travel before that
+	# end at the start of the tick of the press: with 1.5 the racer is still on the rail after the
+	# tick, with 1.0 and 0.5 it has left it.
+	var ticks_before: PackedFloat64Array = [1.5, 1.0, 0.5]
+	var key: int = SkillActionId.create(Kit.RACE_ID, 0, Rails.TRANSFER,
+			RailTransfer.ACTION_CODE).key()
+	check(key > 0 and key != SkillActionId.INVALID_KEY, "the transfer has a key of its own")
+	for rate: int in Kit.RATES:
+		for speed: float in Rails.SPEEDS:
+			var simulation: RaceSimulation = Rails.make_race(rate, speed)
+			var twin: RaceSimulation = Rails.make_race(rate, speed)
+			if not check(simulation != null and twin != null,
+					"the races are set up, %d ticks/s, %s m/s" % [rate, speed]):
+				continue
+			var step_m: float = speed * simulation.get_params().tick_seconds
+			for before: float in ticks_before:
+				for towards: bool in [true, false]:
+					var note: String = "%s ticks before the end, %s, %d ticks/s, %s m/s" % [before,
+							"towards the transfer" if towards else "away from it", rate, speed]
+					var start_s: float = Rails.A_END - before * step_m
+					check(Rails.put_on_rail(simulation, Rails.RAIL_A, start_s, speed) == OK
+							and Rails.put_on_rail(twin, Rails.RAIL_A, start_s, speed) == OK,
+							"the racers are written, %s" % note)
+					var tick: int = simulation.get_tick()
+					var known: int = simulation.get_skill_log().size()
+					var events: Array[RaceEvent] = Rails.step(simulation,
+							InputFrame.LANE_RIGHT if towards else InputFrame.LANE_LEFT)
+					Rails.step(twin)
+					# At its end the racer leaves the rail, whatever it pressed.
+					var leaves: bool = before <= 1.0
+					var left: PackedStringArray = PackedStringArray()
+					if leaves:
+						left.append("%d grind_ended %s completed" % [tick, float(Rails.RAIL_A)])
+					check_eq(Rails.event_texts(events), left, "the events of the tick, %s" % note)
+					check_eq(Rails.racer(simulation).grind.rail_id,
+							Rails.NONE if leaves else Rails.RAIL_A, "its rail, %s" % note)
+					# The one record: the id, the key and the group of the transfer, no FLOW.
+					var wanted: PackedStringArray = PackedStringArray()
+					if towards:
+						wanted.append(RECORD % [tick, TRANSITION, &"outside_window",
+								Rails.TRANSFER, key, Rails.TRANSFER, tick, 0])
+					check_eq(_records_after(simulation, known), wanted,
+							"the records of the tick, %s" % note)
+					check_eq(simulation.snapshot(), twin.snapshot(),
+							"the state of a racer that pressed nothing, %s" % note)
+			check_eq(Rails.reasons(simulation, TRANSITION, Rails.TRANSFER),
+					"outside_window,outside_window,outside_window",
+					"every press towards the transfer is a record of it, %d ticks/s, %s m/s" % [
+					rate, speed])
+			check_eq(simulation.get_skill_log().size(), 3,
+					"and the log holds nothing else, %d ticks/s, %s m/s" % [rate, speed])
 
 
 func test_a_transfer_ends_on_the_adjacent_rail_and_a_second_press_is_dropped() -> void:
@@ -476,3 +537,15 @@ func test_forward_travel_on_a_rail_is_at_most_its_cap() -> void:
 							* params.tick_seconds, 0.000000000001,
 							"and it moves that far in a tick, tick %d, %s" % [tick, note])
 					before = racer
+
+
+## The records that the skill log of a race gained after its first `known` ones, oldest first,
+## each as the text of `RECORD`.
+func _records_after(simulation: RaceSimulation, known: int) -> PackedStringArray:
+	var texts: PackedStringArray = PackedStringArray()
+	var entries: Array[SkillLogEntry] = simulation.get_skill_log()
+	for index: int in range(known, entries.size()):
+		var entry: SkillLogEntry = entries[index]
+		texts.append(RECORD % [entry.tick, entry.outcome, entry.reason, entry.opportunity_id,
+				entry.key, entry.group_id, entry.start_tick, entry.flow_change])
+	return texts

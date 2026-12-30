@@ -35,9 +35,13 @@ var mapped_start_s: float = 0.0
 ## rail that the racer snapped on to in this tick, or the rail that it left (at its designated
 ## end, by a hop, by a completed transfer or by a hit); `NONE` in a tick without such an event.
 var rail_id: int = NONE
-## The transfer that the racer started or completed in this tick, the one whose window a lane
-## press missed, or the one that a hop or a hit cut short; `NONE` otherwise.
+## The transfer that the racer started or completed in this tick, or the one that a hop or a hit
+## cut short; `NONE` otherwise.
 var transfer_id: int = NONE
+## The transfer whose window a lane press of this tick missed (`TRANSFER_MISSED`); `NONE`
+## otherwise. It has a field of its own because the racer may leave its rail in the same tick (at
+## the designated end, or by a hit): `transfer_id` is then the transfer that it was in, none.
+var missed_transfer_id: int = NONE
 ## True if the racer was in the air during the move of this tick: a rail that it snapped on to
 ## it reached from a jump, and a connector that it crossed it crossed in the air.
 var airborne: bool = false
@@ -57,4 +61,5 @@ func clear() -> void:
 	mapped_start_s = 0.0
 	rail_id = NONE
 	transfer_id = NONE
+	missed_transfer_id = NONE
 	airborne = false

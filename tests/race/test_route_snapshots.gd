@@ -95,7 +95,8 @@ func test_a_restored_race_replays_every_tick_on_branches_and_across_route_change
 			check_eq(wrong_hashes, 0, "replayed ticks with another hash, %s" % note)
 			check_eq(wrong_events, 0, "replayed ticks with other events, %s" % note)
 			check(replayed > ticks, "ticks replayed: %d, %s" % [replayed, note])
-			check_eq(fresh.snapshot(), simulation.snapshot(), "the same state at the end, %s" % note)
+			check_eq(fresh.snapshot(), simulation.snapshot(), "the same state at the end, %s"
+					% note)
 
 
 func test_a_snapshot_of_racers_on_branches_has_version_6_and_holds_the_mapped_progress() -> void:
@@ -136,7 +137,7 @@ func test_a_snapshot_of_racers_on_branches_has_version_6_and_holds_the_mapped_pr
 					state.racers[0].mapped_progress, "and is read back, %s" % note)
 
 
-func test_restore_refuses_the_layout_of_version_5_and_a_route_that_the_course_does_not_have() -> void:
+func test_restore_refuses_the_layout_of_version_5_and_a_route_the_course_does_not_have() -> void:
 	for rate: int in Kit.RATES:
 		var note: String = "%d ticks/s" % rate
 		var simulation: RaceSimulation = placed_race(rate, Routes.SPEEDS[0])
@@ -180,10 +181,10 @@ func placed_race(rate: int, speed: float) -> RaceSimulation:
 	var step: float = speed * simulation.get_params().tick_seconds
 	var state: RaceState = Kit.read_state(simulation)
 	put(state.racers[0], 1, Routes.GAP_1_S - Routes.GAP_HALF_LENGTH_M - BEFORE_GAP_M, 0, speed)
-	put(state.racers[1], 2, Routes.CONNECTOR_FROM_S[Routes.DROP_2] - (float(DROP_LEAD) - 0.5) * step,
-			1, speed)
-	put(state.racers[2], 0, Routes.CONNECTOR_FROM_S[Routes.FORK_3] - (float(FORK_LEAD) - 0.5) * step,
-			0, speed)
+	put(state.racers[1], 2, Routes.CONNECTOR_FROM_S[Routes.DROP_2]
+			- (float(DROP_LEAD) - 0.5) * step, 1, speed)
+	put(state.racers[2], 0, Routes.CONNECTOR_FROM_S[Routes.FORK_3]
+			- (float(FORK_LEAD) - 0.5) * step, 0, speed)
 	put(state.racers[3], 1, Routes.CONNECTOR_FROM_S[Routes.MERGE_1]
 			- (float(MERGE_LEAD) - 0.5) * step, 1, speed)
 	if Kit.write_state(simulation, state) != OK:

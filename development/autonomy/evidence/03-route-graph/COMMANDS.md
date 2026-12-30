@@ -140,3 +140,76 @@ TESTS_SUMMARY suites=4 tests=31 failed=0
   **unverified**. `test_route_progress.gd` is the one to make cheaper first (handover, "time").
 - Not written yet: the snapshot suite, the tool that writes `progress_continuity.txt`, the bite runs
   (docs/TESTING_GUIDE.md section 9.2 rule 6) and the documents of the task.
+
+## 5. Session 4: the first full run with the route suites, a defect found by reading, two more suites
+
+Worker session 4 (`claude-fable-5-2`), same HEAD `0d2fab8`.
+
+### 5.1 The tree as session 3 left it (no file changed yet)
+
+- `tools/dev/import` (exit 0).
+- `tools/dev/run_tests -- --filter=test_route_` (exit 0): `TESTS_SUMMARY suites=4 tests=31 failed=0`
+  (connectors 373 ms, progress 1073 ms, validation 65 ms, network 20 ms).
+- `tools/dev/run_tests` (exit 0), the first default run with the three route suites of session 3:
+
+```
+TESTS_HELD files=73 changed=0
+TESTS_SLOWEST rank=1 msec=5529 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=4162 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=2805 suite=res://tests/hygiene/test_scripts.gd
+TESTS_LONG held_back=17 included=0
+TESTS_DURATION run_msec=55706 since_engine_start_msec=55932
+TESTS_INFO passed=903 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=123 tests=903 failed=0
+```
+
+  In it: `test_route_connectors.gd` 307 ms, `test_route_progress.gd` 1008 ms, `test_route_validation.gd`
+  29 ms. `run_msec` 52095 before the task; 55706 here (under 60 s).
+
+### 5.2 Changes of session 4
+
+- Tests made cheaper, same checks: `tests/race/route_tour.gd` keeps the progress of each slot from the tick
+  before and counts a ranking when it changes; `tests/race/route_kit.gd` computes the share of each racer once
+  per expected ranking.
+- **A defect found by reading the step, fixed** (`scripts/race/race_simulation.gd`): in the tick of a merge
+  or a drop the skill validator and the launch judge received the start of the tick on the scale of the route
+  that the racer had left, while its route was already the main route. A SLIDE pressed in the tick that
+  crosses the end of route 1 (about 49.9 m of route 1) was matched to an opportunity of the main route around
+  50 m and paid at once, the racer being at 70 m. The start of the tick is now re-based on to the route that
+  the racer is on (`s0 = StepReport.mapped_start_s`, `lateral0` moved by the lateral shift of the connector)
+  before anything measures the movement of the tick; the tracker takes the same value as before.
+- `scripts/flow/skill_action_validator.gd`: an open attempt of a racer that is on another route than its
+  opportunity counts as cleared (it left the route through a connector, and every connector end lies beyond
+  the clearance boundary); before, such an attempt was judged against the positions of the branch.
+- `scripts/race/race_setup.gd`: on a course with branches, `speed_cap_mps * tick_seconds + racer_length_m / 2`
+  must not exceed `RouteGraph.CONNECTOR_CLEARANCE_M` (1 m); with the data files 18 / 60 + 0.3 = 0.6 m.
+- New suites: `tests/race/test_route_skills.gd` (3 tests) and `tests/race/test_route_snapshots.gd` (3 tests).
+
+### 5.3 Runs after those changes
+
+- `tools/dev/run_tests -- --filter=test_route_` (exit 0), after the script changes and before the two new
+  suites existed: `TESTS_SUMMARY suites=4 tests=31 failed=0` (progress 1028 ms, connectors 376 ms).
+- `tools/dev/run_tests -- --filter=test_route_skills` (exit 0), its first run: `tests=3 failed=0`, `msec=122`.
+- `tools/dev/run_tests -- --filter=test_route_snapshots` (exit 0), its first run: `tests=3 failed=0`,
+  `msec=1115`.
+- Five lines wider than 100 columns wrapped and one test renamed, then the last two runs of the session:
+  `tools/dev/run_tests -- --filter=test_route_s` (exit 0):
+
+```
+TEST_SUITE res://tests/race/test_route_skills.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_route_skills.gd msec=119
+TEST_SUITE res://tests/race/test_route_snapshots.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_route_snapshots.gd msec=1073
+TESTS_SUMMARY suites=2 tests=6 failed=0
+```
+
+  and `tools/dev/run_tests -- --filter=tests/hygiene/` (exit 0): `TESTS_SUMMARY suites=1 tests=7 failed=0`.
+
+### 5.4 Not done in session 4 (stopped at the context limit on the supervisor's message)
+
+- The default run was **not repeated** after the changes of 5.2: that the greybox pins hold with them and
+  that `run_msec` stays under 60 s with the two new suites (about 1.2 s more) is **unverified**.
+- No bite run was made yet: that `test_route_skills.gd` fails without each of the two fixes is **unverified**
+  (the reasoning is in the handover).
+- Not written yet: the test of the new set-up rule, the tool that writes `progress_continuity.txt` and that
+  file, the documents of the task (ARCH section 5, TD-057, KNOWN_ISSUES, DEVELOPMENT_STATUS, TESTING_GUIDE).

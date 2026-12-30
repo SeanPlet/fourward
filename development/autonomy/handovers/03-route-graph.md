@@ -302,6 +302,63 @@ version 6. Greybox and stress corridor stay single-route and bit-identical.
   DEVELOPMENT_STATUS Phase 03 task log row, TESTING_GUIDE 9.1 row + 9.3 paragraph); COMMANDS.md section 5
   (the 55706 ms run, the runs after the changes, the bite runs); final `tools/dev/import` +
   `tools/dev/run_tests` with run_msec.
+- **SESSION 4 END STATE (returned partial on the supervisor's wrap-up at 75% context). THIS BULLET
+  SUPERSEDES the two bullets above ("TESTS STILL TO WRITE", "THEN").**
+  - Items 1 to 5 above are in the tree and `tools/dev/run_tests -- --filter=test_route_` ran green after
+    them (31 tests, failed=0; test_route_progress 1028 ms, connectors 376 ms, validation 65 ms).
+  - WRITTEN AND GREEN in a filtered run: **tests/race/test_route_skills.gd** (3 tests, 122 ms:
+    the course of the suite has no problem and an opportunity 0.5 m before a fork is refused; a SLIDE
+    pressed in the merge tick is no attempt and pays nothing while the same slide on the main route is a
+    perfect slide (bites item 3); an open Powerstep dodge with a 1.2 s lane change resolves on route 1 in
+    the tick in which the lane change completes, records `perfect_dodge granted 0`, `powerstep shared 0`
+    (bites item 4)) and **tests/race/test_route_snapshots.gd** (3 tests, **1115 ms: too slow, cut it**:
+    replay from the first tick and from the tick before and after each of the 3 route changes and the
+    fall at 2 rates x 2 speeds; version 6, round trip, mapped progress in the bytes; layout of version 5
+    refused under labels 5 and 6, routes 4 and -1 refused, route 1 refused on the greybox course).
+  - AFTER those green runs, five lines wider than 100 columns were wrapped by hand and one test was
+    renamed (`test_restore_refuses_the_layout_of_version_5_and_a_route_the_course_does_not_have`) in the
+    two new suites. RUNS AFTER THE WRAP (the last runs of session 4): `tools/dev/run_tests --
+    --filter=test_route_s` exit 0 (`suites=2 tests=6 failed=0`; skills 119 ms, snapshots 1073 ms) and
+    `tools/dev/run_tests -- --filter=tests/hygiene/` exit 0 (`tests=7 failed=0`). So every route suite
+    and the hygiene suite are green on the final tree of session 4; **the full default run was NOT
+    repeated after the changes of session 4** (items 1 to 5 and the two new suites), and
+    `tools/dev/import` was not repeated (session 4 added no `class_name`).
+  - NOT DONE, in this order:
+    1. `tools/dev/import`, then the full `tools/dev/run_tests` FIRST (the state of the tree is: every
+       filtered route suite and the hygiene suite green, full run unverified since the session 4 changes).
+    2. Cut tests/race/test_route_snapshots.gd to about 0.3 s without dropping a rate or a speed: the cost
+       is `state_hash()` (a snapshot of four racers) in every replayed tick of up to 9 replays. Means:
+       replay from 3 starts instead of up to 9 (the window start, the tick before the first route change,
+       the tick after the last marked tick), or compare the hash at every tick only in the first replay
+       and the final bytes in the others. Keep the checks that the window holds 1 fall and the connectors
+       [-1, DROP_2, FORK_3, MERGE_1].
+    3. Add to tests/race/test_route_validation.gd the test of item 5 (a set-up of the fixture at 20
+       ticks/s has a problem containing "keeps clear at its connectors" and no race is set up; at 30
+       ticks/s no problem; the greybox course at 20 ticks/s does not get that reason).
+    4. The tool tests/race/route_progress_report.gd (plan in "REMAINING (3)" above; `tour.rankings` is
+       still text -> ticks) and the evidence file progress_continuity.txt.
+    5. Full `tools/dev/run_tests`: must be failed=0 with the greybox pins unchanged (items 3 to 5 touch
+       no single-route path: `ROUTE_CHANGED` never occurs and the new set-up rule needs branches) and
+       run_msec under 60000 (55706 before the two new suites, which add about 1.2 s until item 2 is cut).
+    6. Bite runs (TESTING_GUIDE 9.2 rule 6; mark MUTATION, revert, grep MUTATION must find nothing; use a
+       filter on ONE test to keep the output short): drop height not added in `_take_connector`;
+       `RouteNetwork.crossed` without the lane range; tracker with the gates of route 0 on a branch;
+       overlap check of RouteGraph removed; the `s0`/`lateral0` re-base of item 3 removed (test_route_skills
+       must fail); the route condition of item 4 removed (test_route_skills must fail); the set-up rule of
+       item 5 removed; the route check of `restore` removed (test_route_snapshots must fail).
+    7. Docs: ARCH section 4 (RaceSetup block text if its doc names the problems; the validator note) and
+       section 5 rows; TD-057 in docs/TECHNICAL_PLAN.md (decisions listed in "REMAINING (5)" above PLUS:
+       the frame rule of item 3, the cleared-by-leaving rule of item 4, the set-up rule of item 5 with its
+       numbers 18/60 + 0.3 = 0.6 m, and that a drop gives coyote time); docs/KNOWN_ISSUES.md (next free
+       KI-073: opportunities and launches only on route 0, the validator's lane arithmetic uses the lanes
+       of route 0; branch world shape is a straight placeholder that lies over the lanes of its parent
+       until 03-route-visuals-camera); docs/DEVELOPMENT_STATUS.md Phase 03 task log row;
+       docs/TESTING_GUIDE.md 9.1 row of tests/race (6 new suites with test_route_network in
+       tests/movement, kit, tour, tool) and the 9.3 paragraph "The re-pin of task 03-route-graph".
+    8. COMMANDS.md: section 5 (5.1 to 5.4) holds every run of session 4 (the full run before its
+       changes: 903 tests, failed=0, run_msec=55706; the filtered runs; what is unverified). Add a
+       section 6 for the next session: the full run after the changes, the bite runs, the tool run,
+       the final import and full run with run_msec.
 - Review notes of session 4 (for TD-057): the route change is applied after the sweep; a major hit in the
   tick stops the racer before the connector (RECOVERING: no route change); `start_s` is re-based before
   `_note_ground_lost`; `_fall` uses anchors of the racer's route only; a drop gives coyote time like any

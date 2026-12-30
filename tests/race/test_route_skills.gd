@@ -44,9 +44,11 @@ func test_the_course_of_this_suite_has_no_problem() -> void:
 	# An opportunity that reaches to a connector end is refused (the fork of route 1 at 24 m).
 	course.opportunity_set.opportunities[0].clearance_s = 23.5
 	var found: PackedStringArray = course.problems()
-	check_eq(found.size(), 1, "problems of an opportunity that ends 0.5 m before a fork: %s" % found)
+	check_eq(found.size(), 1, "problems of an opportunity that ends 0.5 m before a fork: %s"
+			% found)
 	if found.size() == 1:
-		check_contains(found[0], "opportunity %d lies less than 1.0 m from connector 0" % DODGE_ID)
+		check_contains(found[0], "opportunity %d lies less than 1.0 m from connector 0"
+				% DODGE_ID)
 
 
 func test_a_slide_pressed_in_the_tick_of_a_merge_is_judged_on_the_route_that_is_joined() -> void:

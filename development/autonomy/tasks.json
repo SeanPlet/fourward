@@ -21662,8 +21662,8 @@
       "review_of": "03-rail-grinding",
       "root": "03-rail-grinding",
       "issues": [],
-      "status": "CHECKPOINTED",
-      "sessions": 1,
+      "status": "RUNNING",
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -21685,6 +21685,12 @@
           "from": "RUNNING",
           "to": "CHECKPOINTED",
           "note": "partial: Fresh session: read only development/autonomy/handovers/REV-03-rail-grinding.md (block 'STATE AT THE END OF SESSION 1'). Then, with small outputs: (1) optionally run tests/race/rail_windows_tool.gd in"
+        },
+        {
+          "at": "2026-12-30T17:52:22Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
         }
       ],
       "created_by": "supervisor:03-rail-grinding",
@@ -21697,7 +21703,7 @@
       ],
       "id": "REV-03-rail-grinding",
       "phase": "03",
-      "under_review_sha": "4f5ad66de63213ccfce5c4313b493063e8e2de37",
+      "under_review_sha": "3ae562876c4a20fd08e1b2d4d21ce2c432ace980",
       "under_review_tree": "566223000ffbac33633b6f5d9933dba7397141fe",
       "last_result": {
         "status": "partial",

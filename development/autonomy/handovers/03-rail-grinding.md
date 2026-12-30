@@ -5,7 +5,60 @@ Rails, GrindState, grind hop, rail transfers, technical connectors, rewards rail
 transition 20 (docs/plans/PHASE_03.md section 4.4; row C3 of 4.2), snapshot version 7, data suite, FLOW_SYSTEM.md
 extension, KI-072 closed. Evidence: development/autonomy/evidence/03-rail-grinding/ (COMMANDS.md, RAIL_WINDOWS.md).
 
-## STATE (SESSION 3, in progress; read this block first, the session-2 block below is history)
+## STATE AT THE END OF SESSION 3 (returned partial on the supervisor's wrap-up at 76 % context)
+**READ THIS FIRST.** The tree compiles. The full run is NOT green yet: tests/architecture/
+test_interface_document.gd fails until the ARCH blocks are updated (expected); everything else that was run
+is green. Commands and outcomes of session 3: evidence `session3_commands.md` (merge it into COMMANDS.md).
+- ON DISK AND GREEN: tests/movement/test_rail_field.gd (4 tests, 21 ms: entry rule at every exact boundary and
+  1e-9 outside, transfer window, profile, lookups); tests/race/rail_kit.gd (the fixture, valid at both rates
+  and speeds, also `build(true, 10.0)`); tests/race/test_rail_entry.gd (2 tests, 77 ms: the fixture has no
+  problem; route entry on rail C with `grind_started`/`route`). Both suites: `failed=0`.
+- NOT RE-RUN after their fix: tests/hygiene (two long lines fixed: rail_transfer.gd:5, race_simulation.gd:401).
+- EXACT NEXT ACTION (session 4), in this order:
+  1. `tools/dev/import`, then `tools/dev/run_tests -- --filter=tests/hygiene/` (expect failed=0).
+  2. Extend tests/race/test_rail_entry.gd with the boundary test through the race (method in "TEST METHOD
+     DECIDED" below: crafted states with `Rails.put_in_air`, 1e-9 inside snaps with `grind_started`/`jump`,
+     1e-9 outside does not; speed cases with `Rails.make_race(rate, speed, null, 9.0 / speed)`), the no-snap
+     cases (rising, sliding, recovering, below the surface, lane change away, on the ground under rail A), the
+     natural jump entry on rail A and the lane-change entry on rail C (first move k with
+     `2.2 x (1 - k / lane_change_ticks) <= 0.55`).
+  3. Write tests/race/test_rail_grinding.gd, test_rail_rewards.gd, test_rail_validation.gd,
+     test_rail_snapshots.gd (restore refusals of `_grind_belongs` and of `GrindState.read_from`, replay of a
+     window with a grind, a transfer and a hop: equal bytes; no second payment after respawn, restore, replay =
+     row C3), tests/data/test_rail_defaults.gd (pattern: tests/data/test_flow_defaults.gd + default_table.gd),
+     and the tool tests/race/rail_windows_tool.gd -> evidence RAIL_WINDOWS.md. Contents of each: "Tests and
+     evidence planned" below and the scenario list in this block. Keep the suites tiny (budget: run_msec was
+     55897 ms before the task, limit 60000).
+  4. ARCH: update the blocks named under "STILL FAILING" + section 4.27 + `IMPLEMENTED`; full run green;
+     second confirming run of the pins; bite runs.
+  5. Step F documents (TD-058, FLOW_SYSTEM.md section 20 + KI-072 closed, KNOWN_ISSUES, TESTING_GUIDE,
+     DEVELOPMENT_STATUS, COMMANDS.md, RAIL_WINDOWS.md), final import + full run, `run_msec` under 60000.
+- SCENARIOS DECIDED for the grinding and reward suites (fixture ids: rails 701/702/703, transfer 711,
+  transition 721):
+  - lane input on a rail outside a transfer: `snapshot()` equal to an idle twin (LANE_LEFT on A; any lane press
+    on B); LANE_RIGHT on A outside the window: motion equal, one record `route_transition`/`outside_window`.
+  - transfer window on the start-of-tick `s`: 50 - 1e-9 missed, 50 starts, `50 + 18 x 0.3 - 1e-9` starts,
+    `50 + 18 x 0.3` missed; after `lane_change_ticks` ticks: `grind.rail_id` 702, events `grind_ended`
+    (701, `transfer`), `grind_started` (702, `transfer`), `perfect_action` 701 `rail_grind` and 711
+    `route_transition`; a second lane press during the transfer is dropped.
+  - grind hop: `grind_ended` (701, `hop`), AIRBORNE, `jump_buffer_ticks_left` 0; landing pays 701.
+  - priority: see "Priority test" below (crafted GRINDING + open launch 501; `LaunchState` fields
+    `launch_id, take_off_tick, contact_tick, trick_tick, landing_tick, missed_tick`; windows from
+    `FlowConfig.trick_window_seconds` 0.3, `landing_window_seconds` 0.15, launch offset 0.05 s).
+  - exits: C ends on the ground (paid in the tick of `grind_ended`/`completed`); A ends 0.8 m up (paid at the
+    landing); hop from B so that it comes down at 92 m: `fell`, racer at the anchor (86 m, lane 3), stage 1,
+    record `rail_grind`/`fell`, nothing paid; with `build(true)` the racer that leaves A at its end meets the
+    blocker at 82 m before it lands: record `hit`.
+  - gate 0 (60 m) is crossed while grinding on A: `checkpoint_passed` 1, still GRINDING; a hop over the gate
+    counts it too.
+  - cap: `build(false, 10.0)`: after the snap on A `forward_speed <= 10` and each tick moves `10 x dt`.
+  - rewards: first clean grind pays 10 at combo 0 (record `granted`, `flow_change` 10); the same rail again:
+    `duplicate`; transfer pays 10 + 20; at combo 6 (x3) the transition pays `min(60, 40) = 40` (group cap);
+    technical fork from lane 4: take-off at crossing tick - (N - 1) paid, at crossing tick - N
+    `outside_window` (N = `seconds_to_ticks(0.3)`), on the ground `not_airborne`; from lane 3 with the landing
+    at 6 m of the branch (gap 3.5 to 8.5 m): `fell`.
+
+## STATE (SESSION 3, working notes; the block above is the summary)
 - Step C DONE and compiled (`tools/dev/import` exit 0): `SkillActionValidator` owns the `GrindJudge` (`_init`
   with `rails, transfers, connectors`; `judges_rails`, `has_rail`, `rail_route`, `transfer_rail`,
   `has_transition`, `transition_ticks`, `after_grind`, `finish_grind`, `grind_changes`); `LaunchJudge` treats
@@ -29,6 +82,17 @@ extension, KI-072 closed. Evidence: development/autonomy/evidence/03-rail-grindi
   `tools/dev/import` exit 0 (after Step C); `tools/dev/run_tests` exit 1 with ONLY
   tests/architecture/test_interface_document.gd and two hygiene long lines failing (both long lines fixed
   afterwards, not re-run yet); `tools/dev/run_tests -- --filter=tests/hygiene/` showed exactly those two lines.
+- CHECKPOINT 2 (session 3): tests/race/rail_kit.gd IS WRITTEN (not yet compiled or run): `build(blocker,
+  rail_cap)`, `make_setup`, `make_race(rate, speed, course, scale)`, `lane_center`, `stage_at`, `racer`,
+  `put_on_ground`, `put_in_air`, `put_on_rail`, `set_flow`, `step`, `step_until`, `tagged`, `records`,
+  `reasons`, `air_ticks`, and the constants of the fixture. NEXT ACTION: write
+  tests/movement/test_rail_field.gd, then tests/race/test_rail_entry.gd, test_rail_grinding.gd,
+  test_rail_rewards.gd, test_rail_validation.gd, test_rail_snapshots.gd, tests/data/test_rail_defaults.gd (check
+  how tests/run_all.gd finds suites: by folder scan, so a new file is picked up), run each with
+  `tools/dev/run_tests -- --filter=<file>`, then ARCH blocks, then the documents (Step F).
+  FLOW facts for the reward assertions: a skill grant pays base x the tier of its group (combo before it 0 to 2:
+  x1, 3 to 5: x2, 6 to 8: x3, 9 to 11: x4, 12+: x5), at most `group_cap_flow` 40 per group, clipped at the
+  meter (100); the first grant of a group steps the combo. A crash halves the meter and resets the combo.
 - FIXTURE DECIDED for tests/race/rail_kit.gd (model: tests/race/route_kit.gd; `Kit.load_open_course(
   [60, 120], 180)`, countdown 0.5 s, 5 lanes, route length 220):
   - rail A id 701 group 701 lane 1, 30 to 80, 0.8 m (`GrindRail.create(701, 701, 0, 1, 30, 80, 32, 0.8)`),

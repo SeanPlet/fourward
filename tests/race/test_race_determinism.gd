@@ -42,10 +42,13 @@ const SHORT_RACE_SECONDS: float = 4.5
 ## samples "556adcd369a635bc"). Re-pinned by task 03-rail-grinding: the state holds the grind of
 ## each racer and the snapshot version is 7 (TD-058); the course has no rail, so no movement
 ## changes (before: 60 final "53685d6595170aad", samples "4fde1421efb2f5a7"; 120 final
-## "35b055abd49b656c", samples "4f142ddc96082859").
+## "35b055abd49b656c", samples "4f142ddc96082859"). Re-pinned by task 03-slipstream: the bytes of
+## a race with rivals hold the slipstream of each racer and their version is 8 (TD-059); the end
+## tick and the four clean finishes are the same (before: 60 final "25ea6927bd11a702", samples
+## "1b5edbdaf01d9d5c"; 120 final "3134b5c6635a4a9e", samples "0ba689f426150d4c").
 const PINNED: Dictionary[int, Dictionary] = {
-	60: {"final": "25ea6927bd11a702", "samples": "1b5edbdaf01d9d5c"},
-	120: {"final": "3134b5c6635a4a9e", "samples": "0ba689f426150d4c"},
+	60: {"final": "1f58328b814cf10e", "samples": "3a55d4f8ad2af7e4"},
+	120: {"final": "6671992cda86baf3", "samples": "0571c7e7857367d2"},
 }
 
 ## The tick in which the race of each rate ends (`race_ended`, in the tick in which the last of the

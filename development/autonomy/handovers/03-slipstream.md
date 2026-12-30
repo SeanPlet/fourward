@@ -9,6 +9,171 @@ races with rivals (docs/TESTING_GUIDE.md 9.3); solo races keep their hashes; doc
 ARCH sections 4 and 5, a TD entry, Phase 03 task log row); `run_msec` under 60 s.
 Evidence folder: development/autonomy/evidence/03-slipstream/ (COMMANDS.md is expected; NOT written yet).
 
+## SESSION 2 ENDED HERE (supervisor wrap-up at 77 % context; returned status partial) - READ THIS FIRST
+The tree imports (`tools/dev/import` exit 0 after the last new `class_name`). **The default run is RED on
+purpose-unfinished work; no acceptance criterion is claimed.** Evidence so far (real outputs, old and new value
+of every pin): development/autonomy/evidence/03-slipstream/COMMANDS.md.
+
+### Exact state of the checks
+- NOT RUN since the re-pin edits: the whole default run; tests/race/ and tests/flow/test_flow_state.gd were
+  edited after their last run (edits listed under "RE-PINS" below are all WRITTEN now: test_race_determinism
+  `PINNED`, test_race_events 28 types and the test renamed `..._twenty_eight_...`, test_rail_snapshots
+  (`SOLO_SNAPSHOT_VERSION`), test_route_snapshots (version 8, `layout_bytes` layout 8, tests renamed),
+  test_route_connectors (event loop skips `draft_started` / `draft_ended`), test_flow_state).
+- KNOWN RED until the documents exist: tests/architecture/test_interface_document.gd (ARCH section 4 blocks:
+  `RacerState.draft`, `RaceState.writes_drafts`, `RaceSimulation.SNAPSHOT_VERSION` 8 +
+  `SOLO_SNAPSHOT_VERSION` + `snapshot_version_of`, `RaceEvents` consts/`ORDER`/`FLOW_TYPES`,
+  `FlowChange.Kind`, the eight `FlowConfig` exports, the `SkillLog` consts; add `DraftState` and
+  `SlipstreamJudge` as section 4.28 and to `IMPLEMENTED`; the suite prints each difference);
+  tests/data/test_flow_defaults.gd (needs the line `| \`draft_level_tolerance_m\` | 1.8 |` in TD-059 of
+  docs/TECHNICAL_PLAN.md; also add `_draft_problems` cases to its "cannot run a race" test and fix its
+  head comment).
+- NOT RUN on the new files: tests/hygiene (100 columns, typed), tests/architecture scans, `-- --long`.
+- tests/flow/draft_kit.gd + tests/flow/test_slipstream_rules.gd are WRITTEN;
+  `tools/dev/run_tests -- --filter=test_slipstream_rules` -> `tests=7 failed=2`, `msec=606` (TOO SLOW: the
+  three suites should cost about 0.5 s together; the baseline run is 58278 ms of 60000). PASSING: D1 full run
+  (points at draft ticks 50..270 / 100..540, exactly 12, gap 2.0 and lateral 0.8 held to the bit, records,
+  keys), D1 both sides of each bound in a race (EPSILON 2^-30), D4 twin (combo, grace, s, speed equal in every
+  tick), D4 full meter (100 and 95), event order of two drafts + a grant in one tick. FAILING, both are
+  problems of the TESTS:
+  1. `test_each_bound_...`: the literal `1.9999999999999998` is parsed as 2.0 by GDScript (the check "the far
+     sides are other numbers" fails too). Fix: build the far sides by arithmetic, not literals, in a function
+     instead of the const `BOUNDS`: `2.0 - pow(2.0, -52.0)`, `8.0 + pow(2.0, -50.0)`,
+     `0.8 + pow(2.0, -53.0)`, `1.8 + pow(2.0, -52.0)` (and the negatives), and keep the check that each
+     differs from its bound.
+  2. `test_d5_...`: with `speed_scales` [1.0, 1.05, 1.05] and `forward_speed` 12 x scale NO racer drafts at
+     all (third 4 m behind the chaser: meter 0, no event), in every assignment, while the trio WITHOUT scales
+     (the event-order test) drafts as expected. Not understood yet. Debug first: print
+     `state.racers[i].motion.s` and `.forward_speed` after one tick and `Draft.run(simulation, slot, 130)`;
+     suspect how the movement treats a restored `forward_speed` above the base speed or a scale above 1 (read
+     `RaceSetup.problems()` for `speed_scales` limits and `MovementIntegrator` speed easing). If scales above 1
+     are the cause, use scales at or below 1 (leader 0.95, the others 1.0) and positions to match.
+  Then trim the suite: e.g. D5 with 6 assignments at 60 ticks/s and 2 at 120, D4 full meter 100 at 60 and 95 at
+  120, shorter tails; measure with the filter run (`TEST_SUITE_TIME`).
+
+### Decisions taken in session 2 (record them in TD-059 and KI-076)
+- A racer that stands in a recovery behind a rival inside the range drafts like any other (seen in
+  tests/race/test_route_connectors.gd: `draft_started` / `draft_ended out_of_range` of a racer waiting in its
+  recovery while the other pulls away): the plan names no speed or recovery condition (section 4.4 is binding
+  as written); 01 "no stationary looping" is met by the cap and the renewal, which bind whatever the speeds
+  are. List it in KI-076 as an observation for the playtest, with the feel of the draft (KI-007 style) and
+  "no draft indicator or cue until tasks 9 and 10".
+- Wall = any solid proxy (blocks, low, overhead) whose plan-view box the line between the two racers meets:
+  a low barricade or an overhead sign between the pair also pauses the draft (plan: "a solid proxy between
+  them"). Say so in section 21 and KI-076 (tuning observation).
+- The four-racer race of test_race_determinism: its racers run abreast at one speed (four clean scripts, all
+  end in tick 3794), so the re-pin reason is version + bytes; that NO racer drafts there is NOT verified:
+  either verify (count `draft_started` in `run_race`) or do not claim it.
+
+### EXACT NEXT ACTION (session 3)
+1. `tools/dev/run_tests -- --filter=tests/race/` and `-- --filter=tests/flow/test_flow_state` : the re-pin
+   edits must pass (expect only what the list above names). Then fix the two failing tests of
+   test_slipstream_rules.gd (above) and trim its time.
+2. Write tests/flow/test_slipstream_guards.gd: D2 renewal (R - 1 ticks outside pays nothing more and records
+   `draft`/`capped` at the delay; R ticks pays again; move the racer by a restore), the 60 s leader-swapping
+   loop by restores that exchange the two positions (period 1.5 s: 12 per racer in all; period 5 s: 12 per
+   encounter, 6 encounters per racer, 72 FLOW; put the 120 ticks/s runs in `LONG_TESTS` if the default run
+   passes 60 s), D3 other route (tests/race/route_kit.gd `Routes.build()`: racer A on route 0 at s 20,
+   lateral 1.1, lane 2; rival on route 1 lane 1 (lateral 1.1) at s 25; control with the rival on route 0),
+   other level (rival AIRBORNE at height 30 with the control on the ground; run to the control's first
+   point), wall (open course + `row_s`/`row_cells` "..B.." between two racers with `speed_scales` 0.1 and
+   `forward_speed` 1.2, control with the blocker in the next lane "...B."), behind a hazard (the rival 50 m
+   ahead: no record, idle), and direct `verdict_among` cases with `Draft.judge(rate, proxies)` (box between,
+   beside, touching, a gap proxy, another route, a diagonal that clips a corner).
+3. Write tests/flow/test_slipstream_snapshots.gd: `DraftState` bytes (41), `read_from` refusals,
+   `RaceSimulation.restore` refusals (`belongs`: encounter above 12, outside at R, accrual at the tick rate or
+   before the delay, not idle for a finished racer, more draft ticks than racing ticks), versions (two racers:
+   1053 bytes, starts with 8, label 7 refused; solo: 512 bytes, starts with 7, label 8 refused), D6 (restore
+   inside an encounter into the same and into a fresh race, replay: equal bytes in every tick, equal events,
+   same meter; a rolled-back draft state with the ledger kept gets `refused`/`duplicate`, pays nothing), the
+   finish (`draft_ended finished`, state idle, `points_total` kept; a finished rival is no source).
+4. Bite runs (mark `MUTATION`, revert, Grep that none is left): e.g. delay off by one, cap 13, renewal R - 1,
+   route test removed, level test removed, wall test removed, the draft pass moved before the movement of a
+   later racer, `SkillEvent.passive` -> `skill`.
+5. Documents: TD-059 (with the table row `| \`draft_level_tolerance_m\` | 1.8 |`), docs/FLOW_SYSTEM.md
+   section 21 (+ head note, sections 0, 1, 2, 8, 9, 10, 12, 13), ARCH 4 (blocks + 4.28) and 5,
+   docs/TESTING_GUIDE.md (9.1 suites, 9.3 re-pin table from COMMANDS.md section 3, section 1 time note),
+   docs/KNOWN_ISSUES.md (KI-066 run times, new KI-076), docs/DEVELOPMENT_STATUS.md (one row at the end of
+   "## Phase 03 task log"). Verify the next free numbers with one Grep each (TD-059, KI-076, ARCH 4.28,
+   FLOW_SYSTEM section 21).
+6. Final: `tools/dev/import`, `tools/dev/run_tests` (failed=0, `run_msec` under 60000; record it),
+   `tools/dev/run_tests -- --long`; complete COMMANDS.md (sections 5 on: re-run results, bite runs, final
+   runs); update this file.
+
+## SESSION 2 PROGRESS (older notes of session 2; the block above is newer)
+- Baseline before any edit (HEAD fc17aa1): `tools/dev/run_tests` -> `TESTS_DURATION run_msec=58278`,
+  `TESTS_SUMMARY suites=132 tests=965 failed=0`.
+- WRITTEN (imported once with `tools/dev/import`, no error; tests NOT yet run on it):
+  scripts/flow/draft_state.gd (`DraftState`, 41 bytes), scripts/flow/slipstream_judge.gd (`SlipstreamJudge`:
+  `verdict_among`, `advance`, `finish`, `belongs`, `ACTION_CODE` 9; no `in_zone` function: the unit test asks
+  `verdict_among` with hand-made `MotionState`s at the exact bounds), `FlowConfig` (7 pack values in the new
+  export group "Pack values (01 Slipstream / overtaking)" + plan value `draft_level_tolerance_m` 1.8;
+  `_draft_problems`), resources/flow/flow_config.tres, `SkillLog` (`OUTCOME_DRAFT`, `REASON_STARTED`,
+  `REASON_OUT_OF_RANGE`, `REASON_OTHER_ROUTE`, `REASON_OTHER_LEVEL`, `REASON_WALL`; an end is recorded with its
+  cause as the reason, there is no reason `ended`), `FlowChange.Kind` + `DRAFT_STARTED`, `DRAFT_ENDED`,
+  `RaceEvents` + `draft_started`, `draft_ended` (28 types), `RacerState.draft` (copied, not written by the
+  racer), `RaceState.writes_drafts` + the draft section after the ranking, `RaceSimulation`
+  (`SNAPSHOT_VERSION` 8, `SOLO_SNAPSHOT_VERSION` 7, static `snapshot_version_of(racer_count)`, `_slipstream`,
+  `_draft_sources`, `_judge_drafts`, `_add_draft_events`, restore check), tests/race/race_kit.gd
+  (`snapshot_of` writes `snapshot_version_of`).
+- DONE SINCE: data rows in tests/data/test_flow_defaults.gd (47 rows, 39 pack values; the row of
+  `draft_level_tolerance_m` cites the fragment "| `draft_level_tolerance_m` | 1.8 |" of TD-059, which is NOT
+  written yet, so that suite fails until docs/TECHNICAL_PLAN.md has it); tests/flow/test_flow_state.gd
+  (size 2053 for four racers, the round trip test renamed to version 8, labels 1..8 refused for a solo race).
+- FIRST FULL RUN ON THE NEW CODE (supervisor checkpoint, session 2): exit 1. The tool output cuts the middle of
+  a long run, so the failures were read with filtered runs (`tools/dev/run_tests -- --filter=tests/<area>/`):
+  tests/benchmark/ 115 tests failed=0 and tests/capture/ 11 tests failed=0 (no pin of the default run changed
+  there; the long run `-- --long` is NOT checked yet), tests/flow/ failed=2 (test_flow_state.gd, fixed since),
+  tests/race/ failed=7. Solo pins held (test_recorded_scripts, test_skilled_vs_safe, test_recovery_with_flow
+  passed unchanged). NOT yet run after the change: tests/data/, tests/hygiene/, tests/architecture/ (fails
+  until ARCH section 4 has the new declarations), tests/app/ and the other areas.
+- RE-PINS STILL TO WRITE (old -> new, from that first run; reason: version 8 and the 41 bytes of slipstream of
+  each racer after the ranking, TD-059):
+  - tests/race/test_race_determinism.gd, the four-racer race: final hash at 60 `25ea6927bd11a702` ->
+    `1f58328b814cf10e`, samples at 60 `1b5edbdaf01d9d5c` -> `3a55d4f8ad2af7e4`, final at 120
+    `3134b5c6635a4a9e` -> `6671992cda86baf3`, samples at 120 `0ba689f426150d4c` -> `0571c7e7857367d2`
+    (`END_TICKS` did not fail). Check whether the racers of that race draft at all before writing the reason.
+  - tests/race/test_race_events.gd: 26 -> 28 types (`draft_started`, `draft_ended` appended).
+  - tests/race/test_rail_snapshots.gd line 136 to 141: solo race; it writes `SNAPSHOT_VERSION - 1` and expects
+    a refusal: use the label 6 and `SOLO_SNAPSHOT_VERSION` (7) there.
+  - tests/race/test_route_snapshots.gd: its races have several racers: version 8, `layout_bytes` needs the
+    layout 8 (the draft of each racer after the ranking), and the labels 7 and 8 in the refusal loops.
+  - tests/race/test_route_connectors.gd `test_a_minor_hit_a_major_hit_and_a_fall_on_a_branch_...` (two racers):
+    its event lists now hold `draft_started started` / `draft_ended out_of_range` (a racer that stands in a
+    recovery 2 to 8 m behind the other, which pulls away slowly, is in range for more than 0.5 s). Decision:
+    the plan names no speed or recovery condition, so this is the rule as written (TD-059, KI-076); the test
+    judges hits and recoveries, so its event loop skips the two draft types (comment + row in the re-pin table).
+- NEXT ACTION: write those re-pins, then tests/flow/draft_kit.gd + test_slipstream_rules.gd,
+  test_slipstream_guards.gd, test_slipstream_snapshots.gd (see "Tests" in the session 1 design below; D1 with
+  exact gaps: s values in one binade, e.g. 96 and 98, 100 and 108, keep the gap exact; lateral 0.8 against a
+  racer at lateral 0.0 in the middle lane), then TD-059 + ARCH 4/5 + FLOW_SYSTEM 21 + TESTING_GUIDE 9.1/9.3 +
+  KNOWN_ISSUES + DEVELOPMENT_STATUS, then `tools/dev/import`, `tools/dev/run_tests` (under 60000 ms; baseline
+  58278) and `tools/dev/run_tests -- --long`, bite runs, evidence COMMANDS.md.
+
+- AS IMPLEMENTED (supervisor checkpoint at 66 % context; for the suites, no need to re-read the scripts):
+  `SlipstreamJudge.new(economy, simulation_config, race_id, proxies, hazard_field)`;
+  `verdict_among(motion, sources: Array[MotionState], end_tick) -> DraftState.Verdict` (NONE 0, IN_RANGE 1,
+  OTHER_ROUTE 2, OTHER_LEVEL 3, WALL 4; bounds inclusive; wall = plan-view line from the racer to the rival
+  meets the open box of a solid proxy of the route at `end_tick`, height not looked at);
+  `advance(tick, slot, draft, flow, verdict)`: `draft_ticks` counts in-range ticks; at `draft_ticks == D`
+  (D = seconds_to_ticks(0.5): 30 / 60) record `draft`/`started` + event `draft_started` [`started`] (or record
+  `draft`/`capped`, no event, if the open encounter is at its cap); from `D + 1` on `accrual += 3` per tick and
+  one point per `ticks_per_second` of accrual: first point at draft tick D + 20 at 60 ticks/s (50) and D + 40
+  at 120 (100), the twelfth at 270 / 540, then record `draft`/`capped` + event `draft_ended` [`capped`]; each
+  point is `FlowEconomy.grant(SkillEvent.passive(key(race, slot, points_total, 9), 1))` -> record `granted`
+  (`paid` or `meter_full`) and event `flow_granted` with the tags [reason, `draft`]; leaving the range resets
+  `draft_ticks` and `accrual`, records `draft`/<`out_of_range`|`other_route`|`other_level`|`wall`> and, if
+  the draft had started and was not capped, publishes `draft_ended` with that tag; a verdict that changes to
+  2, 3 or 4 without a started draft writes one record `draft`/<reason>; while `encounter_flow > 0` every tick
+  outside counts `outside_ticks`, and at R (seconds_to_ticks(2.0): 120 / 240) the encounter closes
+  (`encounter_flow = 0`); `finish(...)` -> `draft_ended` [`finished`] for a started, uncapped draft and
+  `DraftState.clear()` (keeps `points_total`). `RaceSimulation._judge_drafts` runs only with more than one
+  racer, after the racer loop; sources = racers not finished after this tick; event magnitude = points of the
+  open encounter. `RaceSimulation.snapshot_version_of(count)`: 8 with rivals, 7 solo.
+  Fixture recipe: `FlowKit.open_race(rate, slots)` (open course, 5 lanes of 2.2 m, lane 2 has lateral 0.0),
+  `Kit.read_state` -> set `racers[i].motion.s`, `.lateral` (with `lane_from == lane_to` the lateral stays),
+  `.forward_speed = 12.0`, `.route_id`, `.height` -> `Kit.write_state` -> `Kit.step_idle`.
+
 ## SESSION 1 ENDED HERE (supervisor wrap-up at 80 % context; returned status partial)
 Session 1 was reading and design only. This handover is the only file it wrote. `tools/dev/import` and
 `tools/dev/run_tests` were NOT run in session 1; no acceptance criterion is met yet. Session 2 starts at

@@ -67,6 +67,13 @@ extends RefCounted
 ## - `grind_started`: the racer came on to a rail; `magnitude` is the id of the rail; one tag:
 ##   `jump` (it snapped on from the air), `route` (from the ground) or `transfer` (a rail
 ##   transfer brought it there).
+## The types of task 03-slipstream (docs/FLOW_SYSTEM.md section 21; TD-059), with the actor, the
+## racer that drafts; `magnitude` is the FLOW points of its open encounter. Each point of a draft
+## is a `flow_granted` event with two tags: its reason (`paid` or `meter_full`), then `draft`.
+## - `draft_started`: the racer has drafted a rival for the delay without a break and earns from
+##   the next tick on; one tag: `started`.
+## - `draft_ended`: a draft that had started earns no more; one tag: `capped` (the encounter holds
+##   its cap), `out_of_range`, `other_route`, `other_level`, `wall` or `finished`.
 
 const RACE_STARTED: StringName = &"race_started"
 const CHECKPOINT_PASSED: StringName = &"checkpoint_passed"
@@ -94,25 +101,27 @@ const LANDING_PENALTY: StringName = &"landing_penalty"
 const TRANSFER_STARTED: StringName = &"transfer_started"
 const GRIND_ENDED: StringName = &"grind_ended"
 const GRIND_STARTED: StringName = &"grind_started"
+const DRAFT_STARTED: StringName = &"draft_started"
+const DRAFT_ENDED: StringName = &"draft_ended"
 ## Every type, in the order in which the events of one tick are published: the seven of Phase
 ## 01, then the sixteen of Phase 02, then the three of task 03-rail-grinding, which stand in the
 ## order in which they happen in a tick: a completed rail transfer is the `grind_ended` of the
-## rail that the racer left and then the `grind_started` of the rail that it came on to. Inside
-## one type the events follow the racer slot, and the events of one racer the order in which
-## they happened; `finished` follows the finish order.
+## rail that the racer left and then the `grind_started` of the rail that it came on to; then the
+## two of task 03-slipstream. Inside one type the events follow the racer slot, and the events of
+## one racer the order in which they happened; `finished` follows the finish order.
 const ORDER: Array[StringName] = [
 	RACE_STARTED, CHECKPOINT_PASSED, HIT, FELL, RECOVERED, FINISHED, RACE_ENDED,
 	FLOW_GRANTED, COMBO_CHANGED, COMBO_EXPIRED, BOOST_STARTED, BOOST_ENDED, OVERDRIVE_STARTED,
 	OVERDRIVE_ENDED, FLOW_LOST, PERFECT_ACTION, SKID_STARTED, POWERSTEP_QUALIFIED,
 	POWERSTEP_CASHOUT, CHAIN_EXPIRED, MINI_TURBO_ENDED, SKILL_MISSED, LANDING_PENALTY,
-	TRANSFER_STARTED, GRIND_ENDED, GRIND_STARTED,
+	TRANSFER_STARTED, GRIND_ENDED, GRIND_STARTED, DRAFT_STARTED, DRAFT_ENDED,
 ]
 ## The type of each `FlowChange.Kind`, in the order of that enum.
 const FLOW_TYPES: Array[StringName] = [
 	FLOW_GRANTED, COMBO_CHANGED, COMBO_EXPIRED, BOOST_STARTED, BOOST_ENDED, OVERDRIVE_STARTED,
 	OVERDRIVE_ENDED, FLOW_LOST, PERFECT_ACTION, SKID_STARTED, POWERSTEP_QUALIFIED,
 	POWERSTEP_CASHOUT, CHAIN_EXPIRED, MINI_TURBO_ENDED, SKILL_MISSED, LANDING_PENALTY,
-	TRANSFER_STARTED, GRIND_ENDED, GRIND_STARTED,
+	TRANSFER_STARTED, GRIND_ENDED, GRIND_STARTED, DRAFT_STARTED, DRAFT_ENDED,
 ]
 
 const TAG_MINOR: StringName = &"minor"

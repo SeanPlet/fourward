@@ -11,7 +11,7 @@ enum Kind {
 	GRANTED, COMBO_CHANGED, COMBO_EXPIRED, BOOST_STARTED, BOOST_ENDED, OVERDRIVE_STARTED,
 	OVERDRIVE_ENDED, FLOW_LOST, PERFECT_ACTION, SKID_STARTED, POWERSTEP_QUALIFIED,
 	POWERSTEP_CASHOUT, CHAIN_EXPIRED, MINI_TURBO_ENDED, SKILL_MISSED, LANDING_PENALTY,
-	TRANSFER_STARTED, GRIND_ENDED, GRIND_STARTED,
+	TRANSFER_STARTED, GRIND_ENDED, GRIND_STARTED, DRAFT_STARTED, DRAFT_ENDED,
 }
 
 var kind: Kind = Kind.GRANTED
@@ -23,7 +23,8 @@ var kind: Kind = Kind.GRANTED
 ## discarded. `MINI_TURBO_ENDED`: the tier of the mini-turbo that ended. `SKILL_MISSED`: the id of
 ## the opportunity whose window a press missed (the trick or the landing of a launch).
 ## `LANDING_PENALTY`: the id of the eligible landing surface. `GRIND_STARTED`, `GRIND_ENDED`: the
-## id of the rail. `TRANSFER_STARTED`: the id of the rail transfer.
+## id of the rail. `TRANSFER_STARTED`: the id of the rail transfer. `DRAFT_STARTED`,
+## `DRAFT_ENDED`: the points of the open encounter of the racer.
 var amount: int = 0
 ## Why: a reason of `SkillLog` (for a grant its `REASON_` value; for a crash its recovery; for
 ## an end `expired`, a crash recovery or `finished`; for a combo change `step`, a crash
@@ -36,10 +37,13 @@ var amount: int = 0
 ## `PERFECT_ACTION` since TD-058 also `rail_grind` and `route_transition`. `GRIND_STARTED`: how the
 ## racer came on to the rail, `jump`, `route` or `transfer`. `GRIND_ENDED`: how it left,
 ## `completed`, `hop`, `transfer`, `minor` or `major`. `TRANSFER_STARTED`: `left` or `right`.
+## `DRAFT_STARTED`: `started`. `DRAFT_ENDED`: `capped`, `out_of_range`, `other_route`,
+## `other_level`, `wall` or `finished` (TD-059).
 var cause: StringName = &""
 ## `SkillActionId.key()` of a grant; `SkillActionId.INVALID_KEY` otherwise.
 var key: int = SkillActionId.INVALID_KEY
-## A second tag of the event, or "": `POWERSTEP_CASHOUT` carries the tag of its tier.
+## A second tag of the event, or "": `POWERSTEP_CASHOUT` carries the tag of its tier, and the
+## `GRANTED` of a draft point the tag `draft`.
 var detail: StringName = &""
 
 

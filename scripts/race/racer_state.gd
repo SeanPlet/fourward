@@ -2,9 +2,10 @@ class_name RacerState
 extends RefCounted
 ## Authoritative state of one racer after one tick (docs/ARCHITECTURE.md section 4.4): its
 ## motion, its progress along the stages of the course (TD-005), its FLOW (TD-047), its skill
-## attempts (TD-048), its open launch (TD-050) and its grind (TD-058). Presentation reads a copy
-## and never writes.
-## Every field is part of the canonical bytes.
+## attempts (TD-048), its open launch (TD-050), its grind (TD-058) and its slipstream (TD-059).
+## Presentation reads a copy and never writes.
+## Every field is part of the canonical bytes: `write_to` writes all of them but `draft`, which
+## `RaceState` writes for a race with more than one racer.
 
 ## The value of `finish_tick` while the racer has not finished.
 const NO_TICK: int = -1
@@ -42,6 +43,11 @@ var launch: LaunchState = LaunchState.new()
 ## The rail that the racer grinds on and its open rail rewards (docs/FLOW_SYSTEM.md section 20;
 ## TD-058).
 var grind: GrindState = GrindState.new()
+## The draft of the racer behind a rival and its open encounter (docs/FLOW_SYSTEM.md section 21;
+## TD-059). Idle in a race of one racer. Not written by `write_to`: `RaceState` writes the
+## drafts of a race with more than one racer after its ranking, so the bytes of one racer and of
+## a race of one racer are the ones that they were before the slipstream.
+var draft: DraftState = DraftState.new()
 
 
 func copy_from(other: RacerState) -> void:
@@ -50,11 +56,12 @@ func copy_from(other: RacerState) -> void:
 	skills.copy_from(other.skills)
 	launch.copy_from(other.launch)
 	grind.copy_from(other.grind)
+	draft.copy_from(other.draft)
 
 
 ## Copies the slot, the motion and the progress fields (from `stage_index` to `did_not_finish`,
-## `mapped_progress` included) of `other`; `flow`, `skills`, `launch` and `grind` keep what they
-## hold.
+## `mapped_progress` included) of `other`; `flow`, `skills`, `launch`, `grind` and `draft` keep
+## what they hold.
 func copy_progress_from(other: RacerState) -> void:
 	slot = other.slot
 	motion.copy_from(other.motion)
@@ -69,7 +76,8 @@ func copy_progress_from(other: RacerState) -> void:
 	did_not_finish = other.did_not_finish
 
 
-## Appends the state in the canonical byte layout: the fields in the order above.
+## Appends the state in the canonical byte layout: the fields in the order above, without
+## `draft`.
 func write_to(writer: CanonicalWriter) -> void:
 	writer.write_s64(slot)
 	motion.write_to(writer)
@@ -88,8 +96,8 @@ func write_to(writer: CanonicalWriter) -> void:
 	grind.write_to(writer)
 
 
-## Takes every field from the reader. Returns false if the bytes end early or hold a value
-## that a field cannot have; the state is then not to be used.
+## Takes every field but `draft` from the reader. Returns false if the bytes end early or hold a
+## value that a field cannot have; the state is then not to be used.
 func read_from(reader: CanonicalReader) -> bool:
 	slot = reader.read_s64()
 	if not motion.read_from(reader):

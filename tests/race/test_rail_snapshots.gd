@@ -1,6 +1,7 @@
 extends "res://tests/harness/suite.gd"
 ## The grind of a racer in the canonical bytes (task 03-rail-grinding; docs/TECHNICAL_PLAN.md
-## TD-058; `RaceSimulation.SNAPSHOT_VERSION` 7; row C3 of docs/plans/PHASE_03.md section 4.2): the
+## TD-058; version 7, `RaceSimulation.SOLO_SNAPSHOT_VERSION` since TD-059, of the races of one
+## racer of this suite; row C3 of docs/plans/PHASE_03.md section 4.2): the
 ## bytes of `GrindState` and what `read_from` refuses, what `RaceSimulation.restore` refuses of a
 ## grind that does not fit the course or the motion, and a replay and a restore inside a window
 ## with a grind, a transfer and a hop: the same bytes, the same events and no second payment.
@@ -133,10 +134,12 @@ func test_a_refused_restore_leaves_the_race_as_it_was_and_an_older_layout_is_ref
 	check_eq(simulation.snapshot(), before, "the race is as it was")
 	# The same bytes under the number of the layout before the grind joined them.
 	var writer: CanonicalWriter = CanonicalWriter.new()
-	writer.write_s32(RaceSimulation.SNAPSHOT_VERSION - 1)
+	# The race of this test has one racer: its bytes keep version 7 (TD-059).
+	writer.write_s32(RaceSimulation.SOLO_SNAPSHOT_VERSION - 1)
 	var older: PackedByteArray = writer.to_bytes()
 	older.append_array(before.slice(older.size()))
-	check_eq(RaceSimulation.SNAPSHOT_VERSION, 7, "the layout with the grind is version 7")
+	check_eq(RaceSimulation.SOLO_SNAPSHOT_VERSION, 7, "the layout with the grind is version 7")
+	check_eq(CanonicalReader.new(before).read_s32(), 7, "the bytes of the race start with 7")
 	check_eq(simulation.restore(older), ERR_INVALID_DATA, "version 6 is refused")
 	check_eq(simulation.restore(before), OK, "version 7 is taken")
 	# The grind is part of the bytes: a state that differs in it alone has other bytes.

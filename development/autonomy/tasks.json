@@ -20825,7 +20825,7 @@
       "root": "03-slipstream",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -20841,6 +20841,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-30T23:06:26Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Open development/autonomy/handovers/03-slipstream.md and follow \"EXACT NEXT ACTION\": (1) run tools/dev/run_tests on the unchanged tree and record run_msec in evidence COMMANDS.md; (2) write DraftState"
+        },
+        {
+          "at": "2026-12-30T23:06:27Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -20848,10 +20860,69 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/handovers/03-slipstream.md"
+      ],
       "id": "03-slipstream",
       "phase": "03",
-      "lineage_started_at": "2026-12-30T22:56:25Z"
+      "lineage_started_at": "2026-12-30T22:56:25Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 was reading and design only: no script, test, resource or document of the game was changed, and no command was run. The only file written is the handover, which holds the complete decided design and the exact next action.\n\nWhat the handover fixes for session 2:\n- **Rule:** a racer drafts when a rival that has not finished is 2 to 8 m ahead along the route and at most 0.8 m to the side (differences of track-local coordinates, bounds inclusive), on the same route, within 1.8 m in height, and with no solid proxy on the line between them. It is decided after every racer has moved, so slot order cannot matter.\n- **Payment:** nothing for the first 0.5 s, then one point every third of a second through the existing passive grant path, 12 per encounter, renewal after 2 s continuously outside. A point at a full meter pays 0 and still counts against the encounter.\n- **State and bytes:** one encounter state per racer, written as a section after the ranking only when the race has more than one racer. Snapshot version 8 for races with rivals; a race of one racer keeps version 7.\n- **Events and log:** `draft_started` and `draft_ended` appended to the catalogue; draft grants are `flow_granted` with a second tag `draft`; one log record per change of verdict, with reasons such as `wall`, `other_route`, `other_level`, `capped`.\n- **Tests and documents:** three small suites for D1 to D6 at both tick rates, the data rows, the re-pin list and the documents are listed step by step.\n\nTwo things the next session should know:\n- **Solo version stays 7 — the one choice a reviewer may question.** The state hash covers the version, so this is the only way I found to make both \"snapshot version raised\" and \"solo races keep their hashes\" literally true. It is to be recorded as TD-059.\n- **Test time is the tightest constraint.** The default run on this tree reads 57.9 to 58.8 s against the 60 s rule. The draft pass must be skipped for a single racer, the new suites must stay well under a second, and the 60 s leader-swap loop at 120 ticks/s may have to go to the long run.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "not_run",
+            "evidence": "Not run in session 1: no file under scripts/, tests/ or resources/ was changed."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "not_run",
+            "evidence": "Not run in session 1. The run_msec before the task is still to be recorded; the previous task's runs on this tree read 57949, 58174 and 58820 ms (132 suites, 965 tests)."
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "D1: no FLOW in the first 0.5 s of draft, then 3 FLOW/s and exactly 12 per continuous encounter at 60 and 120 ticks/s, boundaries tested on both sides",
+            "status": "unverified",
+            "evidence": "Not implemented yet; the rule and the test plan are in the handover."
+          },
+          {
+            "criterion": "D2: no new encounter before 2 s outside the eligible range; a leader-swapping loop over 60 s pays at most 12 per encounter so separated",
+            "status": "unverified",
+            "evidence": "Not implemented yet."
+          },
+          {
+            "criterion": "D3: zero FLOW across routes or levels at overlapping track-local positions, through a solid proxy between the racers, and behind a hazard",
+            "status": "unverified",
+            "evidence": "Not implemented yet."
+          },
+          {
+            "criterion": "D4 and D5: drafting never changes the combo or its grace, a full meter gets nothing, and permuting the slots gives every racer the same FLOW",
+            "status": "unverified",
+            "evidence": "Not implemented yet."
+          },
+          {
+            "criterion": "D6: a snapshot restore or replay inside an encounter pays nothing twice; solo races keep their hashes and the regression anchor holds; every re-pinned hash is listed with old and new value",
+            "status": "unverified",
+            "evidence": "Not implemented yet; the design keeps the snapshot of a one-racer race unchanged to the bit (version 7) so that solo pins need no re-pin."
+          },
+          {
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
+            "status": "unverified",
+            "evidence": "Neither command was run in session 1."
+          }
+        ],
+        "next_action": "Open development/autonomy/handovers/03-slipstream.md and follow \"EXACT NEXT ACTION\": (1) run tools/dev/run_tests on the unchanged tree and record run_msec in evidence COMMANDS.md; (2) write DraftState, the FlowConfig draft values with the .tres and data rows, the SkillLog constants, the two event types, SlipstreamJudge, the RaceState section, the two snapshot versions and the draft pass in RaceSimulation, then tools/dev/import; (3) first full run, keep its output as repin_first_run.txt and re-pin only races with rivals (solo pins must hold unchanged); (4) the kit and the three suites, bite runs, documents, then the final import, default run under 60000 ms and the long run.",
+        "commit_message": "docs(handover): record the slipstream design and next steps for task 03-slipstream",
+        "evidence": [
+          "development/autonomy/handovers/03-slipstream.md (the decided design, the facts of the code it rests on, and the exact next action)",
+          "No evidence file exists yet: development/autonomy/evidence/03-slipstream/COMMANDS.md is still to be written by the next session, starting with the default run before the first edit."
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

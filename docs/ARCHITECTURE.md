@@ -595,6 +595,9 @@ var flow: FlowComponent = FlowComponent.new()
 var skills: SkillState = SkillState.new()
 ## The marked launch that the racer flies from, with the presses that its windows took (section 4.25).
 var launch: LaunchState = LaunchState.new()
+## Added by task `03-rail-grinding` (TD-058, section 4.27): the rail that the racer grinds on, its transfer,
+## and what the judge of the rail rewards has not decided yet. Written after `launch` in the bytes.
+var grind: GrindState = GrindState.new()
 
 func copy_from(other: RacerState) -> void
 
@@ -829,13 +832,16 @@ extends RefCounted
 ## the windows of the launch first (section 4.10), the strongest multiplier drives the movement over the ramps of
 ## the launches, and after its movement and the crash rules the validator judges and resolves its perfect
 ## actions, its Powerstep transitions and its launch (sections 4.23 to 4.25), then the queued grants of the tick
-## are decided.
+## are decided. Since task `03-rail-grinding` (section 4.27): on a course with rails or technical connectors
+## the movement keeps the rail of each racer in its `GrindState`, the JUMP_CONTEXT press of a racer on a rail
+## is the grind hop before any window of a launch, and the validator judges the rail grind and the perfect
+## route transition after the launch.
 
 ## The first value of the bytes of `snapshot()`. It changes with the byte layout: 2 since the FLOW state is part
 ## of `RacerState` (TD-047), 3 since the skill attempts are (TD-048), 4 since the Powerstep state and the
 ## Powerstep flag of an attempt are (TD-049), 5 since the launch of a racer is (TD-050), 6 since its mapped
-## progress across routes is (TD-057).
-const SNAPSHOT_VERSION: int = 6
+## progress across routes is (TD-057), 7 since its grind is (TD-058).
+const SNAPSHOT_VERSION: int = 7
 
 ## Builds the race. Returns `ERR_INVALID_PARAMETER` and stays unusable if the set-up has a problem
 ## (`get_setup_problems`).
@@ -1462,12 +1468,13 @@ extends RefCounted
 
 ## Later tasks append values. A value is never renumbered: the canonical bytes hold it.
 ## `RECOVERING`: the racer waits on the ground and does not move (a crash, or the wait at a
-## recovery anchor after a fall).
-enum Mode { GROUNDED, AIRBORNE, SLIDING, RECOVERING }
+## recovery anchor after a fall). `GRINDING` (task `03-rail-grinding`, TD-058): the racer rides a rail, the
+## one that its `GrindState` names (section 4.27).
+enum Mode { GROUNDED, AIRBORNE, SLIDING, RECOVERING, GRINDING }
 ## The recovery that is running (section 4.14). Appended to, never renumbered, like `Mode`.
 enum Recovery { NONE, MINOR, MAJOR, FALL }
 
-const MODE_COUNT: int = 4
+const MODE_COUNT: int = 5
 const RECOVERY_COUNT: int = 4
 ## The value of a proxy id field that names no proxy.
 const NO_PROXY: int = -1
@@ -1631,6 +1638,20 @@ const LAUNCHED: int = 1 << 12
 ## Added by task `03-route-graph` (TD-057, section 4.26): the racer crossed a connector and is on another
 ## route.
 const ROUTE_CHANGED: int = 1 << 13
+## Added by task `03-rail-grinding` (TD-058, section 4.27). The racer snapped on to a rail.
+const GRIND_STARTED: int = 1 << 14
+## It left its rail at the designated end.
+const GRIND_ENDED: int = 1 << 15
+## It left its rail by a grind hop.
+const GRIND_HOPPED: int = 1 << 16
+## A lane press inside the window of a marked transfer started the move to the neighbouring rail.
+const TRANSFER_STARTED: int = 1 << 17
+## The lane change of a transfer completed: the racer is on the neighbouring rail.
+const GRIND_TRANSFERRED: int = 1 << 18
+## The hit of this tick knocked the racer off its rail (with `HIT_MINOR` or `HIT_MAJOR`).
+const GRIND_LOST: int = 1 << 19
+## A lane press towards a transfer of the rail came outside its window, and did nothing.
+const TRANSFER_MISSED: int = 1 << 20
 
 ## A numerical tolerance in metres, not a tunable: a descending racer this close to the surface
 ## has landed.
@@ -1641,12 +1662,16 @@ const PLACEMENT_TOLERANCE: float = 0.000000001
 
 
 ## `network`: the routes and connectors of the course (task `03-route-graph`), or null for one route with
-## the lanes of the tunables, the movement of Phase 01 and 02 to the bit.
-func _init(params: MovementParams, network: RouteNetwork = null) -> void
+## the lanes of the tunables, the movement of Phase 01 and 02 to the bit. `rails`: the rails of the course
+## (task `03-rail-grinding`), or null for a course without a rail, the movement before to the bit.
+func _init(params: MovementParams, network: RouteNetwork = null,
+		rails: RailField = null) -> void
 
 func get_params() -> MovementParams
 
 func get_network() -> RouteNetwork
+
+func get_rails() -> RailField
 
 ## Advances `state` by exactly one tick of free movement: no proxies, and a racer that runs off the ground
 ## of `ground` falls without end. `speed_multiplier` is the strongest active speed multiplier (01): 1.0 is
@@ -1661,10 +1686,12 @@ func step(state: MotionState, input: InputFrame, speed_multiplier: float,
 ## is placed at the last anchor of `anchors` that does not lie ahead of the place where it lost the
 ## ground. `report`, if given, is cleared and then filled with the proxy, the contact and the anchor of
 ## this tick. `ground`, if given (task `02-trick-landing`), holds the ramps of the marked launches of the
-## course; its `has_ground` is not asked. Returns the events of the tick.
+## course; its `has_ground` is not asked. `grind`, if given (task `03-rail-grinding`), is the grind of this
+## racer: with it and the rails of the integrator the racer snaps on to rails and rides them (section 4.27);
+## without it no rail exists for the racer. Returns the events of the tick.
 func step_on_course(state: MotionState, input: InputFrame, speed_multiplier: float, tick: int,
 		hazards: HazardField, anchors: Array[RecoveryAnchor], report: StepReport,
-		ground: GroundProfile = null) -> int
+		ground: GroundProfile = null, grind: GrindState = null) -> int
 ```
 
 **One tick of `MovementIntegrator`,** in this order (TD-028 item 2; TD-031 item 3 for what a course adds).
@@ -1862,6 +1889,16 @@ var anchor_index: int = NONE
 ## of the racer before the tick re-based on to its new route. `NONE`: no route change.
 var connector_index: int = NONE
 var mapped_start_s: float = 0.0
+## Added by task `03-rail-grinding` (TD-058; filled only for a racer whose `GrindState` the step was given).
+## `rail_id`: the rail that the racer snapped on to in this tick, or the rail that it left (at its designated
+## end, by a hop, by a completed transfer or by a hit); `NONE` in a tick without such an event.
+var rail_id: int = NONE
+## The transfer that the racer started or completed in this tick, the one whose window a lane press missed,
+## or the one that a hop or a hit cut short; `NONE` otherwise.
+var transfer_id: int = NONE
+## True if the racer was in the air during the move of this tick: a rail that it snapped on to it reached
+## from a jump, and a connector that it crossed it crossed in the air.
+var airborne: bool = false
 
 
 ## Back to the values of a tick in which nothing happened.
@@ -2101,20 +2138,32 @@ const MINI_TURBO_ENDED: StringName = &"mini_turbo_ended"
 ## and of a perfect landing are `perfect_action` events with the tag `trick` or `perfect_landing`.
 const SKILL_MISSED: StringName = &"skill_missed"
 const LANDING_PENALTY: StringName = &"landing_penalty"
-## Every type, in the order in which the events of one tick are published: the seven of Phase 01, then the
-## sixteen of Phase 02. Inside one type the events follow the racer slot, and the events of one racer the order
-## in which they happened; `finished` follows the finish order.
+## The types of task `03-rail-grinding` (TD-058, section 4.27), with the actor: a lane press inside the window
+## of a marked transfer started the move to the neighbouring rail (`magnitude` the id of the transfer; tag
+## `left` or `right`); a racer left its rail (`magnitude` the id of the rail; tag `completed`, `hop`,
+## `transfer`, `minor` or `major`); a racer came on to a rail (`magnitude` the id of the rail; tag `jump`,
+## `route` or `transfer`). In the tick of a completed transfer the rail left ends before the rail entered
+## starts. The grants of a rail grind and of a perfect route transition are `perfect_action` events with the
+## tag `rail_grind` or `route_transition`.
+const TRANSFER_STARTED: StringName = &"transfer_started"
+const GRIND_ENDED: StringName = &"grind_ended"
+const GRIND_STARTED: StringName = &"grind_started"
+## Every type, in the order in which the events of one tick are published: the seven of Phase 01, the sixteen
+## of Phase 02, then the three of the rails. Inside one type the events follow the racer slot, and the events
+## of one racer the order in which they happened; `finished` follows the finish order.
 const ORDER: Array[StringName] = [
 	RACE_STARTED, CHECKPOINT_PASSED, HIT, FELL, RECOVERED, FINISHED, RACE_ENDED,
 	FLOW_GRANTED, COMBO_CHANGED, COMBO_EXPIRED, BOOST_STARTED, BOOST_ENDED, OVERDRIVE_STARTED,
 	OVERDRIVE_ENDED, FLOW_LOST, PERFECT_ACTION, SKID_STARTED, POWERSTEP_QUALIFIED,
 	POWERSTEP_CASHOUT, CHAIN_EXPIRED, MINI_TURBO_ENDED, SKILL_MISSED, LANDING_PENALTY,
+	TRANSFER_STARTED, GRIND_ENDED, GRIND_STARTED,
 ]
 ## The type of each `FlowChange.Kind`, in the order of that enum.
 const FLOW_TYPES: Array[StringName] = [
 	FLOW_GRANTED, COMBO_CHANGED, COMBO_EXPIRED, BOOST_STARTED, BOOST_ENDED, OVERDRIVE_STARTED,
 	OVERDRIVE_ENDED, FLOW_LOST, PERFECT_ACTION, SKID_STARTED, POWERSTEP_QUALIFIED,
 	POWERSTEP_CASHOUT, CHAIN_EXPIRED, MINI_TURBO_ENDED, SKILL_MISSED, LANDING_PENALTY,
+	TRANSFER_STARTED, GRIND_ENDED, GRIND_STARTED,
 ]
 
 const TAG_MINOR: StringName = &"minor"
@@ -2176,6 +2225,9 @@ const ROW_ID_STEP: int = 10
 ## Added by task `03-route-graph` (TD-057): the proxies of a row of a branch have the ids
 ## `route * ROUTE_ID_STEP + proxy_id(row, lane)`.
 const ROUTE_ID_STEP: int = 100000
+## Added by task `03-rail-grinding` (TD-058): a solid proxy whose height range meets the required clearance
+## of a rail keeps this distance from the rail along the route, in the lane of the rail.
+const RAIL_CLEARANCE_M: float = 1.0
 
 @export var course_id: StringName = &""
 ## Lanes of the route (MASTER 6) and their width (01 "Baseline movement"). A race needs them equal to the
@@ -2212,6 +2264,10 @@ const ROUTE_ID_STEP: int = 100000
 @export var connectors: Array[RouteConnector] = []
 @export var elevation_s: PackedFloat64Array = PackedFloat64Array()
 @export var elevation_m: PackedFloat64Array = PackedFloat64Array()
+## Added by task `03-rail-grinding` (TD-058, section 4.27): the rails of the course and the marked transfers
+## between them. Empty: a course without a rail.
+@export var rails: Array[GrindRail] = []
+@export var rail_transfers: Array[RailTransfer] = []
 
 ## Metres from the centreline to the centre of the lane; positive is to the right.
 func lane_center(lane: int) -> float
@@ -2230,6 +2286,12 @@ func lane_center_on(route_id: int, lane: int) -> float
 func proxy_id_on(route_id: int, row: int, lane: int) -> int
 
 func build_route_network() -> RouteNetwork
+
+## Added by task `03-rail-grinding`: the rails and the rail transfers that the movement reads (null for a
+## course without a rail), and the rail with an id (null if the course has none).
+func build_rail_field() -> RailField
+
+func rail_of(rail_id: int) -> GrindRail
 
 ## The number of stages: one more than there are checkpoints.
 func stage_count() -> int
@@ -2701,6 +2763,10 @@ const CASHOUT_VARIANT_COUNT: int = 2
 ## The landing window: the race time up to and including the tick of the contact with the eligible landing surface
 ## in which a press is the perfect landing.
 @export var landing_window_seconds: float = 0.15
+## Added by task `03-rail-grinding` (TD-058): base FLOW of a rail grind and of a perfect route transition (01
+## "Perfect actions": the rows "Rail grind" and "Perfect route transition").
+@export var rail_grind_flow: int = 10
+@export var route_transition_flow: int = 20
 
 @export_group("Pack values (01 Powerstep; the Powerstep row of Perfect actions)")
 ## Base FLOW of each unique qualified transition.
@@ -3030,10 +3096,13 @@ extends RefCounted
 ## order of the catalogue.
 
 ## The kinds in the order of their event types in `RaceEvents.FLOW_TYPES`. Appended to, never renumbered.
+## `TRANSFER_STARTED`, `GRIND_ENDED` and `GRIND_STARTED` by task `03-rail-grinding` (TD-058: the id of the
+## transfer or the rail as `amount`, the tag of the event as `cause`); `GrindJudge` lists them (section 4.27).
 enum Kind {
 	GRANTED, COMBO_CHANGED, COMBO_EXPIRED, BOOST_STARTED, BOOST_ENDED, OVERDRIVE_STARTED,
 	OVERDRIVE_ENDED, FLOW_LOST, PERFECT_ACTION, SKID_STARTED, POWERSTEP_QUALIFIED,
 	POWERSTEP_CASHOUT, CHAIN_EXPIRED, MINI_TURBO_ENDED, SKILL_MISSED, LANDING_PENALTY,
+	TRANSFER_STARTED, GRIND_ENDED, GRIND_STARTED,
 }
 
 var kind: Kind = Kind.GRANTED
@@ -3415,11 +3484,26 @@ const OUTCOME_LANDING_PENALTY: StringName = &"landing_penalty"
 ## landing surface (no penalty).
 const REASON_NO_PRESS: StringName = &"no_press"
 const REASON_NOT_ELIGIBLE: StringName = &"not_eligible"
+## Added by task `03-rail-grinding` (TD-058, section 4.27; `GrindJudge`). The outcomes of the records of a rail
+## and of a route transition, and the tags of their `perfect_action` events: the rail grind of a rail, and the
+## perfect route transition of a rail transfer or of a technical connector.
+const OUTCOME_RAIL_GRIND: StringName = &"rail_grind"
+const OUTCOME_ROUTE_TRANSITION: StringName = &"route_transition"
+## Reasons of those records beside `granted`, `meter_full_combo_only`, `duplicate`, `hit` (a hit knocked the
+## racer off its rail, or came before it had landed), `finished`, `outside_window` (a lane press towards a rail
+## transfer outside its window; a technical connector crossed in the air from a take-off before its window) and
+## `not_cleared` (a hop cut a rail transfer short; a second technical connector was crossed before the
+## landing): the racer fell before it had landed; it crossed a technical connector on the ground.
+const REASON_FELL: StringName = &"fell"
+const REASON_NOT_AIRBORNE: StringName = &"not_airborne"
 
 ## `economy` is the economy of the race; the validator pays through it and writes into its log. A null set means
-## a course without opportunities and without launches.
+## a course without opportunities and without launches. `rails`, `transfers` and `connectors` (task
+## `03-rail-grinding`) are the rails, the rail transfers and the connectors of the course.
 func _init(opportunity_set: SkillOpportunitySet, hazards: HazardField, params: MovementParams,
-		economy: FlowEconomy, simulation: SimulationConfig, race_id: int) -> void
+		economy: FlowEconomy, simulation: SimulationConfig, race_id: int,
+		rails: Array[GrindRail] = [], transfers: Array[RailTransfer] = [],
+		connectors: Array[RouteConnector] = []) -> void
 
 ## The perfect window in ticks for the rate of the race: nearest tick, at least one.
 func window_ticks() -> int
@@ -3479,6 +3563,37 @@ func finish_launch(tick: int, slot: int, launch: LaunchState, flow: FlowComponen
 ## The changes of the last `take_air_press`, `after_launch` or `finish_launch`. The list is the validator's own
 ## and is emptied by the next of those calls.
 func launch_changes() -> Array[FlowChange]
+
+## Added by task `03-rail-grinding` (TD-058, section 4.27). True if the course has a rail or a technical
+## connector: the race then keeps a `GrindState` per racer in step and calls `after_grind` in every tick.
+func judges_rails() -> bool
+
+## For `RaceSimulation.restore`: whether the course has a rail; the route of a rail (-1 for none); the rail
+## that a rail transfer leaves (`GrindState.NONE` for none); whether a technical connector has a transition
+## id; and the window of the connector at `index` of the course in ticks (0 for one that is not technical).
+func has_rail(rail_id: int) -> bool
+
+func rail_route(rail_id: int) -> int
+
+func transfer_rail(transfer_id: int) -> int
+
+func has_transition(transition_id: int) -> bool
+
+func transition_ticks(index: int) -> int
+
+## The rail and the route transition of a racer after its movement, the crash rules and its launch of race tick
+## `tick` (`GrindJudge.after_movement`): `bits` are the events of the movement and `report` its report. A racer
+## that has finished (`racing` false) gets no record and no grant.
+func after_grind(tick: int, slot: int, grind: GrindState, flow: FlowComponent,
+		motion: MotionState, bits: int, report: StepReport, racing: bool) -> void
+
+## The racer finished: an undecided exit from a rail, an open transition and a grind that still runs close
+## unpaid.
+func finish_grind(tick: int, slot: int, grind: GrindState, flow: FlowComponent) -> void
+
+## The changes of the last `after_grind` or `finish_grind`. The list is the validator's own and is emptied by
+## the next of those calls.
+func grind_changes() -> Array[FlowChange]
 
 ## The last safe initiation of the action of an opportunity, as ticks from `racing_tick`, for a racer that stands
 ## on the ground at `s` at the start of race tick `racing_tick`, in the centre of `lane` and not changing lane, at
@@ -3866,6 +3981,17 @@ enum Kind { FORK, MERGE, DROP }
 @export var to_s: float = 0.0
 @export var from_lanes: PackedInt32Array = PackedInt32Array()
 @export var to_lanes: PackedInt32Array = PackedInt32Array()
+## Added by task `03-rail-grinding` (TD-058, section 4.27). A technical connector: a racer that crosses its
+## point in the air, from a jump or a grind hop that began inside the window before the crossing, and then
+## lands unharmed has made a perfect route transition. The connector moves every racer, with or without that.
+@export var technical: bool = false
+## The opportunity id of that perfect route transition (one name space with the other opportunity ids of
+## the course), and its reward group.
+@export var transition_id: int = 0
+@export var transition_group_id: int = 0
+## Export group "Plan values (TD-058), not pack values": the race time up to and including the tick of the
+## crossing in which the take-off must lie.
+@export var transition_window_seconds: float = 0.3
 
 static func create(new_kind: Kind, new_from_route: int, new_from_s: float, new_to_route: int,
 		new_to_s: float, new_from_lanes: PackedInt32Array,
@@ -3873,6 +3999,10 @@ static func create(new_kind: Kind, new_from_route: int, new_from_s: float, new_t
 
 ## Reasons why the lane map cannot join the two routes ("the lane map is out of range: ...").
 func lane_map_problems(from_lane_count: int, to_lane_count: int) -> PackedStringArray
+
+## Reasons why the route transition of a technical connector cannot be judged ("a technical connector needs a
+## positive transition id"). Empty when it can, and for a connector that is not technical.
+func transition_problems() -> PackedStringArray
 ```
 
 ```gdscript

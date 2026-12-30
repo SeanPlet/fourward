@@ -183,7 +183,8 @@ func test_a_replay_and_a_restore_inside_a_grind_a_transfer_and_a_hop_go_on_alike
 			check_eq(Rails.reasons(reference, GRIND, Rails.RAIL_A)
 					+ "/" + Rails.reasons(reference, TRANSITION, Rails.TRANSFER)
 					+ "/" + Rails.reasons(reference, GRIND, Rails.RAIL_B),
-					"granted/granted/granted", "the window pays two rails and the transfer, %s" % note)
+					"granted/granted/granted",
+					"the window pays two rails and the transfer, %s" % note)
 			var paid: int = 2 * Rails.GRIND_FLOW + Rails.TRANSITION_FLOW
 			check_eq(Rails.racer(reference).flow.meter, paid, "40 FLOW, %s" % note)
 			# Three stops: on rail A before the transfer, inside the transfer, in the air after

@@ -62,7 +62,8 @@ func test_a_rail_names_each_of_its_own_problems() -> void:
 	# The entry volume lies on the rail: its bounds may meet the ends of the rail.
 	rail = _rail()
 	rail.entry_s = rail.start_s + rail.entry_s_tolerance_m
-	check_eq(rail.problems(LANES, LENGTH), PackedStringArray(), "a volume that starts with the rail")
+	check_eq(rail.problems(LANES, LENGTH), PackedStringArray(),
+			"a volume that starts with the rail")
 	rail.entry_s = rail.start_s + rail.entry_s_tolerance_m - 0.01
 	_expect(rail.problems(LANES, LENGTH), "the entry volume must lie on the rail")
 	rail.entry_s = rail.end_s - rail.entry_s_tolerance_m + 0.01
@@ -84,7 +85,8 @@ func test_a_transfer_and_a_technical_connector_name_their_own_problems() -> void
 	_expect(_transfer(50.0).problems(from, null), "it must join two rails of the course")
 	_expect(_transfer(50.0).problems(null, to), "it must join two rails of the course")
 	var far: GrindRail = GrindRail.create(3, 3, 0, 3, 40.0, 100.0, 42.0, 0.8)
-	_expect(_transfer(50.0).problems(from, far), "it must join rails in adjacent lanes of one route")
+	_expect(_transfer(50.0).problems(from, far),
+			"it must join rails in adjacent lanes of one route")
 	var elsewhere: GrindRail = GrindRail.create(4, 4, 1, 2, 40.0, 100.0, 42.0, 0.8)
 	_expect(_transfer(50.0).problems(from, elsewhere),
 			"it must join rails in adjacent lanes of one route")
@@ -165,7 +167,8 @@ func test_the_course_names_each_problem_of_its_transfers_and_reward_ids() -> voi
 	# Rail B two lanes from rail A: the transfer joins no neighbours.
 	course = Rails.build()
 	course.rails[1].lane = Rails.A_LANE + 2
-	_expect(course.problems(), "rail transfer 711: it must join rails in adjacent lanes of one route")
+	_expect(course.problems(),
+			"rail transfer 711: it must join rails in adjacent lanes of one route")
 	course = Rails.build()
 	course.rail_transfers[0].at_s = 75.0
 	_expect(course.problems(), "rail transfer 711: its window must lie on both rails")
@@ -201,7 +204,7 @@ func test_the_course_names_each_problem_of_its_transfers_and_reward_ids() -> voi
 	_expect(course.problems(), "connector 0: its reward group 500 is that of a launch")
 
 
-func test_the_set_up_refuses_a_window_of_zero_ticks_and_a_transfer_that_ends_off_its_rails() -> void:
+func test_the_set_up_refuses_a_window_of_zero_ticks_and_a_transfer_that_ends_off_a_rail() -> void:
 	for rate: int in Kit.RATES:
 		var note: String = "%d ticks/s" % rate
 		# I3: an entry volume and a transfer window hold at least one tick at the speed cap.

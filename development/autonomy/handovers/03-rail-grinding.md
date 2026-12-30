@@ -5,6 +5,78 @@ Rails, GrindState, grind hop, rail transfers, technical connectors, rewards rail
 transition 20 (docs/plans/PHASE_03.md section 4.4; row C3 of 4.2), snapshot version 7, data suite, FLOW_SYSTEM.md
 extension, KI-072 closed. Evidence: development/autonomy/evidence/03-rail-grinding/ (COMMANDS.md, RAIL_WINDOWS.md).
 
+## STATE AT THE END OF SESSION 5 (returned partial on the supervisor's wrap-up at 75 % context) - READ THIS FIRST
+Commands and outcomes of session 5: evidence `session5_commands.md` (merge it with `session3_commands.md` and
+`session4_commands.md` into COMMANDS.md). No script under scripts/ changed in session 5.
+- DONE AND GREEN in session 5 (each run alone): hygiene after the 11 line breaks (`tests=7 failed=0`);
+  tests/data/test_rail_defaults.gd (NEW, 6 tests, 126 ms, `failed=0`); the tool tests/race/rail_windows_tool.gd
+  (NEW) with evidence RAIL_WINDOWS.md (`RAIL_WINDOWS_SUMMARY rows=12 holds=12`, exit 0);
+  tests/architecture/test_interface_document.gd (`tests=6 failed=0`) after the ARCH blocks of the EXISTING
+  classes were made equal to the scripts: RacerState, RaceSimulation, MotionState, MovementIntegrator,
+  StepReport, RaceEvents, RaceCourse, FlowConfig, FlowChange, SkillActionValidator, RouteConnector.
+- DONE, a document: `### TD-058` in docs/TECHNICAL_PLAN.md (after TD-057: 13 decision items, the table of the
+  9 plan values that the data suite cites, alternatives, consequences, status, links). It names KI-075 (to
+  be opened), docs/FLOW_SYSTEM.md section 20 and ARCH section 4.27 (both still to be written).
+- NOT RUN: the full `tools/dev/run_tests` (`run_msec` after the task is still unknown; before: 55897 ms);
+  `tools/dev/import` and hygiene after the two new files; tests/race/ after the line breaks of the rail suites.
+- ACCEPTANCE STATUS: criteria 1 to 4 have green suites from session 4 (to be confirmed by the full run);
+  criterion 5: data suite DONE, TD table DONE, the re-pin list in docs/TESTING_GUIDE.md 9.3 is OPEN; criterion
+  6 (docs/FLOW_SYSTEM.md, KI-072, full run under 60 s) is OPEN.
+- EXACT NEXT ACTION (session 6), in this order:
+  1. `tools/dev/import`; `tools/dev/run_tests -- --filter=tests/hygiene/` (the two new files must stay inside
+     100 columns); `tools/dev/run_tests -- --filter=tests/race/` (expect `suites=18 tests=145 failed=0`).
+  2. ARCH section 4.27, written directly before `## 5. Implementing phase of each module` of
+     docs/ARCHITECTURE.md (after the table that ends section 4.26). Model: section 4.26 (a paragraph of the
+     rules, the `gdscript` blocks, "One tick of one racer since this task", a table "What the task changed in
+     classes of earlier sections"). One block each for GrindRail, RailTransfer, GrindState, RailField and
+     GrindJudge: `class_name`, `extends`, a comment that holds "Implemented by task `03-rail-grinding`", then
+     EVERY public declaration of the script and its `_init`, in the words of the script (get them with one
+     Grep per file: `^(func|static func|const|var|@export|enum|signal) ` and leave out the names that start
+     with `_` other than `_init`; a declaration that runs over two lines in the script may do so in the
+     block). Append the five names to `IMPLEMENTED` of tests/architecture/test_interface_document.gd. Add the
+     rows of the new files to the module table of section 5 (look at how `route_network.gd` is listed). Then
+     `tools/dev/run_tests -- --filter=tests/architecture/` (expect failed=0; the layer scan of
+     tests/architecture/test_layer_rules.gd passed in the full run of session 3).
+  3. Full `tools/dev/run_tests` (expect failed=0; record `run_msec`, limit 60000), a second run to confirm
+     the pins (TESTING_GUIDE 9.3), bite runs as listed in step 6 of the plan below (mutate, see the suite
+     fail, revert, grep that no mutation is left).
+  4. Documents (step 7 of the plan below): docs/FLOW_SYSTEM.md (new section 20 "Rails and route transitions"
+     from TD-058 items 3 to 11 and the blocks "RULES OF THE JUDGE AS WRITTEN" and "DESIGN DECIDED" below; the
+     header names the audio cues of 02-flow-audio-cues and the row of that task in its section 13 is marked
+     done = KI-072 closed); docs/KNOWN_ISSUES.md (KI-072 closed; KI-073: say what TD-058 lifted; new KI-075:
+     no test drives `GRIND_LOST`, the judge's `not_cleared` and `finished` on a rail; rails are not drawn and
+     have no audio until the presentation tasks; Powerstep on a tagged route transition is not built);
+     docs/TESTING_GUIDE.md (the seven new suites, the 9.3 re-pin table from `repin_first_run.txt`: 44 hash
+     values, the sizes 395/456/1665 -> 451/512/1889, version 6 -> 7, 23 -> 26 event types; the tool);
+     docs/DEVELOPMENT_STATUS.md (one row of the "Phase 03 task log"); evidence COMMANDS.md (merge the three
+     session files; RAIL_WINDOWS.md is final unless the tool is re-run).
+  5. Final `tools/dev/import` and full `tools/dev/run_tests`; return complete only with failed=0 and
+     `run_msec` under 60000 recorded.
+- Facts found in session 5 that the documents need: the entry window by a jump on to a rail 0.8 m high is
+  the band ticks 28 to 33 of a jump at 60 ticks/s (55 to 66 at 120); take-offs that snap fill 5.0 m at 12 m/s
+  and 5.5 m at 18 m/s at 60 ticks/s (5.1 m and 5.65 m at 120); `RaceEvents` has 26 types; a restore drops the
+  records of the skill log from the restored tick on (the tool uses that to judge each press alone).
+
+## SESSION 5 CHECKPOINT (supervisor, 65 % context; superseded by the block above)
+- Steps 1 to 4 of the session 5 plan were done at this point; the ARCH blocks followed (see above).
+
+## SESSION 5 PROGRESS (newest first; the numbered list of "EXACT NEXT ACTION (session 5)" below is the plan)
+- Step 1 DONE: the 11 long lines are broken (one test renamed to `..._ends_off_a_rail`), `tools/dev/import`
+  exit 0, `tools/dev/run_tests -- --filter=tests/hygiene/` exit 0 `suites=1 tests=7 failed=0`.
+- Step 2 DONE: `### TD-058` is written in docs/TECHNICAL_PLAN.md (after TD-057; 13 decision items, the table of
+  the 9 plan values, alternatives, consequences, status, links).
+- Step 3 DONE: tests/data/test_rail_defaults.gd, 6 tests; `tools/dev/run_tests --
+  --filter=tests/data/test_rail_defaults.gd` exit 0, `tests=6 failed=0`, 108 ms (run BEFORE the last edit of the
+  file, which added `_band_ticks` and the check "the press window of a rail entry is at least the trick
+  window": re-run it).
+- Step 4 DONE: tests/race/rail_windows_tool.gd; `tools/dev/godot --headless -s
+  res://tests/race/rail_windows_tool.gd -- --out=development/autonomy/evidence/03-rail-grinding/RAIL_WINDOWS.md`
+  exit 0, `RAIL_WINDOWS_SUMMARY rows=12 holds=12` (entry: 25/18 take-off ticks at 60, 51/38 at 120 for 12/18
+  m/s; transfer: 27/18 and 54/36 press ticks; technical connector: 18 and 36 take-off ticks).
+- NEXT: step 5 (ARCH blocks; `tools/dev/run_tests -- --filter=tests/architecture/test_interface_document.gd`
+  prints every difference), 6 (full run, second run, bite runs), 7 (documents: FLOW_SYSTEM.md section 20 +
+  KI-072, KNOWN_ISSUES KI-075, TESTING_GUIDE, DEVELOPMENT_STATUS, COMMANDS.md merged).
+
 ## STATE AT THE END OF SESSION 4 (returned partial on the supervisor's wrap-up at 76 % context)
 **READ THIS BLOCK FIRST; every block below is history.** Commands and outcomes of session 4: evidence
 `session4_commands.md` (merge it and `session3_commands.md` into COMMANDS.md).

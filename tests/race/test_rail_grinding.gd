@@ -36,7 +36,8 @@ func test_a_lane_input_on_a_rail_outside_a_transfer_changes_nothing() -> void:
 						speed]
 				var simulation: RaceSimulation = Rails.make_race(rate, speed)
 				var twin: RaceSimulation = Rails.make_race(rate, speed)
-				if not check(simulation != null and twin != null, "the races are set up, %s" % note):
+				if not check(simulation != null and twin != null,
+						"the races are set up, %s" % note):
 					continue
 				Rails.put_on_rail(simulation, case.x, BEFORE_WINDOW_S, speed)
 				Rails.put_on_rail(twin, case.x, BEFORE_WINDOW_S, speed)
@@ -84,7 +85,8 @@ func test_a_transfer_starts_only_inside_its_window() -> void:
 					check_eq(Rails.records(simulation, TRANSITION, Rails.TRANSFER).size(),
 							records + 1, "one more record, %s" % note)
 					check(Rails.reasons(simulation, TRANSITION, Rails.TRANSFER)
-							.ends_with("outside_window"), "with the reason outside_window, %s" % note)
+							.ends_with("outside_window"),
+							"with the reason outside_window, %s" % note)
 					check_eq(racer.motion.lateral, Rails.lane_center(0, Rails.A_LANE),
 							"it stays on the line of rail A, %s" % note)
 
@@ -159,7 +161,8 @@ func test_the_grind_hop_leaves_the_rail_in_the_air_and_its_landing_is_a_clean_ex
 			var params: MovementParams = simulation.get_params()
 			# W is the normal jump: on a rail it starts nothing.
 			Rails.put_on_rail(simulation, Rails.RAIL_A, BEFORE_WINDOW_S, speed)
-			var events: Array[RaceEvent] = Rails.step(simulation, InputFrame.JUMP | InputFrame.SLIDE)
+			var events: Array[RaceEvent] = Rails.step(simulation,
+					InputFrame.JUMP | InputFrame.SLIDE)
 			var riding: RacerState = Rails.racer(simulation)
 			check(events.is_empty() and riding.motion.mode == MotionState.Mode.GRINDING
 					and riding.motion.height == Rails.RAIL_HEIGHT and not riding.motion.low_profile,
@@ -236,13 +239,15 @@ func test_one_press_is_one_action_in_the_order_hop_then_landing_then_trick_windo
 			racer = Rails.racer(simulation)
 			check(racer.launch.landing_tick == first + 1 and racer.launch.trick_tick == Rails.NONE,
 					"press 2 is taken by the landing window alone, %s" % note)
-			check_eq(racer.motion.jump_buffer_ticks_left, 0, "and kept from the movement, %s" % note)
+			check_eq(racer.motion.jump_buffer_ticks_left, 0,
+					"and kept from the movement, %s" % note)
 			# Press 3: the trick window.
 			Rails.step(simulation, InputFrame.JUMP_CONTEXT)
 			racer = Rails.racer(simulation)
 			check(racer.launch.landing_tick == first + 1 and racer.launch.trick_tick == first + 2,
 					"press 3 is taken by the trick window, %s" % note)
-			check_eq(racer.motion.jump_buffer_ticks_left, 0, "and kept from the movement, %s" % note)
+			check_eq(racer.motion.jump_buffer_ticks_left, 0,
+					"and kept from the movement, %s" % note)
 			# Press 4: both windows have their press. It is a duplicate and reaches the movement.
 			Rails.step(simulation, InputFrame.JUMP_CONTEXT)
 			racer = Rails.racer(simulation)
@@ -252,7 +257,8 @@ func test_one_press_is_one_action_in_the_order_hop_then_landing_then_trick_windo
 					"and the movement keeps it as a jump press, %s" % note)
 			var duplicates: int = 0
 			for entry: SkillLogEntry in simulation.get_skill_log():
-				if entry.reason == SkillActionValidator.REASON_DUPLICATE and entry.tick == first + 3:
+				if (entry.reason == SkillActionValidator.REASON_DUPLICATE
+						and entry.tick == first + 3):
 					duplicates += 1
 			check_eq(duplicates, 1, "with one record of the reason duplicate, %s" % note)
 			check_eq(Rails.records(simulation, GRIND, Rails.RAIL_A).size(), 0,

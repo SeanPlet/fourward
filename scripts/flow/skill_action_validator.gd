@@ -28,6 +28,11 @@ extends RefCounted
 ## docs/FLOW_SYSTEM.md section 16; TD-050) are judged by a `LaunchJudge` that the validator owns:
 ## `take_air_press` before the movement, `after_launch` after it and `finish_launch` at the finish,
 ## with the outcomes `trick`, `perfect_landing` and `landing_penalty`.
+##
+## The rail grind of the rails and the perfect route transition of the rail transfers and of the
+## technical connectors of the course (docs/FLOW_SYSTEM.md section 20; TD-058) are judged by a
+## `GrindJudge` that the validator owns: `after_grind` after the launch of the tick and
+## `finish_grind` at the finish, with the outcomes `rail_grind` and `route_transition`.
 
 ## The verdict of a matched action. Appended to, never renumbered: `SkillState` holds it.
 enum Verdict { IN_WINDOW, EARLY, LATE }
@@ -75,6 +80,19 @@ const OUTCOME_LANDING_PENALTY: StringName = &"landing_penalty"
 ## that window; the racer came down outside the eligible landing surface (no penalty).
 const REASON_NO_PRESS: StringName = &"no_press"
 const REASON_NOT_ELIGIBLE: StringName = &"not_eligible"
+## The outcomes of the records of a rail and of a route transition (TD-058; `GrindJudge`), and the
+## tags of their `perfect_action` events: the rail grind of a rail, and the perfect route
+## transition of a rail transfer or of a technical connector.
+const OUTCOME_RAIL_GRIND: StringName = &"rail_grind"
+const OUTCOME_ROUTE_TRANSITION: StringName = &"route_transition"
+## Reasons of those records beside `granted`, `meter_full_combo_only`, `duplicate`, `hit` (a hit
+## knocked the racer off its rail, or came before it had landed), `finished`, `outside_window` (a
+## lane press towards a rail transfer outside its window; a technical connector crossed in the air
+## from a take-off before its window) and `not_cleared` (a hop cut a rail transfer short; a second
+## technical connector was crossed before the landing): the racer fell before it had landed; it
+## crossed a technical connector on the ground.
+const REASON_FELL: StringName = &"fell"
+const REASON_NOT_AIRBORNE: StringName = &"not_airborne"
 
 const _HARM: int = (MovementIntegrator.HIT_MINOR | MovementIntegrator.HIT_MAJOR
 		| MovementIntegrator.FELL)
@@ -116,12 +134,17 @@ var _has_lateral0: bool = false
 var _lateral0: float = 0.0
 ## The trick and the landing of the marked launches.
 var _launch_judge: LaunchJudge = null
+## The rail grind and the perfect route transition of the rails and connectors.
+var _grind_judge: GrindJudge = null
 
 
 ## `economy` is the economy of the race; the validator pays through it and writes into its log.
-## A null set means a course without opportunities and without launches.
+## A null set means a course without opportunities and without launches. `rails`, `transfers` and
+## `connectors` are the rails, the rail transfers and the connectors of the course (TD-058).
 func _init(opportunity_set: SkillOpportunitySet, hazards: HazardField, params: MovementParams,
-		economy: FlowEconomy, simulation: SimulationConfig, race_id: int) -> void:
+		economy: FlowEconomy, simulation: SimulationConfig, race_id: int,
+		rails: Array[GrindRail] = [], transfers: Array[RailTransfer] = [],
+		connectors: Array[RouteConnector] = []) -> void:
 	_hazards = hazards
 	_params = params
 	_economy = economy
@@ -130,6 +153,8 @@ func _init(opportunity_set: SkillOpportunitySet, hazards: HazardField, params: M
 	if opportunity_set != null:
 		launches = opportunity_set.launches
 	_launch_judge = LaunchJudge.new(launches, params, economy, simulation, race_id)
+	_grind_judge = GrindJudge.new(rails, transfers, connectors, params, economy, simulation,
+			race_id)
 	var config: FlowConfig = economy.get_config()
 	_meter_max = config.meter_max_flow
 	_window_ticks = simulation.seconds_to_ticks(config.perfect_window_seconds)
@@ -255,6 +280,58 @@ func finish_launch(tick: int, slot: int, launch: LaunchState, flow: FlowComponen
 ## validator's own and is emptied by the next of those calls.
 func launch_changes() -> Array[FlowChange]:
 	return _launch_judge.changes()
+
+
+## True if the course has a rail or a technical connector: the race then keeps a `GrindState` per
+## racer in step and calls `after_grind` in every tick (TD-058).
+func judges_rails() -> bool:
+	return _grind_judge.is_active()
+
+
+func has_rail(rail_id: int) -> bool:
+	return _grind_judge.has_rail(rail_id)
+
+
+## The route of a rail; -1 for a rail that the course does not have.
+func rail_route(rail_id: int) -> int:
+	return _grind_judge.rail_route(rail_id)
+
+
+## The rail that a rail transfer leaves; `GrindState.NONE` for a transfer that the course does
+## not have.
+func transfer_rail(transfer_id: int) -> int:
+	return _grind_judge.transfer_rail(transfer_id)
+
+
+## True if a technical connector of the course has this transition id.
+func has_transition(transition_id: int) -> bool:
+	return _grind_judge.has_transition(transition_id)
+
+
+## The window of the connector at `index` of the course in ticks for the rate of the race (nearest
+## tick, at least one); 0 for a connector that is not technical.
+func transition_ticks(index: int) -> int:
+	return _grind_judge.transition_ticks(index)
+
+
+## The rail and the route transition of a racer after its movement, the crash rules and its launch
+## of race tick `tick` (`GrindJudge.after_movement`): `bits` are the events of the movement and
+## `report` its report. A racer that has finished (`racing` false) gets no record and no grant.
+func after_grind(tick: int, slot: int, grind: GrindState, flow: FlowComponent,
+		motion: MotionState, bits: int, report: StepReport, racing: bool) -> void:
+	_grind_judge.after_movement(tick, slot, grind, flow, motion, bits, report, racing)
+
+
+## The racer finished: an undecided exit from a rail, an open transition and a grind that still
+## runs close unpaid.
+func finish_grind(tick: int, slot: int, grind: GrindState, flow: FlowComponent) -> void:
+	_grind_judge.finish(tick, slot, grind, flow)
+
+
+## The changes of the last `after_grind` or `finish_grind`. The list is the validator's own and
+## is emptied by the next of those calls.
+func grind_changes() -> Array[FlowChange]:
+	return _grind_judge.changes()
 
 
 ## The last safe initiation of the action of an opportunity, as ticks from `racing_tick`, for a

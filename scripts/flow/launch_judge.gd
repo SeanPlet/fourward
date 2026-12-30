@@ -12,12 +12,15 @@ extends RefCounted
 ## of the integrator. The trick window is `trick_ticks()` ticks from T + `trick_offset_ticks`, the
 ## landing window the last `landing_ticks()` ticks up to and including C. A JUMP_CONTEXT press
 ## before the movement of a tick is taken by the landing window if it is open and free, else by the
-## trick window if it is open and free (one action per press; the grind hop of Phase 03 and the
-## card jump of Phase 06 do not exist yet). A taken press does not reach the movement. A landing
+## trick window if it is open and free (one action per press; the grind hop of a racer on a rail
+## comes before both, so the race does not ask the windows then: TD-058; the card jump of Phase 06
+## does not exist yet). A taken press does not reach the movement. A landing
 ## without a hit or a fall pays the trick (one per launch) and, on the eligible landing surface,
 ## the perfect landing (one per launch); there a landing without a press in the landing window
-## keeps `FlowConfig.landing_penalty_speed_factor` of the forward speed. A hit or a fall closes the
-## launch unpaid.
+## keeps `FlowConfig.landing_penalty_speed_factor` of the forward speed. A racer that comes down
+## on a rail (`MovementIntegrator.GRIND_STARTED`) has landed under control, and not on the eligible
+## landing surface: the trick is paid, the landing is `not_eligible`, no penalty. A hit or a fall
+## closes the launch unpaid.
 
 const _HARM: int = (MovementIntegrator.HIT_MINOR | MovementIntegrator.HIT_MAJOR
 		| MovementIntegrator.FELL)
@@ -171,8 +174,9 @@ func take_air_press(tick: int, slot: int, launch: LaunchState, flow: FlowCompone
 
 ## One tick of a racer after its movement and the crash rules. `bits` are the events of the
 ## movement; `s0` and `lateral0` its position along and across the route at the start of the
-## tick. A hit or a fall closes an open launch unpaid (`hit`); a landing resolves it; a take-off
-## without a hit opens the launch of the ramp that the racer stood on.
+## tick. A hit or a fall closes an open launch unpaid (`hit`); a landing, on the ground or on a
+## rail, resolves it; a take-off without a hit opens the launch of the ramp that the racer stood
+## on.
 func after_launch(tick: int, slot: int, launch: LaunchState, flow: FlowComponent,
 		motion: MotionState, bits: int, s0: float, lateral0: float) -> void:
 	_changes.clear()
@@ -180,8 +184,9 @@ func after_launch(tick: int, slot: int, launch: LaunchState, flow: FlowComponent
 	if launch.is_open():
 		if harmed:
 			_close(tick, slot, launch, flow, SkillActionValidator.REASON_HIT)
-		elif (bits & MovementIntegrator.LANDED) != 0:
-			_land(tick, slot, launch, flow, motion)
+		elif (bits & (MovementIntegrator.LANDED | MovementIntegrator.GRIND_STARTED)) != 0:
+			_land(tick, slot, launch, flow, motion,
+					(bits & MovementIntegrator.GRIND_STARTED) != 0)
 	if (bits & MovementIntegrator.LAUNCHED) != 0 and not harmed and _ground != null:
 		var ramp: LaunchRamp = _ground.ramp_under(motion.route_id, s0,
 				_params.nearest_lane(lateral0))
@@ -200,9 +205,10 @@ func finish_launch(tick: int, slot: int, launch: LaunchState, flow: FlowComponen
 
 
 ## The landing of an open launch without a hit or a fall: the controlled landing of 01. The trick
-## is credited first, then the landing is judged on the eligible landing surface.
+## is credited first, then the landing is judged on the eligible landing surface. A rail
+## (`on_rail`) is never that surface.
 func _land(tick: int, slot: int, launch: LaunchState, flow: FlowComponent,
-		motion: MotionState) -> void:
+		motion: MotionState, on_rail: bool) -> void:
 	var opportunity: LaunchOpportunity = _launches[index_of(launch.launch_id)]
 	var reason: StringName = SkillActionValidator.REASON_NO_PRESS
 	_paid = 0
@@ -216,7 +222,7 @@ func _land(tick: int, slot: int, launch: LaunchState, flow: FlowComponent,
 	var lane: int = _params.nearest_lane(motion.lateral)
 	var pressed: bool = (launch.landing_tick != LaunchState.NONE and launch.landing_tick <= tick
 			and tick - launch.landing_tick < _landing_ticks)
-	if not opportunity.lands_on(motion.route_id, motion.s, lane):
+	if on_rail or not opportunity.lands_on(motion.route_id, motion.s, lane):
 		_record(tick, slot, opportunity, SkillActionValidator.OUTCOME_PERFECT_LANDING,
 				SkillActionValidator.REASON_NOT_ELIGIBLE, flow, launch.landing_tick)
 	elif pressed:

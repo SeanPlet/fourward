@@ -1,0 +1,23 @@
+# Reviewer probe: four racers together against the same four alone
+
+Seeds per block: 40.
+
+- 60 ticks/s, 12.0 m/s: 40 runs, 32877 ticks of the race of four, 0 differences
+- 60 ticks/s, 18.0 m/s: 40 runs, 24485 ticks of the race of four, 0 differences
+- 120 ticks/s, 12.0 m/s: 40 runs, 66591 ticks of the race of four, 0 differences
+- 120 ticks/s, 18.0 m/s: 40 runs, 47383 ticks of the race of four, 0 differences
+
+## What the races of four met (all blocks)
+- event grind_ended completed: 148
+- event grind_ended hop: 407
+- event grind_ended transfer: 68
+- event grind_started jump: 7
+- event grind_started route: 68
+- event grind_started transfer: 68
+- event perfect_action rail_grind: 619
+- event perfect_action route_transition: 102
+- event transfer_started right: 80
+- racer finished with equal states in every tick: 640
+- record of the skill log compared: 4308
+
+SLOTS_SUMMARY differences=0 errors=0

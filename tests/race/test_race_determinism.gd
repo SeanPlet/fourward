@@ -39,10 +39,13 @@ const SHORT_RACE_SECONDS: float = 4.5
 ## Re-pinned by task 03-route-graph: the state holds the mapped progress of each racer and the
 ## snapshot version is 6 (TD-057); on route 0 it is the position, so no movement changes (before:
 ## 60 final "2c53afe19aa7a652", samples "313e816bb3c3b5db"; 120 final "73c960e5bffd1a59",
-## samples "556adcd369a635bc").
+## samples "556adcd369a635bc"). Re-pinned by task 03-rail-grinding: the state holds the grind of
+## each racer and the snapshot version is 7 (TD-058); the course has no rail, so no movement
+## changes (before: 60 final "53685d6595170aad", samples "4fde1421efb2f5a7"; 120 final
+## "35b055abd49b656c", samples "4f142ddc96082859").
 const PINNED: Dictionary[int, Dictionary] = {
-	60: {"final": "53685d6595170aad", "samples": "4fde1421efb2f5a7"},
-	120: {"final": "35b055abd49b656c", "samples": "4f142ddc96082859"},
+	60: {"final": "25ea6927bd11a702", "samples": "1b5edbdaf01d9d5c"},
+	120: {"final": "3134b5c6635a4a9e", "samples": "0ba689f426150d4c"},
 }
 
 ## The tick in which the race of each rate ends (`race_ended`, in the tick in which the last of the

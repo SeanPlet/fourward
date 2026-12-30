@@ -54,7 +54,9 @@ const OVERDRIVE: String = "overdrive"
 ## its evidence folder). Re-pinning: as in tests/race/test_recorded_scripts.gd (TESTING_GUIDE 9.3).
 ## Re-pinned by task 03-route-graph: the mapped progress of each racer, snapshot version 6
 ## (TD-057; before: 60 "277fac59d9caaccb", 120 "663faa43474a5ca7"); the finishes stay.
-const PINNED: Dictionary[int, String] = {60: "61913ac744d19124", 120: "6ff830e5f25e40e7"}
+## Re-pinned by task 03-rail-grinding: the grind of each racer, snapshot version 7 (TD-058;
+## before: 60 "61913ac744d19124", 120 "6ff830e5f25e40e7"); the finishes stay.
+const PINNED: Dictionary[int, String] = {60: "014ad36894ff356d", 120: "5bec4588e1eccb08"}
 const FINISHES: Dictionary[int, Array] = {
 	60: [3932, 0.537312303927584], 120: [7864, 0.06528869961810749],
 }

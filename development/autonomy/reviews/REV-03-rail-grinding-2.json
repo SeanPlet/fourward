@@ -1,0 +1,157 @@
+{
+  "recorded_at": "2026-12-30T22:56:20Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-03-rail-grinding",
+    "reviewed_task_id": "03-rail-grinding",
+    "reviewed_sha": "eb5524be12c599e9c1d3a892d7fb0b9261565c39",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "Rail entry at 12 and 18 m/s and both tick rates: a snap inside every entry tolerance with suitable velocity, and no snap just outside each tolerance (s, lateral, height, entry speed), tested at the boundary values",
+        "status": "PASS",
+        "evidence": [
+          "tests/race/test_rail_entry.gd lines 64-136 (read again in session 4): 1e-9 m inside and outside each end of the entry volume, each side of the lateral tolerance, the top and the bottom of the height band, the minimum entry speed and 1e-9 m/s below it, each in a loop over Kit.RATES [60,120] and Rails.SPEEDS [12,18]",
+          "tests/movement/test_rail_field.gd (the entry rule at its exact boundary values)",
+          "tools/dev/run_tests (session 4): test_rail_entry.gd tests=9 failed=0, test_rail_field.gd tests=5 failed=0",
+          "development/autonomy/evidence/REV-03-rail-grinding/RAIL_WINDOWS_reviewer_session4.md (builder's tool re-run by the reviewer: RAIL_WINDOWS_SUMMARY rows=12 holds=12)",
+          "scripts/movement/rail_field.gd lines 152-167 (RailField.entry, read in session 4)"
+        ],
+        "notes": "Every tolerance is tested just inside and just outside at both rates and both speeds. The repair did not touch the entry rule or its suites; they are byte for byte the reviewed snapshot."
+      },
+      {
+        "id": "AC2",
+        "requirement": "On a rail: a lane input outside a transfer connector changes nothing; a transfer inside its window moves the racer to the adjacent rail and outside the window it does not; the grind hop leaves the rail airborne; one action per press with the priority grind hop, landing window, trick window (tests)",
+        "status": "PASS",
+        "evidence": [
+          "tests/race/test_rail_grinding.gd (13 tests, failed=0 in both default runs and the long run of session 4); lines 385-441 read again: a racer on rail A with an open launch presses four times: the hop, the landing window alone, the trick window, then a duplicate that reaches the movement",
+          "scripts/movement/movement_integrator.gd lines 197-210 and 766-866 and scripts/race/race_simulation.gd (the JUMP_CONTEXT guard for a racer in the mode GRINDING), read in session 4",
+          "development/autonomy/evidence/REV-03-rail-grinding/probe_calm_output_session4.txt and probe_output_session4.txt (PROBE_SUMMARY failures=0: 1261 and 836 lane presses on a rail outside a transfer changed no lane state; 72 and 28 transfers started exactly where the observer expected; 208 and 511 hops left the rail in the air)",
+          "development/autonomy/evidence/REV-03-rail-grinding/repro_output_session4.md (state equal to the twin that pressed nothing in all 20 rows)"
+        ],
+        "notes": "The motion rules hold in the suites and in 2240 random runs. A W (JUMP) press on a rail only fills its buffer and Space (JUMP_CONTEXT) is the hop, which matches 01 ('exit via contextual input') and is stated in docs/FLOW_SYSTEM.md 20.3 and 20.4."
+      },
+      {
+        "id": "AC3",
+        "requirement": "Exit at the designated end, by hop-off and by fall: a fall from a rail recovers at a validated anchor at or behind the last valid progress and never beyond the next gate; gates crossed while grinding count in order; rail hopping never skips a gate or re-opens a paid id, including after respawn, snapshot restore and replay (C3)",
+        "status": "PASS",
+        "evidence": [
+          "tests/race/test_rail_grinding.gd (the end on the ground and above it, the fall after a hop at the anchor behind it, a hit after the end, gates on a rail and in a hop, the line over both rails to the finish), failed=0",
+          "tests/race/test_rail_rewards.gd test_a_paid_id_stays_paid_after_a_respawn_and_after_a_restore; tests/race/test_rail_snapshots.gd (6 tests, failed=0)",
+          "development/autonomy/evidence/REV-03-rail-grinding/probe_calm_output_session4.txt and probe_output_session4.txt (session 4, PROBE_SUMMARY failures=0 in both: 678 falls recovered at 86 m of route 0 or 2 m of route 1, at or behind the place of the fall and before the next gate with the stage unchanged; 310 gates crossed on a rail; the stage recomputed from the gate positions alone in every tick; 2240 rewinds with equal hashes and skill logs; no id paid twice)",
+          "development/autonomy/evidence/REV-03-rail-grinding/probe_slots_output_session4.txt (SLOTS_SUMMARY differences=0 errors=0: 160 races of four, 640 racers with equal states in every tick, 4308 records equal)"
+        ],
+        "notes": "Re-run in full on the repaired tree because the repair changed StepReport, which the movement and the judge share. Nothing moved: the counts of the calm probe are the ones of the run before the repair, without its four failures."
+      },
+      {
+        "id": "AC4",
+        "requirement": "Rewards: rail grind pays 10 base once per rail id after completion or a clean exit and nothing after a fall; perfect route transition pays 20 base once per id when its condition holds and no bonus outside it; the caps, ledger and combo rules of docs/FLOW_SYSTEM.md hold; every outcome has a reason in the skill log",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/REV-03-rail-grinding/repro_output_session4.md (session 4: REPRO_SUMMARY rows=20 as_the_rule=20 not_as_the_rule=0 errors=0; the 8 rows that were wrong now read route_transition / outside_window of 711, key 4398046693128, group 711) against repro_output.md (before the repair: as_the_rule=12 not_as_the_rule=8)",
+          "development/autonomy/evidence/REV-03-rail-grinding/probe_calm_output_session4.txt (PROBE_SUMMARY failures=0; before the repair probe_calm_output.txt: failures=4, all the finding)",
+          "git diff fe4cadb9..eb5524be -- scripts/ : StepReport.missed_transfer_id (reset in clear()), written by MovementIntegrator._press_transfer (line 809), read by the TRANSFER_MISSED branch of GrindJudge._judge_rail (line 199); _release_rail and the GRIND_LOST branch unchanged",
+          "tests/race/test_rail_grinding.gd lines 105-266 (the two new tests, read in full): the rail end through the race at 1.5, 1.0 and 0.5 ticks before it; a minor and a major hit on the rail by the movement and the judge without a race; exactly the one record with id, key and group of the transfer, and rail_grind / hit for the rail alone",
+          "tests/race/test_rail_rewards.gd lines 23-135 and 198-252 (read again): 10 once then duplicate; fell pays nothing and a later clean grind is the first payment; 20 once for the transfer; at combo 6 the rail pays 30 and the transition the group cap of 40; meter_full_combo_only; a shared group pays the highest base once and steps the combo once; 10 tests, failed=0",
+          "scripts/flow/grind_judge.gd (read in full in session 4)"
+        ],
+        "notes": "Issue REV-03-rail-grinding-1 (missed-transfer-record-loses-id-at-rail-end) is closed on a demonstrated fix: the reviewer's own reproduction and the random probe that first met the case both pass on the repaired tree. The observer of the probes accepted every rail and transition record of 2240 runs and found none without its opportunity id. The payments, caps, ledger and combo rules hold as before."
+      },
+      {
+        "id": "AC5",
+        "requirement": "A data suite checks every new tunable against a table that cites 01 or the TD entry; the regression anchor of plan section 3 item 4 holds (finish ticks and fractions of the 14 Phase 01 scripts and the two Phase 02 scripts; MotionState pins); every re-pin is listed with old and new values",
+        "status": "PASS",
+        "evidence": [
+          "tools/dev/run_tests (session 4): tests/data/test_rail_defaults.gd tests=6 failed=0, tests/data/test_flow_defaults.gd tests=11 failed=0, tests/race/test_recorded_scripts.gd tests=10 failed=0, tests/flow/test_skilled_vs_safe.gd tests=5 failed=0, tests/movement/test_motion_state_bytes.gd tests=14 failed=0",
+          "tools/dev/run_tests -- --long (session 4): exit 0, suites=132 tests=982 failed=0 (test_recorded_scripts.gd 11, test_skilled_vs_safe.gd 7)",
+          "git diff fe4cadb9c22f62652f7356b3d61f95c25b621149 eb5524be12c599e9c1d3a892d7fb0b9261565c39 --stat: no pinned test file, no resource and no tunable is in the diff of the repair",
+          "git diff HEAD -- resources/flow/flow_config.tres scripts/flow/flow_config.gd (rail_grind_flow 10 and route_transition_flow 20, the pack values of 01)",
+          "docs/TESTING_GUIDE.md section 9.3 (the table of the 44 re-pins with old and new values, checked against the diff for the first verdict: development/autonomy/reviews/REV-03-rail-grinding-1.json)"
+        ],
+        "notes": "The repair added a field to StepReport, which is not part of the simulation state: no state byte and no hash changed, so no pin was re-pinned. The re-pins of the task itself come from the snapshot layout (version 7 with the 56 bytes of GrindState) alone; finish ticks, fractions and the MotionState pins are unchanged."
+      },
+      {
+        "id": "AC6",
+        "requirement": "docs/FLOW_SYSTEM.md describes the rules as built and KI-072 is closed; tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
+        "status": "PASS",
+        "evidence": [
+          "docs/FLOW_SYSTEM.md section 20 (lines 1452-1771, read in full in session 4 against scripts/movement/movement_integrator.gd, rail_field.gd and scripts/flow/grind_judge.gd); 20.5 states the rule of the missed press, 20.12 what stays undriven",
+          "docs/KNOWN_ISSUES.md line 537: KI-072 RESOLVED by 03-rail-grinding; docs/FLOW_SYSTEM.md line 649 (the corrected row of section 13)",
+          "tools/dev/import (session 4): exit 0, no error line",
+          "tools/dev/run_tests (session 4, twice, each alone): exit 0, TESTS_DURATION run_msec=58671 and 58835, TESTS_INFO passed=965 skipped=0 engine_warnings=0, TESTS_SUMMARY suites=132 tests=965 failed=0, TESTS_HELD files=73 changed=0",
+          "development/autonomy/evidence/03-rail-grinding-fix1-1/COMMANDS.md sections 7 and 8 (builder: run_msec=58174, 57949 and 58820); docs/TESTING_GUIDE.md lines 374-384",
+          "tests/architecture/test_interface_document.gd tests=6 failed=0 (the StepReport block of docs/ARCHITECTURE.md against the script)"
+        ],
+        "notes": "The document matches the build, including the tick that the first verdict found. The default run is under 60 s in all five runs of this tree, with 1.2 to 2.1 s left (KI-066 stays open; the next task that adds suites has to make room first)."
+      }
+    ],
+    "issues": [],
+    "images_inspected": [],
+    "commands_run": [
+      {
+        "command": "git diff fe4cadb9c22f62652f7356b3d61f95c25b621149 eb5524be12c599e9c1d3a892d7fb0b9261565c39 --stat (and the full diff of scripts/, tests/movement/test_collision_proxy.gd and tests/race/test_rail_grinding.gd)",
+        "outcome": "26 files; code and tests: grind_judge.gd 4 lines, movement_integrator.gd 6, step_report.gd 9, test_collision_proxy.gd 3, test_rail_grinding.gd 197; six documents; the rest ledgers, evidence and handovers"
+      },
+      {
+        "command": "git diff eb5524be12c599e9c1d3a892d7fb0b9261565c39 --stat (at the start, and for scripts tests resources docs after all runs)",
+        "outcome": "among tracked files only development/autonomy/RUN_LOG.jsonl and tasks.json differ from the snapshot; no tracked project file differs after the runs"
+      },
+      {
+        "command": "git diff --stat eb5524be12c599e9c1d3a892d7fb0b9261565c39:<path> <path> for the 14 untracked scripts and tests of the task",
+        "outcome": "no output for each: byte for byte the snapshot (control against fe4cadb9...:scripts/flow/grind_judge.gd shows the 4 changed lines)"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "exit 0, no error line"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "exit 0: TESTS_HELD files=73 changed=0; TESTS_LONG held_back=17 included=0; TESTS_DURATION run_msec=58671; TESTS_INFO passed=965 skipped=0 engine_warnings=0; TESTS_SUMMARY suites=132 tests=965 failed=0; rail suites 6, 5, 9, 13, 10, 6, 5 tests, each failed=0"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-03-rail-grinding/repro.gd -- --out=development/autonomy/evidence/REV-03-rail-grinding/repro_output_session4.md",
+        "outcome": "exit 0: REPRO_SUMMARY rows=20 as_the_rule=20 not_as_the_rule=0 errors=0 (before the repair: exit 1, as_the_rule=12 not_as_the_rule=8)"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-03-rail-grinding/probe_calm.gd -- --out=development/autonomy/evidence/REV-03-rail-grinding/probe_calm_output_session4.txt --seeds=140",
+        "outcome": "exit 0: PROBE_SUMMARY failures=0 (before the repair: exit 1, failures=4); 1120 random runs and 1120 rewinds"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-03-rail-grinding/probe.gd -- --out=development/autonomy/evidence/REV-03-rail-grinding/probe_output_session4.txt --seeds=140",
+        "outcome": "exit 0: PROBE_SUMMARY failures=0; cases 1 and 2 ok in all 8 rows; 1120 random runs and 1120 rewinds"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/race/rail_windows_tool.gd -- --out=development/autonomy/evidence/REV-03-rail-grinding/RAIL_WINDOWS_reviewer_session4.md",
+        "outcome": "exit 0: RAIL_WINDOWS_SUMMARY rows=12 holds=12"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-03-rail-grinding/probe_slots.gd -- --out=development/autonomy/evidence/REV-03-rail-grinding/probe_slots_output_session4.txt --seeds=40",
+        "outcome": "exit 0: SLOTS_SUMMARY differences=0 errors=0 (160 races of four, 640 racers with equal states in every tick, 4308 records equal)"
+      },
+      {
+        "command": "tools/dev/run_tests -- --long",
+        "outcome": "exit 0: TESTS_LONG held_back=0 included=17; TESTS_DURATION run_msec=100524; TESTS_INFO passed=982 skipped=0 engine_warnings=0; TESTS_SUMMARY suites=132 tests=982 failed=0"
+      },
+      {
+        "command": "tools/dev/run_tests (second timing sample, nothing else running)",
+        "outcome": "exit 0: TESTS_DURATION run_msec=58835; TESTS_INFO passed=965 skipped=0 engine_warnings=0; TESTS_SUMMARY suites=132 tests=965 failed=0"
+      },
+      {
+        "command": "git diff HEAD -- scripts/race/race_simulation.gd scripts/flow/skill_action_validator.gd scripts/flow/launch_judge.gd; git diff HEAD -- resources/maps/greybox_course.tres resources/flow/flow_config.tres scripts/flow/flow_config.gd",
+        "outcome": "read: the race hands the grind to the movement and the judge as docs/FLOW_SYSTEM.md 20.1 says; the pack values 10 and 20 are exported data; the played greybox course has no rail"
+      },
+      {
+        "command": "git status --short",
+        "outcome": "the files of the task only; the reviewer wrote into development/autonomy/evidence/REV-03-rail-grinding/ and, on the supervisor's instruction, its handover file"
+      }
+    ],
+    "reason": "All six criteria pass with evidence from this session, so the verdict is PASS with no open issue.\n\nThe one defect of the first verdict is fixed and the fix is demonstrated. A lane press that misses the window of a transfer now gets its record under the transfer in every tick, including the tick of the rail end. My reproduction went from 8 wrong rows of 20 to none, and the random probe that first met the case went from 4 failures to none over 1120 runs. The change is the one proposed: a field of its own in StepReport, written by the lane press and read only by that record. No state byte, hash or pin changed.\n\nEverything else was re-run on the repaired tree because the repair touched a class that the movement and the judge share:\n- Import exits 0.\n- The default run exits 0 with 965 tests and failed=0, in 58671 and 58835 ms.\n- The long run exits 0 with 982 tests and failed=0.\n- Two random probes (2240 runs with rewinds) report no failure.\n- The four-racer probe reports no difference in 160 races.\n- The rail windows tool holds in all 12 rows.\n\nThe working files are the reviewed snapshot: tracked files differ only in two supervisor ledgers, and the 14 untracked scripts and tests match it byte for byte. docs/FLOW_SYSTEM.md section 20 was read in full against the code and describes the rules as built; KI-072 is resolved.\n\nNot verified:\n- The builder's bite runs of the two new tests were not repeated, because the reviewer is read-only.\n- A hit on a rail through a whole race is not driven, because no valid course makes one; one test drives it through the movement and the judge directly.\n- Feel is untested by a person (KI-007).\n\nThe task has no visual criterion and no captures, so no image was inspected.\n\nObservations that fail no criterion:\n- The default run has 1.2 to 2.1 s left below 60 s (KI-066).\n- A transfer between rails of different heights passes heights that no clearance check covers.\n- The window of a technical connector is bounded only below. With the plan value of 0.30 s nothing is paid outside the condition, but a longer authored window could pay a crossing whose air time comes from a rail end or a launch after an earlier jump.\n\nNotes: development/autonomy/evidence/REV-03-rail-grinding/REVIEW_NOTES_session4.md.",
+    "next_action": "Supervisor: accept 03-rail-grinding at snapshot eb5524be12c599e9c1d3a892d7fb0b9261565c39, close issue REV-03-rail-grinding-1 (missed-transfer-record-loses-id-at-rail-end) as fixed, checkpoint, and schedule the next eligible Phase 03 task. Carry three notes forward without reopening this task: the next task that adds suites must first make room in the default run (KI-066, 1.2 to 2.1 s left); 03-traversal-validation should cover the clearance of a transfer between rails of different heights; 03-segment-templates or 03-traversal-validation should keep the technical-connector window at the plan value or bound it above."
+  },
+  "reviewer": {
+    "model": "claude-fable-5-2",
+    "effort": "max"
+  }
+}

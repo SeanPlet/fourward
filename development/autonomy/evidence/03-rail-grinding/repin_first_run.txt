@@ -1,0 +1,92 @@
+First runs after GrindState joined RacerState and the canonical bytes (SNAPSHOT_VERSION 6 -> 7),
+session 3, 2026-12-30. Commands (each one Bash call, from the repository root):
+  tools/dev/run_tests                                         exit 1 (output cut by the tool at 30 000 characters)
+  tools/dev/run_tests -- --filter=tests/architecture/         exit 1, TESTS_SUMMARY suites=3 tests=32 failed=1
+  tools/dev/run_tests -- --filter=tests/flow/                 exit 1, TESTS_SUMMARY suites=19 tests=92 failed=4
+  tools/dev/run_tests -- --filter=tests/race/                 exit 1, TESTS_SUMMARY suites=13 tests=105 failed=9
+  tools/dev/run_tests -- --filter=tests/race/test_recorded_scripts.gd   exit 1, suites=1 tests=10 failed=4
+
+Every failing line was one of: a pinned hash of race bytes, a pinned size of the bytes, the pinned
+snapshot version, the pinned catalogue of event types, or the interface document (ARCH section 4).
+NO line named a finish tick, a finish fraction or a MotionState pin: those assertions passed in
+the same tests (tests/race/test_recorded_scripts.gd asserts the finish tick and fraction of every
+script beside its hash; tests/movement/ ran green before: 20 suites, 173 tests, failed=0).
+
+Lines as printed ("expected <old> but got <new>"):
+
+tests/app/test_scripted_race_runs.gd
+  final hash at 60 Hz: expected <5c7db2970edf610a> but got <685b725b88fe0df4>
+
+tests/flow/test_flow_state.gd
+  bytes of a racer without FLOW: expected <395> but got <451>
+  a snapshot of one racer at 60: expected <456> but got <512>
+  a snapshot of four racers at 60: expected <1665> but got <1889>
+  a snapshot of one racer at 120: expected <456> but got <512>
+  a snapshot of four racers at 120: expected <1665> but got <1889>
+  the snapshot has version 6, at 60 ticks per second: expected <6> but got <7>
+  the version of the layout: expected <6> but got <7>
+  the snapshot has version 6, at 120 ticks per second: expected <6> but got <7>
+
+tests/flow/test_recovery_with_flow.gd
+  pinned hash at the finish, recovery_skill at 60 ticks per second: expected <61913ac744d19124> but got <014ad36894ff356d>
+  pinned hash at the finish, recovery_skill at 120 ticks per second: expected <6ff830e5f25e40e7> but got <5bec4588e1eccb08>
+
+tests/flow/test_skilled_vs_safe.gd
+  the hash at the finish of skill_safe at 60 ticks per second: expected <66aa3c3adaa491a8> but got <6ec493c77a7cf664>
+  the hash samples of skill_safe at 60 ticks per second: expected <1e85945448de2c3d> but got <6504e52839fa2b9e>
+  the hash at the finish of skill_skilled at 60 ticks per second: expected <5f1e3e07ae79aec6> but got <69b15ee88dbce46f>
+  the hash samples of skill_skilled at 60 ticks per second: expected <43dcdfb631025b64> but got <16f251742cd2cff1>
+  the hash at the finish of skill_safe at 120 ticks per second: expected <6e0664c7d2033826> but got <2ad91571d1e74b22>
+  the hash samples of skill_safe at 120 ticks per second: expected <36a2a1771af4700a> but got <752da5ac39b60a4c>
+  the hash at the finish of skill_skilled at 120 ticks per second: expected <1cfb1a9f58b2c360> but got <7286383cc3d0f6aa>
+  the hash samples of skill_skilled at 120 ticks per second: expected <3a160353e577ca9f> but got <4942f8f65a2cdaf4>
+
+tests/race/test_race_determinism.gd
+  pinned final hash, at 60 ticks per second: expected <53685d6595170aad> but got <25ea6927bd11a702>
+  pinned hash of the samples, at 60 ticks per second: expected <4fde1421efb2f5a7> but got <1b5edbdaf01d9d5c>
+  pinned final hash, at 120 ticks per second: expected <35b055abd49b656c> but got <3134b5c6635a4a9e>
+  pinned hash of the samples, at 120 ticks per second: expected <4f142ddc96082859> but got <0ba689f426150d4c>
+
+tests/race/test_race_events.gd
+  test_the_catalogue_holds_the_twenty_three_types_in_the_order_of_a_tick: the list of types
+  (three types appended: grind_started, grind_ended, transfer_started)
+
+tests/race/test_recorded_scripts.gd (pinned hash at the finish of ...)
+  clean_01 at 60 ticks per second: expected <5c7db2970edf610a> but got <685b725b88fe0df4>
+  clean_02 at 60 ticks per second: expected <4d3579c729f4946f> but got <227648e83b2501a1>
+  clean_03 at 60 ticks per second: expected <57d4e81ee966fce9> but got <5b161d21d5c9a284>
+  clean_04 at 60 ticks per second: expected <6d9ec44b4bad8587> but got <102edbdc317e58aa>
+  clean_05 at 60 ticks per second: expected <25d2627a834ab3e2> but got <46a9259ef3be7632>
+  clean_06 at 60 ticks per second: expected <351cb3d22016b59d> but got <22256d5bf93a9877>
+  clean_07 at 60 ticks per second: expected <43b2573e4577ebab> but got <4830efe1d86adde8>
+  clean_08 at 60 ticks per second: expected <397b147bca65defc> but got <6f7daae7d591afbd>
+  clean_09 at 60 ticks per second: expected <5af23d6ee1524f19> but got <70f92251777209ce>
+  clean_10 at 60 ticks per second: expected <74bc7419ca637fde> but got <46d201c3802864bb>
+  clean_01 at 120 ticks per second: expected <7b22b01bfb47f886> but got <13bd713002bfccac>
+  clean_02 at 120 ticks per second: expected <68be0528332af4fa> but got <519fc802de4923ab>
+  clean_03 at 120 ticks per second: expected <0a50fa78b781739d> but got <4e615a14a3bfd085>
+  clean_04 at 120 ticks per second: expected <29f629738aaea5fa> but got <6a79239fc8a6098b>
+  clean_05 at 120 ticks per second: expected <1e89f5dee50a68a7> but got <1ae5e0e009796173>
+  clean_06 at 120 ticks per second: expected <47d2c4c2f5dbaf40> but got <2bebdb1f0946a2a2>
+  clean_07 at 120 ticks per second: expected <6bef5f83fe593ebe> but got <32f0261deee593d7>
+  clean_08 at 120 ticks per second: expected <2e0feae56aac183a> but got <16e69425f4a4a09e>
+  clean_09 at 120 ticks per second: expected <3fd4e90b97b41c60> but got <1035ed4cd1b7a17b>
+  clean_10 at 120 ticks per second: expected <5c44fd8346a77c50> but got <2a918198063dabd9>
+  clean_18 at 60 ticks per second: expected <281a51d9341346e3> but got <42e1db2f7d47ee66>
+  clean_18 at 120 ticks per second: expected <7e55ec068c1b5e8d> but got <0ab054046a045597>
+  recovery_minor at 60 ticks per second: expected <1d5a885b80804448> but got <6373f4b5f642832a>
+  recovery_major at 60 ticks per second: expected <2b085fef059d9c86> but got <5d7414194faff6d7>
+  recovery_fall at 60 ticks per second: expected <1f99b6f7d497c4b3> but got <1d70ed2e73c75409>
+  recovery_minor at 120 ticks per second: expected <6f2e815e1f088cae> but got <5555333a293a3c34>
+  recovery_major at 120 ticks per second: expected <33b3b05faaea12f3> but got <5c8f7fb5a1212087>
+  recovery_fall at 120 ticks per second: expected <4b68647f96c12d2c> but got <79e7f7117bdfbd2c>
+
+tests/race/test_route_snapshots.gd
+  the version of the layout: expected <6> but got <7>
+  the bytes start with 6 (60 and 120 ticks/s, 12.0 and 18.0 m/s): expected <6> but got <7>
+  test_restore_refuses_the_layout_of_version_5_...: "the layout of version 6" now starts with 7
+
+tests/architecture/test_interface_document.gd
+  test_every_block_of_an_existing_class_equals_its_script: the blocks of RacerState, RaceSimulation,
+  MotionState, MovementIntegrator, StepReport, SkillActionValidator, RouteConnector and the other
+  refined classes differ from the scripts (document not yet updated).

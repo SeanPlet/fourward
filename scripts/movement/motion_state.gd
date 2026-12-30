@@ -10,13 +10,14 @@ extends RefCounted
 
 ## Later tasks append values. A value is never renumbered: the canonical bytes hold it.
 ## `RECOVERING`: the racer waits on the ground and does not move (a crash, or the wait at a
-## recovery anchor after a fall).
-enum Mode { GROUNDED, AIRBORNE, SLIDING, RECOVERING }
+## recovery anchor after a fall). `GRINDING` (TD-058): the racer rides a rail of the course, the
+## one that the `GrindState` of its `RacerState` names.
+enum Mode { GROUNDED, AIRBORNE, SLIDING, RECOVERING, GRINDING }
 ## The recovery that is running (docs/ARCHITECTURE.md section 4.14). Appended to, never
 ## renumbered, like `Mode`.
 enum Recovery { NONE, MINOR, MAJOR, FALL }
 
-const MODE_COUNT: int = 4
+const MODE_COUNT: int = 5
 const RECOVERY_COUNT: int = 4
 ## The value of a proxy id field that names no proxy.
 const NO_PROXY: int = -1

@@ -1,0 +1,59 @@
+# Reviewer probe of REV-03-rail-grinding
+
+Seeds per block: 140. Every line below comes from `RaceSimulation.step`.
+
+- hop from rail A at 58 m, 60 ticks/s, 12.0 m/s: landed at 66.200 m in stage 1, gate events to the finish 2, rail record `granted` at the landing tick, meter 10: ok
+- line of the fixture, 60 ticks/s, 12.0 m/s: A `granted`, transfer `granted`, B `granted`, meter after the last record 40, gates 2, equal hashes true: ok
+- hop from rail A at 58 m, 60 ticks/s, 18.0 m/s: landed at 70.300 m in stage 1, gate events to the finish 2, rail record `granted` at the landing tick, meter 10: ok
+- line of the fixture, 60 ticks/s, 18.0 m/s: A `granted`, transfer `granted`, B `granted`, meter after the last record 40, gates 2, equal hashes true: ok
+- hop from rail A at 58 m, 120 ticks/s, 12.0 m/s: landed at 66.100 m in stage 1, gate events to the finish 2, rail record `granted` at the landing tick, meter 10: ok
+- line of the fixture, 120 ticks/s, 12.0 m/s: A `granted`, transfer `granted`, B `granted`, meter after the last record 40, gates 2, equal hashes true: ok
+- hop from rail A at 58 m, 120 ticks/s, 18.0 m/s: landed at 70.150 m in stage 1, gate events to the finish 2, rail record `granted` at the landing tick, meter 10: ok
+- line of the fixture, 120 ticks/s, 18.0 m/s: A `granted`, transfer `granted`, B `granted`, meter after the last record 40, gates 2, equal hashes true: ok
+- random runs, 60 ticks/s, 12.0 m/s, blocker false: 140 runs, 91718 ticks, 0 failures
+- random runs, 60 ticks/s, 12.0 m/s, blocker true: 140 runs, 91879 ticks, 0 failures
+- random runs, 60 ticks/s, 18.0 m/s, blocker false: 140 runs, 60978 ticks, 0 failures
+- random runs, 60 ticks/s, 18.0 m/s, blocker true: 140 runs, 60892 ticks, 0 failures
+- random runs, 120 ticks/s, 12.0 m/s, blocker false: 140 runs, 183684 ticks, 0 failures
+- random runs, 120 ticks/s, 12.0 m/s, blocker true: 140 runs, 183387 ticks, 0 failures
+- random runs, 120 ticks/s, 18.0 m/s, blocker false: 140 runs, 121370 ticks, 0 failures
+- random runs, 120 ticks/s, 18.0 m/s, blocker true: 140 runs, 120905 ticks, 0 failures
+
+## What the random runs met (all blocks)
+- event fell: 311
+- event hit: 86
+- fall recovered at 2.0 m of route 1: 188
+- fall recovered at 86.0 m of route 0: 123
+- finish: 1120
+- fork crossed in the air inside the window: 217
+- fork crossed in the air, take-off before the window: 221
+- fork crossed on the ground: 173
+- gate crossed in the air: 1083
+- gate crossed on a rail: 46
+- gate event: 1656
+- gate within 1e-9 m of a tick end (stage taken from the race): 145
+- hop: 511
+- hop out of a transfer: 20
+- landing with a kept jump press: 2405
+- lane press on a rail outside a transfer: 836
+- moved back: 311
+- payment of 10 FLOW (base 10 x 1): 526
+- payment of 20 FLOW (base 10 x 2): 2
+- payment of 20 FLOW (base 20 x 1): 166
+- rail end in the air: 8
+- rail end on the ground: 4
+- record rail_grind / fell: 2
+- record rail_grind / granted: 528
+- record rail_grind / hit: 1
+- record route_transition / fell: 59
+- record route_transition / granted: 166
+- record route_transition / not_airborne: 173
+- record route_transition / not_cleared: 20
+- record route_transition / outside_window: 377
+- rewind and replay: 1120
+- route change: 1222
+- snap: 203
+- transfer completed: 8
+- transfer started: 28
+
+PROBE_SUMMARY failures=0

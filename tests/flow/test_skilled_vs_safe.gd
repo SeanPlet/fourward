@@ -27,15 +27,18 @@ const Tool := preload("res://tests/flow/skill_comparison.gd")
 ## (skill_comparison.jsonl of development/autonomy/evidence/02-skilled-vs-safe). Re-pinned by task
 ## 03-route-graph: the state holds the mapped progress of each racer and the snapshot version is 6
 ## (TD-057); the finish ticks and fractions stay (old and new hashes in repin_first_run.txt, and
-## the run of the comparison tool in skill_comparison.jsonl, of its evidence folder).
+## the run of the comparison tool in skill_comparison.jsonl, of its evidence folder). Re-pinned by
+## task 03-rail-grinding: the state holds the grind of each racer and the snapshot version is 7
+## (TD-058); the finish ticks and fractions stay (old and new hashes in repin_first_run.txt of its
+## evidence folder).
 const PINS: Dictionary[int, Dictionary] = {
 	60: {
-		"skill_safe": [3794, 0.537312303970785, "66aa3c3adaa491a8", "1e85945448de2c3d"],
-		"skill_skilled": [3442, 0.780780945548513, "5f1e3e07ae79aec6", "43dcdfb631025b64"],
+		"skill_safe": [3794, 0.537312303970785, "6ec493c77a7cf664", "6504e52839fa2b9e"],
+		"skill_skilled": [3442, 0.780780945548513, "69b15ee88dbce46f", "16f251742cd2cff1"],
 	},
 	120: {
-		"skill_safe": [7589, 0.0652886996249287, "6e0664c7d2033826", "36a2a1771af4700a"],
-		"skill_skilled": [6885, 0.8440775067232819, "1cfb1a9f58b2c360", "3a160353e577ca9f"],
+		"skill_safe": [7589, 0.0652886996249287, "2ad91571d1e74b22", "752da5ac39b60a4c"],
+		"skill_skilled": [6885, 0.8440775067232819, "7286383cc3d0f6aa", "4942f8f65a2cdaf4"],
 	},
 }
 ## The perfect actions of the skilled route (tests/flow/record_skill_runs.gd prints it): eleven

@@ -101,6 +101,14 @@ const ROWS: Array[Dictionary] = [
 	{"property": "landing_window_seconds", "value": 0.15, "file": PACK_01, "clause": PERFECT,
 		"fragment": "Press Space in last 0.15 s before eligible surface contact",
 		"group": PACK_GROUP},
+	{"property": "rail_grind_flow", "value": 10, "file": PACK_01, "clause": PERFECT,
+		"fragment": ("| Rail grind | Enter tagged rail from valid jump/route and complete "
+				+ "designated section or exit cleanly. | 10 |"),
+		"group": PACK_GROUP},
+	{"property": "route_transition_flow", "value": 20, "file": PACK_01, "clause": PERFECT,
+		"fragment": ("| Perfect route transition | Successfully traverse authored technical "
+				+ "connector with timing/clearance condition. | 20 |"),
+		"group": PACK_GROUP},
 	{"property": "powerstep_flow", "value": 10, "file": PACK_01, "clause": POWERSTEP,
 		"fragment": "Initial charge gain: +10 FLOW per unique qualifying transition",
 		"group": PACK_GROUP},
@@ -140,7 +148,7 @@ const ROWS: Array[Dictionary] = [
 
 func test_the_table_is_well_formed() -> void:
 	check_eq(DefaultTable.table_problems(ROWS), PackedStringArray(), "problems of the table")
-	check_eq(ROWS.size(), 37, "rows")
+	check_eq(ROWS.size(), 39, "rows")
 
 
 func test_every_script_default_is_the_cited_value() -> void:
@@ -168,7 +176,9 @@ func test_every_cited_fragment_stands_in_its_source() -> void:
 			"citations that were not found")
 
 
-func test_the_pack_values_are_the_thirty_of_01() -> void:
+## Thirty since Phase 02; task 03-rail-grinding adds the base FLOW of the rows "Rail grind" and
+## "Perfect route transition" of 01 "Perfect actions" (TD-058).
+func test_the_pack_values_are_the_thirty_two_of_01() -> void:
 	var pack_rows: PackedStringArray = PackedStringArray()
 	for row: Dictionary in ROWS:
 		if row["group"] == PACK_GROUP:
@@ -177,7 +187,7 @@ func test_the_pack_values_are_the_thirty_of_01() -> void:
 		else:
 			check_eq(row["file"], PLAN, "%s, a plan value, cites the technical plan"
 					% row["property"])
-	check_eq(pack_rows.size(), 30, "pack values: %s" % ", ".join(pack_rows))
+	check_eq(pack_rows.size(), 32, "pack values: %s" % ", ".join(pack_rows))
 
 
 ## Task 02-trick-landing (TD-050): the values of a marked launch that cannot run a race.
@@ -187,6 +197,8 @@ func test_launch_values_that_cannot_run_a_race_are_reported() -> void:
 	var cases: Dictionary[String, String] = {
 		"trick_flow": "trick_flow and perfect_landing_flow must not be negative",
 		"perfect_landing_flow": "trick_flow and perfect_landing_flow must not be negative",
+		"rail_grind_flow": "rail_grind_flow and route_transition_flow must not be negative",
+		"route_transition_flow": "rail_grind_flow and route_transition_flow must not be negative",
 		"trick_window_seconds": windows,
 		"landing_window_seconds": windows,
 		"landing_penalty_speed_factor": factor,
@@ -200,6 +212,10 @@ func test_launch_values_that_cannot_run_a_race_are_reported() -> void:
 				config.trick_flow = -1
 			"perfect_landing_flow":
 				config.perfect_landing_flow = -1
+			"rail_grind_flow":
+				config.rail_grind_flow = -1
+			"route_transition_flow":
+				config.route_transition_flow = -1
 			"trick_window_seconds":
 				config.trick_window_seconds = 0.0
 			"landing_window_seconds":

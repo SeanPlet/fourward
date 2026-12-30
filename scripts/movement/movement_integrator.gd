@@ -30,6 +30,19 @@ extends RefCounted
 ## the surface, falling where it lost the ground, takes no connector. Beyond the end of a branch
 ## there is no ground. Without a network, or on a course of one route, the movement is the one
 ## before, to the bit.
+##
+## Rails (TD-058, section 4.27): with a `RailField` and the `GrindState` of the racer, a racer on
+## the ground or in the air that is inside the entry volume of a rail of its route after the move
+## of (D), not rising and fast enough (`RailField.entry`), snaps on to that rail: its mode is
+## `GRINDING` and the state names the rail. On a rail it moves forward at most at the cap of the
+## rail, on the line and at the height of the rail, and (E) is not asked: the rail carries it over
+## a gap. No jump and no slide starts there. A `JUMP_CONTEXT` press is the grind hop: the racer
+## leaves the rail upwards with the speed of a jump. A lane press starts a transfer to the
+## neighbouring rail if the racer is inside the window of a marked transfer in that direction, and
+## does nothing otherwise; the transfer is the lane change of the movement, at the end of which
+## the racer is on the other rail. At the designated end the racer leaves the rail: on to the
+## ground if the rail ends on the surface, else into the air as at a drop. A hit knocks it off
+## before the stumble or the crash. Without rails the movement is the one before, to the bit.
 
 ## What happened in a tick. A step returns a combination of these bits.
 const JUMP_STARTED: int = 1 << 0
@@ -52,6 +65,20 @@ const PROTECTION_ENDED: int = 1 << 11
 const LAUNCHED: int = 1 << 12
 ## The racer crossed a connector and is on another route (TD-057).
 const ROUTE_CHANGED: int = 1 << 13
+## Rails (TD-058). The racer snapped on to a rail.
+const GRIND_STARTED: int = 1 << 14
+## It left its rail at the designated end.
+const GRIND_ENDED: int = 1 << 15
+## It left its rail by a grind hop.
+const GRIND_HOPPED: int = 1 << 16
+## A lane press inside the window of a marked transfer started the move to the neighbouring rail.
+const TRANSFER_STARTED: int = 1 << 17
+## The lane change of a transfer completed: the racer is on the neighbouring rail.
+const GRIND_TRANSFERRED: int = 1 << 18
+## The hit of this tick knocked the racer off its rail (with `HIT_MINOR` or `HIT_MAJOR`).
+const GRIND_LOST: int = 1 << 19
+## A lane press towards a transfer of the rail came outside its window, and did nothing.
+const TRANSFER_MISSED: int = 1 << 20
 
 ## A numerical tolerance in metres, not a tunable: a descending racer this close to the surface
 ## has landed. The samples of a jump carry rounding errors of about 1e-15 m, and without the
@@ -70,11 +97,15 @@ var _network: RouteNetwork = null
 ## The lanes of the route of the racer that is being stepped: set at the start of a tick and at a
 ## route change, read by every lane rule.
 var _lanes: int = 0
+## The rails of the course, or null: a course without a rail.
+var _rails: RailField = null
 
 
-func _init(params: MovementParams, network: RouteNetwork = null) -> void:
+func _init(params: MovementParams, network: RouteNetwork = null,
+		rails: RailField = null) -> void:
 	_params = params
 	_network = network
+	_rails = rails
 	_lanes = params.lane_count
 
 
@@ -84,6 +115,10 @@ func get_params() -> MovementParams:
 
 func get_network() -> RouteNetwork:
 	return _network
+
+
+func get_rails() -> RailField:
+	return _rails
 
 
 ## Advances `state` by exactly one tick of free movement: no proxies, and a racer that runs
@@ -96,7 +131,8 @@ func get_network() -> RouteNetwork:
 ## ramps of `ground` are followed (`GroundProfile.set_ramps`).
 func step(state: MotionState, input: InputFrame, speed_multiplier: float,
 		ground: GroundProfile) -> int:
-	return _advance(state, input, speed_multiplier, ground, 0, null, _no_anchors, null, ground)
+	return _advance(state, input, speed_multiplier, ground, 0, null, _no_anchors, null, ground,
+			null)
 
 
 ## Advances `state` by exactly one tick on a course: the movement of `step`, with the racer
@@ -105,15 +141,17 @@ func step(state: MotionState, input: InputFrame, speed_multiplier: float,
 ## recovery; a racer that falls is placed at the last anchor of `anchors` that does not lie
 ## ahead of the place where it lost the ground. `report`, if given, is cleared and then filled
 ## with the proxy, the contact and the anchor of this tick. `ground`, if given, holds the ramps
-## of the marked launches of the course; its `has_ground` is not asked.
+## of the marked launches of the course; its `has_ground` is not asked. `grind`, if given, is the
+## grind of this racer: with it and the rails of the integrator the racer snaps on to rails and
+## rides them (TD-058); without it no rail exists for the racer.
 func step_on_course(state: MotionState, input: InputFrame, speed_multiplier: float, tick: int,
 		hazards: HazardField, anchors: Array[RecoveryAnchor], report: StepReport,
-		ground: GroundProfile = null) -> int:
+		ground: GroundProfile = null, grind: GrindState = null) -> int:
 	if report != null:
 		report.clear()
 		report.tick = tick
 	var events: int = _advance(state, input, speed_multiplier, null, tick, hazards, anchors,
-			report, ground)
+			report, ground, grind)
 	if report != null:
 		report.events = events
 	return events
@@ -124,11 +162,21 @@ func step_on_course(state: MotionState, input: InputFrame, speed_multiplier: flo
 ## common tick are written out rather than called.
 func _advance(state: MotionState, input: InputFrame, speed_multiplier: float,
 		ground: GroundProfile, tick: int, hazards: HazardField,
-		anchors: Array[RecoveryAnchor], report: StepReport, surface: GroundProfile) -> int:
+		anchors: Array[RecoveryAnchor], report: StepReport, surface: GroundProfile,
+		grind: GrindState) -> int:
 	var events: int = 0
 	if _network != null:
 		var route_lanes: int = _network.lane_count(state.route_id)
 		_lanes = route_lanes if route_lanes > 0 else _params.lane_count
+	# The rail that the racer rides (TD-058), an index of `_rails`.
+	var rail: int = RailField.NONE
+	if state.mode == MotionState.Mode.GRINDING:
+		if grind != null and _rails != null:
+			rail = _rails.index_of(grind.rail_id)
+		if rail == RailField.NONE:
+			# No rail carries it, a state that no step makes: it falls.
+			state.mode = MotionState.Mode.AIRBORNE
+			state.vertical_speed = 0.0
 	# (A)
 	if state.mode == MotionState.Mode.SLIDING and state.slide_ticks_left <= 0:
 		events |= _end_slide(state)
@@ -143,14 +191,23 @@ func _advance(state: MotionState, input: InputFrame, speed_multiplier: float,
 		state.jump_buffer_ticks_left = _params.jump_buffer_ticks + 1
 	if (pressed & InputFrame.SLIDE) != 0:
 		state.slide_buffer_ticks_left = _params.slide_buffer_ticks + 1
-	# (C) No action starts in a recovery: a lane press is dropped, the other two are kept.
+	# (C) No action starts in a recovery: a lane press is dropped, the other two are kept. On a
+	# rail JUMP_CONTEXT is the grind hop, after which the racer is in the air; a lane press acts
+	# only at a marked transfer, and no jump and no slide starts.
 	if state.recovery_ticks_left <= 0:
-		if lane_direction != 0:
-			events |= _press_lane(state, lane_direction)
-		if state.jump_buffer_ticks_left > 0:
-			events |= _try_jump(state)
-		if state.slide_buffer_ticks_left > 0:
-			events |= _try_slide(state)
+		if rail != RailField.NONE and (pressed & InputFrame.JUMP_CONTEXT) != 0:
+			events |= _hop(state, grind, report)
+			rail = RailField.NONE
+		if rail != RailField.NONE:
+			if lane_direction != 0:
+				events |= _press_transfer(state, grind, rail, lane_direction, report)
+		else:
+			if lane_direction != 0:
+				events |= _press_lane(state, lane_direction)
+			if state.jump_buffer_ticks_left > 0:
+				events |= _try_jump(state)
+			if state.slide_buffer_ticks_left > 0:
+				events |= _try_slide(state)
 	if state.coyote_ticks_left > 0:
 		state.coyote_ticks_left -= 1
 	# (D) The volume of this tick is fixed here: low for exactly the ticks of a slide.
@@ -161,15 +218,23 @@ func _advance(state: MotionState, input: InputFrame, speed_multiplier: float,
 	var lane_before: int = state.lane_from
 	var was_changing: bool = state.lane_to != lane_before
 	var was_airborne: bool = state.mode == MotionState.Mode.AIRBORNE
+	# True in a tick that the racer rides a rail: (E) is not asked in it.
+	var grinding: bool = rail != RailField.NONE
 	var lateral_events: int = 0
 	if state.mode != MotionState.Mode.RECOVERING:
-		_move_forward(state, speed_multiplier)
+		if grinding:
+			_move_forward(state, speed_multiplier,
+					minf(_params.speed_cap, _rails.speed_cap_at(rail)))
+		else:
+			_move_forward(state, speed_multiplier, _params.speed_cap)
 		if was_changing:
 			lateral_events = _move_lateral(state)
 		if was_airborne:
 			state.height += (state.vertical_speed * _params.tick_seconds
 					- _params.gravity_height_step)
 			state.vertical_speed -= _params.gravity_speed_step
+		elif grinding:
+			state.height = _rail_height(state, grind, rail)
 		else:
 			if state.mode == MotionState.Mode.SLIDING:
 				state.slide_ticks_left -= 1
@@ -199,6 +264,9 @@ func _advance(state: MotionState, input: InputFrame, speed_multiplier: float,
 				report.contact_s = contact_s
 				report.contact_lateral = contact_lateral
 				report.contact_height = start_height + (state.height - start_height) * entry
+			if grinding:
+				# The hit knocks the racer off its rail before the stumble or the crash.
+				events |= _lose_rail(state, grind, report)
 			if hazards.is_major(hit):
 				# The lane change of this tick was cut short: it neither completes nor goes on.
 				lateral_events = 0
@@ -210,6 +278,8 @@ func _advance(state: MotionState, input: InputFrame, speed_multiplier: float,
 			state.spent_proxy_id = hazards.id_at(hit)
 			recovery_started = true
 	events |= lateral_events
+	if grinding and not recovery_started:
+		events = _ride(state, grind, rail, events, report)
 	# A route change after the move; the sweep of this tick ran on the route it started on (the
 	# checks of a course keep proxies, ramps and gates away from the ends of a connector). A
 	# racer that started the tick below the surface is falling where it lost the ground and takes
@@ -224,8 +294,25 @@ func _advance(state: MotionState, input: InputFrame, speed_multiplier: float,
 			if report != null:
 				report.connector_index = connector
 				report.mapped_start_s = start_s
+	# The snap on to a rail (TD-058), after the move and a route change and before (E): a racer
+	# on the ground or in the air that neither rode a rail in this tick nor was hit in it, and
+	# that crossed no connector (the checks of a course keep rails away from connector ends).
+	var snapped: bool = false
+	if grind != null:
+		if report != null:
+			report.airborne = was_airborne
+		if (_rails != null and not grinding and not recovery_started
+				and state.recovery_ticks_left <= 0 and (events & ROUTE_CHANGED) == 0
+				and (state.mode == MotionState.Mode.GROUNDED
+				or state.mode == MotionState.Mode.AIRBORNE)):
+			var entered: int = _rails.entry(state.route_id, state.s, state.lateral,
+					state.lane_to, start_height, state.height, state.vertical_speed,
+					state.forward_speed)
+			if entered != RailField.NONE:
+				events |= _snap(state, grind, entered, report)
+				snapped = true
 	# (E)
-	if state.mode != MotionState.Mode.RECOVERING:
+	if state.mode != MotionState.Mode.RECOVERING and not grinding and not snapped:
 		var gap: int = HazardField.NONE
 		var on_ground: bool = true
 		if ground != null:
@@ -403,13 +490,15 @@ func _launch(state: MotionState, ramp: LaunchRamp, start_s: float) -> int:
 	return events
 
 
-## Eased approach to the target speed, without overshoot, and a hard cap on the result.
-func _move_forward(state: MotionState, speed_multiplier: float) -> void:
+## Eased approach to the target speed, without overshoot, and a hard cap on the result:
+## `speed_cap` is the speed cap of the tunables, or on a rail the lower of it and the cap of the
+## rail.
+func _move_forward(state: MotionState, speed_multiplier: float, speed_cap: float) -> void:
 	# A multiplier that is negative or not a number counts as zero: the comparison is false for
 	# both, so neither can reach the position of the racer.
 	var multiplier: float = speed_multiplier if speed_multiplier > 0.0 else 0.0
-	var target: float = minf(_params.base_speed * multiplier, _params.speed_cap)
-	var old_speed: float = clampf(state.forward_speed, 0.0, _params.speed_cap)
+	var target: float = minf(_params.base_speed * multiplier, speed_cap)
+	var old_speed: float = clampf(state.forward_speed, 0.0, speed_cap)
 	var gap: float = target - old_speed
 	var change: float = maxf(absf(gap) * _params.ease_fraction, _params.min_speed_step)
 	var new_speed: float = target
@@ -643,6 +732,137 @@ func _take_connector(state: MotionState, index: int) -> int:
 		if state.mode != MotionState.Mode.AIRBORNE:
 			events |= _leave_ground(state)
 	return events
+
+
+## The snap on to the rail at `rail` (TD-058): the racer is on the line and at the height of the
+## rail, in its lane, without a lane change, a queued shift or a kept press, at most at the speed
+## cap of the rail.
+func _snap(state: MotionState, grind: GrindState, rail: int, report: StepReport) -> int:
+	var lane: int = _rails.lane_at(rail)
+	state.mode = MotionState.Mode.GRINDING
+	state.height = _rails.height_at(rail, state.s)
+	state.vertical_speed = 0.0
+	state.lateral = _rails.lateral_at(rail)
+	state.lane_from = lane
+	state.lane_to = lane
+	state.lane_change_ticks_done = 0
+	state.queued_shift_count = 0
+	state.queued_shift_bits = 0
+	state.jump_buffer_ticks_left = 0
+	state.slide_buffer_ticks_left = 0
+	state.coyote_ticks_left = 0
+	state.forward_speed = minf(state.forward_speed,
+			minf(_params.speed_cap, _rails.speed_cap_at(rail)))
+	grind.rail_id = _rails.id_at(rail)
+	grind.transfer_id = GrindState.NONE
+	if report != null:
+		report.rail_id = grind.rail_id
+	return GRIND_STARTED
+
+
+## The grind hop: the racer leaves its rail upwards with the speed of a jump, from the height of
+## the rail. The press is used: it buffers no jump. A running transfer goes on as a lane change
+## in the air.
+func _hop(state: MotionState, grind: GrindState, report: StepReport) -> int:
+	_release_rail(grind, report)
+	state.mode = MotionState.Mode.AIRBORNE
+	state.vertical_speed = _params.jump_speed
+	state.jump_buffer_ticks_left = 0
+	state.coyote_ticks_left = 0
+	return GRIND_HOPPED
+
+
+## A hit on a rail: the racer is knocked off and is in the air where it was, before the stumble or
+## the crash of the hit.
+func _lose_rail(state: MotionState, grind: GrindState, report: StepReport) -> int:
+	_release_rail(grind, report)
+	state.mode = MotionState.Mode.AIRBORNE
+	state.vertical_speed = 0.0
+	state.coyote_ticks_left = 0
+	return GRIND_LOST
+
+
+## The racer is on no rail any more; the report names the rail and the transfer that it left.
+func _release_rail(grind: GrindState, report: StepReport) -> void:
+	if report != null:
+		report.rail_id = grind.rail_id
+		report.transfer_id = grind.transfer_id
+	grind.rail_id = GrindState.NONE
+	grind.transfer_id = GrindState.NONE
+
+
+## A lane press of a racer on the rail at `rail`: inside the window of a marked transfer in that
+## direction it starts the lane change to the neighbouring rail. Every other lane press on a rail
+## is dropped (none is queued); one towards a transfer of the rail outside its window is reported
+## in `StepReport.missed_transfer_id`, which nothing else writes: the racer may leave the rail
+## later in this tick, and `_release_rail` then sets `StepReport.transfer_id`.
+func _press_transfer(state: MotionState, grind: GrindState, rail: int, direction: int,
+		report: StepReport) -> int:
+	if grind.transfer_id != GrindState.NONE:
+		return 0
+	var transfer: int = _rails.transfer(rail, state.s, direction)
+	if transfer == RailField.NONE:
+		var missed: int = _rails.missed_transfer(rail, direction)
+		if missed == RailField.NONE:
+			return 0
+		if report != null:
+			report.missed_transfer_id = _rails.transfer_id_at(missed)
+		return TRANSFER_MISSED
+	state.lane_to = _rails.lane_at(_rails.transfer_target_at(transfer))
+	state.lane_change_ticks_done = 0
+	grind.transfer_id = _rails.transfer_id_at(transfer)
+	if report != null:
+		report.transfer_id = grind.transfer_id
+	return TRANSFER_STARTED
+
+
+## The height of a racer on the rail at `rail` where it is now: the height of the rail, and in a
+## transfer the height between the two rails by the progress of its lane change.
+func _rail_height(state: MotionState, grind: GrindState, rail: int) -> float:
+	var height: float = _rails.height_at(rail, state.s)
+	if grind.transfer_id == GrindState.NONE:
+		return height
+	var transfer: int = _rails.transfer_index_of(grind.transfer_id)
+	if transfer == RailField.NONE:
+		return height
+	var target: float = _rails.height_at(_rails.transfer_target_at(transfer), state.s)
+	if not state.is_changing_lane():
+		return target
+	var progress: float = (float(state.lane_change_ticks_done)
+			/ float(_params.lane_change_ticks))
+	return height + (target - height) * progress
+
+
+## A racer on the rail at `rail` after its move, in a tick without a hit. A transfer whose lane
+## change completed puts it on the neighbouring rail: that is reported as `GRIND_TRANSFERRED`, not
+## as a completed lane change. Otherwise a racer at or beyond the designated end of its rail
+## leaves it: on to the ground where the rail ends on the route surface, else into the air with
+## the coyote time of an edge. Returns `events` with the events of that.
+func _ride(state: MotionState, grind: GrindState, rail: int, events: int,
+		report: StepReport) -> int:
+	if grind.transfer_id != GrindState.NONE:
+		if state.is_changing_lane():
+			return events
+		var transfer: int = _rails.transfer_index_of(grind.transfer_id)
+		if report != null:
+			report.rail_id = grind.rail_id
+			report.transfer_id = grind.transfer_id
+		grind.transfer_id = GrindState.NONE
+		if transfer == RailField.NONE:
+			return events
+		grind.rail_id = _rails.id_at(_rails.transfer_target_at(transfer))
+		return (events & ~LANE_CHANGE_COMPLETED) | GRIND_TRANSFERRED
+	if state.s < _rails.end_s_at(rail):
+		return events
+	_release_rail(grind, report)
+	if state.height <= LANDING_TOLERANCE:
+		state.height = 0.0
+		state.mode = MotionState.Mode.GROUNDED
+	else:
+		state.mode = MotionState.Mode.AIRBORNE
+		state.vertical_speed = 0.0
+		state.coyote_ticks_left = _params.coyote_ticks
+	return events | GRIND_ENDED
 
 
 ## The lane rules of `MovementParams` for the lanes of the route of the racer (`_lanes`), with

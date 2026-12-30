@@ -376,9 +376,12 @@ On 2026-12-31 repair task `03-rail-grinding-fix1-1` (review finding REV-03-rail-
 `run_msec=58174` with `TESTS_SUMMARY suites=132 tests=965 failed=0`, `TESTS_HELD files=73 changed=0` and
 `TESTS_LONG held_back=17` (the run before it, with a line of the new test beyond 100 columns, 58707 and one hygiene
 failure); the suite took 386 ms in that run, against 431 ms alone before its second test and 453 ms alone after
-it. **The margin to the rule of 60 s is about 1.8 s in that run**, inside the spread of the runs of task
-`03-rail-grinding` (58145 to 58373); the target of 50 s stays open (KI-066), and the sentence above about the next
-task that adds suites stands. Outputs: `development/autonomy/evidence/03-rail-grinding-fix1-1/COMMANDS.md`.
+it. Two more default runs on the same code and tests, in the last session of the repair, took `run_msec=57949` and
+`58820` with the same counts (the suite 354 and 377 ms in them), and the long run has 982 tests and took
+`run_msec=100758` (exit 0, `TESTS_LONG held_back=0 included=17`). **The margin to the rule of 60 s is 1.18 to
+2.05 s in these three default runs, which spread over 0.87 s on one tree**; the runs of task `03-rail-grinding`
+read 58145 to 58373. The target of 50 s stays open (KI-066), and the sentence above about the next task that adds
+suites stands. Outputs: `development/autonomy/evidence/03-rail-grinding-fix1-1/COMMANDS.md` (sections 7 and 8).
 
 `tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
 `tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.

@@ -1,0 +1,9 @@
+REPLAY_CASE fork_in_change 60 ticks/s 12.0 m/s window_ticks=16 states_with_lane_from_-1=9 restores=16 replayed_ticks=136 refused=0 wrong_states=0 wrong_ends=0
+REPLAY_CASE nested_branch 60 ticks/s 12.0 m/s ticks=200 routes=[1, 4, 1, 0] largest_gain=0.22857142857143 bound=0.22857142857143 falling=0 jumps=0 off_graph=0 stage_errors=0 checkpoints=1 harm=0 end=route 0 at 72.0000000000002 m stage 1
+REPLAY_CASE fork_in_change 60 ticks/s 18.0 m/s window_ticks=16 states_with_lane_from_-1=9 restores=16 replayed_ticks=136 refused=0 wrong_states=0 wrong_ends=0
+REPLAY_CASE nested_branch 60 ticks/s 18.0 m/s ticks=134 routes=[1, 4, 1, 0] largest_gain=0.34285714285715 bound=0.34285714285714 falling=0 jumps=0 off_graph=0 stage_errors=0 checkpoints=1 harm=0 end=route 0 at 72.1999999999998 m stage 1
+REPLAY_CASE fork_in_change 120 ticks/s 12.0 m/s window_ticks=25 states_with_lane_from_-1=18 restores=25 replayed_ticks=325 refused=0 wrong_states=0 wrong_ends=0
+REPLAY_CASE nested_branch 120 ticks/s 12.0 m/s ticks=400 routes=[1, 4, 1, 0] largest_gain=0.11428571428572 bound=0.11428571428571 falling=0 jumps=0 off_graph=0 stage_errors=0 checkpoints=1 harm=0 end=route 0 at 72.0000000000002 m stage 1
+REPLAY_CASE fork_in_change 120 ticks/s 18.0 m/s window_ticks=25 states_with_lane_from_-1=18 restores=25 replayed_ticks=325 refused=0 wrong_states=0 wrong_ends=0
+REPLAY_CASE nested_branch 120 ticks/s 18.0 m/s ticks=267 routes=[1, 4, 1, 0] largest_gain=0.17142857142858 bound=0.17142857142857 falling=0 jumps=0 off_graph=0 stage_errors=0 checkpoints=1 harm=0 end=route 0 at 72.0499999999998 m stage 1
+REPLAY_SUMMARY checks=60 failed=0 verdict=pass

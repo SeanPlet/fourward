@@ -36,9 +36,13 @@ const SHORT_RACE_SECONDS: float = 4.5
 ## task 02-trick-landing: the state holds the launch of each racer and the snapshot version is 5
 ## (TD-050); no script reaches the ramp of the course (before: 60 final "13040578ed74065b",
 ## samples "3c49c081bbdca051"; 120 final "791d8473e4535e9d", samples "3a81e42ec39242c8").
+## Re-pinned by task 03-route-graph: the state holds the mapped progress of each racer and the
+## snapshot version is 6 (TD-057); on route 0 it is the position, so no movement changes (before:
+## 60 final "2c53afe19aa7a652", samples "313e816bb3c3b5db"; 120 final "73c960e5bffd1a59",
+## samples "556adcd369a635bc").
 const PINNED: Dictionary[int, Dictionary] = {
-	60: {"final": "2c53afe19aa7a652", "samples": "313e816bb3c3b5db"},
-	120: {"final": "73c960e5bffd1a59", "samples": "556adcd369a635bc"},
+	60: {"final": "53685d6595170aad", "samples": "4fde1421efb2f5a7"},
+	120: {"final": "35b055abd49b656c", "samples": "4f142ddc96082859"},
 }
 
 ## The tick in which the race of each rate ends (`race_ended`, in the tick in which the last of the

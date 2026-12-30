@@ -13,6 +13,11 @@ extends Resource
 ##
 ## Track-local coordinates become world coordinates in `centerline_transform` and nowhere
 ## else, so a curved route changes that one function. The simulation never calls it (R4).
+##
+## Routes (TD-057; docs/plans/PHASE_03.md section 4.5): the fields above describe route 0, the
+## main route. `routes` adds branches (route i + 1 is `routes[i]`) and `connectors` the forks,
+## merges and drops between them (`RouteGraph` checks them and maps their progress). A course
+## without branches is the course of Phase 01 and 02, unchanged in every function.
 
 ## The cell of a lane without a hazard.
 const FREE_CELL: String = "."
@@ -22,6 +27,8 @@ const MIN_GATE_SPACING_M: float = 1.0
 const ANCHOR_CLEARANCE_M: float = 1.0
 ## The proxies of a row have the ids `(row + 1) * ROW_ID_STEP + lane`.
 const ROW_ID_STEP: int = 10
+## The proxies of a row of a branch have the ids `route * ROUTE_ID_STEP + proxy_id(row, lane)`.
+const ROUTE_ID_STEP: int = 100000
 
 @export var course_id: StringName = &""
 ## Lanes of the route (MASTER 6) and their width (01 "Baseline movement"). A race needs them
@@ -49,11 +56,56 @@ const ROW_ID_STEP: int = 10
 ## The skill opportunities of the hazards (docs/FLOW_SYSTEM.md section 14; TD-048): data under
 ## resources/maps/. Null: a course without opportunities, on which no perfect action exists.
 @export var opportunity_set: SkillOpportunitySet = null
+## The branches: route i + 1 is entry i (TD-057). Empty: a course of one route.
+@export var routes: Array[CourseRoute] = []
+## The forks, merges and drops between the routes.
+@export var connectors: Array[RouteConnector] = []
+## The elevation profile of route 0 (`CourseRoute.elevation_s`). Empty: level at 0 m.
+@export var elevation_s: PackedFloat64Array = PackedFloat64Array()
+@export var elevation_m: PackedFloat64Array = PackedFloat64Array()
 
 
 ## Metres from the centreline to the centre of the lane; positive is to the right.
 func lane_center(lane: int) -> float:
 	return (float(lane) - 0.5 * float(lane_count - 1)) * lane_width_m
+
+
+## The number of routes: route 0 and the branches.
+func route_count() -> int:
+	return routes.size() + 1
+
+
+## True if the course has branches, connectors or an elevation profile: `RouteGraph` checks it.
+func has_route_graph() -> bool:
+	return (not routes.is_empty() or not connectors.is_empty() or not elevation_s.is_empty()
+			or not elevation_m.is_empty())
+
+
+## The lanes of a route; 0 for a route that the course does not have.
+func lane_count_on(route_id: int) -> int:
+	if route_id == 0:
+		return lane_count
+	if route_id < 0 or route_id > routes.size() or routes[route_id - 1] == null:
+		return 0
+	return routes[route_id - 1].lane_count
+
+
+## Metres from the centreline of a route to the centre of one of its lanes.
+func lane_center_on(route_id: int, lane: int) -> float:
+	return (float(lane) - 0.5 * float(lane_count_on(route_id) - 1)) * lane_width_m
+
+
+## The id of the proxy that a row of a route places in a lane: on route 0 `proxy_id`.
+func proxy_id_on(route_id: int, row: int, lane: int) -> int:
+	return route_id * ROUTE_ID_STEP + proxy_id(row, lane)
+
+
+## The network of routes that the movement reads, or null for a course of one route: then the
+## movement is the one of a single route (`MovementIntegrator`). For a course without problems.
+func build_route_network() -> RouteNetwork:
+	if routes.is_empty():
+		return null
+	return RouteGraph.new(self).build_network()
 
 
 ## The number of stages: one more than there are checkpoints.
@@ -72,27 +124,66 @@ func proxy_id(row: int, lane: int) -> int:
 
 
 ## The proxies of the course: a placed copy of its shape for every cell that holds a key, in
-## the order of the rows and, inside a row, of the lanes.
+## the order of the rows and, inside a row, of the lanes; route 0 first, then each branch in turn.
 func build_proxies() -> Array[CollisionProxy]:
 	var proxies: Array[CollisionProxy] = []
-	var rows: int = mini(row_s.size(), row_cells.size())
+	_place_rows(proxies, 0, row_s, row_cells)
+	for index: int in routes.size():
+		if routes[index] != null:
+			_place_rows(proxies, index + 1, routes[index].row_s, routes[index].row_cells)
+	return proxies
+
+
+func _place_rows(proxies: Array[CollisionProxy], route_id: int, positions: PackedFloat64Array,
+		cells_of_rows: PackedStringArray) -> void:
+	var lanes: int = lane_count_on(route_id)
+	var rows: int = mini(positions.size(), cells_of_rows.size())
 	for row: int in rows:
-		var cells: String = row_cells[row]
-		for lane: int in mini(cells.length(), lane_count):
+		var cells: String = cells_of_rows[row]
+		for lane: int in mini(cells.length(), lanes):
 			var shape_index: int = shape_keys.find(cells[lane])
 			if shape_index < 0 or shape_index >= shapes.size() or shapes[shape_index] == null:
 				continue
-			proxies.append(shapes[shape_index].placed(proxy_id(row, lane), row_s[row],
-					lane_center(lane)))
-	return proxies
+			var proxy: CollisionProxy = shapes[shape_index].placed(
+					proxy_id_on(route_id, row, lane), positions[row],
+					lane_center_on(route_id, lane))
+			if route_id != 0:
+				proxy.route_id = route_id
+			proxies.append(proxy)
 
 
 ## Where the centreline of a route is in the world after `s` metres, and how it is turned:
 ## the basis points to the right (x), up (y) and against the direction of travel (z). The one
 ## place where track-local coordinates become world coordinates. This course is straight and
-## runs along the negative z axis.
-func centerline_transform(_route_id: int, s: float) -> Transform3D:
-	return Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -s))
+## runs along the negative z axis, at the height of its elevation profile. A branch is, until task
+## 03-route-visuals-camera gives routes their shapes, a straight line beside its parent route from
+## the point of its fork, placed so that every lane of the fork goes on where it was.
+func centerline_transform(route_id: int, s: float) -> Transform3D:
+	if route_id <= 0 or route_id > routes.size():
+		return Transform3D(Basis.IDENTITY,
+				Vector3(0.0, CourseRoute.profile_at(elevation_s, elevation_m, s), -s))
+	var origin: Vector3 = _branch_origin(route_id, 0)
+	var route: CourseRoute = routes[route_id - 1]
+	var height: float = (CourseRoute.profile_at(route.elevation_s, route.elevation_m, s)
+			if route != null else 0.0)
+	return Transform3D(Basis.IDENTITY, Vector3(origin.x, height, origin.z - s))
+
+
+## Where a branch starts in the world: at its fork, moved across by the shift of the lane map.
+## `depth` stops a chain of forks that does not end (a course with problems).
+func _branch_origin(route_id: int, depth: int) -> Vector3:
+	for connector: RouteConnector in connectors:
+		if (connector == null or connector.kind != RouteConnector.Kind.FORK
+				or connector.to_route != route_id or connector.from_lanes.is_empty()
+				or connector.to_lanes.is_empty() or depth > routes.size()):
+			continue
+		var parent: Vector3 = Vector3.ZERO
+		if connector.from_route > 0 and connector.from_route <= routes.size():
+			parent = _branch_origin(connector.from_route, depth + 1)
+		var across: float = (lane_center_on(connector.from_route, connector.from_lanes[0])
+				- lane_center_on(route_id, connector.to_lanes[0]))
+		return Vector3(parent.x + across, 0.0, parent.z - connector.from_s)
+	return Vector3.ZERO
 
 
 ## The world position of a track-local position (TD-005), for the presentation only.
@@ -161,14 +252,36 @@ func problems() -> PackedStringArray:
 	found.append_array(_row_problems())
 	if not found.is_empty():
 		return found
+	var graph: RouteGraph = null
+	if has_route_graph():
+		graph = RouteGraph.new(self)
+		found.append_array(graph.problems())
+		# A graph with a problem may hold a missing route or connector: nothing more is read.
+		if not found.is_empty():
+			return found
+		for route_id: int in range(1, route_count()):
+			found.append_array(_rows_of_route_problems(route_id, routes[route_id - 1].row_s,
+					routes[route_id - 1].row_cells))
+		if not found.is_empty():
+			return found
 	var proxies: Array[CollisionProxy] = build_proxies()
 	for proxy: CollisionProxy in proxies:
 		for problem: String in proxy.problems():
 			found.append("proxy %d: %s" % [proxy.id, problem])
-		if reach_start(proxy) <= 0.0 or reach_end(proxy) >= finish_s:
-			found.append("proxy %d must lie between the start and the finish gate" % proxy.id)
-	found.append_array(_anchor_problems(proxies))
+		if proxy.route_id == 0:
+			if reach_start(proxy) <= 0.0 or reach_end(proxy) >= finish_s:
+				found.append("proxy %d must lie between the start and the finish gate" % proxy.id)
+		elif (reach_start(proxy) <= 0.0 or reach_end(proxy) >= graph.length(proxy.route_id)
+				or graph.mapped_progress(proxy.route_id, reach_end(proxy)) >= finish_s):
+			found.append("proxy %d must lie on route %d, before the finish gate"
+					% [proxy.id, proxy.route_id])
+		if graph != null:
+			found.append_array(graph.clearance_problems(proxy.route_id, reach_start(proxy),
+					reach_end(proxy), "proxy %d" % proxy.id))
+	found.append_array(_anchor_problems(proxies, graph))
 	found.append_array(_opportunity_problems(proxies))
+	if graph != null and opportunity_set != null:
+		found.append_array(_skill_route_problems(graph))
 	return found
 
 
@@ -184,45 +297,86 @@ func _row_problems() -> PackedStringArray:
 					% [key, FREE_CELL])
 		if shapes[index] == null:
 			found.append("the shape of the key '%s' is missing" % key)
-	if row_s.size() != row_cells.size():
-		found.append("row_s and row_cells must have the same number of entries")
-		return found
-	for row: int in row_s.size():
-		if row > 0 and row_s[row] <= row_s[row - 1]:
-			found.append("row %d must lie beyond the row before it" % row)
-		var cells: String = row_cells[row]
-		if cells.length() != lane_count:
-			found.append("row %d must have one cell for each of the %d lanes" % [row, lane_count])
-			continue
-		for lane: int in lane_count:
-			if cells[lane] != FREE_CELL and not shape_keys.has(cells[lane]):
-				found.append("row %d names the unknown shape '%s'" % [row, cells[lane]])
+	found.append_array(_rows_of_route_problems(0, row_s, row_cells))
 	return found
 
 
-## The anchors must exist, lie on the course and be clear of every proxy; every gap needs an
-## anchor at or behind it, and no other proxy may lie between the two (KI-042: a racer that is
-## hit there would meet the gap again).
-func _anchor_problems(proxies: Array[CollisionProxy]) -> PackedStringArray:
+## The rows of a route: one position per row, in order, one known cell per lane of the route. The
+## reasons of a branch name its route.
+func _rows_of_route_problems(route_id: int, positions: PackedFloat64Array,
+		cells_of_rows: PackedStringArray) -> PackedStringArray:
 	var found: PackedStringArray = PackedStringArray()
+	var prefix: String = "" if route_id == 0 else "route %d: " % route_id
+	var lanes: int = lane_count_on(route_id)
+	if positions.size() != cells_of_rows.size():
+		found.append("%srow_s and row_cells must have the same number of entries" % prefix)
+		return found
+	if positions.size() >= ROUTE_ID_STEP / ROW_ID_STEP - 1:
+		found.append("%sa route must have fewer than %d rows"
+				% [prefix, ROUTE_ID_STEP / ROW_ID_STEP - 1])
+	for row: int in positions.size():
+		if not is_finite(positions[row]):
+			found.append("%severy row position must be a finite number" % prefix)
+			continue
+		if row > 0 and positions[row] <= positions[row - 1]:
+			found.append("%srow %d must lie beyond the row before it" % [prefix, row])
+		var cells: String = cells_of_rows[row]
+		if cells.length() != lanes:
+			found.append("%srow %d must have one cell for each of the %d lanes"
+					% [prefix, row, lanes])
+			continue
+		for lane: int in lanes:
+			if cells[lane] != FREE_CELL and not shape_keys.has(cells[lane]):
+				found.append("%srow %d names the unknown shape '%s'" % [prefix, row, cells[lane]])
+	return found
+
+
+## The anchors must exist, lie on a route of the course and be clear of every proxy of it; every
+## gap needs an anchor at or behind it on its route, and no other proxy may lie between the two
+## (KI-042: a racer that is hit there would meet the gap again). With branches (`graph`), every
+## branch has an anchor, no anchor lies at or beyond the finish gate by its mapped progress (an
+## anchor beyond a gate: no stage could use it) and none lies near the end of a connector.
+func _anchor_problems(proxies: Array[CollisionProxy], graph: RouteGraph) -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	var anchored: Dictionary[int, bool] = {}
 	for index: int in anchors.size():
 		var anchor: RecoveryAnchor = anchors[index]
 		if anchor == null:
 			found.append("anchor %d is missing" % index)
 			continue
-		for problem: String in anchor.problems(lane_count):
-			found.append("anchor %d: %s" % [index, problem])
-		if anchor.s < 0.0 or anchor.s >= finish_s:
-			found.append("anchor %d must lie between the start and the finish gate" % index)
-		if anchor.lane < 0 or anchor.lane >= lane_count:
+		var route_id: int = anchor.route_id
+		var lanes: int = lane_count_on(route_id)
+		if lanes == 0:
+			found.append("anchor %d names route %d, which the course does not have"
+					% [index, route_id])
 			continue
-		var center: float = lane_center(anchor.lane)
+		anchored[route_id] = true
+		for problem: String in anchor.problems(lanes):
+			found.append("anchor %d: %s" % [index, problem])
+		if route_id == 0:
+			if anchor.s < 0.0 or anchor.s >= finish_s:
+				found.append("anchor %d must lie between the start and the finish gate" % index)
+		elif anchor.s < 0.0 or anchor.s >= graph.length(route_id):
+			found.append("anchor %d must lie on route %d" % [index, route_id])
+		elif graph.mapped_progress(route_id, anchor.s) >= finish_s:
+			found.append(("anchor %d lies at or beyond the finish gate of route %d: an anchor"
+					+ " beyond a gate, which no stage can use") % [index, route_id])
+		if graph != null:
+			found.append_array(graph.clearance_problems(route_id, anchor.s, anchor.s,
+					"anchor %d" % index))
+		if anchor.lane < 0 or anchor.lane >= lanes:
+			continue
+		var center: float = lane_center_on(route_id, anchor.lane)
 		for proxy: CollisionProxy in proxies:
-			if (reach_end(proxy) > anchor.s - ANCHOR_CLEARANCE_M
+			if (proxy.route_id == route_id
+					and reach_end(proxy) > anchor.s - ANCHOR_CLEARANCE_M
 					and reach_start(proxy) < anchor.s + ANCHOR_CLEARANCE_M
 					and _lateral_reach_end(proxy) > center - 0.5 * lane_width_m
 					and _lateral_reach_start(proxy) < center + 0.5 * lane_width_m):
 				found.append("anchor %d is not clear of proxy %d" % [index, proxy.id])
+	for route_id: int in range(1, route_count()):
+		if not anchored.has(route_id):
+			found.append("route %d has no recovery anchor" % route_id)
 	for gap: CollisionProxy in proxies:
 		if not gap.is_gap():
 			continue
@@ -236,7 +390,8 @@ func _anchor_problems(proxies: Array[CollisionProxy]) -> PackedStringArray:
 			found.append("the gap %d has no recovery anchor at or behind it" % gap.id)
 			continue
 		for proxy: CollisionProxy in proxies:
-			if (proxy.id != gap.id and reach_end(proxy) > serving.s - ANCHOR_CLEARANCE_M
+			if (proxy.id != gap.id and proxy.route_id == gap.route_id
+					and reach_end(proxy) > serving.s - ANCHOR_CLEARANCE_M
 					and reach_start(proxy) < reach_end(gap)):
 				found.append("proxy %d lies between the gap %d and its recovery anchor"
 						% [proxy.id, gap.id])
@@ -299,6 +454,29 @@ func _launch_problems(proxies: Array[CollisionProxy]) -> PackedStringArray:
 			if (anchor != null and anchor.route_id == ramp.route_id and ramp.lanes.has(anchor.lane)
 					and anchor.s >= ramp.start_s and anchor.s <= ramp.lip_s):
 				found.append("anchor %d lies on the ramp of launch %d" % [index, ramp.id])
+	return found
+
+
+## On a course with branches the skill opportunities and the marked launches stay on route 0 and
+## away from the ends of its connectors (TD-057): the validator judges them on route 0 alone.
+func _skill_route_problems(graph: RouteGraph) -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	for opportunity: SkillOpportunity in opportunity_set.opportunities:
+		if opportunity == null:
+			continue
+		if opportunity.route_id != 0:
+			found.append("opportunity %d must lie on route 0" % opportunity.id)
+			continue
+		found.append_array(graph.clearance_problems(0, opportunity.approach_s,
+				opportunity.clearance_s, "opportunity %d" % opportunity.id))
+	for launch: LaunchOpportunity in opportunity_set.launches:
+		if launch == null or launch.ramp == null:
+			continue
+		if launch.ramp.route_id != 0:
+			found.append("launch %d must lie on route 0" % launch.ramp.id)
+			continue
+		found.append_array(graph.clearance_problems(0, launch.ramp.start_s,
+				launch.landing_end_s, "launch %d" % launch.ramp.id))
 	return found
 
 

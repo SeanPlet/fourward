@@ -575,6 +575,9 @@ var motion: MotionState = MotionState.new()
 var stage_index: int = 0
 ## Mapped progress inside the stage, 0 to 1.
 var stage_progress: float = 0.0
+## Added by task `03-route-graph` (TD-057; section 4.26): mapped progress along the course in metres of
+## the main route, set with `stage_progress`; on route 0 the position along it.
+var mapped_progress: float = 0.0
 ## The tick in which the racer entered its stage: the first tie-breaker of the ranking.
 var stage_entry_tick: int = 0
 var checkpoints_passed: int = 0
@@ -800,7 +803,11 @@ to `RaceSetup`; Phase 04 replaces the course by the manifest; Phase 06 adds the 
 racer. `problems()` reports a missing or unusable part, a number of racers other than one to four, slots that
 are not 0 to 3 in rising order, a slot without a start lane, FLOW tunables with a problem (`FlowConfig.problems`),
 speed scales that do not fit the racers or are negative or not finite, and a course whose lanes are not the
-lanes of the movement tunables. **Phase 02 (task `02-flow-meter-boost`, TD-045):** the field
+lanes of the movement tunables. **Phase 03 (task `03-route-graph`, TD-057 item 5):** for a course with branches
+it also reports tick settings under which the movement of one tick at the speed cap plus half the racer length
+exceeds `RouteGraph.CONNECTOR_CLEARANCE_M` (1 m; with the data files 18 / 60 + 0.3 = 0.6 m, the least rate is 26
+ticks per second), because the tick that changes a route must meet nothing that the course keeps clear of its
+connectors (section 4.26). **Phase 02 (task `02-flow-meter-boost`, TD-045):** the field
 `speed_multipliers` of Phase 01, which stood in for the strongest multiplier of 01 until FLOW existed, is
 replaced as this section announced: the strongest multiplier now comes from the FLOW state of each racer, and
 the per-racer value that the tests of `tests/race` need for racers of different speed is `speed_scales`, which
@@ -826,8 +833,9 @@ extends RefCounted
 
 ## The first value of the bytes of `snapshot()`. It changes with the byte layout: 2 since the FLOW state is part
 ## of `RacerState` (TD-047), 3 since the skill attempts are (TD-048), 4 since the Powerstep state and the
-## Powerstep flag of an attempt are (TD-049), 5 since the launch of a racer is (TD-050).
-const SNAPSHOT_VERSION: int = 5
+## Powerstep flag of an attempt are (TD-049), 5 since the launch of a racer is (TD-050), 6 since its mapped
+## progress across routes is (TD-057).
+const SNAPSHOT_VERSION: int = 6
 
 ## Builds the race. Returns `ERR_INVALID_PARAMETER` and stays unusable if the set-up has a problem
 ## (`get_setup_problems`).
@@ -1620,6 +1628,9 @@ const PROTECTION_ENDED: int = 1 << 11
 ## The racer ran over the lip of a ramp on the ground and took off in this tick (task `02-trick-landing`,
 ## TD-050).
 const LAUNCHED: int = 1 << 12
+## Added by task `03-route-graph` (TD-057, section 4.26): the racer crossed a connector and is on another
+## route.
+const ROUTE_CHANGED: int = 1 << 13
 
 ## A numerical tolerance in metres, not a tunable: a descending racer this close to the surface
 ## has landed.
@@ -1629,9 +1640,13 @@ const LANDING_TOLERANCE: float = 0.000000001
 const PLACEMENT_TOLERANCE: float = 0.000000001
 
 
-func _init(params: MovementParams) -> void
+## `network`: the routes and connectors of the course (task `03-route-graph`), or null for one route with
+## the lanes of the tunables, the movement of Phase 01 and 02 to the bit.
+func _init(params: MovementParams, network: RouteNetwork = null) -> void
 
 func get_params() -> MovementParams
+
+func get_network() -> RouteNetwork
 
 ## Advances `state` by exactly one tick of free movement: no proxies, and a racer that runs off the ground
 ## of `ground` falls without end. `speed_multiplier` is the strongest active speed multiplier (01): 1.0 is
@@ -1843,6 +1858,10 @@ var contact_height: float = 0.0
 ## A fall: the index of the anchor, in the list that the step was given, at which the racer was placed.
 ## `NONE`: no anchor of the list lies at or behind the place of the fall.
 var anchor_index: int = NONE
+## Added by task `03-route-graph` (TD-057): the connector of a route change in this tick, and the position
+## of the racer before the tick re-based on to its new route. `NONE`: no route change.
+var connector_index: int = NONE
+var mapped_start_s: float = 0.0
 
 
 ## Back to the values of a tick in which nothing happened.
@@ -2154,6 +2173,9 @@ const MIN_GATE_SPACING_M: float = 1.0
 const ANCHOR_CLEARANCE_M: float = 1.0
 ## The proxies of a row have the ids `(row + 1) * ROW_ID_STEP + lane`.
 const ROW_ID_STEP: int = 10
+## Added by task `03-route-graph` (TD-057): the proxies of a row of a branch have the ids
+## `route * ROUTE_ID_STEP + proxy_id(row, lane)`.
+const ROUTE_ID_STEP: int = 100000
 
 @export var course_id: StringName = &""
 ## Lanes of the route (MASTER 6) and their width (01 "Baseline movement"). A race needs them equal to the
@@ -2183,9 +2205,31 @@ const ROW_ID_STEP: int = 10
 ## Added by task `02-perfect-dodge-slide` (TD-048): the skill opportunities of the hazards, data under
 ## resources/maps/. Null: a course without opportunities, on which no perfect action exists.
 @export var opportunity_set: SkillOpportunitySet = null
+## Added by task `03-route-graph` (TD-057, section 4.26): the branches (route i + 1 is entry i), the
+## forks, merges and drops between the routes, and the elevation profile of route 0. Empty: the course of
+## one route of Phase 01 and 02, unchanged in every function.
+@export var routes: Array[CourseRoute] = []
+@export var connectors: Array[RouteConnector] = []
+@export var elevation_s: PackedFloat64Array = PackedFloat64Array()
+@export var elevation_m: PackedFloat64Array = PackedFloat64Array()
 
 ## Metres from the centreline to the centre of the lane; positive is to the right.
 func lane_center(lane: int) -> float
+
+## Added by task `03-route-graph`: the routes, whether `RouteGraph` checks the course, the lanes of a
+## route (0 for one that the course does not have), the lane centre on a route, the id of a proxy of a row
+## of a route, and the network that the movement reads (null for a course of one route).
+func route_count() -> int
+
+func has_route_graph() -> bool
+
+func lane_count_on(route_id: int) -> int
+
+func lane_center_on(route_id: int, lane: int) -> float
+
+func proxy_id_on(route_id: int, row: int, lane: int) -> int
+
+func build_route_network() -> RouteNetwork
 
 ## The number of stages: one more than there are checkpoints.
 func stage_count() -> int
@@ -2202,8 +2246,10 @@ func build_proxies() -> Array[CollisionProxy]
 
 ## Where the centreline of a route is in the world after `s` metres, and how it is turned: the basis points
 ## to the right (x), up (y) and against the direction of travel (z). The one place where track-local
-## coordinates become world coordinates. This course is straight and runs along the negative z axis.
-func centerline_transform(_route_id: int, s: float) -> Transform3D
+## coordinates become world coordinates. This course is straight and runs along the negative z axis, at the
+## height of its elevation profile; a branch is a straight placeholder line beside its parent from its fork
+## until task `03-route-visuals-camera` (task `03-route-graph`).
+func centerline_transform(route_id: int, s: float) -> Transform3D
 
 ## The world position of a track-local position (TD-005), for the presentation only.
 func to_world(route_id: int, s: float, lateral: float, height: float) -> Vector3
@@ -2248,8 +2294,16 @@ extends RefCounted
 ## What `crossing_fraction` returns when the movement does not cross the gate.
 const NO_CROSSING: float = -1.0
 
-## The positions of the gates: every checkpoint, then the finish gate.
-func _init(course: RaceCourse) -> void
+## The positions of the gates: every checkpoint, then the finish gate. `graph` (task `03-route-graph`): the
+## route graph of a course with branches, built here if it is not given; a racer crosses the gates of the
+## route it is on, and its progress is the mapped progress of `RouteGraph` (section 4.26).
+func _init(course: RaceCourse, graph: RouteGraph = null) -> void
+
+## Task `03-route-graph`: the route graph (null for a course of one route), and the mapped progress of a
+## position (on route 0 the position).
+func get_graph() -> RouteGraph
+
+func mapped_progress(route_id: int, s: float) -> float
 
 func stage_count() -> int
 
@@ -3742,13 +3796,225 @@ What the task changed in classes of earlier sections:
 | `RaceCourse` | `problems()` refuses a launch before the start or beyond the finish, a proxy that reaches the ramp or the landing surface, and an anchor on the ramp (section 4.16) | Every hazard keeps its safe option; a recovery never places a racer on a ramp |
 | `CourseVisuals` | Draws the ramp and the landing surface from the data (section 4.18) | Item 5 of the task (proxy against mesh as in Phase 01) |
 
+### 4.26 Routes: the route graph of task `03-route-graph`
+
+TD-057 and docs/plans/PHASE_03.md section 4.5. A course holds route 0 (the fields of `RaceCourse`) and
+branches (`CourseRoute`, route i + 1 is `routes[i]`), each with its length, lanes (2 to 5 on a branch, lane
+width 2.2 m) and elevation profile, and connectors (`RouteConnector`): a **fork** takes the racers in a lane
+range of a route at its point on to the start of a branch, a **merge** takes every racer at the end of a branch
+on to a route listed before it, a **drop** does the same from a branch that ends above its target. Every branch
+has exactly one fork in and one merge or drop out. The movement reads the graph as a `RouteNetwork`; the race
+reads it as a `RouteGraph`. A course without branches builds neither and is the course of Phase 01 and 02, to
+the bit (regression anchor, plan section 3 item 4).
+
+**In the step** (`MovementIntegrator`, section 4.12): every lane rule uses the lanes of the racer's route, so a
+lane change stops at the edges of that route. After the move of (D) and its sweep on the route the tick
+started on, a racer that is not waiting in a recovery, started the tick on or above the surface (its height
+before the move is not negative, the test of a landing) and crosses the point of a connector in its target lane
+`lane_to` takes it in the same tick: `s` becomes `to_s + (s - from_s)`, the lateral position and both lanes move
+by the shift of the lane map (the racer keeps its place in the world), queued lane shifts that would leave the
+new route are dropped, and at a drop the height rises by the drop height and a racer on the ground leaves it
+(`LEFT_GROUND`, coyote time as at a ledge). The route change comes before the landing of the tick: a racer whose
+jump comes down in the tick of a connector lands on the new route, or flies on from the re-based height below a
+drop. The step returns `ROUTE_CHANGED` and fills `StepReport.connector_index` and `mapped_start_s`.
+Beyond the end of a branch there is no ground: a racer that comes there below the surface, falling where it
+lost the ground, takes no connector and falls on its branch.
+A stumble that a fork took on to a route without the lane it came from does not turn back.
+
+**Progress** (`RaceProgressTracker`, `RouteGraph`): mapped progress is metres of route 0; on a branch it is
+piecewise linear through its progress anchors (fork, its gates, merge or drop), so it rises along every route
+and is equal on both sides of a connector. A branch is active at a gate whose progress lies between those of its
+two ends and has a position for exactly those gates. A racer crosses only the gate of its stage on the route it
+is on; a tick that changed the route is measured on the new route from `mapped_start_s`. `stage_progress` is
+the mapped progress between the two gates on route 0 (on route 0 the arithmetic of Phase 01). A fall places the
+racer at the last anchor of its own route at or behind the place where it lost the ground, among the anchors of
+its stage (`RouteGraph.anchor_usable`). The ranking is the one of TD-005, unchanged.
+
+**In the race step** (`RaceSimulation.step`, `SkillActionValidator`; TD-057 item 10): in a tick with
+`ROUTE_CHANGED` the start of the tick is re-based on to the route that the racer is on now (`s0` becomes
+`StepReport.mapped_start_s`, `lateral0` moves by `RouteNetwork.lateral_shift_at` of the connector) before the
+validator, the launch judge and the tracker measure the movement of the tick. Skill opportunities and launches
+lie on route 0 alone on a course with branches (a course check), so no attempt starts on a branch; an open attempt
+of a racer that is on another route than its opportunity counts as cleared, because it left that route through a
+connector and every connector end lies outside the span of the opportunity. No connector and no recovery writes
+the stage of a racer: only `RaceProgressTracker.advance` does, at a gate. A set-up whose tick is too long for the
+clearance of the connectors is refused (`RaceSetup.problems`, section 4.6).
+
+**What the course checks refuse** (`RaceCourse.problems`, `RouteGraph.problems`), each with a named reason: a
+connector that leads into another stage, a gate missing on an active route, overlapping connectors (ends less
+than 1 m apart on a route), a lane map out of range (or not consecutive, or a merge or drop that does not map
+every lane), an anchor beyond a gate (on a branch at or beyond the finish gate by its mapped progress), and an
+elevation step without a connector (two knots at one position, or a fork or merge between surfaces of different
+height); also a broken topology, a drop that does not go down, a branch without an anchor, gates, proxies,
+anchors, skill spans and ramps within 1 m of a connector end, and skill opportunities or launches off route 0.
+
+```gdscript
+class_name RouteConnector
+extends Resource
+## Implemented by task `03-route-graph`. A fork, merge or drop of the route graph (TD-057). The lane map takes
+## `from_lanes[i]` to `to_lanes[i]`, consecutive lanes to consecutive lanes.
+
+## Appended to, never renumbered: a course file holds the value.
+enum Kind { FORK, MERGE, DROP }
+
+@export var kind: Kind = Kind.FORK
+@export var from_route: int = 0
+## The fork point, or the end of the route of a merge or a drop.
+@export var from_s: float = 0.0
+@export var to_route: int = 1
+## 0 for a fork, the joining point otherwise.
+@export var to_s: float = 0.0
+@export var from_lanes: PackedInt32Array = PackedInt32Array()
+@export var to_lanes: PackedInt32Array = PackedInt32Array()
+
+static func create(new_kind: Kind, new_from_route: int, new_from_s: float, new_to_route: int,
+		new_to_s: float, new_from_lanes: PackedInt32Array,
+		new_to_lanes: PackedInt32Array) -> RouteConnector
+
+## Reasons why the lane map cannot join the two routes ("the lane map is out of range: ...").
+func lane_map_problems(from_lane_count: int, to_lane_count: int) -> PackedStringArray
+```
+
+```gdscript
+class_name RouteNetwork
+extends RefCounted
+## Implemented by task `03-route-graph`. The routes as the movement needs them: lanes per route and the
+## connectors, converted once at set-up (`RouteGraph.build_network`); nothing writes to it afterwards.
+
+const NONE: int = -1
+
+func _init(lane_counts: PackedInt32Array, lane_width: float, connectors: Array[RouteConnector],
+		drop_heights: PackedFloat64Array) -> void
+
+## The arithmetic of `MovementParams.lane_center` for a route of `lanes` lanes.
+static func lane_center(lane: int, lanes: int, lane_width: float) -> float
+
+func route_count() -> int
+
+func lane_count(route_id: int) -> int
+
+func connector_count() -> int
+
+## Where the surface of a route ends (INF for route 0).
+func end_s(route_id: int) -> float
+
+## The connector of the route whose point lies after `s0` and at or before `s1` and that takes `lane`.
+func crossed(route_id: int, s0: float, s1: float, lane: int) -> int
+
+func kind_at(index: int) -> RouteConnector.Kind
+
+func to_route_at(index: int) -> int
+
+func from_s_at(index: int) -> float
+
+func to_s_at(index: int) -> float
+
+func lane_offset_at(index: int) -> int
+
+func lateral_shift_at(index: int) -> float
+
+func drop_height_at(index: int) -> float
+```
+
+```gdscript
+class_name CourseRoute
+extends Resource
+## Implemented by task `03-route-graph`. A branch of a course: data under resources/maps/.
+
+@export var length_m: float = 0.0
+@export var lane_count: int = 3
+## The stages of the gates that the branch is active at, and their positions on it.
+@export var gate_stages: PackedInt32Array = PackedInt32Array()
+@export var gate_s: PackedFloat64Array = PackedFloat64Array()
+## The elevation profile (simulation data, read by the drops).
+@export var elevation_s: PackedFloat64Array = PackedFloat64Array()
+@export var elevation_m: PackedFloat64Array = PackedFloat64Array()
+## Hazard rows with the shape keys of the course.
+@export var row_s: PackedFloat64Array = PackedFloat64Array()
+@export var row_cells: PackedStringArray = PackedStringArray()
+
+static func create(new_length_m: float, new_lane_count: int, new_gate_stages: PackedInt32Array,
+		new_gate_s: PackedFloat64Array, new_elevation_s: PackedFloat64Array = PackedFloat64Array(),
+		new_elevation_m: PackedFloat64Array = PackedFloat64Array()) -> CourseRoute
+
+## A piecewise linear profile of knots: exact at a knot, level beyond the ends, 0.0 without knots.
+static func profile_at(knots_s: PackedFloat64Array, knots_v: PackedFloat64Array,
+		s: float) -> float
+```
+
+```gdscript
+class_name RouteGraph
+extends RefCounted
+## Implemented by task `03-route-graph`. Routes, connectors, the gates of every route and the mapped progress
+## of a course, built once from it; nothing writes to it afterwards. The functions after `problems()` are for
+## a course without problems.
+
+const CONNECTOR_CLEARANCE_M: float = 1.0
+const ELEVATION_TOLERANCE_M: float = 0.000000001
+const MIN_BRANCH_LANES: int = 2
+const MAX_BRANCH_LANES: int = 5
+## The position of a gate on a route that does not have it.
+const NO_GATE: float = INF
+
+func _init(course: RaceCourse) -> void
+
+func problems() -> PackedStringArray
+
+func route_count() -> int
+
+func lane_count(route_id: int) -> int
+
+func length(route_id: int) -> float
+
+func stage_count() -> int
+
+## Per stage, the position on the route of the gate that ends it, or `NO_GATE`.
+func gates_of(route_id: int) -> PackedFloat64Array
+
+func gate_on(route_id: int, stage: int) -> float
+
+func entry_stage(route_id: int) -> int
+
+## The stage of a position by the gates of its route.
+func stage_at(route_id: int, s: float) -> int
+
+func mapped_progress(route_id: int, s: float) -> float
+
+func progress_knots_s(route_id: int) -> PackedFloat64Array
+
+func progress_knots_p(route_id: int) -> PackedFloat64Array
+
+func elevation(route_id: int, s: float) -> float
+
+func anchor_usable(anchor: RecoveryAnchor, stage: int) -> bool
+
+func build_network() -> RouteNetwork
+
+func connector_ends(route_id: int) -> Dictionary[int, float]
+
+func clearance_problems(route_id: int, from_s: float, to_s: float,
+		what: String) -> PackedStringArray
+
+static func profile_problems(route_id: int, knots_s: PackedFloat64Array,
+		knots_m: PackedFloat64Array) -> PackedStringArray
+```
+
+Refinements of other classes by this task: `MovementIntegrator` (`_init(params, network = null)`,
+`get_network`, `ROUTE_CHANGED`; section 4.12), `StepReport` (`connector_index`, `mapped_start_s`; section
+4.14), `RaceCourse` (the route fields and functions, the checks above, the branch placeholder of
+`centerline_transform`; section 4.16), `RaceProgressTracker` (`_init(course, graph = null)`, `get_graph`,
+`mapped_progress`), `RacerState.mapped_progress` and `RaceSimulation.SNAPSHOT_VERSION` 6 (section 4.4; a
+restore refuses a route that the course does not have and bytes of versions 1 to 5), `RaceSetup.problems` (the
+tick rule of a course with branches; section 4.6) and `SkillActionValidator` (an attempt of a racer that left
+the route of its opportunity counts as cleared; no signature changed).
+
 ## 5. Implementing phase of each module
 
-State on 2026-12-26 (tasks `01-sim-core-movement`, `01-collision-recovery`, `01-race-simulation`,
+State on 2026-12-30 (tasks `01-sim-core-movement`, `01-collision-recovery`, `01-race-simulation`,
 `01-playable-race-loop`, `01-follow-camera`, `01-placeholder-racer-rig`, `01-hud-shell`,
 `01-input-latency-tick-rate`, `01-stress-corridor`, `01-performance-baseline`, `02-flow-meter-boost`,
-`02-perfect-dodge-slide`, `02-powerstep-chain`, `02-trick-landing`, `02-flow-hud-feedback` and
-`02-flow-audio-cues`; KI-032).
+`02-perfect-dodge-slide`, `02-powerstep-chain`, `02-trick-landing`, `02-flow-hud-feedback`,
+`02-flow-audio-cues` and `03-route-graph`; KI-032).
 Phase 00 built the three engineering modules of the first rows and its gate is accepted (commit `a731e76`).
 Phase 01 is running: its first task built the core types and the free movement of one racer, its second the
 swept collision against proxies and the three recoveries, its third the race (course, progress, events,
@@ -3770,7 +4036,11 @@ marked launch with the airborne priority of JUMP_CONTEXT (row "FLOW and skills")
 the feedback that makes the FLOW loop visible (the FLOW panel and the callouts, the effects of the racer, the
 camera feedback, the skill read-out; rows "Interface", "Racer visual", "Camera" and "Debug tools"), and task
 `02-flow-audio-cues` the first feedback cues (row "Audio"), **built, gate
-pending** until the Phase 02 gate passes. **Every other module is not implemented.** A state other
+pending** until the Phase 02 gate passes. Phase 03 is running: its second task, `03-route-graph`, built the route
+graph of the simulation (branches with their own lanes and elevation, forks, merges and drops inside the step,
+gates on every route, mapped progress across routes, recovery on branches, the course checks and snapshot
+version 6; rows "Movement and collision" and "Race"; section 4.26), **built, gate pending** until the Phase 03
+gate passes. **Every other module is not implemented.** A state other
 than "not implemented" names the task and its evidence path (section 6). A phase number means "built in that phase and proven by its gate" (the gates are in
 `docs/DEVELOPMENT_ROADMAP.md` section 1).
 
@@ -3786,8 +4056,8 @@ this table first builds what the folder holds.
 | Boot scene | Boot | `scripts/boot`, `scenes/boot` | 00, 01 | 00: task `00-executable-baseline`: main scene, boot arguments. 01: task `01-playable-race-loop`: hand-over to a registered target (`race`, `benchmark`; TD-036); task `01-input-latency-tick-rate`: the target `latency` | **partly implemented**: Phase 00 has passed its gate (task `00-executable-baseline`, evidence `development/autonomy/evidence/00-executable-baseline/`; commit `a731e76`). The hand-over of Phase 01 is **built, gate pending**: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/`; verified on the editor binary by that task, and in an exported release build by task `01-input-latency-tick-rate` (the targets `latency`, `race` and `benchmark`, started through `tools/dev/run_build` with no `override.cfg`; TD-042; evidence `development/autonomy/evidence/01-input-latency-tick-rate/`, `COMMANDS.md` sections 8 and 9; KI-026 resolved) |
 | Benchmark harness | Benchmark harness | `scripts/benchmark`, `scenes/benchmark`, `resources/benchmark` | 00, then every phase | Task `00-benchmark-harness`: greybox corridor, recorder, runner, tools. Later phases add their own scenes to its scene list | **partly implemented**: task `00-benchmark-harness`, evidence `development/autonomy/evidence/00-benchmark-harness/`; Phase 00 has passed its gate, each later phase still adds its scenes. Phase 01 added the latency instrument, **built, gate pending**: task `01-input-latency-tick-rate`, evidence `development/autonomy/evidence/01-input-latency-tick-rate/` (`COMMANDS.md`, `latency/INDEX.md`; TD-041; `docs/BENCHMARKING.md` section 15): `LatencyProbe` (`scenes/benchmark/latency_probe.tscn`, the boot target `latency`), `LatencyArgs`, `LatencyStats`, `LatencyInjector` (presses injected from a second thread at seeded times) and `LatencyCost` (step and restore-plus-replay cost inside rendered frames); it runs in the editor binary and in an exported release build. Phase 01 added the representative stress corridor, **built, gate pending**: task `01-stress-corridor`, evidence `development/autonomy/evidence/01-stress-corridor/` (`COMMANDS.md`, `bench_editor/`, `bench_export/` and `bench_export_debug/` with their `INDEX.md`, `CAPTURES.md`; `docs/BENCHMARKING.md` section 16): `BenchStressCorridor` (a second composition of the benchmark scene beside the unchanged greybox corridor, selected by the presets `stress_representative` and `stress_heavy`), `BenchStressActors` (four rigged racers on the real `RaceSimulation` through `SimulationDriver` with recorded scripts at 18 m/s, the follow camera, the HUD shell, the moving hazard at the race tick, capped effects), `BenchStressRace` (the race bundle), `BenchMemoryProbe` (the memory experiment of KI-027), the switches `--simulation` and `--hud`, the result additions `simulation`, `effects`, `growth` and `memory.process_probe`, and the switch-aware configuration of `BenchIndex`; it runs in the editor binary and, through the boot hand-over, in exported release and debug builds. Phase 01 added the per-race record, **built, gate pending**: task `01-performance-baseline`, evidence `development/autonomy/evidence/01-performance-baseline/` (`COMMANDS.md`, `tables.md`, `bench/INDEX.md`, `bench_debug/INDEX.md`; `docs/BENCHMARKING.md` sections 16.11 and 16.12): the benchmark runner notes each race that a corridor begins (`races_begun`, 0 for the greybox corridor) through `BenchRecorder.note_race_start`, and `BenchRecorder.races_record` gives the result key `races` (per race its frames, frame statistics, first frame, the longest frame of its first 1.0 s and the largest and last snapshot of static and video memory, nodes and objects, and the growth from the first to the last complete race); beside the unchanged Phase 00 file stands the Phase 01 budget file `resources/benchmark/budget_phase01_stress_corridor.json` (`docs/PERFORMANCE_BUDGETS.md` section 8.6) |
 | Core types | Core types | `scripts/core` | 01 | Ticks, identifiers, `InputFrame`, `RaceEvent`, `SimulationConfig`, random streams, hash | **built, gate pending**: task `01-sim-core-movement`, evidence `development/autonomy/evidence/01-sim-core-movement/` (sections 4.2, 4.3, 4.5, 4.8 and 4.11) |
-| Movement and collision | MovementComponent, Momentum | `scripts/movement` | 01, 03 (MovementComponent: 01, 03; Momentum: 01) | 01: MovementComponent: lanes, jump, slide, buffers, swept collision against obstacle proxies, the three recoveries; Momentum: speed. 03: MovementComponent: rails, transfers, route connectors | **built, gate pending** for Phase 01: the free movement (lanes, jump, slide, buffers, speed; section 4.12), task `01-sim-core-movement`, evidence `development/autonomy/evidence/01-sim-core-movement/`; the swept collision against proxies and the three recoveries (section 4.14), task `01-collision-recovery`, evidence `development/autonomy/evidence/01-collision-recovery/`. For the marked launch of Phase 02 (row "FLOW and skills"), task `02-trick-landing` (evidence `development/autonomy/evidence/02-trick-landing/`; TD-050 item 1; section 4.12) added the ramps of the ground profile (`LaunchRamp`, `GroundProfile.set_ramps`), the take-off at the lip (`LAUNCHED`) on the parabola of the jump gravity and the landing on a ramp surface, through `step_on_course(..., ground)`; a route without ramps moves as before, and the pins of `MotionState` are unchanged. Everything of Phase 03 is not implemented |
-| Race | RaceManager, RaceProgressTracker, RaceEventBus | `scripts/race`; data in `resources/maps` | 01, 03, 04, 05 (RaceManager: 01, 04, 05; RaceProgressTracker: 01, 03, 04; RaceEventBus: 01, 05) | 01: `RaceSimulation`, RaceManager, RaceProgressTracker on one route, finish gate, countdown and hard limit in ticks (TD-033), RaceEventBus. 03: RaceProgressTracker: branches and checkpoints across them. 04: RaceManager and RaceProgressTracker: manifest-driven hazards, pickups, recovery rules. 05: RaceManager: start on a shared future tick and finish grace; RaceEventBus: events received from the host | **built, gate pending** for Phase 01: task `01-race-simulation`, evidence `development/autonomy/evidence/01-race-simulation/` (sections 4.4, 4.6, 4.7, 4.16 and 4.17): `RaceSetup`, `RaceState`, `RacerState` and `RaceSimulation` for one to four racers with set-up, step, copy, snapshot, restore and hash; the greybox course as `RaceCourse` data; RaceProgressTracker with checkpoints in order, ranking and the finish with its fraction; the countdown and the hard limit; the seven first race events; RaceEventBus; 14 recorded input scripts and the clean-finish checker, with ten headless clean finishes (`finish_runs.jsonl`). Of RaceManager, the inputs of the local racer are gathered for each tick by the simulation driver through its input provider since task `01-playable-race-loop` (row "Application shell and driver"; section 2.4); the inputs of AI and remote racers are Phases 04 and 05. Everything of Phases 03, 04 and 05 is not implemented |
+| Movement and collision | MovementComponent, Momentum | `scripts/movement` | 01, 03 (MovementComponent: 01, 03; Momentum: 01) | 01: MovementComponent: lanes, jump, slide, buffers, swept collision against obstacle proxies, the three recoveries; Momentum: speed. 03: MovementComponent: rails, transfers, route connectors | **built, gate pending** for Phase 01: the free movement (lanes, jump, slide, buffers, speed; section 4.12), task `01-sim-core-movement`, evidence `development/autonomy/evidence/01-sim-core-movement/`; the swept collision against proxies and the three recoveries (section 4.14), task `01-collision-recovery`, evidence `development/autonomy/evidence/01-collision-recovery/`. For the marked launch of Phase 02 (row "FLOW and skills"), task `02-trick-landing` (evidence `development/autonomy/evidence/02-trick-landing/`; TD-050 item 1; section 4.12) added the ramps of the ground profile (`LaunchRamp`, `GroundProfile.set_ramps`), the take-off at the lip (`LAUNCHED`) on the parabola of the jump gravity and the landing on a ramp surface, through `step_on_course(..., ground)`; a route without ramps moves as before, and the pins of `MotionState` are unchanged. **Built, gate pending** for the route connectors of Phase 03: task `03-route-graph`, evidence `development/autonomy/evidence/03-route-graph/` (`COMMANDS.md`, `progress_continuity.txt`; TD-057; section 4.26): `RouteConnector` (fork, merge, drop with a lane map) and `RouteNetwork` (the lanes of every route and its connectors, converted once at set-up); `MovementIntegrator.new(params, network)` uses the lanes of the racer's route in every lane rule, so a lane change stops at the edges of that route, and takes a racer across the connector that it crosses in the lane it is moving to, in the same tick, after the sweep and before the landing (`ROUTE_CHANGED`, `StepReport.connector_index` and `mapped_start_s`): the position re-based, lateral position and lanes shifted by the lane map, queued shifts off the new route dropped, at a drop the height re-based by the elevation difference and the racer in the air; a hit, a crash and a fall recover on the route of the racer. Without a network the movement is the one before, to the bit: the free-run and hazard-run pins of `MotionState` are unchanged. Not implemented: rails and transfers (task `03-rail-grinding`) |
+| Race | RaceManager, RaceProgressTracker, RaceEventBus | `scripts/race`; data in `resources/maps` | 01, 03, 04, 05 (RaceManager: 01, 04, 05; RaceProgressTracker: 01, 03, 04; RaceEventBus: 01, 05) | 01: `RaceSimulation`, RaceManager, RaceProgressTracker on one route, finish gate, countdown and hard limit in ticks (TD-033), RaceEventBus. 03: RaceProgressTracker: branches and checkpoints across them. 04: RaceManager and RaceProgressTracker: manifest-driven hazards, pickups, recovery rules. 05: RaceManager: start on a shared future tick and finish grace; RaceEventBus: events received from the host | **built, gate pending** for Phase 01: task `01-race-simulation`, evidence `development/autonomy/evidence/01-race-simulation/` (sections 4.4, 4.6, 4.7, 4.16 and 4.17): `RaceSetup`, `RaceState`, `RacerState` and `RaceSimulation` for one to four racers with set-up, step, copy, snapshot, restore and hash; the greybox course as `RaceCourse` data; RaceProgressTracker with checkpoints in order, ranking and the finish with its fraction; the countdown and the hard limit; the seven first race events; RaceEventBus; 14 recorded input scripts and the clean-finish checker, with ten headless clean finishes (`finish_runs.jsonl`). Of RaceManager, the inputs of the local racer are gathered for each tick by the simulation driver through its input provider since task `01-playable-race-loop` (row "Application shell and driver"; section 2.4); the inputs of AI and remote racers are Phases 04 and 05. **Built, gate pending** for the branches of Phase 03: task `03-route-graph`, evidence `development/autonomy/evidence/03-route-graph/` (`COMMANDS.md`, `progress_continuity.txt`, `repin_first_run.txt`; TD-057; section 4.26): `CourseRoute` and the route fields of `RaceCourse` (branches with their own length, 2 to 5 lanes, elevation profile, gates and hazard rows; connectors; the elevation of route 0), `RouteGraph` (the checks with their named reasons: a connector into another stage, a gate missing on an active route, overlapping connectors, a lane map out of range, an anchor beyond a gate, an elevation step without a connector; the gates and the stage of every route; the mapped progress in metres of route 0, piecewise linear through forks, gates and merges), RaceProgressTracker across routes (a racer crosses only the gate of its stage on its own route; `RacerState.mapped_progress`; the ranking of TD-005 on one scale), recovery anchors per route filtered by stage, the tick rule of `RaceSetup.problems`, and snapshot version 6 (versions 1 to 5 and a route that the course does not have are refused; the race pins re-pinned by `docs/TESTING_GUIDE.md` section 9.3, the finish ticks and fractions of the 14 scripts and of the safe and skilled scripts unchanged). Proven on the fixture course of `tests/race/route_kit.gd` at 60 and 120 ticks per second and at 12 and 18 m/s (rows C1, C2, C4, C5 and C7 of `docs/plans/PHASE_03.md` section 4.2 for running, jumping and falling); the greybox course and the stress corridor stay courses of one route. Branches are drawn as a straight placeholder until task `03-route-visuals-camera` (KI-074); skill opportunities stay on route 0 until task `03-rail-grinding` (KI-073). Everything of Phases 04 and 05 is not implemented |
 | Input | PlayerController | `scripts/input` | 01, 10 | 01: input map as an addition to `project.godot`, sampler, race and menu contexts (KI-017). 10: rebinding and controller checks | **built, gate pending** for Phase 01: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/` (TD-035, TD-037; section 4.18): the ten actions of 01 in the input map with their keyboard and controller defaults; `RaceInputSampler`, which turns device events into one `InputFrame` per stepped tick, with dead zone, release level and an optional lane repeat as settings; the input contexts `MENU` and `RACE`. Controller events are tested as injected events only (KI-007, KI-044). Everything of Phase 10 is not implemented |
 | Application shell and driver | GameManager, SceneTransitionManager, SettingsManager, Simulation driver | `scripts/app`, `scenes/app` | 01, 05, 09, 10 (GameManager: 01, 05, 09; SceneTransitionManager: 01, 09; SettingsManager: 09, 10; Simulation driver: 01) | 01: GameManager and SceneTransitionManager: shell that starts a race; simulation driver. 05: GameManager: host, join and leave flows. 09: GameManager, SceneTransitionManager and SettingsManager: the whole journey of MASTER 4. 10: SettingsManager: saved settings | **built, gate pending** for Phase 01: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/` (TD-036, TD-037; sections 4.7 and 4.18): `GameManager` with the typed context `AppContext` and no autoload; `SceneTransitionManager` as the swap of one child screen; `SimulationDriver`; the race screen `RaceScreen` (`scenes/race/race_screen.tscn`, script in `scripts/app`) with its countdown text and restart, both replaced by the HUD of task `01-hud-shell` (row "Interface"; `RaceScreen.start_race` also takes recorded scripts for rival slots, for capture fixtures); its scripted mode `ScriptedRaceRuns` with ten consecutive clean rendered finishes whose finish tick, fraction and hashes equal the headless ones (`rendered_finish_runs.jsonl`). Since task `01-follow-camera` (section 4.19) the context also carries the tunables of the camera and the reduced-motion flag, and the race screen holds the follow camera and hands it the frame interval. Since task `02-flow-hud-feedback` (evidence `development/autonomy/evidence/02-flow-hud-feedback/`, `COMMANDS.md` section 3; KI-064) the context also carries the FLOW tunables of `resources/flow/flow_config.tres`, which the race screen and the scripted runs put into `RaceSetup.flow` and hand to the HUD, and the reduced-effects flag; the race screen hands the FLOW feedback to the camera, the effects of the racer and the HUD. Not implemented: background loading, warm-up, the loading screen and back navigation of SceneTransitionManager (Phase 09); SettingsManager; everything of Phases 05, 09 and 10 |
 | Racer visual | Racer visual | `scripts/racers`, `scenes/characters` | 01, 07 | 01: placeholder racer on a temporary rig (TD-019). 07: the four athletes and the animation set | **built, gate pending** for Phase 01: task `01-placeholder-racer-rig`, evidence `development/autonomy/evidence/01-placeholder-racer-rig/` (TD-039, A-050; section 4.20; `COMMANDS.md`, `CAPTURES.md`, `captures/`): the placeholder racer on a temporary rig, made by the Blender generator `asset_sources/characters/placeholder_racer/generate_placeholder_racer.py` (two runs, the same SHA-256) and imported by the editor (`assets/characters/placeholder_racer.glb`: 159 480 bytes, 1 mesh of 4 surfaces and 704 triangles, 4 materials, 15 bones, 9 clips); `RacerClipSelector` chooses the clip and its time from the simulation state; `RacerVisual` draws the model at the interpolated state with the animation player in manual mode, in four colour variants that share mesh, skin, skeleton and animation library; the race screen draws it; `tests/architecture` scans `scripts/racers` for writes of simulation state (R6). The ten rendered finishes keep their finish tick, fraction and hashes (`rendered_finish_runs.jsonl`). Before it, task `01-playable-race-loop` (evidence `development/autonomy/evidence/01-playable-race-loop/`) built `RacerStandIn`, the box of the racer volume, which `RacerVisual` extends (KI-054). The model is temporary and not compared with the pitch. Task `02-flow-hud-feedback` (evidence `development/autonomy/evidence/02-flow-hud-feedback/`; TD-053; `docs/FLOW_SYSTEM.md` section 19.4) added the FLOW effects of the shown racer, **built, gate pending**: `RacerEffectsModel` (a ring pool of fixed size per effect, births on clocks of drawn race time, directions from a generator seeded per racer: sparks in the shape and colour of the tier of the Powerstep chain, three pips that show the charge, the trail of the strongest running source and the athlete-accent band of an Overdrive), `RacerEffects` (one `MultiMeshInstance3D` per shape, instance counts equal to the caps) and `RacerEffectsConfig` (data `assets/effects/racer_effects.tres`); `tests/racers/test_racer_effects.gd` keeps every effect at or below its cap over a scripted race of 60 s. TEMPORARY shapes: the final effects are Phase 09. Everything of Phase 07 is not implemented |

@@ -19867,7 +19867,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "0d2fab85ff134ffe9410a2fa22cd4afacae4941e",
       "snapshot": "18b5639b64e6ecd402ff5990f6609a3c5c71096f",
       "verdicts": [],
       "history": [
@@ -20143,26 +20143,297 @@
       "review_of": null,
       "root": "03-route-graph",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 8,
       "failures": 0,
       "fingerprints": {},
-      "wait_until": null,
+      "wait_until": "2026-12-30T07:05:00Z",
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
       "commit": null,
-      "snapshot": null,
+      "snapshot": "b3f8402efc1a71bbc1c5be164623c2a05b1fa877",
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-27T02:10:21Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-27T02:32:31Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 2: follow the 'Next action' list in development/autonomy/handovers/03-route-graph.md. Step 1 is to give MovementIntegrator a RouteNetwork through _init(params, network = null) and use per-rout"
+        },
+        {
+          "at": "2026-12-27T02:32:32Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-27T02:59:28Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read the handover. Run tools/dev/run_tests to confirm 0 failures and record run_msec. Then write the fixture suites tests/race/test_route_*.gd at 60/120 ticks/s and 12/18 m/s: fork by lane, merge, dro"
+        },
+        {
+          "at": "2026-12-27T02:59:28Z",
+          "from": "CHECKPOINTED",
+          "to": "WAITING_USAGE",
+          "note": "weekly reserve cap; retry at 2026-12-30T07:05:00Z"
+        },
+        {
+          "at": "2026-12-30T07:05:02Z",
+          "from": "WAITING_USAGE",
+          "to": "RUNNING",
+          "note": "session 3 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-30T07:32:42Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read development/autonomy/handovers/03-route-graph.md (\"SESSION 3 END STATE\", \"TIME\", \"REMAINING\"). In order: (1) apply the time cuts to tests/race/route_tour.gd, route_kit.expected_ranking and the re"
+        },
+        {
+          "at": "2026-12-30T07:32:43Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-30T07:50:32Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read the 'SESSION 4 END STATE' bullet of development/autonomy/handovers/03-route-graph.md and follow its numbered list: (1) tools/dev/import, then the full tools/dev/run_tests first (failed=0, greybox"
+        },
+        {
+          "at": "2026-12-30T07:50:33Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 5 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-30T08:09:33Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Follow 'SESSION 5 END STATE -> DO NEXT' in development/autonomy/handovers/03-route-graph.md: (1) tools/dev/import, then the full tools/dev/run_tests (must be failed=0; record run_msec, expected about "
+        },
+        {
+          "at": "2026-12-30T08:09:34Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 6 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-30T08:21:40Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Follow \"SESSION 6 END STATE / DO NEXT\" in development/autonomy/handovers/03-route-graph.md: (1) run tools/dev/run_tests -- --filter=tests/hygiene/ and -- --filter=tests/architecture/; (2) add the Phas"
+        },
+        {
+          "at": "2026-12-30T08:21:41Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 7 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-30T08:36:05Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Continue from the \"SESSION 7 END STATE\" bullet of development/autonomy/handovers/03-route-graph.md, in this order: (1) run `tools/dev/run_tests -- --long` once; if a long test fails only by a pinned r"
+        },
+        {
+          "at": "2026-12-30T08:36:05Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 8 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-30T08:49:51Z",
+          "from": "RUNNING",
+          "to": "REVIEW",
+          "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-30T12:15:16Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
+        }
+      ],
       "created_by": "plan:PLAN-03",
       "priority": 0,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/03-route-graph/COMMANDS.md",
+        "development/autonomy/evidence/03-route-graph/progress_continuity.txt",
+        "development/autonomy/evidence/03-route-graph/repin_first_run.txt",
+        "development/autonomy/evidence/03-route-graph/skill_comparison.jsonl",
+        "development/autonomy/handovers/03-route-graph.md",
+        "docs/ARCHITECTURE.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/TECHNICAL_PLAN.md",
+        "docs/TESTING_GUIDE.md",
+        "resources/maps/greybox_course.tres",
+        "scripts/flow/skill_action_validator.gd",
+        "scripts/movement/movement_integrator.gd",
+        "scripts/movement/route_connector.gd",
+        "scripts/movement/route_connector.gd.uid",
+        "scripts/movement/route_network.gd",
+        "scripts/movement/route_network.gd.uid",
+        "scripts/movement/step_report.gd",
+        "scripts/race/course_route.gd",
+        "scripts/race/course_route.gd.uid",
+        "scripts/race/race_course.gd",
+        "scripts/race/race_progress_tracker.gd",
+        "scripts/race/race_setup.gd",
+        "scripts/race/race_simulation.gd",
+        "scripts/race/racer_state.gd",
+        "scripts/race/route_graph.gd",
+        "scripts/race/route_graph.gd.uid",
+        "tests/app/test_scripted_race_runs.gd",
+        "tests/architecture/test_interface_document.gd",
+        "tests/data/test_course_data.gd",
+        "tests/flow/test_flow_state.gd",
+        "tests/flow/test_recovery_with_flow.gd",
+        "tests/flow/test_skilled_vs_safe.gd",
+        "tests/movement/test_collision_proxy.gd",
+        "tests/movement/test_route_network.gd",
+        "tests/movement/test_route_network.gd.uid",
+        "tests/race/route_kit.gd",
+        "tests/race/route_kit.gd.uid",
+        "tests/race/route_progress_report.gd",
+        "tests/race/route_progress_report.gd.uid",
+        "tests/race/route_tour.gd",
+        "tests/race/route_tour.gd.uid",
+        "tests/race/test_race_determinism.gd",
+        "tests/race/test_recorded_scripts.gd",
+        "tests/race/test_route_connectors.gd",
+        "tests/race/test_route_connectors.gd.uid",
+        "tests/race/test_route_progress.gd",
+        "tests/race/test_route_progress.gd.uid",
+        "tests/race/test_route_skills.gd",
+        "tests/race/test_route_skills.gd.uid",
+        "tests/race/test_route_snapshots.gd",
+        "tests/race/test_route_snapshots.gd.uid",
+        "tests/race/test_route_validation.gd",
+        "tests/race/test_route_validation.gd.uid"
+      ],
       "id": "03-route-graph",
-      "phase": "03"
+      "phase": "03",
+      "lineage_started_at": "2026-12-27T02:10:21Z",
+      "last_result": {
+        "status": "complete",
+        "summary": "The route graph is in the deterministic simulation and every acceptance criterion is met; the final default run is green (911 tests, failed=0, run_msec=55569; 52095 before the task).\n\nWhat exists: a course holds route 0 plus branches (`CourseRoute`: length, 2 to 5 lanes, gates, elevation, proxy rows) joined by connectors (`RouteConnector`: fork by lane range with a lane map, merge, drop). `RouteNetwork` gives the integrator lane counts and connectors; `RouteGraph` checks the graph with named reasons and gives gates per route, the stage of a position, mapped progress in metres of route 0, and the anchors a stage may use. The integrator changes route inside the tick (after the sweep, before the landing), lane changes stop at the route's edges, and a drop re-bases the height. The tracker lets a racer cross only the gate of its stage on its route and writes `RacerState.mapped_progress`. Snapshot version is 6; versions 1 to 5 and a route the course does not have are refused. `MotionState` bytes are unchanged.\n\nSession 8 (this one) changed no script and no test. It made the first long run of the task (928 tests, failed=0, nothing to re-pin), wrote the Phase 03 task-log row in docs/DEVELOPMENT_STATUS.md and the docs/TESTING_GUIDE.md additions (route suites in 9.1, the re-pin with a table of all 44 old and new hash values in 9.3, the report tool in 9.6, the run-time note in section 1), re-ran the progress report tool on the final code, and read the core code once more without finding a defect.\n\nRegression anchor: greybox and stress corridor stay single-route; the 14 Phase 01 scripts and the safe and skilled scripts keep their finish ticks and fractions at both rates; the free-run and hazard-run pins are unchanged; 44 race hashes were re-pinned for the version 6 layout.\n\nNot verified, recorded as known issues: how a course with branches is drawn and plays (the race screen, camera, visuals and debug display never ran on one; a branch is a straight placeholder until 03-route-visuals-camera, KI-074), and skill opportunities and launches on a branch (route 0 only, KI-073). The default run stays above the deferred 50 s target (KI-066, already open). The documents name 55596 ms (session 7, same code) as the time after the task; 55569 ms is its repeat after the last document edit.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Session 8, after the last document edits: exit 0; first_scan_filesystem and loading_editor_layout reached DONE; no SCRIPT ERROR or Parse Error line."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Session 8, final run after every document edit: exit 0, TESTS_SUMMARY suites=125 tests=911 failed=0, TESTS_DURATION run_msec=55569, TESTS_HELD files=73 changed=0, TESTS_LONG held_back=17 included=0. Before the task: run_msec=52095 (119 suites, 872 tests). COMMANDS.md sections 1 and 9.3."
+          },
+          {
+            "command": "tools/dev/run_tests -- --long",
+            "result": "pass",
+            "evidence": "Session 8, on the final code: exit 0, TESTS_SUMMARY suites=125 tests=928 failed=0, run_msec=96422, TESTS_LONG held_back=0 included=17. No long test needed a re-pin. COMMANDS.md section 9.1."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/race/route_progress_report.gd -- --out=res://development/autonomy/evidence/03-route-graph/progress_continuity.txt",
+            "result": "pass",
+            "evidence": "Session 8, on the final code: exit 0, 91 lines, ROUTE_PROGRESS_SUMMARY routes=4 connectors=6 runs=4 changes=44 falls=8 merges=24 failed=0 verdict=pass."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=test_route_",
+            "result": "pass",
+            "evidence": "Last filtered run in session 5 (exit 0, suites=6 tests=39 failed=0); not repeated as a filtered run in session 8, where the same six suites passed inside the default and the long run (39 tests, 1762 ms in the final default run)."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/flow/skill_comparison.gd -- --out=development/autonomy/evidence/03-route-graph/skill_comparison.jsonl",
+            "result": "pass",
+            "evidence": "Session 2: exit 0, verdict pass, finishes 3794 / 3442 at 60 ticks/s and 7589 / 6885 at 120 with the old fractions. Not repeated later; test_skilled_vs_safe.gd pins the same values and passed in every later run."
+          },
+          {
+            "command": "bite runs (one rule broken per run, marked MUTATION, reverted)",
+            "result": "pass",
+            "evidence": "Sessions 5 to 7: eleven rules each failed their test when broken or before their fix (exit 1 each), then passed after the revert; a search for MUTATION in scripts/ and tests/ found nothing. COMMANDS.md sections 6.4, 7.2, 8.2. Not repeated in session 8."
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "Fixture-course suites at 60 and 120 ticks/s and at 12 and 18 m/s prove: fork by lane, merge with its lane map, drop with re-based height and landing on the lower route, lane changes refused at route edges, and a hit, a fall and each recovery kind on a branch",
+            "status": "pass",
+            "evidence": "tests/race/test_route_connectors.gd (10 tests) on the fixture course of tests/race/route_kit.gd, every stepping test at both rates and both speeds; passed in the final default run (316 ms)."
+          },
+          {
+            "criterion": "Mapped progress is monotonic along every route and continuous across every fork and merge; two racers reaching a merge in the same tick from different routes rank by the TD-005 rules without a jump (C7)",
+            "status": "pass",
+            "evidence": "tests/race/test_route_progress.gd (static progress, tour continuity, same-tick merge test) and progress_continuity.txt: difference 0.0 at all six connectors, not_rising=0 on all four routes, gained equals the progress of the tick's movement in all 44 route changes, 24 merge cases ranked as the tables say."
+          },
+          {
+            "criterion": "A racer advances its stage only by crossing the gate of its own stage on its own route, in order, and no connector or recovery changes the stage or places a racer beyond its next gate (C1, C2, C4, C5)",
+            "status": "pass",
+            "evidence": "test_route_progress.gd: test_a_gate_counts_only_for_a_racer_of_its_stage_on_its_route (C1), the tour with an independent stage observer (C2), test_a_fall_on_a_branch_never_puts_a_racer_beyond_the_gate_of_its_stage (C4), test_the_finish_gate_spans_the_branch_that_reaches_it (C5); stage_mismatches=0, connector_violations=0, recovery_violations=0 in all four tour runs."
+          },
+          {
+            "criterion": "The course validation refuses each listed defect with a named reason, one negative fixture each",
+            "status": "pass",
+            "evidence": "tests/race/test_route_validation.gd (11 tests): one test each for a connector into another stage, a gate missing on an active route, overlapping connectors, a lane map out of range, an anchor beyond a gate, an elevation step without a connector; plus more defects and the set-up tick rule."
+          },
+          {
+            "criterion": "Snapshot, restore and replay of states on branches and across route changes give equal hashes; the snapshot version is raised and bytes of the old version are refused",
+            "status": "pass",
+            "evidence": "tests/race/test_route_snapshots.gd (3 tests): replay from the window start and from the tick of and after each route change and the fall, equal bytes and hashes; SNAPSHOT_VERSION 6; the version 5 layout and routes 4 and -1 refused; tests/flow/test_flow_state.gd refuses versions 1 to 5."
+          },
+          {
+            "criterion": "Regression anchor: greybox finish ticks and fractions kept at both rates (3794 and 3442 at 60; 7589 and 6885 at 120), free-run and hazard-run pins unchanged, every re-pinned race hash listed with old value, new value and reason by docs/TESTING_GUIDE.md section 9.3",
+            "status": "pass",
+            "evidence": "FINISHES of test_recorded_scripts.gd and PINS of test_skilled_vs_safe.gd unchanged and passing; test_free_run.gd and test_hazard_run.gd pass with unchanged pins; the 44 re-pinned hashes are listed old and new with the reason in TESTING_GUIDE section 9.3 and in repin_first_run.txt."
+          },
+          {
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec before and after recorded and under 60 s",
+            "status": "pass",
+            "evidence": "Import exit 0; default run exit 0, suites=125 tests=911 failed=0, run_msec=55569 (before the task 52095); recorded in COMMANDS.md sections 1 and 9.3, the DEVELOPMENT_STATUS row and TESTING_GUIDE section 1."
+          },
+          {
+            "criterion": "Additive change: existing callers compile and behave unchanged; greybox and stress corridor stay single-route and bit-identical",
+            "status": "pass",
+            "evidence": "Under scripts/ only files of movement, flow and race changed and no scene; every app, camera, environment, debug, benchmark and capture suite passed in the final run; a course without routes builds no graph and no network. The greybox data file writes the four new fields empty."
+          },
+          {
+            "criterion": "Documents: ARCHITECTURE sections 4 and 5, TD-057, KNOWN_ISSUES, Phase 03 task log row",
+            "status": "pass",
+            "evidence": "docs/ARCHITECTURE.md (4.4, 4.6, 4.12, 4.14, 4.16, new 4.26, 5); TD-057 in docs/TECHNICAL_PLAN.md; KI-073, KI-074, KI-066 and section J in docs/KNOWN_ISSUES.md; the row of 03-route-graph in docs/DEVELOPMENT_STATUS.md; tests/architecture and tests/data pass."
+          },
+          {
+            "criterion": "How a course with branches is drawn and plays in the race screen, camera, visuals and debug display",
+            "status": "unverified",
+            "evidence": "Outside this task's scope: no shipped course has branches and the presentation never ran on one; a branch is a straight placeholder until task 03-route-visuals-camera (KI-074)."
+          }
+        ],
+        "next_action": "None for this task: the supervisor's import and default test run, then independent review. Follow-on work is task 03-route-visuals-camera (draws branches; closes KI-074) and the later Phase 03 tasks that put skill opportunities on branches (KI-073).",
+        "commit_message": "feat(race): add the route graph with forks, merges and drops to the simulation",
+        "evidence": [
+          "development/autonomy/evidence/03-route-graph/COMMANDS.md (sections 1 to 9: every command and output of the eight sessions; run_msec before 52095, after 55596 and 55569)",
+          "development/autonomy/evidence/03-route-graph/progress_continuity.txt (written again in session 8 on the final code: mapped progress per route, both sides of the six connectors, 44 route changes, 8 falls, 24 same-tick merge cases, verdict=pass; largest gain of a route-change tick 0.3231 m against a step of 0.3333 m)",
+          "development/autonomy/evidence/03-route-graph/repin_first_run.txt (old and new values of the 44 re-pinned race hashes and the reason)",
+          "development/autonomy/evidence/03-route-graph/skill_comparison.jsonl (safe and skilled finishes unchanged)",
+          "docs/TESTING_GUIDE.md section 9.3: table of all 44 re-pinned hashes, old and new, with the reason (snapshot version 6, RacerState.mapped_progress); all 44 new values checked against the pins in the five test files by a search in session 8",
+          "docs/TECHNICAL_PLAN.md TD-057; docs/ARCHITECTURE.md sections 4.26 and 5; docs/KNOWN_ISSUES.md KI-073, KI-074, KI-066, section J; docs/DEVELOPMENT_STATUS.md Phase 03 task log row"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",
@@ -20964,6 +21235,139 @@
         "blocker": null,
         "verdict": "PASS",
         "reason": "I reproduced the work on the reviewed tree. tools/dev/import exits 0. The default run exits 0 with 872 tests, failed=0, skipped=0 and engine_warnings=0, and TESTS_HELD files=73 changed=0. The long run passes 889 tests. A run that holds no data files also passes all 872 tests, so the new hold changes no result. Nothing under scripts/, resources/, scenes/, assets/ or tests/core/ changed. I read every changed test file: the written-out loops and reused objects keep the same arithmetic and comparisons, no pin or tolerance changed, and checks were added (END_TICKS, the resume check, the empty-snapshot check). Exactly one test left the default run; it is listed with its statement and its place in the long run, and it passes there. Per-suite times before and after, the TESTING_GUIDE method and margin, the KI-066 update and the Phase 03 task log row are all present and accurate. The only unmet criterion is AC2, the 50 s target: 51906, 52792 and 55924 by the builder, 52282 in my run. The open D-030 item 03-test-time-budget alone covers it, and it is recorded honestly as OPEN with the target unchanged, so AC2 is DEFERRED rather than failed."
+      }
+    },
+    {
+      "kind": "review",
+      "title": "Independent review of 03-route-graph",
+      "description": "",
+      "class": "F2",
+      "prereqs": [],
+      "scope": [],
+      "spec_refs": [
+        "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+        "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md",
+        "Fourward_Development_Pack_V5_3/MASTER_PROMPT.md",
+        "docs/plans/PHASE_03.md"
+      ],
+      "acceptance": [
+        "Fixture-course suites at 60 and 120 ticks/s and at 12 and 18 m/s prove: a fork by lane (each lane of the range enters route B and the others stay on A), a merge with its lane map, a drop with the re-based height and a landing on the lower route, lane changes refused at route edges, and a hit, a fall and each recovery kind on a branch",
+        "Mapped progress is monotonic along every route and continuous across every fork and merge (across a route change it differs by at most the progress of that tick's movement); two racers reaching a merge in the same tick from different routes rank by the TD-005 rules without a jump (C7)",
+        "A racer advances its stage only by crossing the gate of its own stage on its own route, in order, and no connector or recovery changes the stage or places a racer beyond its next gate (tests for C1, C2, C4 and C5)",
+        "The course validation refuses each defect listed in the description with a named reason, one negative fixture each",
+        "Snapshot, restore and replay of states on branches and across route changes give equal hashes; the snapshot version is raised and bytes of the old version are refused",
+        "Regression anchor: on the greybox course the 14 Phase 01 scripts and the Phase 02 safe and skilled scripts keep their finish ticks and fractions at both rates (3794 and 3442 at 60 ticks/s; 7589 and 6885 at 120), the free-run and hazard-run pins of MotionState are unchanged, and any re-pinned race hash is listed with old value, new value and reason by docs/TESTING_GUIDE.md section 9.3",
+        "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec before and after recorded and under 60 s"
+      ],
+      "checks": [],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": "03-route-graph",
+      "root": "03-route-graph",
+      "issues": [],
+      "status": "PASSED",
+      "sessions": 4,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": "2026-12-30T12:05:00Z",
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-30T12:15:16Z",
+          "sha": "558aad09aaa806b7a628ddc92e68850ea824f1af",
+          "record": "development/autonomy/reviews/REV-03-route-graph-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-30T08:50:58Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-30T09:07:45Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh reviewer session: read development/autonomy/handovers/REV-03-route-graph.md, then (1) run tools/dev/godot --headless -s res://tests/race/route_progress_report.gd -- --out=res://development/auton"
+        },
+        {
+          "at": "2026-12-30T09:07:45Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-30T09:21:48Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh reviewer session: read development/autonomy/handovers/REV-03-route-graph.md; every check is done and no defect was found. (1) git diff --stat 9f5b61500b8e2b178ab5694dd09b11d8aa8ca14d <new snapsh"
+        },
+        {
+          "at": "2026-12-30T09:21:49Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-30T09:22:22Z",
+          "from": "RUNNING",
+          "to": "WAITING_USAGE",
+          "note": "usage limit (rate_limit_event.window); retry 2026-12-30T12:05:00Z"
+        },
+        {
+          "at": "2026-12-30T12:05:00Z",
+          "from": "WAITING_USAGE",
+          "to": "RUNNING",
+          "note": "session 4 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-30T12:15:16Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
+      "created_by": "supervisor:03-route-graph",
+      "priority": 8,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [
+        "development/autonomy/evidence/REV-03-route-graph/edge_probe.gd",
+        "development/autonomy/evidence/REV-03-route-graph/edge_probe.txt",
+        "development/autonomy/evidence/REV-03-route-graph/old_layout_probe.gd",
+        "development/autonomy/evidence/REV-03-route-graph/old_layout_probe.txt",
+        "development/autonomy/evidence/REV-03-route-graph/progress_continuity.txt",
+        "development/autonomy/evidence/REV-03-route-graph/replay_probe.gd",
+        "development/autonomy/evidence/REV-03-route-graph/replay_probe.txt",
+        "development/autonomy/evidence/REV-03-route-graph/session4_verification.md",
+        "development/autonomy/handovers/REV-03-route-graph.md"
+      ],
+      "id": "REV-03-route-graph",
+      "phase": "03",
+      "under_review_sha": "558aad09aaa806b7a628ddc92e68850ea824f1af",
+      "under_review_tree": "42d9b8b37f6e27ce4fe33faebd01f1e9e08e61a4",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Accept 03-route-graph and commit the snapshot. Follow-on work is already planned: 03-route-visuals-camera draws branches (closes KI-074), and later Phase 03 tasks put skill opportunities on branches (KI-073).",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "All seven acceptance criteria pass on evidence produced in this session, and no defect was found.\n\n- **Snapshot:** the reviewed snapshot differs from the one session 2 reviewed only in supervisor ledgers, the review handover and reviewer evidence files. The working tree matches it: tracked files by diff, the 18 untracked task files by byte size and modification time. A hash comparison was denied by the permission mode, so that part of the match is not by hash.\n- **Runs:** import exits 0. The default run exits 0 with 125 suites, 911 tests, failed=0 in 55.5 s. The three reviewer probes and the builder's progress report tool all pass again, and the report is byte-identical to the builder's file.\n- **Code and tests:** I read the four new route scripts, the full diff of the eight changed scripts, the fixture kit, the tour judge and the connector, progress, validation and snapshot suites. Each criterion is asserted at 60 and 120 ticks/s and at 12 and 18 m/s against tables that do not ask the code under test.\n- **Regression anchor:** the diff of the old tests changes only the 44 hash pins, the snapshot version and sizes. All 44 old and new values in TESTING_GUIDE section 9.3 match the diff, and finish ticks, fractions and the MotionState pins are unchanged.\n\nObservations, none a defect against AC1 to AC7:\n1. A racer below the surface takes no connector; it stays on its route or falls back to its branch's anchor, and no gate is skipped.\n2. A fork is chosen by the lane the racer is moving to, as TD-057 documents and the tests cover.\n3. \"An anchor beyond a gate\" is refused as an anchor at or beyond the finish gate, which I accept as a faithful reading.\n4. Skill opportunities on branches (KI-073) and how a course with branches is drawn (KI-074) are recorded as known issues and belong to later Phase 03 tasks.\n\nNot repeated this session: the long test run, which session 2 ran green on the same code and which AC7 does not require. Non-visual task, so no images were inspected."
       }
     }
   ],

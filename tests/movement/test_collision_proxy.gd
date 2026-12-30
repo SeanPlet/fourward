@@ -292,6 +292,8 @@ func test_a_step_report_starts_empty_and_clear_resets_every_field() -> void:
 	var empty: StepReport = StepReport.new()
 	check_eq(empty.proxy_id, StepReport.NONE, "proxy of a new report")
 	check_eq(empty.anchor_index, StepReport.NONE, "anchor of a new report")
+	check_eq(empty.connector_index, StepReport.NONE, "connector of a new report")
+	check_eq(StepReport.NONE, RouteNetwork.NONE, "and no connector of a network")
 	check_eq(StepReport.NONE, -1, "NONE")
 	check_eq(StepReport.NONE, MotionState.NO_PROXY, "the same value names no proxy in a state")
 	check_eq(StepReport.NONE, HazardField.NONE, "and no index of a field")
@@ -299,7 +301,7 @@ func test_a_step_report_starts_empty_and_clear_resets_every_field() -> void:
 	var changed: Dictionary[String, Variant] = {
 		"tick": 311, "events": MovementIntegrator.HIT_MAJOR, "proxy_id": 12,
 		"contact_fraction": 0.25, "contact_s": 40.5, "contact_lateral": 2.2,
-		"contact_height": 0.75, "anchor_index": 3,
+		"contact_height": 0.75, "anchor_index": 3, "connector_index": 1, "mapped_start_s": -0.25,
 	}
 	check_eq(PackedStringArray(changed.keys()), ScriptFields.names_of(report),
 			"the fields of a report, all of them changed by this test")

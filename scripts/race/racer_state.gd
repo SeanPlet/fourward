@@ -16,6 +16,10 @@ var motion: MotionState = MotionState.new()
 var stage_index: int = 0
 ## Mapped progress inside the stage, 0 to 1.
 var stage_progress: float = 0.0
+## Mapped progress along the course, in metres of the main route (TD-057, `RouteGraph`): on
+## route 0 the position along it, on a branch the progress that its anchors map the position to.
+## It is set with `stage_progress` and keeps its value from the finish on.
+var mapped_progress: float = 0.0
 ## The tick in which the racer entered its stage: the first tie-breaker of the ranking.
 var stage_entry_tick: int = 0
 var checkpoints_passed: int = 0
@@ -43,13 +47,14 @@ func copy_from(other: RacerState) -> void:
 	launch.copy_from(other.launch)
 
 
-## Copies the slot, the motion and the progress fields (from `stage_index` to `did_not_finish`)
-## of `other`; `flow`, `skills` and `launch` keep what they hold.
+## Copies the slot, the motion and the progress fields (from `stage_index` to `did_not_finish`,
+## `mapped_progress` included) of `other`; `flow`, `skills` and `launch` keep what they hold.
 func copy_progress_from(other: RacerState) -> void:
 	slot = other.slot
 	motion.copy_from(other.motion)
 	stage_index = other.stage_index
 	stage_progress = other.stage_progress
+	mapped_progress = other.mapped_progress
 	stage_entry_tick = other.stage_entry_tick
 	checkpoints_passed = other.checkpoints_passed
 	finished = other.finished
@@ -64,6 +69,7 @@ func write_to(writer: CanonicalWriter) -> void:
 	motion.write_to(writer)
 	writer.write_s64(stage_index)
 	writer.write_f64(stage_progress)
+	writer.write_f64(mapped_progress)
 	writer.write_s64(stage_entry_tick)
 	writer.write_s64(checkpoints_passed)
 	writer.write_bool(finished)
@@ -83,6 +89,7 @@ func read_from(reader: CanonicalReader) -> bool:
 		return false
 	stage_index = reader.read_s64()
 	stage_progress = reader.read_f64()
+	mapped_progress = reader.read_f64()
 	stage_entry_tick = reader.read_s64()
 	checkpoints_passed = reader.read_s64()
 	finished = reader.read_bool()

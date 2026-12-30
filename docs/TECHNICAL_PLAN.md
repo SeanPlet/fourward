@@ -3264,6 +3264,164 @@ Changes no other entry and no setting of the project file._
 - **Links.** MASTER sections 10, 13 and 14; 01 "HUD and audiovisual feedback"; docs/ARCHITECTURE.md sections 2.2 and
   5 (row "Audio"); docs/ASSET_LICENSES.md; TD-053; TD-054; KI-007.
 
+### TD-057 The route graph: routes and connectors in the step, gates on every route, mapped progress across routes, recovery on branches, snapshot version 6
+
+_Appended by task `03-route-graph` on 2026-12-30 (docs/plans/PHASE_03.md sections 3, 4.2 and 4.5). It builds the
+branches that TD-005 decided and extends the layout of TD-050 (snapshot version 6). Changes no other entry and no
+setting of the project file._
+
+- **Context.** 03 "Progress and finish": "Map branch progress to shared start/end stage anchors using monotonic
+  local distance along actual route. [...] Validate checkpoint crossing in order and finish gate; no arbitrary
+  teleport, grind, portal or recovery bypass. Save last valid recovery anchor; respawn at or behind last valid
+  progress, not beyond next checkpoint. Stage boundaries are placed across all legitimate branches. Avoid rank
+  jumps on merge by testing branch length mappings." 01 "Baseline movement": "Track local coordinates along
+  centreline; support segment curves, lane count changes and route transitions." The plan fixes the route model
+  (section 4.5) and the rows C1, C2, C4, C5 and C7 of its section 4.2 for this task, and the greybox course and the
+  stress corridor stay bit-identical (plan section 3 item 4). Neither the pack nor the plan says which lane of a
+  racer in a lane change chooses the route at a fork, where in a tick a route change happens, how far other course
+  data must keep from a connector, or on which scale the progress of a branch is mapped.
+- **Decision.**
+  1. **Data.** Route 0, the main route, is the course itself (the fields of `RaceCourse`). `RaceCourse.routes`
+     holds the branches (`CourseRoute`: route i + 1 is entry i; its length, 2 to 5 lanes of the lane width of the
+     course, the stages and positions of its gates, an elevation profile of knots, hazard rows with the shape keys
+     of the course), `RaceCourse.connectors` the connectors (`RouteConnector`: `FORK`, `MERGE` or `DROP`, the route
+     and position it leaves, the route and position it joins, the lane map) and `RaceCourse.elevation_s` /
+     `elevation_m` the elevation profile of route 0. Every branch has exactly one fork into it, on to its start
+     (0 m), and exactly one merge or drop out of it, at its end (`length_m`); a fork leaves, and a merge or drop
+     joins, a route that is listed before the branch, so a branch may fork from a branch and the graph has no
+     cycle. A lane map takes consecutive lanes to consecutive lanes (one lateral shift for all of them: a racer
+     keeps its place in the world); a merge and a drop map every lane of their branch. A route has one lane
+     count over its whole length: the lanes of a fork stay lanes of the route that the fork leaves, and a racer
+     that moves into them beyond the fork point stays on that route. A course without branches
+     builds no graph and no network and is the course of Phase 01 and 02 in every function.
+  2. **Two readers.** `RouteNetwork` (`scripts/movement`) is what the movement needs, converted once at set-up:
+     the lanes of every route, the connectors that leave each route with their lane range, lane offset, lateral
+     shift and drop height, and the end of every branch. `RouteGraph` (`scripts/race`) is what the race needs: the
+     checks, the gates of every route, the stage of a position, the mapped progress and the anchors that a stage
+     may use; it builds the network (`build_network`). The movement reads no class of the race layer.
+  3. **The route change inside the tick.** In `MovementIntegrator`, after the move of (D) and its sweep and before
+     (E): a racer that is not waiting in a recovery, whose height at the start of the tick was not below the
+     surface, and whose movement crosses the point of a connector of its route (`s0 < from_s <= s1`) in the lane
+     that it is moving to (`lane_to`) takes that connector in the same tick. `s` becomes `to_s + (s - from_s)`,
+     the lateral position moves by the shift of the lane map and both lanes by its offset, queued lane shifts are
+     dropped from the first one that would leave the new route, and the step returns `ROUTE_CHANGED` with
+     `StepReport.connector_index` and `mapped_start_s` (the start of the tick on the scale of the new route).
+     - *The route is chosen by `lane_to`.* A racer that started a lane change into the lane range of a fork before
+       the fork point goes on to the branch, and one that started to leave the range stays on its route, wherever
+       its lateral position is at the point; the lane change goes on across the fork at the same place in the
+       world. From the fork on the racer meets only the proxies of the route it is on, also while its volume still
+       crosses lanes of the other one.
+     - *A drop* re-bases the height by the drop height (the elevation of the end of the branch less the elevation
+       of the joining point, both read from the profiles); a racer on the ground leaves it (`LEFT_GROUND`, with
+       coyote time as at any edge), a racer in the air keeps its flight from the re-based height.
+     - *The route change comes before the landing.* The height test is the one of a landing in (E)
+       (`start_height >= 0`), so a racer whose jump comes down in the tick of a connector takes it and lands on
+       the new route, or flies on below a drop. A racer that started the tick below the surface is falling where
+       it lost the ground and takes no connector; beyond the end of a branch there is no ground, so it falls on
+       its branch.
+  4. **Lanes.** With a network every lane rule of the integrator uses the lane count of the route of the racer,
+     with the arithmetic of `MovementParams`: a lane press at the edge of the route is dropped, a shift beyond it
+     is not queued, the safe placement after a crash and the lane of a fall anchor are lanes of the route, and a
+     stumble that a fork took on to a route without the lane it came from does not turn back. Without a network
+     these are the lanes of the tunables, to the bit.
+  5. **A clearance of 1 m, and the tick rule.** `RouteGraph.CONNECTOR_CLEARANCE_M` is 1.0 m, a plan value (the
+     pack gives none). Connector ends on one route keep it from each other (nearer ones are "overlapping
+     connectors"), and gates, proxies with the reach of their schedules, recovery anchors, skill opportunities and
+     launches keep it from every connector end on their route. `RaceSetup.problems` refuses, for a course with
+     branches, tick settings under which the movement of one tick at the speed cap plus half the racer length
+     exceeds the clearance: with the data files that reach is 18 / 60 + 0.3 = 0.6 m, and the least rate is 26
+     ticks per second. So in the tick of a route change the volume of the racer meets no proxy on either route
+     and no gate before the connector: the sweep of that tick on the route it started on is exact, and the
+     tracker measures the whole tick on the new route from `mapped_start_s`.
+  6. **Gates, stages and mapped progress.** The gates of route 0 are the checkpoints and the finish gate; a
+     branch names the stages of its gates and their positions on it. **Mapped progress is metres of route 0**: on
+     route 0 the position itself, on a branch piecewise linear through its progress anchors, the knots (0 m, the
+     progress of its fork point), (the position of each of its gates, the position of that gate on route 0) and
+     (its length, the progress of the joining point), exact at every knot. A branch is *active* at a gate whose
+     position on route 0 lies strictly between the progress of its two ends; it must have a position for exactly
+     those gates, and its knots must rise in both coordinates. The stage of a position is the stage in which a
+     racer enters its route (the stage of the fork point) plus the gates of the route at or before the position;
+     a merge or a drop must join two positions of the same stage, and a fork does so by construction. So the
+     progress rises along every route, has one value on both sides of every connector, and no connector changes
+     a stage (C2, C7).
+  7. **The tracker.** `RaceProgressTracker.advance` crosses the gates of the route that the racer is on, at their
+     positions on that route, and only the gate that ends the stage of the racer, in order (C1, C5).
+     `RacerState.mapped_progress` is the progress of item 6 and `stage_progress` its share between the two gates
+     on route 0, so the ranking of TD-005 is unchanged and compares racers of different routes on one scale. On
+     route 0 the arithmetic is that of Phase 01, to the bit.
+  8. **Recovery.** Anchors belong to routes (`RecoveryAnchor.route_id`). A fall places the racer at the anchor of
+     its own route with the greatest position at or behind the place where it lost the ground, among the anchors
+     that its stage may use (`RouteGraph.anchor_usable`: at or behind the gate of the stage on the route of the
+     anchor; on a branch without that gate, by its mapped progress against the gate on route 0). A minor hit and a
+     crash leave the racer on its route. A respawn therefore never changes the route or the stage, never puts a
+     racer beyond its next gate and never ahead of its progress (C4). The course checks ask every branch for an
+     anchor and refuse **an anchor beyond a gate**: an anchor of a branch whose mapped progress lies at or beyond
+     the finish gate, which no stage could use. That is the rule of route 0 ("between the start and the finish
+     gate") for every route; for every other gate the filter by stage at run time is the rule.
+  9. **Named reasons of the course checks** (`RaceCourse.problems` with `RouteGraph.problems`), one negative
+     fixture each in `tests/race/test_route_validation.gd`: "connector N leads into another stage", "a gate
+     missing on an active route", "overlapping connectors", "the lane map is out of range", "an anchor beyond a
+     gate" and "an elevation step without a connector" (two knots of a profile at one position with different
+     heights, or a fork or merge between surfaces of different height). Also refused: a missing route or
+     connector (an empty entry of the lists; the checks of the graph end at the first group that finds a
+     problem, and `RaceCourse.problems` reads nothing more of a graph with a problem), a broken topology, a drop
+     that does not go down, a branch outside 2 to 5 lanes, progress anchors out of order, a branch without an
+     anchor, and everything inside the clearance of item 5.
+  10. **Skill sources stay on route 0 in this task.** On a course with branches `RaceCourse.problems` refuses a
+      skill opportunity or a launch off route 0 (rails, transfers and technical connectors are task
+      `03-rail-grinding`; KI-073). Two rules keep the validator right across a route change. In a tick with
+      `ROUTE_CHANGED`, `RaceSimulation.step` re-bases the start of the tick on to the route that the racer is on
+      (`s0 = mapped_start_s`, `lateral0` moved by the lateral shift of the connector) before the validator, the
+      launch judge and the tracker measure the movement of the tick; without it a slide pressed in the tick of a
+      merge was matched to an opportunity of route 0 by a position of the branch. And an open attempt of a racer
+      that is on another route than its opportunity counts as cleared: it left that route through a connector,
+      and every connector end lies beyond the clearance boundary of the opportunity or before its approach.
+  11. **State, layout and the re-pin.** `MotionState` is unchanged (its `route_id` exists since Phase 01), so the
+      free-run and hazard-run pins are unchanged. New is `RacerState.mapped_progress` (f64, written after
+      `stage_progress`): a racer without attempts is 395 bytes, a snapshot 456 for one racer and 1,665 for four;
+      `SNAPSHOT_VERSION` is 6, the layouts of versions 1 to 5 are refused, and `restore` also refuses a route
+      that the course does not have. Because every state now holds the field, the race pins changed and were
+      re-pinned by `docs/TESTING_GUIDE.md` section 9.3: 44 hash values in five suites and the documented sizes of
+      `tests/flow/test_flow_state.gd`, old and new values in `repin_first_run.txt` of the evidence. The finish
+      ticks and fractions of the 14 Phase 01 scripts and of the safe and skilled scripts (3794 and 3442 at 60,
+      7589 and 6885 at 120 ticks per second) are unchanged.
+  12. **Presentation.** `RaceCourse.centerline_transform(route_id, s)` stays the one world mapping, and the step
+      never calls it. Route 0 is the straight line of Phase 01 at the height of its elevation profile. A branch
+      is, until task `03-route-visuals-camera` gives routes their shapes, a straight line beside its parent from
+      its fork point, placed so that every lane of the fork goes on where it was, at the height of its profile
+      (KI-074). The proxies of a branch have the ids `route * 100000 + (row + 1) * 10 + lane`. Every caller of
+      `RaceCourse` of Phase 01 and 02 compiles and behaves unchanged.
+- **Alternatives.** Choosing the route by the lateral position at the fork point: rejected, the choice would
+  depend on the tick in which a lane change crosses the lane border, so on the tick rate. Choosing it by
+  `lane_from`: rejected, a racer that has almost left the lane range would be sent on to the branch it is leaving.
+  The connector before the sweep: rejected, the first part of the tick would be swept on a route that the racer was
+  not on; with the clearance of item 5 the order changes no hit, and the sweep stays one call. The height test after
+  the move, as first built: rejected, the last tick of a jump ends below the surface before its landing, and such a
+  racer was refused the connector and fell at the end of its branch (found by reading in session 5 of the task and
+  fixed; `test_a_racer_that_comes_down_in_the_tick_of_a_connector_takes_it_and_lands_beyond`). Mapped progress as a
+  share of the stage per route: rejected, a branch that spans a gate needs the gate as an anchor anyway, and metres
+  of the main route keep route 0 bit-identical. The lanes of the route as a field of `MotionState`: rejected, the
+  lane count is course data, and the pins of `MotionState` stay.
+- **Consequences.** A step on a course with branches asks the network once per racer for a crossed connector; a
+  course of one route pays one null check, and the greybox pins and finishes are unchanged. Task
+  `03-rail-grinding` adds rails, transfers and technical connectors on this graph and lifts the limit of item 10;
+  task `03-slipstream` reads the route of a racer; task `03-segment-templates` writes routes and connectors as
+  segment data; task `03-traversal-validation` owns C3 and C6 and repeats C1 to C7 on the templates; task
+  `03-route-visuals-camera` draws the routes and replaces the placeholder of item 12.
+- **Status.** Decided; implemented by task `03-route-graph` and tested on the fixture course of
+  `tests/race/route_kit.gd` (a main route of 190 m with three branches: a fork and a merge, a fork and a drop of
+  2.5 m, a fork and a merge beyond the finish gate) at 60 and 120 ticks per second and at 12 and 18 m/s. Measured
+  there by `tests/race/route_progress_report.gd` (evidence `progress_continuity.txt`): a race of four racers over
+  every route has 11 route changes, 2 falls and 1 hit at each rate and speed, the progress of a racer never falls
+  except by a fall, the gain of a tick with a route change is at most the movement of that tick (at most 0.3231 m
+  against a step of 0.3333 m at 60 ticks per second and 18 m/s), and two racers that reach the merge in one tick
+  rank by the rules of TD-005 before and after it. Evidence: `development/autonomy/evidence/03-route-graph/`
+  (`COMMANDS.md`, `progress_continuity.txt`, `repin_first_run.txt`, `skill_comparison.jsonl`).
+- **Links.** TD-004, TD-005, TD-028, TD-031, TD-033, TD-047 to TD-050; `docs/plans/PHASE_03.md` sections 3, 4.2 and
+  4.5; `docs/ARCHITECTURE.md` section 4.26; KI-073, KI-074; `tests/movement/test_route_network.gd`,
+  `tests/race/test_route_connectors.gd`, `tests/race/test_route_progress.gd`, `tests/race/test_route_validation.gd`,
+  `tests/race/test_route_snapshots.gd`, `tests/race/test_route_skills.gd`.
+
 ## 3. Technical approach per phase, mapped to the gates of 05
 
 The gate text is quoted from `05_IMPLEMENTATION_PHASES.md`. Every phase also carries the performance regression

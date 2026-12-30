@@ -52,7 +52,9 @@ const OVERDRIVE: String = "overdrive"
 ## The hash at the finish of `recovery_skill`, and its finish tick and fraction, per rate. Pinned
 ## by task 02-skill-gate-suites from the run of tests/flow/record_skill_recovery.gd (COMMANDS.md of
 ## its evidence folder). Re-pinning: as in tests/race/test_recorded_scripts.gd (TESTING_GUIDE 9.3).
-const PINNED: Dictionary[int, String] = {60: "277fac59d9caaccb", 120: "663faa43474a5ca7"}
+## Re-pinned by task 03-route-graph: the mapped progress of each racer, snapshot version 6
+## (TD-057; before: 60 "277fac59d9caaccb", 120 "663faa43474a5ca7"); the finishes stay.
+const PINNED: Dictionary[int, String] = {60: "61913ac744d19124", 120: "6ff830e5f25e40e7"}
 const FINISHES: Dictionary[int, Array] = {
 	60: [3932, 0.537312303927584], 120: [7864, 0.06528869961810749],
 }

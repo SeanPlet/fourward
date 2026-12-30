@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "written_at": "2026-12-27T02:10:16Z",
+  "written_at": "2026-12-30T12:15:16Z",
   "mission_status": "RUNNING",
   "expiry": "2027-01-03T21:59:00Z",
   "current_task": null,
@@ -81,11 +81,6 @@
       "wait_until": null
     },
     {
-      "id": "03-route-graph",
-      "status": "PENDING",
-      "wait_until": null
-    },
-    {
       "id": "03-rail-grinding",
       "status": "PENDING",
       "wait_until": null
@@ -137,15 +132,14 @@
     }
   ],
   "next_eligible": [
-    "03-route-graph"
+    "03-rail-grinding",
+    "03-slipstream"
   ],
-  "usage_exhausted": {
-    "scope:264d05e766ec": "2026-12-30T07:05:00Z"
-  },
-  "previous_green_commit": "1706b89dc919a33a774c34028aa55c8559b506bf",
+  "usage_exhausted": {},
+  "previous_green_commit": "0d2fab85ff134ffe9410a2fa22cd4afacae4941e",
   "remote_verified": {
-    "green": "1706b89dc919a33a774c34028aa55c8559b506bf",
-    "wip": "47b1e3647d5aac5d8240e59ff2ff1158b15116c1"
+    "green": "0d2fab85ff134ffe9410a2fa22cd4afacae4941e",
+    "wip": "558aad09aaa806b7a628ddc92e68850ea824f1af"
   },
   "config_ref": "development/autonomy/config.json",
   "note": "Sanitized recovery manifest. Runtime state (state.json, runtime/) is local-only and not committed."

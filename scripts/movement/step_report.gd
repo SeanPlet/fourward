@@ -26,6 +26,11 @@ var contact_height: float = 0.0
 ## was placed. `NONE`: no anchor of the list lies at or behind the place of the fall, and the
 ## racer was placed at that place.
 var anchor_index: int = NONE
+## A route change (TD-057): the index, in the connectors of the `RouteNetwork` of the movement, of
+## the connector that moved the racer to another route in this tick, and how far along its route
+## the racer was before the tick, on the scale of the route it is on now. `NONE`: no route change.
+var connector_index: int = NONE
+var mapped_start_s: float = 0.0
 
 
 ## Back to the values of a tick in which nothing happened.
@@ -38,3 +43,5 @@ func clear() -> void:
 	contact_lateral = 0.0
 	contact_height = 0.0
 	anchor_index = NONE
+	connector_index = NONE
+	mapped_start_s = 0.0

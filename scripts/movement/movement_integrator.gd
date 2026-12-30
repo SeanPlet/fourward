@@ -17,6 +17,19 @@ extends RefCounted
 ## of its `GroundProfile` while it is on one, and takes off when it runs over the lip; leaving a
 ## ramp sideways it leaves the ground, as at a drop. A racer in the air lands on a ramp it comes
 ## down on. Where a route has no ramp the movement is that of Phase 01, to the bit.
+##
+## Routes (TD-057, section 4.26): with a `RouteNetwork` every lane rule uses the lanes of the route
+## that the racer is on, so a lane change stops at the edges of its route, and a racer that crosses
+## the point of a connector in its lane after the move of (D), that started the tick on or above
+## the surface and is not waiting in a recovery, goes on along the target route in the same tick:
+## its position along the route is re-based, its lateral position and lanes move by the shift of
+## the lane map (it keeps its place in the world), queued lane shifts that would leave the new
+## route are dropped, and at a drop its height is re-based by the drop height and it is in the
+## air. The route change comes before the landing of (E): a racer whose jump comes down in that
+## tick lands on the new route, or flies on above the route below a drop. A racer that is below
+## the surface, falling where it lost the ground, takes no connector. Beyond the end of a branch
+## there is no ground. Without a network, or on a course of one route, the movement is the one
+## before, to the bit.
 
 ## What happened in a tick. A step returns a combination of these bits.
 const JUMP_STARTED: int = 1 << 0
@@ -37,6 +50,8 @@ const RECOVERY_ENDED: int = 1 << 10
 const PROTECTION_ENDED: int = 1 << 11
 ## The racer ran over the lip of a ramp on the ground and took off in this tick (TD-050).
 const LAUNCHED: int = 1 << 12
+## The racer crossed a connector and is on another route (TD-057).
+const ROUTE_CHANGED: int = 1 << 13
 
 ## A numerical tolerance in metres, not a tunable: a descending racer this close to the surface
 ## has landed. The samples of a jump carry rounding errors of about 1e-15 m, and without the
@@ -50,14 +65,25 @@ const PLACEMENT_TOLERANCE: float = 0.000000001
 
 var _params: MovementParams = null
 var _no_anchors: Array[RecoveryAnchor] = []
+## The routes and connectors of the course, or null: one route with the lanes of the tunables.
+var _network: RouteNetwork = null
+## The lanes of the route of the racer that is being stepped: set at the start of a tick and at a
+## route change, read by every lane rule.
+var _lanes: int = 0
 
 
-func _init(params: MovementParams) -> void:
+func _init(params: MovementParams, network: RouteNetwork = null) -> void:
 	_params = params
+	_network = network
+	_lanes = params.lane_count
 
 
 func get_params() -> MovementParams:
 	return _params
+
+
+func get_network() -> RouteNetwork:
+	return _network
 
 
 ## Advances `state` by exactly one tick of free movement: no proxies, and a racer that runs
@@ -100,6 +126,9 @@ func _advance(state: MotionState, input: InputFrame, speed_multiplier: float,
 		ground: GroundProfile, tick: int, hazards: HazardField,
 		anchors: Array[RecoveryAnchor], report: StepReport, surface: GroundProfile) -> int:
 	var events: int = 0
+	if _network != null:
+		var route_lanes: int = _network.lane_count(state.route_id)
+		_lanes = route_lanes if route_lanes > 0 else _params.lane_count
 	# (A)
 	if state.mode == MotionState.Mode.SLIDING and state.slide_ticks_left <= 0:
 		events |= _end_slide(state)
@@ -181,12 +210,28 @@ func _advance(state: MotionState, input: InputFrame, speed_multiplier: float,
 			state.spent_proxy_id = hazards.id_at(hit)
 			recovery_started = true
 	events |= lateral_events
+	# A route change after the move; the sweep of this tick ran on the route it started on (the
+	# checks of a course keep proxies, ramps and gates away from the ends of a connector). A
+	# racer that started the tick below the surface is falling where it lost the ground and takes
+	# no connector: the test of the height is the one of a landing in (E), so a racer whose jump
+	# comes down in this tick takes the connector and lands beyond it.
+	if _network != null and state.mode != MotionState.Mode.RECOVERING:
+		var connector: int = _network.crossed(state.route_id, start_s, state.s, state.lane_to)
+		if connector != RouteNetwork.NONE and start_height >= 0.0:
+			start_s = (_network.to_s_at(connector)
+					+ (start_s - _network.from_s_at(connector)))
+			events |= _take_connector(state, connector)
+			if report != null:
+				report.connector_index = connector
+				report.mapped_start_s = start_s
 	# (E)
 	if state.mode != MotionState.Mode.RECOVERING:
 		var gap: int = HazardField.NONE
 		var on_ground: bool = true
 		if ground != null:
 			on_ground = ground.has_ground(state.route_id, state.s, state.lateral)
+		if _network != null and state.s > _network.end_s(state.route_id):
+			on_ground = false
 		if (hazards != null and on_ground and state.recovery_ticks_left <= 0
 				and state.protection_ticks_left <= 0):
 			# The racer has moved: the gaps are where they are at the end of this tick.
@@ -199,7 +244,7 @@ func _advance(state: MotionState, input: InputFrame, speed_multiplier: float,
 			if (surface != null and state.s >= surface.ramps_from_s
 					and state.s < surface.ramps_to_s):
 				var ramp: LaunchRamp = surface.ramp_under(state.route_id, state.s,
-						_params.nearest_lane(state.lateral))
+						_nearest_lane(state.lateral))
 				if ramp != null:
 					floor_height = ramp.surface_height(state.s)
 			if (state.vertical_speed <= 0.0 and start_height >= 0.0
@@ -254,11 +299,11 @@ func _advance(state: MotionState, input: InputFrame, speed_multiplier: float,
 
 
 ## Starts a lane change, or queues one behind the running change. A press that can do neither
-## (no such lane, queue at its cap) is dropped.
+## (no such lane on the route, queue at its cap) is dropped.
 func _press_lane(state: MotionState, direction: int) -> int:
 	if not state.is_changing_lane():
 		var target: int = state.lane_from + direction
-		if not _params.is_lane(target):
+		if not _is_lane(target):
 			return 0
 		state.lane_to = target
 		state.lane_change_ticks_done = 0
@@ -268,7 +313,7 @@ func _press_lane(state: MotionState, direction: int) -> int:
 	var final_lane: int = state.lane_to + direction
 	for index: int in state.queued_shift_count:
 		final_lane += 1 if (state.queued_shift_bits & (1 << index)) != 0 else -1
-	if not _params.is_lane(final_lane):
+	if not _is_lane(final_lane):
 		return 0
 	if direction > 0:
 		state.queued_shift_bits |= 1 << state.queued_shift_count
@@ -327,9 +372,9 @@ func _leave_ground(state: MotionState) -> int:
 ## drop: no launch.
 func _follow_ramp(state: MotionState, surface: GroundProfile, start_s: float,
 		start_lateral: float, start_height: float) -> int:
-	var lane: int = _params.nearest_lane(state.lateral)
+	var lane: int = _nearest_lane(state.lateral)
 	var from: LaunchRamp = surface.ramp_under(state.route_id, start_s,
-			_params.nearest_lane(start_lateral))
+			_nearest_lane(start_lateral))
 	if from != null and state.s >= from.lip_s and from.lanes.has(lane):
 		return _launch(state, from, start_s)
 	var under: LaunchRamp = surface.ramp_under(state.route_id, state.s, lane)
@@ -382,9 +427,9 @@ func _move_lateral(state: MotionState) -> int:
 	if not state.is_changing_lane():
 		return 0
 	state.lane_change_ticks_done += 1
-	var target_lateral: float = _params.lane_center(state.lane_to)
+	var target_lateral: float = _lane_center(state.lane_to)
 	if state.lane_change_ticks_done < _params.lane_change_ticks:
-		var start_lateral: float = _params.lane_center(state.lane_from)
+		var start_lateral: float = _lane_center(state.lane_from)
 		var progress: float = (float(state.lane_change_ticks_done)
 				/ float(_params.lane_change_ticks))
 		state.lateral = start_lateral + (target_lateral - start_lateral) * progress
@@ -436,8 +481,10 @@ func _stumble(state: MotionState, hazards: HazardField, hit: int, tick: int, lan
 	var proxy_left: float = hazards.bound_at(hit, HazardField.LATERAL_MIN, tick + 1)
 	var proxy_right: float = hazards.bound_at(hit, HazardField.LATERAL_MAX, tick + 1)
 	# The change turns back if the proxy stands in the lane it leads to and not in the lane
-	# it came from. Otherwise it goes on: the racer passes the proxy in its stumble.
-	var turns_back: bool = (_lane_meets(target, proxy_left, proxy_right)
+	# it came from. Otherwise it goes on: the racer passes the proxy in its stumble. A change
+	# that a connector took on to a route without the lane that it came from goes on (TD-057).
+	var turns_back: bool = (_is_lane(lane_before)
+			and _lane_meets(target, proxy_left, proxy_right)
 			and not _lane_meets(lane_before, proxy_left, proxy_right))
 	var events: int = lateral_events
 	if completed:
@@ -459,7 +506,7 @@ func _stumble(state: MotionState, hazards: HazardField, hit: int, tick: int, lan
 
 ## True if a racer in the centre of `lane` overlaps the lateral range.
 func _lane_meets(lane: int, range_left: float, range_right: float) -> bool:
-	var center: float = _params.lane_center(lane)
+	var center: float = _lane_center(lane)
 	var half_width: float = 0.5 * _params.racer_width
 	return center + half_width > range_left and center - half_width < range_right
 
@@ -470,7 +517,7 @@ func _crash(state: MotionState, contact_s: float, contact_lateral: float) -> int
 	var events: int = HIT_MAJOR
 	if state.mode == MotionState.Mode.SLIDING:
 		events |= _end_slide(state)
-	var lane: int = _params.nearest_lane(contact_lateral)
+	var lane: int = _nearest_lane(contact_lateral)
 	_stop_at(state, contact_s, contact_lateral, lane)
 	state.recovery = MotionState.Recovery.MAJOR
 	state.recovery_ticks_left = _params.major_recovery_ticks
@@ -493,8 +540,8 @@ func _fall(state: MotionState, anchors: Array[RecoveryAnchor], report: StepRepor
 		if chosen == StepReport.NONE or anchor.s > place_s:
 			chosen = index
 			place_s = anchor.s
-			lane = clampi(anchor.lane, 0, _params.lane_count - 1)
-	_stop_at(state, place_s, _params.lane_center(lane), lane)
+			lane = clampi(anchor.lane, 0, _lanes - 1)
+	_stop_at(state, place_s, _lane_center(lane), lane)
 	state.recovery = MotionState.Recovery.FALL
 	state.recovery_ticks_left = _params.fall_recovery_ticks
 	state.spent_proxy_id = state.ground_lost_proxy_id
@@ -533,7 +580,7 @@ func _end_recovery(state: MotionState, hazards: HazardField, tick: int) -> int:
 		var lane: int = _free_lane(state, hazards, tick)
 		state.lane_from = lane
 		state.lane_to = lane
-		state.lateral = _params.lane_center(lane)
+		state.lateral = _lane_center(lane)
 	if state.mode == MotionState.Mode.RECOVERING:
 		state.mode = MotionState.Mode.GROUNDED
 	state.recovery = MotionState.Recovery.NONE
@@ -557,16 +604,60 @@ func _free_lane(state: MotionState, hazards: HazardField, tick: int) -> int:
 	var half_length: float = 0.5 * _params.racer_length + PLACEMENT_TOLERANCE
 	var half_width: float = 0.5 * _params.racer_width
 	# The racer has not moved since the crash: it lies at the lateral place of the contact.
-	var near_side: int = 1 if state.lateral > _params.lane_center(own) else -1
-	for distance: int in _params.lane_count:
+	var near_side: int = 1 if state.lateral > _lane_center(own) else -1
+	for distance: int in _lanes:
 		for side: int in [near_side, -near_side]:
 			var lane: int = own + side * distance
-			if not _params.is_lane(lane) or (distance == 0 and side != near_side):
+			if not _is_lane(lane) or (distance == 0 and side != near_side):
 				continue
-			if hazards.overlap_at(state.route_id, tick + 1, state.s, _params.lane_center(lane),
+			if hazards.overlap_at(state.route_id, tick + 1, state.s, _lane_center(lane),
 					0.0, half_length, half_width, _params.standing_height) == HazardField.NONE:
 				return lane
 	return own
+
+
+## Moves the racer across connector `index` of the network (TD-057): on to its target route, at
+## the same distance beyond the joining point as it went beyond the point of the connector, with
+## its lateral position and its lanes shifted by the lane map, so that it keeps its place in the
+## world. A queued lane shift that would leave the target route is dropped with every one after
+## it. At a drop the height is re-based by the drop height and a racer on the ground leaves it.
+func _take_connector(state: MotionState, index: int) -> int:
+	var events: int = ROUTE_CHANGED
+	state.route_id = _network.to_route_at(index)
+	state.s = _network.to_s_at(index) + (state.s - _network.from_s_at(index))
+	state.lateral += _network.lateral_shift_at(index)
+	var offset: int = _network.lane_offset_at(index)
+	state.lane_from += offset
+	state.lane_to += offset
+	var route_lanes: int = _network.lane_count(state.route_id)
+	_lanes = route_lanes if route_lanes > 0 else _params.lane_count
+	var lane: int = state.lane_to
+	for shift: int in state.queued_shift_count:
+		lane += 1 if (state.queued_shift_bits & (1 << shift)) != 0 else -1
+		if not _is_lane(lane):
+			state.queued_shift_count = shift
+			state.queued_shift_bits &= (1 << shift) - 1
+			break
+	if _network.kind_at(index) == RouteConnector.Kind.DROP:
+		state.height += _network.drop_height_at(index)
+		if state.mode != MotionState.Mode.AIRBORNE:
+			events |= _leave_ground(state)
+	return events
+
+
+## The lane rules of `MovementParams` for the lanes of the route of the racer (`_lanes`), with
+## the same arithmetic: on a route with the lanes of the tunables they give the same values.
+func _is_lane(lane: int) -> bool:
+	return lane >= 0 and lane < _lanes
+
+
+func _lane_center(lane: int) -> float:
+	return (float(lane) - 0.5 * float(_lanes - 1)) * _params.lane_width
+
+
+func _nearest_lane(lateral: float) -> int:
+	var lane: int = roundi(lateral / _params.lane_width + 0.5 * float(_lanes - 1))
+	return clampi(lane, 0, _lanes - 1)
 
 
 ## True if the racer, where it is at the end of tick `tick`, overlaps a proxy.

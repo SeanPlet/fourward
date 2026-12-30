@@ -1,9 +1,9 @@
 extends "res://tests/harness/suite.gd"
-## The FLOW state in the canonical bytes, the snapshot of version 5, restore and replay, the
+## The FLOW state in the canonical bytes, the snapshot of version 6, restore and replay, the
 ## events of a tick and the skill log (docs/FLOW_SYSTEM.md sections 8 to 10 and 15; TD-047 to
-## TD-050): every FLOW field, the Powerstep included, is part of `RacerState`, of its bytes and of
-## the state hash; a restore and a replay reproduce every hash and pay no key twice; snapshots of
-## versions 1 to 4 are refused;
+## TD-050, TD-057): every FLOW field, the Powerstep included, is part of `RacerState`, of its bytes
+## and of the state hash; a restore and a replay reproduce every hash and pay no key twice;
+## snapshots of versions 1 to 5 are refused;
 ## the events of a tick follow the catalogue with increasing ids; the skill log is bounded and
 ## part of no hash.
 
@@ -111,7 +111,8 @@ func test_an_empty_flow_state_and_a_snapshot_have_their_documented_sizes() -> vo
 	attempted.write_to(attempted_writer)
 	check_eq(attempted_writer.to_bytes().size(), 4 + SkillState.ENTRY_BYTES, "one attempt")
 	check_eq(SkillState.ENTRY_BYTES, 27, "an attempt is three s64 and three u8")
-	check_eq(_bytes_of(RacerState.new()).size(), 221 + EMPTY_FLOW_BYTES + 4 + LaunchState.BYTES,
+	# 229: the slot, the motion and the progress fields, the mapped progress of TD-057 included.
+	check_eq(_bytes_of(RacerState.new()).size(), 229 + EMPTY_FLOW_BYTES + 4 + LaunchState.BYTES,
 			"bytes of a racer without FLOW")
 	var filled: FlowComponent = FlowComponent.new()
 	_fill_flow(filled, 0, 1)
@@ -122,11 +123,11 @@ func test_an_empty_flow_state_and_a_snapshot_have_their_documented_sizes() -> vo
 	for rate: int in FlowKit.RATES:
 		var one: RaceSimulation = FlowKit.open_race(rate, PackedInt32Array([0]))
 		var four: RaceSimulation = FlowKit.open_race(rate, PackedInt32Array([0, 1, 2, 3]))
-		check_eq(one.snapshot().size(), 448, "a snapshot of one racer at %d" % rate)
-		check_eq(four.snapshot().size(), 1633, "a snapshot of four racers at %d" % rate)
+		check_eq(one.snapshot().size(), 456, "a snapshot of one racer at %d" % rate)
+		check_eq(four.snapshot().size(), 1665, "a snapshot of four racers at %d" % rate)
 
 
-func test_a_snapshot_of_version_5_round_trips_with_every_flow_field() -> void:
+func test_a_snapshot_of_version_6_round_trips_with_every_flow_field() -> void:
 	for rate: int in FlowKit.RATES:
 		var note: String = "at %d ticks per second" % rate
 		var simulation: RaceSimulation = FlowKit.open_race(rate, PackedInt32Array([0, 3]))
@@ -138,8 +139,8 @@ func test_a_snapshot_of_version_5_round_trips_with_every_flow_field() -> void:
 		_fill_flow(state.racers[1].flow, 3, 1)
 		check_eq(FlowKit.Kit.write_state(simulation, state), OK, "the state is accepted, %s" % note)
 		var bytes: PackedByteArray = simulation.snapshot()
-		check_eq(CanonicalReader.new(bytes).read_s32(), 5, "the snapshot has version 5, %s" % note)
-		check_eq(RaceSimulation.SNAPSHOT_VERSION, 5, "the version of the layout")
+		check_eq(CanonicalReader.new(bytes).read_s32(), 6, "the snapshot has version 6, %s" % note)
+		check_eq(RaceSimulation.SNAPSHOT_VERSION, 6, "the version of the layout")
 		var fresh: RaceSimulation = FlowKit.open_race(rate, PackedInt32Array([0, 3]))
 		check_eq(fresh.restore(bytes), OK, "a race of the same set-up takes it, %s" % note)
 		check_eq(fresh.snapshot(), bytes, "equal bytes, %s" % note)
@@ -185,28 +186,29 @@ func test_a_restore_and_a_replay_of_30_ticks_reproduce_every_hash_and_pay_no_key
 		check_eq(duplicates.size(), 3, "the grants sent again are refused, %s" % note)
 
 
-func test_snapshots_of_versions_1_to_4_are_refused() -> void:
-	# TD-047 to TD-050: a snapshot is never kept beyond the build that made it, so no conversion
-	# exists; the layout of version 1 (Phase 01, without FLOW), of version 2 (FLOW without the
-	# skill attempts), of version 3 (without the Powerstep) and of version 4 (without the launch)
-	# are refused under any label and change nothing.
+func test_snapshots_of_versions_1_to_5_are_refused() -> void:
+	# TD-047 to TD-050 and TD-057: a snapshot is never kept beyond the build that made it, so no
+	# conversion exists; the layout of version 1 (Phase 01, without FLOW), of version 2 (FLOW
+	# without the skill attempts), of version 3 (without the Powerstep), of version 4 (without the
+	# launch) and of version 5 (without the mapped progress) are refused under any label and
+	# change nothing.
 	for rate: int in FlowKit.RATES:
 		var note: String = "at %d ticks per second" % rate
 		var simulation: RaceSimulation = FlowKit.open_race(rate, PackedInt32Array([0]))
 		FlowKit.set_flow(simulation, 0, 55, 3)
 		var hash_before: int = simulation.state_hash()
 		var state: RaceState = FlowKit.Kit.read_state(simulation)
-		for layout: int in [1, 2, 3, 4]:
-			for label: int in [1, 2, 3, 4, 5]:
+		for layout: int in [1, 2, 3, 4, 5]:
+			for label: int in [1, 2, 3, 4, 5, 6]:
 				check_eq(simulation.restore(_old_layout_bytes(state, layout, label)),
 						ERR_INVALID_DATA, "the layout of version %d labelled %d is refused, %s"
 						% [layout, label, note])
-		for label: int in [1, 2, 3, 4]:
+		for label: int in [1, 2, 3, 4, 5]:
 			var relabelled: PackedByteArray = simulation.snapshot()
 			relabelled.encode_s32(0, label)
 			check_eq(CanonicalReader.new(relabelled).read_s32(), label, "the label is %d" % label)
 			check_eq(simulation.restore(relabelled), ERR_INVALID_DATA,
-					"the layout of version 5 labelled as version %d, %s" % [label, note])
+					"the layout of version 6 labelled as version %d, %s" % [label, note])
 		check_eq(simulation.state_hash(), hash_before, "the state is unchanged, %s" % note)
 
 
@@ -560,8 +562,12 @@ func _old_layout_bytes(state: RaceState, layout: int, label: int) -> PackedByteA
 		writer.write_bool(racer.did_not_finish)
 		if layout >= 4:
 			# Version 4: the FLOW state and the attempts as now, without the launch (TD-050).
+			# Version 5: with the launch, without the mapped progress after `stage_progress`
+			# (TD-057).
 			racer.flow.write_to(writer)
 			racer.skills.write_to(writer)
+			if layout >= 5:
+				racer.launch.write_to(writer)
 			continue
 		if layout >= 2:
 			_write_flow_without_powerstep(writer, racer.flow)

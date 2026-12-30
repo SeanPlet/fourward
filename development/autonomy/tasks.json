@@ -21662,8 +21662,8 @@
       "review_of": "03-rail-grinding",
       "root": "03-rail-grinding",
       "issues": [],
-      "status": "CHECKPOINTED",
-      "sessions": 2,
+      "status": "RUNNING",
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -21697,6 +21697,12 @@
           "from": "RUNNING",
           "to": "CHECKPOINTED",
           "note": "partial: Fresh session: read development/autonomy/handovers/REV-03-rail-grinding.md (block \"STATE AT THE END OF SESSION 2\"), write and run the small repro.gd described there, run tools/dev/run_tests -- --filte"
+        },
+        {
+          "at": "2026-12-30T18:30:52Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-fable-5-2/max"
         }
       ],
       "created_by": "supervisor:03-rail-grinding",
@@ -21715,7 +21721,7 @@
       ],
       "id": "REV-03-rail-grinding",
       "phase": "03",
-      "under_review_sha": "3ae562876c4a20fd08e1b2d4d21ce2c432ace980",
+      "under_review_sha": "fe4cadb9c22f62652f7356b3d61f95c25b621149",
       "under_review_tree": "566223000ffbac33633b6f5d9933dba7397141fe",
       "last_result": {
         "status": "partial",

@@ -1031,6 +1031,30 @@
       "status": "CLOSED_BY_PASSING_REVIEW",
       "recorded_at": "2026-12-26T23:21:23Z",
       "closed_at": "2026-12-26T23:49:20Z"
+    },
+    {
+      "review": "REV-03-rail-grinding",
+      "root": "03-rail-grinding",
+      "phase": "03",
+      "id": "REV-03-rail-grinding-1",
+      "fingerprint": "missed-transfer-record-loses-id-at-rail-end",
+      "severity": "minor",
+      "requirement": "AC4 'every outcome has a reason in the skill log'; docs/FLOW_SYSTEM.md section 20.5 ('a press towards a transfer of the rail outside its window ... writes one record route_transition / outside_window') and 20.6 ('Every outcome has a record of the skill log with the outcome, the id, ...'); StepReport.transfer_id ('the one whose window a lane press missed'); 01 Implementation contracts: 'Each event logs reason for qualification/rejection'",
+      "reference": "docs/FLOW_SYSTEM.md sections 20.5 and 20.6; Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md 'Implementation contracts'; docs/plans/PHASE_03.md section 3 item 3",
+      "actual_evidence": "A racer on rail A (701) presses LANE_RIGHT towards transfer 711, outside its window, in the tick in which it reaches the designated end of the rail (start 1.0 or 0.5 ticks of travel before 80 m). The tick has grind_ended 701 completed and the skill log gets route_transition / outside_window with opportunity_id -1, key -1 (SkillActionId.INVALID_KEY) and group -1. Reproduced in 8 of 8 such rows at 60 and 120 ticks/s and 12 and 18 m/s (development/autonomy/evidence/REV-03-rail-grinding/repro_output.md); the same press 3.5 or 1.5 ticks before the end gives the record of 711 (key 4398046693128, group 711) in 8 of 8 rows. First met by random input in probe_calm_output.txt lines 13-17. Cause: MovementIntegrator._press_transfer writes the missed transfer into report.transfer_id (line 807); _ride then reaches the rail end and _release_rail overwrites it with grind.transfer_id, which is NONE (lines 855 and 789); GrindJudge._judge_rail records report.transfer_id (lines 195-198). _lose_rail calls the same _release_rail, so a missed press in the tick of a hit on a rail loses its id the same way (read only; no valid course makes that hit). State, FLOW and hashes are not affected: the snapshot equals that of a twin that pressed nothing in all 20 rows.",
+      "expected": "In that tick, as in every other tick, exactly one record route_transition / outside_window with the opportunity id, key and group of the missed transfer (711, the key of (race, slot, 711, action 8), group 711), and no rail record with id -1 or INVALID_KEY.",
+      "fix_hypothesis": "Give the missed transfer its own field in StepReport (for example missed_transfer_id, reset in clear()), written only by MovementIntegrator._press_transfer and read only by the TRANSFER_MISSED branch of GrindJudge._judge_rail. Do not merely stop _release_rail from overwriting report.transfer_id: the GRIND_LOST branch would then write a false route_transition / hit for a transfer that never started. Add a test to tests/race/test_rail_grinding.gd: on rail A, 0.5 and 1.0 ticks of travel before Rails.A_END, LANE_RIGHT gives exactly one record route_transition / outside_window of 711 with the key and group of the transfer and no record of another id, at both rates and both speeds. Extend the StepReport field test in tests/movement/test_collision_proxy.gd and the StepReport block of docs/ARCHITECTURE.md if a field is added (tests/architecture/test_interface_document.gd checks it). No state byte changes, so no pin should need a re-pin. Keep the default run under 60 s: it has 0.8 to 1.6 s left.",
+      "files": [
+        "scripts/movement/movement_integrator.gd",
+        "scripts/movement/step_report.gd",
+        "scripts/flow/grind_judge.gd",
+        "tests/race/test_rail_grinding.gd",
+        "tests/movement/test_collision_proxy.gd",
+        "docs/ARCHITECTURE.md",
+        "docs/FLOW_SYSTEM.md"
+      ],
+      "status": "OPEN",
+      "recorded_at": "2026-12-30T18:45:56Z"
     }
   ]
 }

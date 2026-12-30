@@ -21261,11 +21261,11 @@
       "review_of": "03-route-graph",
       "root": "03-route-graph",
       "issues": [],
-      "status": "RUNNING",
+      "status": "WAITING_USAGE",
       "sessions": 3,
       "failures": 0,
       "fingerprints": {},
-      "wait_until": null,
+      "wait_until": "2026-12-30T12:05:00Z",
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
@@ -21302,6 +21302,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 3 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-30T09:22:22Z",
+          "from": "RUNNING",
+          "to": "WAITING_USAGE",
+          "note": "usage limit (rate_limit_event.window); retry 2026-12-30T12:05:00Z"
         }
       ],
       "created_by": "supervisor:03-route-graph",

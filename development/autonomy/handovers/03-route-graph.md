@@ -129,6 +129,20 @@ version 6. Greybox and stress corridor stay single-route and bit-identical.
   progress_continuity.txt; (4) docs: ARCH 5 rows, TD-057 in TECHNICAL_PLAN, KNOWN_ISSUES, DEV_STATUS
   Phase 03 task log row, TESTING_GUIDE 9.3 note; COMMANDS.md with run_msec after.
 
+## Session 3 log
+- Full run at session start (code of session 2 unchanged): `tools/dev/run_tests` exit 0, 876 tests,
+  failed=0, run_msec=57960 (machine noise: 53242 in session 2; budget 60 s, new suites must stay ~1.5 s).
+- Fixture design (tests/race/route_kit.gd, used by the four suites tests/race/test_route_*.gd and the
+  tool tests/race/route_progress_report.gd): main 5 lanes, length 300, finish 280, checkpoints 100/200,
+  gap "..G.." at 130 + anchor (0,120,2). Route 1: 2 lanes, fork main 40 lanes [3,4]->[0,1], length 75,
+  merge main 110, gate 0 at 62, rows L. @15, .M @30 (M = standing major blocker), G. @45, anchor
+  (1,36,0). Route 2: 3 lanes, fork main 150 lanes [0,1,2], length 70, elevation 0 -> 3 m at 30, drop
+  to main 225, gate 1 at 48, anchor (2,10,1). Route 3: 2 lanes, fork main 250 lanes [0,1], length 45,
+  merge main 295 (beyond the finish), finish gate at 30, anchor (3,5,0).
+- Suites planned: test_route_connectors (fork by lane, merge map, drop+landing, lane edges, hit/fall/
+  recoveries on a branch), test_route_progress (P static, tour trace with independent stage observer,
+  C1/C2/C4/C5/C7, same-tick merge ranking), test_route_validation (6 named negatives), test_route_snapshots.
+
 ## Next action (in this order, small checkpointed steps)
 1. Integrator: `_init(params, network: RouteNetwork = null)`; per-route `lanes` in every lane function
    (`_press_lane`, `_move_lateral`, `_stumble` turn-back only to a lane of the route, `_free_lane`, `_fall`,

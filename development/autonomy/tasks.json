@@ -20486,7 +20486,7 @@
       "review_of": null,
       "root": "03-rail-grinding",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 8,
       "failures": 0,
       "fingerprints": {
@@ -20496,7 +20496,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "fc17aa11aed7ccd3b70d82eb1943769ab51c464d",
       "snapshot": "0e40976684c3f2593758e14061d0d51e360b7af2",
       "verdicts": [],
       "history": [
@@ -20595,6 +20595,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-30T22:56:20Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -20818,8 +20824,8 @@
       "review_of": null,
       "root": "03-slipstream",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -20829,7 +20835,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-30T22:56:25Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        }
+      ],
       "created_by": "plan:PLAN-03",
       "priority": 0,
       "repair_cycle": 0,
@@ -20837,7 +20850,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "03-slipstream",
-      "phase": "03"
+      "phase": "03",
+      "lineage_started_at": "2026-12-30T22:56:25Z"
     },
     {
       "kind": "build",
@@ -21666,7 +21680,7 @@
       "review_of": "03-rail-grinding",
       "root": "03-rail-grinding",
       "issues": [],
-      "status": "RUNNING",
+      "status": "PASSED",
       "sessions": 4,
       "failures": 0,
       "fingerprints": {},
@@ -21684,6 +21698,14 @@
           "at": "2026-12-30T18:45:56Z",
           "sha": "fe4cadb9c22f62652f7356b3d61f95c25b621149",
           "record": "development/autonomy/reviews/REV-03-rail-grinding-1.json"
+        },
+        {
+          "n": 2,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-30T22:56:20Z",
+          "sha": "eb5524be12c599e9c1d3a892d7fb0b9261565c39",
+          "record": "development/autonomy/reviews/REV-03-rail-grinding-2.json"
         }
       ],
       "history": [
@@ -21728,6 +21750,12 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 4 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-30T22:56:20Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
         }
       ],
       "created_by": "supervisor:03-rail-grinding",
@@ -21737,15 +21765,21 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/REV-03-rail-grinding/RAIL_WINDOWS_reviewer.md",
+        "development/autonomy/evidence/REV-03-rail-grinding/RAIL_WINDOWS_reviewer_session4.md",
         "development/autonomy/evidence/REV-03-rail-grinding/REVIEW_NOTES.md",
+        "development/autonomy/evidence/REV-03-rail-grinding/REVIEW_NOTES_session4.md",
         "development/autonomy/evidence/REV-03-rail-grinding/probe.gd",
         "development/autonomy/evidence/REV-03-rail-grinding/probe_calm.gd",
         "development/autonomy/evidence/REV-03-rail-grinding/probe_calm_output.txt",
+        "development/autonomy/evidence/REV-03-rail-grinding/probe_calm_output_session4.txt",
         "development/autonomy/evidence/REV-03-rail-grinding/probe_output.txt",
+        "development/autonomy/evidence/REV-03-rail-grinding/probe_output_session4.txt",
         "development/autonomy/evidence/REV-03-rail-grinding/probe_slots.gd",
         "development/autonomy/evidence/REV-03-rail-grinding/probe_slots_output.txt",
+        "development/autonomy/evidence/REV-03-rail-grinding/probe_slots_output_session4.txt",
         "development/autonomy/evidence/REV-03-rail-grinding/repro.gd",
         "development/autonomy/evidence/REV-03-rail-grinding/repro_output.md",
+        "development/autonomy/evidence/REV-03-rail-grinding/repro_output_session4.md",
         "development/autonomy/handovers/REV-03-rail-grinding.md"
       ],
       "id": "REV-03-rail-grinding",
@@ -21757,12 +21791,12 @@
         "summary": null,
         "tests": null,
         "self_check": null,
-        "next_action": "Builder: fix missed-transfer-record-loses-id-at-rail-end. Give the missed transfer its own StepReport field, written by MovementIntegrator._press_transfer and read by the TRANSFER_MISSED branch of GrindJudge._judge_rail, so that neither the rail end nor a hit can overwrite it. Add a test to tests/race/test_rail_grinding.gd for a LANE_RIGHT press 0.5 and 1.0 ticks of travel before the end of rail A at both rates and speeds: exactly one record route_transition / outside_window of 711 with the transfer's key and group. Update the StepReport field test and the docs/ARCHITECTURE.md block if a field is added. Then run tools/dev/import and tools/dev/run_tests (exit 0, failed=0, run_msec under 60 s; no re-pin expected) and the reviewer's repro.gd, which must end with not_as_the_rule=0, and hand back for re-review.",
+        "next_action": "Supervisor: accept 03-rail-grinding at snapshot eb5524be12c599e9c1d3a892d7fb0b9261565c39, close issue REV-03-rail-grinding-1 (missed-transfer-record-loses-id-at-rail-end) as fixed, checkpoint, and schedule the next eligible Phase 03 task. Carry three notes forward without reopening this task: the next task that adds suites must first make room in the default run (KI-066, 1.2 to 2.1 s left); 03-traversal-validation should cover the clearance of a transfer between rails of different heights; 03-segment-templates or 03-traversal-validation should keep the technical-connector window at the plan value or bound it above.",
         "commit_message": null,
         "evidence": null,
         "blocker": null,
-        "verdict": "NEEDS_FIX",
-        "reason": "Five of six criteria pass with current evidence; AC4 fails on its last clause in one reproduced case, so the verdict is NEEDS_FIX with one minor issue.\n\nThe defect: a lane press towards a rail transfer, outside its window, in the tick in which the racer reaches the designated end of its rail is logged as route_transition / outside_window under opportunity id -1 with an invalid key and no group, instead of under the transfer (711 on the fixture). It reproduces deterministically at 60 and 120 ticks/s and at 12 and 18 m/s (8 of 8 rows; all 12 control rows hold). The cause is in MovementIntegrator: _release_rail overwrites the report.transfer_id that _press_transfer wrote. No FLOW, state byte or hash is affected.\n\nEverything else holds. Import exits 0; the default run exits 0 with 963 tests, failed=0, in 59.2 s; the long run exits 0 with 980 tests, failed=0. The rail suites test every entry tolerance on both sides at both rates and speeds. The payments, caps, ledger and combo rules hold in the suites and in 2240 random runs with rewinds from sessions 1 and 2. A new probe of four racers together against the same four alone found no difference in 160 races. The 44 re-pins are listed with old and new values, and no finish tick, fraction or MotionState pin changed. KI-072 is closed.\n\nNot verified: byte equality of the untracked task files with the snapshot (git hash-object was denied); the same id loss for a missed press in the tick of a hit on a rail (read only, no valid course makes that hit); feel (KI-007). The task has no visual criterion and no captures, so no image was inspected. Notes: development/autonomy/evidence/REV-03-rail-grinding/REVIEW_NOTES.md."
+        "verdict": "PASS",
+        "reason": "All six criteria pass with evidence from this session, so the verdict is PASS with no open issue.\n\nThe one defect of the first verdict is fixed and the fix is demonstrated. A lane press that misses the window of a transfer now gets its record under the transfer in every tick, including the tick of the rail end. My reproduction went from 8 wrong rows of 20 to none, and the random probe that first met the case went from 4 failures to none over 1120 runs. The change is the one proposed: a field of its own in StepReport, written by the lane press and read only by that record. No state byte, hash or pin changed.\n\nEverything else was re-run on the repaired tree because the repair touched a class that the movement and the judge share:\n- Import exits 0.\n- The default run exits 0 with 965 tests and failed=0, in 58671 and 58835 ms.\n- The long run exits 0 with 982 tests and failed=0.\n- Two random probes (2240 runs with rewinds) report no failure.\n- The four-racer probe reports no difference in 160 races.\n- The rail windows tool holds in all 12 rows.\n\nThe working files are the reviewed snapshot: tracked files differ only in two supervisor ledgers, and the 14 untracked scripts and tests match it byte for byte. docs/FLOW_SYSTEM.md section 20 was read in full against the code and describes the rules as built; KI-072 is resolved.\n\nNot verified:\n- The builder's bite runs of the two new tests were not repeated, because the reviewer is read-only.\n- A hit on a rail through a whole race is not driven, because no valid course makes one; one test drives it through the movement and the judge directly.\n- Feel is untested by a person (KI-007).\n\nThe task has no visual criterion and no captures, so no image was inspected.\n\nObservations that fail no criterion:\n- The default run has 1.2 to 2.1 s left below 60 s (KI-066).\n- A transfer between rails of different heights passes heights that no clearance check covers.\n- The window of a technical connector is bounded only below. With the plan value of 0.30 s nothing is paid outside the condition, but a longer authored window could pay a crossing whose air time comes from a rail end or a launch after an earlier jump.\n\nNotes: development/autonomy/evidence/REV-03-rail-grinding/REVIEW_NOTES_session4.md."
       }
     },
     {

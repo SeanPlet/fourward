@@ -1,0 +1,176 @@
+# Handover: 03-slipstream
+
+## Goal
+01 "Slipstream / overtaking" as passive FLOW with its guards D1 to D6 (docs/plans/PHASE_03.md section 4.4):
+decided inside `RaceSimulation.step` after the movement of all racers, independent of slot order; tunables in
+`FlowConfig` with a data suite; encounter state in the canonical bytes with the snapshot version raised; draft
+events appended to `RaceEvents`; reasons in the skill log; scripted rival races at 60 and 120 ticks/s; re-pin
+races with rivals (docs/TESTING_GUIDE.md 9.3); solo races keep their hashes; docs (FLOW_SYSTEM.md new section 21,
+ARCH sections 4 and 5, a TD entry, Phase 03 task log row); `run_msec` under 60 s.
+Evidence folder: development/autonomy/evidence/03-slipstream/ (COMMANDS.md is expected; NOT written yet).
+
+## SESSION 1 ENDED HERE (supervisor wrap-up at 80 % context; returned status partial)
+Session 1 was reading and design only. This handover is the only file it wrote. `tools/dev/import` and
+`tools/dev/run_tests` were NOT run in session 1; no acceptance criterion is met yet. Session 2 starts at
+"EXACT NEXT ACTION" at the end of this file and should read only the files that the step in hand needs.
+
+## STATE AT THE SUPERVISOR CHECKPOINT OF SESSION 1 (69 % context) - READ THIS FIRST
+**No file of the repository was changed yet. No command was run (only Read/Grep/Glob).** Session 1 read the
+plan, 01, docs/FLOW_SYSTEM.md (all), the handovers of 03-rail-grinding and its fix, TESTING_GUIDE head and
+section 1, and these scripts in full: scripts/race/{race_simulation,racer_state,race_state,race_events,
+race_course,race_setup}.gd, scripts/flow/{flow_economy,flow_component,flow_config,flow_change,skill_log,
+skill_log_entry,skill_event}.gd, scripts/core/{skill_action_id,simulation_config}.gd, scripts/movement/
+{motion_state,hazard_field,collision_proxy,movement_integrator}.gd. The design below is decided; implement it.
+
+### Facts that the design uses (do not re-read the files for them)
+- **Test time is the tightest constraint.** Default run on this tree (HEAD fc17aa1, 132 suites, 965 tests):
+  `run_msec` 57949, 58174, 58820 (limit 60000; TESTING_GUIDE section 1 says the next task that adds suites must
+  make room first). Run `tools/dev/run_tests` ONCE before the first edit and record `run_msec` (about 20k tokens
+  of output). The new suites must be tiny (target under 0.5 s together) and solo races must not get slower:
+  the draft pass must be skipped when the race has one racer. If the run passes 60 s: move the longest new
+  check (the 60 s leader loop at 120 ticks/s) to the long run (`LONG_TESTS` constant of the suite; rule 5 of
+  TESTING_GUIDE section 5) or make an existing suite cheaper with unchanged proofs; record it (KI-066).
+- `RaceSimulation.state_hash()` hashes `snapshot()`, whose first value is `SNAPSHOT_VERSION` (7 now). So ANY
+  byte or version change changes every hash. The acceptance says "solo races keep their hashes": see decision 1.
+- `RaceSimulation.step`: per racer loop (index order = `RaceSetup.racer_slots`, which `problems()` forces to be
+  in rising order), `_flow.begin(tick, slot)` clears the change list of the economy; events go to
+  `_pending[type index]` lists through `_add_flow_events(pending, tick, slot, changes)` (maps
+  `FlowChange.kind` -> `RaceEvents.FLOW_TYPES[kind]`, tags `cause` then `detail`); rule of the catalogue:
+  inside one type the events follow the racer order. A new event type = a new `FlowChange.Kind` appended + the
+  type appended to `RaceEvents.ORDER` and `FLOW_TYPES` (tests/race/test_race_events.gd pins 26 types).
+- The passive path: `FlowEconomy.grant(flow, SkillEvent.passive(key, base))` -> `_grant_passive`: clips at
+  `meter_max_flow`, appends the key to the ledger with `NO_GROUP`, lists a `GRANTED` change (reason `paid` or
+  `meter_full`), writes a `granted` record; never touches combo, grace or groups. `_refusal` needs a valid
+  `SkillActionId` key of this race and slot (`_flow.begin(tick, slot)` sets the slot), refuses `duplicate` and
+  `ledger_full` (4096 keys). `SkillActionId.create(race, slot, opportunity, action).key()`; action codes in use
+  1 to 8 (7 `GrindRail.ACTION_CODE`, 8 `RailTransfer.ACTION_CODE`); 9 is free for the draft.
+- `MovementIntegrator._move_lateral` runs only during a lane change: a crafted state with `lateral` off its
+  lane centre and `lane_from == lane_to` keeps that lateral in every tick (use it for the 0.8 m boundary).
+  Racers never block each other. `speed_scales` (per racer, constant) set speeds; equal scales keep a gap
+  constant to about 1e-13 m, so race tests use bounds +/- 1e-9 and the pure function the exact bounds.
+- scripts/movement is NOT in the write scope. `HazardField` public API: `size()`, `id_at`, `index_of`,
+  `is_gap(index)`, `bound_at(index, bound, tick)` (S_MIN 0, S_MAX 1, LATERAL_MIN 2, LATERAL_MAX 3, HEIGHT_MIN
+  4, HEIGHT_MAX 5), `shift_at`; no route accessor: the list of `course.build_proxies()` has the same order
+  as the field (`proxy.route_id`, `proxy.is_gap()`, `proxy.schedule`, `RaceCourse.reach_start/reach_end`).
+- Registers (verify with one Grep each before writing): next free TD-059, KI-076, ARCH section 4.28,
+  docs/FLOW_SYSTEM.md section 21. ARCH section 4 `gdscript` blocks must equal the public declarations of every
+  class in `IMPLEMENTED` of tests/architecture/test_interface_document.gd (run that suite; it prints each
+  difference). tests/data/test_flow_defaults.gd: one row per `FlowConfig` export with a cited fragment (39 rows
+  now, 32 pack values); resources/flow/flow_config.tres must hold every export. Hygiene: tabs, at most 100
+  columns (a tab counts 4), typed GDScript, `tools/dev/import` after a new `class_name`.
+- Pins that hold races WITH rivals (to re-pin; find them by the first failing run and keep that output as
+  evidence `repin_first_run.txt`): tests/race/test_race_determinism.gd (4 hashes of the four-racer race, +
+  `END_TICKS`), tests/app/test_scripted_race_runs.gd (2), the benchmark stress race
+  (tests/benchmark/test_bench_races.gd / test_bench_flow_corridor.gd), tests/flow/test_flow_state.gd (sizes
+  451 / 512 / 1889: the 1889 of four racers changes; the refused versions), tests/race/test_route_snapshots.gd
+  and test_rail_snapshots.gd (version tests; check how many racers their races have). Solo pins
+  (tests/race/test_recorded_scripts.gd 28 + finishes, tests/flow/test_skilled_vs_safe.gd 8,
+  test_recovery_with_flow.gd 2) must pass UNCHANGED.
+
+### DESIGN DECIDED (record as TD-059; write docs/FLOW_SYSTEM.md section 21 from it)
+1. **Bytes and version (solo hashes kept, to the bit).** The encounter state (`DraftState`, one per racer) is
+   written by `RaceState.write_to` as a section AFTER the ranking, one `DraftState` per racer in racer order,
+   **only when the race has more than one racer** (a race of one racer has no rival and no encounter can
+   exist). `RaceSimulation.SNAPSHOT_VERSION = 8` is the version of a race with rivals; a race of one racer
+   keeps writing and accepting 7 (`SOLO_SNAPSHOT_VERSION = 7`; its layout did not change, so its version did
+   not). `restore` refuses every other version for each (7 for a race with rivals, 8 for a solo race, 1 to 6
+   for both). Reason: the acceptance says "solo races keep their hashes" AND "the encounter state is in the
+   canonical bytes, with the snapshot version raised"; the hash covers the version, so this is the only design
+   in which every sentence holds. Say in the TD entry that the next layout change of every race raises one
+   common version again. `RaceState.read_from` reads the section when `racer_count > 1`. Keep the object in
+   `RacerState.draft` (copied by `copy_from`; presentation reads it), written by `RaceState`, not by
+   `RacerState.write_to` (the 451 bytes of a racer stay).
+2. **The rule** (per racer A, in a racing tick, after EVERY racer has moved; A and the rival B both not
+   finished; a racer that finished in this tick counts as finished):
+   - zone: `gap = B.motion.s - A.motion.s`, `draft_min_gap_m (2.0) <= gap <= draft_max_gap_m (8.0)`, and
+     `abs(B.motion.lateral - A.motion.lateral) <= draft_lateral_tolerance_m (0.8)`: differences of the
+     track-local coordinates of the two racers, every bound inclusive;
+   - then `B.motion.route_id == A.motion.route_id`, else reason `other_route`;
+   - then `abs(B.motion.height - A.motion.height) <= draft_level_tolerance_m` (plan value 1.8 m = the standing
+     height of the racer volume: the two volumes overlap in height; a jump of 1.5 m keeps the draft, a racer
+     that drops from a branch or flies from a launch above that is on another level), else `other_level`;
+   - then no solid proxy (not a gap) of that route whose box at the END of the tick (`bound_at(i, b, racing_tick
+     + 1)`) meets the straight line from A to B in plan view (s and lateral; height ignored: conservative),
+     else `wall`;
+   - A is in range if at least one rival passes all of them. Only racers are sources ("behind non-racers").
+   - No speed or recovery condition (the plan names none); no speed change ever.
+3. **State** `DraftState` (scripts/flow/draft_state.gd, RefCounted; s64 each, `verdict` u8): `draft_ticks`
+   (consecutive ticks in range), `accrual` (integer, in units of 1 / ticks_per_second FLOW), `encounter_flow`
+   (points of the open encounter, 0 to the cap, counted also when a full meter cut them off),
+   `outside_ticks` (consecutive ticks outside, counted only while `encounter_flow > 0`), `points_total` (draft
+   points decided in the race: the ordinal that makes the reward key), `verdict` (0 none, 1 in range, 2
+   other_route, 3 other_level, 4 wall: what the last tick decided, so that the log writes one record per
+   change and a replay writes the same records). `read_from` refuses negatives, `encounter_flow` above
+   `points_total`, an unknown verdict, `outside_ticks > 0` with `encounter_flow == 0`, `draft_ticks > 0` with
+   a verdict other than 1 or the reverse. `restore` also refuses `encounter_flow` above the cap, `accrual` at
+   or above ticks_per_second... (anything that the rule cannot reach) and a draft state that is not idle for
+   a finished racer.
+4. **A tick** (D = `seconds_to_ticks(draft_delay_seconds 0.5)`, R = `seconds_to_ticks(draft_renewal_seconds
+   2.0)`, cap = `draft_encounter_cap_flow 12`, rate = `draft_flow_per_second 3`, T = ticks_per_second):
+   - in range: `outside_ticks = 0`; `draft_ticks += 1`; when `draft_ticks == D`: record `draft` / `started`
+     and event `draft_started` (or record `draft` / `capped` if the encounter is at its cap); when
+     `draft_ticks > D` and `encounter_flow < cap`: `accrual += rate`; while `accrual >= T`: `accrual -= T`,
+     `encounter_flow += 1`, `points_total += 1`, grant `SkillEvent.passive(key(race, slot, points_total, 9),
+     1)` through `FlowEconomy.grant` (records `granted` / `paid` or `meter_full`; the `flow_granted` event
+     gets the second tag `draft`); when `encounter_flow == cap`: `accrual = 0`, record `draft` / `capped`,
+     event `draft_ended` with tag `capped`. So: nothing in the first 0.5 s, the first point 1/3 s after it
+     (draft tick 50 at 60 ticks/s, 100 at 120), the twelfth at 4.5 s (tick 270 / 540), then nothing.
+   - not in range: if the streak had started and was not capped (`draft_ticks >= D and encounter_flow < cap`):
+     record `draft` / `ended` and event `draft_ended` with the tag of the new verdict (`out_of_range`,
+     `wall`, `other_route`, `other_level`); `draft_ticks = 0`, `accrual = 0`; if `encounter_flow > 0`:
+     `outside_ticks += 1` and at R: `encounter_flow = 0`, `outside_ticks = 0` (a new encounter may begin).
+     A verdict that changes to 2, 3 or 4 writes one record `draft` / that reason.
+   - the finish: `draft_ended` / `finished` if a started streak ran; the state is cleared except
+     `points_total`.
+   - a full meter: the grant pays 0 (`meter_full`), the point still counts in the encounter (as the group
+     credit of TD-044): "nothing at a full meter", and it cannot be recovered later.
+5. **Code layout.** `scripts/flow/draft_state.gd` (`DraftState`); `scripts/flow/slipstream_judge.gd`
+   (`SlipstreamJudge`: built at set-up from `FlowConfig`, `SimulationConfig`, the economy, the race id, the
+   proxies and the `HazardField`; a static pure function for the zone test with the exact bounds, e.g.
+   `static func in_zone(gap, offset, min_gap, max_gap, tolerance) -> bool`; `decide(...)` per racer;
+   `changes()` like the other judges; the wall test over solid proxies sorted by reach, asked only for a pair
+   that passed the zone, route and level tests). `RaceSimulation.step`: after the racer loop and before the
+   ranking, `if _state.racers.size() > 1:` one pass over the racers in racer order: `_flow.begin(tick,
+   slot)`, the judge, then its changes into `_pending`; the `flow_granted` list is shared with the grants of
+   the loop, so insert each draft grant event behind the last event of a racer that is not later in the racer
+   order (keep the rule "inside one type the events follow the racer slot"). `FlowChange.Kind` +
+   `DRAFT_STARTED`, `DRAFT_ENDED`; `RaceEvents` + `draft_started`, `draft_ended` (28 types; doc lines).
+   `FlowConfig`: pack values `draft_min_gap_m 2.0`, `draft_max_gap_m 8.0`, `draft_lateral_tolerance_m 0.8`,
+   `draft_flow_per_second 3` (int), `draft_delay_seconds 0.5`, `draft_encounter_cap_flow 12`,
+   `draft_renewal_seconds 2.0` (cite 01 "Slipstream / overtaking": "within an initial 2–8 m forward gap and
+   lateral tolerance of roughly 0.8 m earns 3 FLOW/s after 0.5 s continuous draft", "Cap draft accrual to 12
+   FLOW per continuous encounter", "(e.g. 2 s outside eligible range)") and the plan value
+   `draft_level_tolerance_m 1.8` (TD-059); `problems()` for each; resources/flow/flow_config.tres; rows in
+   tests/data/test_flow_defaults.gd. `SkillLog`: `OUTCOME_DRAFT = &"draft"` and the reasons `started`,
+   `ended`, `capped`, `out_of_range`, `other_route`, `other_level`, `wall` (`finished` exists).
+6. **Tests** (tiny; fixture: `Kit.load_open_course` as tests/race/rail_kit.gd and route_kit.gd use it; place
+   racers by a crafted state through a restore; read tests/race/route_kit.gd and tests/flow/flow_kit.gd for
+   the helpers before writing a kit `tests/flow/draft_kit.gd`): tests/flow/test_slipstream_rules.gd (pure zone
+   function at the exact bounds 2, 8 and 0.8 and 1e-9 outside; D1 at both rates: no FLOW in draft ticks 1 to
+   D, points at D + k x T / 3, exactly 12, gaps 2 +/- 1e-9 and 8 +/- 1e-9, lateral 0.8 +/- 1e-9; D4: combo
+   and grace equal to a twin without a rival in every tick, full meter gets 0, speed equal to the twin; D5:
+   every permutation of roles over the slots gives each role the same FLOW), tests/flow/
+   test_slipstream_guards.gd (D2: R - 1 ticks outside pays nothing more, R ticks pays again; a leader-swapping
+   loop over 60 s: swap by a restore that exchanges the positions, period under 2 s -> 12 per racer in all,
+   period of 2 s or more -> at most 12 per encounter; D3: other route and other level at overlapping
+   track-local positions, a solid proxy between two slow racers (`speed_scales` 0.1) against a control with
+   the proxy in the next lane, a racer 2 to 8 m behind a hazard without a rival in range; each with its
+   reason in the log), tests/flow/test_slipstream_snapshots.gd (bytes of `DraftState`, refusals, version 7
+   refused for a race with rivals and 8 for a solo race, a solo snapshot equal in size and version to
+   before, D6: a restore inside an encounter and a replay give equal bytes in every tick and the same FLOW).
+7. **Documents**: TD-059; docs/FLOW_SYSTEM.md (head note, sections 0, 1, 2, 8, 9, 10, 12, 13 and the new
+   section 21); ARCH sections 4 (changed blocks + 4.28 with `DraftState` and `SlipstreamJudge`, both appended
+   to `IMPLEMENTED`) and 5; docs/TESTING_GUIDE.md (suites in 9.1, the re-pin table in 9.3, the time note of
+   section 1); docs/KNOWN_ISSUES.md (KI-066 run times; a new KI-076 for what is unverified: the feel of the
+   draft KI-007, no draft indicator or cue until tasks 9 and 10, a racer in a recovery drafts like any other);
+   docs/DEVELOPMENT_STATUS.md (one row at the end of "## Phase 03 task log"); evidence COMMANDS.md.
+
+## EXACT NEXT ACTION
+1. `tools/dev/run_tests` on the unchanged tree: record `run_msec` (before) in evidence COMMANDS.md.
+2. Write `DraftState`, the `FlowConfig` values (+ .tres + data rows), `SkillLog` constants, `FlowChange` and
+   `RaceEvents` types, `SlipstreamJudge`, the `RaceState` section, `RacerState.draft`, the two versions and
+   the pass in `RaceSimulation`; `tools/dev/import`; update this file.
+3. First full run: only pins of races with rivals, the event count (26 -> 28), the data rows, the size 1889
+   and the ARCH document test may fail; solo pins must hold. Keep the output as `repin_first_run.txt`; re-pin.
+4. Kit and the three suites; bite runs (mark `MUTATION`, revert, Grep that none is left); documents; final
+   `tools/dev/import`, `tools/dev/run_tests` (under 60000 ms) and `tools/dev/run_tests -- --long`.

@@ -21831,7 +21831,7 @@
           "reference": "docs/FLOW_SYSTEM.md sections 20.5 and 20.6; Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md 'Implementation contracts'; docs/plans/PHASE_03.md section 3 item 3"
         }
       ],
-      "status": "RUNNING",
+      "status": "PASSED",
       "sessions": 3,
       "failures": 0,
       "fingerprints": {},
@@ -21872,6 +21872,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 3 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-30T22:38:34Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "checks passed; awaiting lineage re-review"
         }
       ],
       "created_by": "review:REV-03-rail-grinding",
@@ -21885,6 +21891,7 @@
         "development/autonomy/evidence/03-rail-grinding-fix1-1/repro_before.md",
         "development/autonomy/handovers/03-rail-grinding-fix1-1.md",
         "docs/ARCHITECTURE.md",
+        "docs/DEVELOPMENT_STATUS.md",
         "docs/FLOW_SYSTEM.md",
         "docs/KNOWN_ISSUES.md",
         "docs/TECHNICAL_PLAN.md",
@@ -21898,100 +21905,90 @@
       "id": "03-rail-grinding-fix1-1",
       "phase": "03",
       "last_result": {
-        "status": "partial",
-        "summary": "Stopped on the supervisor wrap-up at 75% context. The defect is fixed and tested; one document row and the last checks on the final tree are left.\n\nFix: a missed rail-transfer press now has its own field, StepReport.missed_transfer_id, written only by MovementIntegrator._press_transfer and read only by the TRANSFER_MISSED branch of GrindJudge._judge_rail. _release_rail and the GRIND_LOST branch are unchanged, so no false route_transition / hit is written. No state byte changed and no pin was re-pinned.\n\nTests: tests/race/test_rail_grinding.gd has 13 tests (11 before).\n- The rail-end test goes through the race: 1.5, 1.0 and 0.5 ticks before Rails.A_END, towards and away from the transfer, at both rates and both speeds.\n- The hit test covers the second path the finding names (_lose_rail). No valid course allows a hit on a rail, so it steps MovementIntegrator and GrindJudge directly against a blocker across rail A, with a minor and a major hit.\n- tests/movement/test_collision_proxy.gd names the new field.\n\nBite runs, all reverted (no MUTATION marker remains in scripts/ or tests/):\n- On the old code both new tests fail.\n- On the naive fix the review warns against, the rail-end test passes and only the hit test fails, showing the false record \"route_transition / hit of 711\".\n\nThe reviewer's reproduction now gives 20 of 20 rows as the rule says (12 of 20 before). The full default run on the final code exits 0 with 132 suites, 965 tests, failed=0 and run_msec=58174. An earlier full run failed one hygiene check (five lines over 100 columns in the first form of the hit test), since fixed.\n\nDocs updated: ARCHITECTURE.md, FLOW_SYSTEM.md, TECHNICAL_PLAN.md (TD-058 item 4 amended), TESTING_GUIDE.md and KNOWN_ISSUES.md (KI-075 item 1, KI-066, the repair's row in section J).\n\nNot done:\n- The repair's row in the Phase 03 task log of docs/DEVELOPMENT_STATUS.md.\n- A full run after the last document edits (the TESTING_GUIDE.md header and time note, and KNOWN_ISSUES.md). No script changed after the passing run, but that tree is unverified by a full run.",
+        "status": "complete",
+        "summary": "Review finding REV-03-rail-grinding-1 (minor, missed-transfer-record-loses-id-at-rail-end) is fixed at its root cause and all checks pass.\n\nFix (sessions 1-2, re-read and verified on disk in session 3): the missed transfer of a lane press has its own field `StepReport.missed_transfer_id` (reset in `clear()`), written only by `MovementIntegrator._press_transfer` and read only by the `TRANSFER_MISSED` branch of `GrindJudge._judge_rail`. `_release_rail` and the `GRIND_LOST` branch are unchanged, so a hit never records `route_transition` / `hit` for a transfer that did not start. `StepReport` is not simulation state: no state byte, tunable, event type or pin changed.\n\nTests: `tests/race/test_rail_grinding.gd` has 13 tests (11 before). The rail-end test goes through the race at 60/120 ticks/s and 12/18 m/s, 1.5, 1.0 and 0.5 ticks before the end of rail A: exactly one record of 711 with its key and group, none for a press away, state equal to a twin that pressed nothing. The hit test drives the movement and the judge without a race, because no valid course has a hit on a rail. `tests/movement/test_collision_proxy.gd` names the new field.\n\nSession 3 added the last document row (docs/DEVELOPMENT_STATUS.md, Phase 03 task log), ran the final checks and the long run, and brought the run-time notes in docs/TESTING_GUIDE.md and docs/KNOWN_ISSUES.md (KI-066) up to date. Three default runs on the final code read run_msec 58174, 57949 and 58820 (all under 60 s; 58373 before the repair). The slowest is named in the documents alongside the others.\n\nNot verified: a hit on a rail inside a race (KI-075 item (1), still open); no default run was made after the very last document edit, which touched only three documents that no test reads (import and the architecture and data suites were run after it).",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0; GrindJudge, MovementIntegrator and StepReport registered, no error line. Run before the last document edits."
+            "evidence": "Exit 0, no error line; run three times in session 3 (before the runs, after the first document edits, after the last document edit). Output ends `[ DONE ] loading_editor_layout`."
           },
           {
             "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "Second full run, on the final code and tests: exit 0, TESTS_DURATION run_msec=58174, TESTS_SUMMARY suites=132 tests=965 failed=0, TESTS_INFO passed=965 skipped=0 engine_warnings=0, TESTS_HELD files=73 changed=0, TESTS_LONG held_back=17. The first full run exited 1 (run_msec=58707, failed=1: the 100-column hygiene check on five lines of the first form of the hit test, since fixed). Not re-run after the last edits to TESTING_GUIDE.md and KNOWN_ISSUES.md."
+            "evidence": "Session 3, final code and tests: exit 0, `TESTS_DURATION run_msec=57949 since_engine_start_msec=58167`, `TESTS_INFO passed=965 skipped=0 engine_warnings=0 filter=<none>`, `TESTS_SUMMARY suites=132 tests=965 failed=0`, `TESTS_HELD files=73 changed=0`, `TESTS_LONG held_back=17 included=0`; `test_rail_grinding.gd tests=13 failed=0` (354 ms). Run again after the first document edits of the session: exit 0, `TESTS_DURATION run_msec=58820 since_engine_start_msec=59038`, `TESTS_SUMMARY suites=132 tests=965 failed=0`, `engine_warnings=0`. Session 2 on the same code: 58174. Before the repair: 58373 (final run of 03-rail-grinding, 963 tests)."
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/race/test_rail_grinding.gd",
+            "command": "tools/dev/run_tests -- --long",
             "result": "pass",
-            "evidence": "Exit 0, TESTS_SUMMARY suites=1 tests=13 failed=0, 453 ms, after the last bite run was reverted."
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/race/test_rail_grinding.gd (bite runs on the old code and on the naive fix, each reverted)",
-            "result": "pass",
-            "evidence": "Intended failures. Old two lines: exit 1, tests=13 failed=2 (rail-end test in the 8 rows 1.0 and 0.5 ticks before the end, hit test in all 8 rows, 'outside_window of -1, key -1, group -1'). Naive fix: exit 1, tests=13 failed=1 (rail-end test passes; hit test: 'a record too many in the tick ...: 40 route_transition / hit of 711, key 4398046693128, group 711, start -1, paid 0'). Grep for MUTATION in scripts/ and tests/ afterwards: no match."
+            "evidence": "Exit 0, `TESTS_DURATION run_msec=100758 since_engine_start_msec=100972`, `TESTS_INFO passed=982 skipped=0 engine_warnings=0 filter=<none>`, `TESTS_SUMMARY suites=132 tests=982 failed=0`, `TESTS_LONG held_back=0 included=17`, `TESTS_HELD files=73 changed=0`."
           },
           {
             "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-03-rail-grinding/repro.gd -- --out=development/autonomy/evidence/03-rail-grinding-fix1-1/repro_after.md",
             "result": "pass",
-            "evidence": "Exit 0, REPRO_SUMMARY rows=20 as_the_rule=20 not_as_the_rule=0 errors=0. Before the fix (session 1): exit 1, as_the_rule=12 not_as_the_rule=8."
+            "evidence": "Exit 0, `REPRO_SUMMARY rows=20 as_the_rule=20 not_as_the_rule=0 errors=0`; the 8 rows 1.0 and 0.5 ticks before the end of rail A read `route_transition` / `outside_window` of 711 (key 4398046693128, group 711); every row state equal to the twin. Before the fix (session 1): exit 1, `rows=20 as_the_rule=12 not_as_the_rule=8`."
           },
           {
             "command": "tools/dev/run_tests -- --filter=tests/architecture/",
             "result": "pass",
-            "evidence": "Exit 0, suites=3 tests=32 failed=0; test_interface_document.gd tests=6 failed=0 with the new field in the StepReport block."
+            "evidence": "After the last document edit: exit 0, `TESTS_SUMMARY suites=3 tests=32 failed=0`, `test_interface_document.gd tests=6 failed=0`."
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/movement/",
+            "command": "tools/dev/run_tests -- --filter=tests/data/",
             "result": "pass",
-            "evidence": "Exit 0, suites=21 tests=178 failed=0; test_collision_proxy.gd tests=16 failed=0."
+            "evidence": "After the last document edit: exit 0, `TESTS_SUMMARY suites=8 tests=57 failed=0`, `test_rail_defaults.gd tests=6 failed=0`."
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/hygiene/",
+            "command": "tools/dev/run_tests -- --filter=tests/race/test_rail_grinding.gd (bite runs on mutated code, session 2, each reverted)",
             "result": "pass",
-            "evidence": "Exit 0, suites=1 tests=7 failed=0, after the hit test was moved into the helper _check_hit_tick."
-          },
-          {
-            "command": "tools/dev/run_tests (after the last document edits and the DEVELOPMENT_STATUS.md row)",
-            "result": "not_run",
-            "evidence": "Left for the next session; the tree with the last document edits is unverified by a full run."
+            "evidence": "Recorded in session 2, not repeated in session 3: on the code before the fix both new tests fail (`tests=13 failed=2`, records of -1 / key -1 / group -1); with the fix the finding warns against only the hit test fails (`tests=13 failed=1`, a record `route_transition / hit of 711` too many). Session 3: Grep `MUTATION` over scripts/ and tests/ gives no match."
           }
         ],
         "self_check": [
           {
-            "criterion": "Rail entry at 12 and 18 m/s and both tick rates: snap inside every tolerance, none just outside",
+            "criterion": "Rail entry at 12 and 18 m/s and both tick rates: a snap inside every entry tolerance with suitable velocity, and no snap just outside each tolerance (s, lateral, height, entry speed), tested at the boundary values",
             "status": "pass",
-            "evidence": "Not touched by the repair. tests/race/test_rail_entry.gd (9 tests) and tests/movement/test_rail_field.gd (5 tests) passed in the full run (exit 0, 965 tests, failed=0)."
+            "evidence": "Not changed by the repair. tests/race/test_rail_entry.gd (9 tests) and tests/movement/test_rail_field.gd (5 tests) print failed=0 in the default runs of session 3 (run_msec 57949 and 58820) and in the long run."
           },
           {
-            "criterion": "On a rail: lane input outside a transfer changes nothing; transfer only inside its window; grind hop; one action per press",
+            "criterion": "On a rail: a lane input outside a transfer connector changes nothing; a transfer inside its window moves the racer to the adjacent rail and outside the window it does not; the grind hop leaves the rail airborne; one action per press with the priority grind hop, landing window, trick window (tests)",
             "status": "pass",
-            "evidence": "tests/race/test_rail_grinding.gd tests=13 failed=0. Both new tests also compare the state with that of a racer that pressed nothing."
+            "evidence": "tests/race/test_rail_grinding.gd tests=13 failed=0 (lane input, transfer window, transfer end, grind hop, one press one action), in every run of session 3."
           },
           {
-            "criterion": "Exits by end, hop-off and fall; gates while grinding; no skipped gate or re-opened id after respawn, restore and replay (C3)",
+            "criterion": "Exit at the designated end, by hop-off and by fall: a fall from a rail recovers at a validated anchor at or behind the last valid progress and never beyond the next gate; gates crossed while grinding count in order; rail hopping never skips a gate or re-opens a paid id, including after respawn, snapshot restore and replay (C3)",
             "status": "pass",
-            "evidence": "Not touched by the repair. test_rail_grinding.gd, test_rail_rewards.gd and test_rail_snapshots.gd passed in the full run."
+            "evidence": "Not changed by the repair. tests/race/test_rail_grinding.gd (end, fall after a hop, gates), tests/race/test_rail_rewards.gd::test_a_paid_id_stays_paid_after_a_respawn_and_after_a_restore and tests/race/test_rail_snapshots.gd (6 tests) print failed=0."
           },
           {
-            "criterion": "Rewards: 10 once per rail id, 20 once per transition id, caps, ledger and combo rules, a reason for every outcome in the skill log",
+            "criterion": "Rewards: rail grind pays 10 base once per rail id after completion or a clean exit and nothing after a fall; perfect route transition pays 20 base once per id when its condition holds and no bonus outside it; the caps, ledger and combo rules of docs/FLOW_SYSTEM.md hold; every outcome has a reason in the skill log",
             "status": "pass",
-            "evidence": "The defect was in this criterion: the outside_window record now carries id 711, key 4398046693128 and group 711 in every tick, including the tick of the rail end and of a hit. Reviewer's reproduction 20 of 20; test_rail_rewards.gd tests=10 failed=0 in the full run."
+            "evidence": "tests/race/test_rail_rewards.gd tests=10 failed=0. The repaired record: a missed press is `route_transition` / `outside_window` of 711 with key 4398046693128 and group 711 in every tick, paid 0 (two new tests; reviewer's reproduction 20 of 20 rows)."
           },
           {
-            "criterion": "Data suite for every new tunable; regression anchor holds; every re-pin listed",
+            "criterion": "A data suite checks every new tunable against a table that cites 01 or the TD entry; the regression anchor of plan section 3 item 4 holds (finish ticks and fractions of the 14 Phase 01 scripts and the two Phase 02 scripts; MotionState pins); every re-pin is listed with old and new values",
             "status": "pass",
-            "evidence": "No tunable and no state byte changed, so nothing was re-pinned. tests/data/test_rail_defaults.gd, tests/race/test_recorded_scripts.gd and tests/movement/test_motion_state_bytes.gd passed in the full run."
+            "evidence": "tests/data/test_rail_defaults.gd tests=6 failed=0; test_recorded_scripts.gd (10), test_skilled_vs_safe.gd (5), test_free_run.gd (5), test_hazard_run.gd (7) and test_motion_state_bytes.gd (14) print failed=0; the long run (982 tests) passes. The repair re-pinned nothing: StepReport is not state and no pin was edited."
           },
           {
-            "criterion": "docs/FLOW_SYSTEM.md describes the rules as built and KI-072 is closed; import and run_tests exit 0 with failed=0; run_msec under 60 s",
-            "status": "unverified",
-            "evidence": "FLOW_SYSTEM.md sections 20.1, 20.5, 20.11 and 20.12 are updated and KI-072 stays closed. Import exit 0 and the full run exit 0 with failed=0 and run_msec=58174, but both ran before the last edits to TESTING_GUIDE.md and KNOWN_ISSUES.md, and the DEVELOPMENT_STATUS.md row is missing. A final import and full run are still owed."
+            "criterion": "docs/FLOW_SYSTEM.md describes the rules as built and KI-072 is closed; tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
+            "status": "pass",
+            "evidence": "FLOW_SYSTEM.md sections 20.1, 20.5, 20.11 and 20.12 describe the repaired record; KI-072 is RESOLVED by 03-rail-grinding (KNOWN_ISSUES.md) and untouched. Import exit 0; default runs exit 0 with failed=0 and run_msec 58174, 57949 and 58820, recorded in DEVELOPMENT_STATUS.md, TESTING_GUIDE.md, KNOWN_ISSUES.md (KI-066) and the evidence file. Margin 1.18 to 2.05 s; KI-066 stays open."
           },
           {
             "criterion": "All listed defects are fixed with fresh evidence",
             "status": "pass",
-            "evidence": "REV-03-rail-grinding-1: reproduction before (12 of 20) and after (20 of 20); two new tests; bite runs on the old code and on the naive fix both fail as intended and were reverted; StepReport field test and the ARCHITECTURE.md block extended. Evidence in COMMANDS.md sections 1 to 7."
+            "evidence": "REV-03-rail-grinding-1: the reviewer's reproduction went from exit 1 (8 of 20 rows with id -1, key -1, group -1) to exit 0 (20 of 20 as the rule), re-run in session 3. Two new tests fail on the old code; the hit test also fails on the naive fix the finding warns against. StepReport field test and the StepReport block of ARCHITECTURE.md extended (test_interface_document.gd passes)."
           }
         ],
-        "next_action": "Read the handover. Grep MUTATION over scripts/ and tests/ (expect no match). Add the repair's row to the Phase 03 task log of docs/DEVELOPMENT_STATUS.md, after the 03-rail-grinding row at line 529; anchor the Edit on the blank line before '## Where to look' and do not read line 529. Then run tools/dev/import, the hygiene and architecture filters, and one full tools/dev/run_tests (expect exit 0, 132 suites, 965 tests, failed=0, run_msec under 60000). Put that run's numbers into the row and into section 8 of the evidence COMMANDS.md, then return complete with the self-check.",
-        "commit_message": "fix(flow): name the missed rail transfer in its skill log record in every tick",
+        "next_action": "Supervisor runs godot_import and godot_tests, then independent re-review of the repair (REV-03-rail-grinding cycle 2). No further work is planned for this task.",
+        "commit_message": "fix(rails): keep the transfer id of a missed lane press when the racer leaves its rail in that tick",
         "evidence": [
-          "development/autonomy/evidence/03-rail-grinding-fix1-1/COMMANDS.md (sections 1 to 8: reproduction before, the fix, the tests, bite runs A, B/B2 and C/C2, reproduction after, documents, checks, what is not yet run)",
-          "development/autonomy/evidence/03-rail-grinding-fix1-1/repro_before.md (REPRO_SUMMARY rows=20 as_the_rule=12 not_as_the_rule=8 errors=0)",
-          "development/autonomy/evidence/03-rail-grinding-fix1-1/repro_after.md (REPRO_SUMMARY rows=20 as_the_rule=20 not_as_the_rule=0 errors=0)",
-          "development/autonomy/handovers/03-rail-grinding-fix1-1.md (state at the end of session 2 and the exact next action)",
-          "Full default run on the final code: exit 0, run_msec=58174, suites=132 tests=965 failed=0, engine_warnings=0"
+          "development/autonomy/evidence/03-rail-grinding-fix1-1/COMMANDS.md (sections 1-9: reproduction before the fix, the fix, the tests, bite runs, reproduction after, documents, checks of session 2, final runs of session 3, acceptance criteria against the checks)",
+          "development/autonomy/evidence/03-rail-grinding-fix1-1/repro_before.md (exit 1, 8 of 20 rows not as the rule)",
+          "development/autonomy/evidence/03-rail-grinding-fix1-1/repro_after.md (rewritten by the run of session 3: exit 0, 20 of 20 rows as the rule)",
+          "development/autonomy/handovers/03-rail-grinding-fix1-1.md",
+          "docs/DEVELOPMENT_STATUS.md line 530 (row of the repair: run_msec before 58373, after 58174, 57949 and 58820)"
         ],
         "blocker": null,
         "verdict": null,

@@ -1,0 +1,33 @@
+EDGE_CASE later_stage 60 ticks/s 12.0 m/s branch_ticks=390 events=["hit minor low", "recovered minor", "fell", "recovered fall", "checkpoint_passed"] gate_1_route=0 gate_1_s=124.09253753918
+EDGE_CASE falling_fork 60 ticks/s 12.0 m/s coyote_ticks=5 after_first_tick=route 0 at 76.0 m mode 3 events=["fell"] end=route 0 at 76.0 m stage 1
+EDGE_CASE coyote_fork 60 ticks/s 12.0 m/s coyote_ticks=5 after_first_tick=route 0 at 96.1 m mode 1 events=["checkpoint_passed"] end=route 0 at 124.1 m stage 2
+EDGE_CASE coyote_end 60 ticks/s 12.0 m/s after_first_tick=route 1 at 50.1 m events=["fell", "recovered fall"] end=route 0 at 75.0925375391793 m stage 1 ticks=280
+EDGE_CASE hit_in_change 'M' 60 ticks/s 12.0 m/s row_s=1.55 change_ticks=10 events=["hit major blocks", "recovered major"] lane_from_at_the_hit=-1 end=lane 1 lateral 1.1 mode 0 ticks=76
+EDGE_CASE hit_in_change 'L' 60 ticks/s 12.0 m/s row_s=1.55 change_ticks=10 events=["hit minor low", "recovered minor"] lane_from_at_the_hit=-1 end=lane 0 lateral -1.1 mode 0 ticks=26
+EDGE_CASE slide_drop 60 ticks/s 12.0 m/s air_ticks=24 end=route 0 at 148.9 m mode 0
+EDGE_CASE finished 60 ticks/s 12.0 m/s end=route 0 at 186.143550698503 m mapped=176.0
+EDGE_CASE later_stage 60 ticks/s 18.0 m/s branch_ticks=299 events=["hit minor low", "recovered minor", "fell", "recovered fall", "checkpoint_passed"] gate_1_route=0 gate_1_s=124.192015719348
+EDGE_CASE falling_fork 60 ticks/s 18.0 m/s coyote_ticks=5 after_first_tick=route 0 at 76.0 m mode 3 events=["fell"] end=route 0 at 76.0 m stage 1
+EDGE_CASE coyote_fork 60 ticks/s 18.0 m/s coyote_ticks=5 after_first_tick=route 0 at 96.15 m mode 1 events=["checkpoint_passed"] end=route 0 at 124.05 m stage 2
+EDGE_CASE coyote_end 60 ticks/s 18.0 m/s after_first_tick=route 1 at 50.15 m events=["fell", "recovered fall"] end=route 0 at 75.2920157193485 m stage 1 ticks=234
+EDGE_CASE hit_in_change 'M' 60 ticks/s 18.0 m/s row_s=1.55 change_ticks=10 events=["hit major blocks", "recovered major"] lane_from_at_the_hit=-1 end=lane 1 lateral 1.1 mode 0 ticks=76
+EDGE_CASE hit_in_change 'L' 60 ticks/s 18.0 m/s row_s=1.55 change_ticks=10 events=["hit minor low", "recovered minor"] lane_from_at_the_hit=-1 end=lane 0 lateral -1.1 mode 0 ticks=25
+EDGE_CASE slide_drop 60 ticks/s 18.0 m/s air_ticks=24 end=route 0 at 151.35 m mode 0
+EDGE_CASE finished 60 ticks/s 18.0 m/s end=route 0 at 186.215326047755 m mapped=176.0
+EDGE_CASE later_stage 120 ticks/s 12.0 m/s branch_ticks=779 events=["hit minor low", "recovered minor", "fell", "recovered fall", "checkpoint_passed"] gate_1_route=0 gate_1_s=124.093471129939
+EDGE_CASE falling_fork 120 ticks/s 12.0 m/s coyote_ticks=10 after_first_tick=route 0 at 76.0 m mode 3 events=["fell"] end=route 0 at 76.0 m stage 1
+EDGE_CASE coyote_fork 120 ticks/s 12.0 m/s coyote_ticks=10 after_first_tick=route 0 at 96.05 m mode 1 events=["checkpoint_passed"] end=route 0 at 124.049999999998 m stage 2
+EDGE_CASE coyote_end 120 ticks/s 12.0 m/s after_first_tick=route 1 at 50.05 m events=["fell", "recovered fall"] end=route 0 at 75.0934711299422 m stage 1 ticks=561
+EDGE_CASE hit_in_change 'M' 120 ticks/s 12.0 m/s row_s=1.55 change_ticks=19 events=["hit major blocks", "recovered major"] lane_from_at_the_hit=-1 end=lane 1 lateral 1.1 mode 0 ticks=151
+EDGE_CASE hit_in_change 'L' 120 ticks/s 12.0 m/s row_s=1.55 change_ticks=19 events=["hit minor low", "recovered minor"] lane_from_at_the_hit=-1 end=lane 0 lateral -1.1 mode 0 ticks=52
+EDGE_CASE slide_drop 120 ticks/s 12.0 m/s air_ticks=47 end=route 0 at 148.75 m mode 0
+EDGE_CASE finished 120 ticks/s 12.0 m/s end=route 0 at 186.073360805024 m mapped=176.0
+EDGE_CASE later_stage 120 ticks/s 18.0 m/s branch_ticks=597 events=["hit minor low", "recovered minor", "fell", "recovered fall", "checkpoint_passed"] gate_1_route=0 gate_1_s=124.043315112398
+EDGE_CASE falling_fork 120 ticks/s 18.0 m/s coyote_ticks=10 after_first_tick=route 0 at 76.0 m mode 3 events=["fell"] end=route 0 at 76.0 m stage 1
+EDGE_CASE coyote_fork 120 ticks/s 18.0 m/s coyote_ticks=10 after_first_tick=route 0 at 96.075 m mode 1 events=["checkpoint_passed"] end=route 0 at 124.125000000001 m stage 2
+EDGE_CASE coyote_end 120 ticks/s 18.0 m/s after_first_tick=route 1 at 50.075 m events=["fell", "recovered fall"] end=route 0 at 75.1433151123957 m stage 1 ticks=468
+EDGE_CASE hit_in_change 'M' 120 ticks/s 18.0 m/s row_s=1.55 change_ticks=19 events=["hit major blocks", "recovered major"] lane_from_at_the_hit=-1 end=lane 1 lateral 1.1 mode 0 ticks=151
+EDGE_CASE hit_in_change 'L' 120 ticks/s 18.0 m/s row_s=1.55 change_ticks=19 events=["hit minor low", "recovered minor"] lane_from_at_the_hit=-1 end=lane 0 lateral -1.1 mode 0 ticks=49
+EDGE_CASE slide_drop 120 ticks/s 18.0 m/s air_ticks=47 end=route 0 at 151.125 m mode 0
+EDGE_CASE finished 120 ticks/s 18.0 m/s end=route 0 at 186.110041207536 m mapped=176.0
+EDGE_SUMMARY checks=204 failed=0 verdict=pass

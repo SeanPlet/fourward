@@ -21261,8 +21261,8 @@
       "review_of": "03-route-graph",
       "root": "03-route-graph",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -21272,7 +21272,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-30T08:50:58Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        }
+      ],
       "created_by": "supervisor:03-route-graph",
       "priority": 8,
       "repair_cycle": 0,
@@ -21280,7 +21287,9 @@
       "last_failure": null,
       "changed_files": [],
       "id": "REV-03-route-graph",
-      "phase": "03"
+      "phase": "03",
+      "under_review_sha": "5011c51f801f6389549d4db524242a8a1194b13e",
+      "under_review_tree": "42d9b8b37f6e27ce4fe33faebd01f1e9e08e61a4"
     }
   ],
   "phases": {

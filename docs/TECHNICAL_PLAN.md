@@ -3477,7 +3477,14 @@ technical connectors. Changes no other entry and no setting of the project file.
      carries it over a gap. No jump and no slide starts: W and S only fill their buffers, which run down as on
      the ground (the snap clears both). `StepReport.airborne` says whether the racer was in the air during the
      move of the tick (one field for "snapped from a jump" and "crossed a connector in the air"); `rail_id` and
-     `transfer_id` name the rail entered or left and the transfer started, completed or missed.
+     `transfer_id` name the rail entered or left and the transfer started, completed or cut short by a hop or a
+     hit; `missed_transfer_id` names the transfer whose window a lane press missed. **Amended by repair task
+     `03-rail-grinding-fix1-1` (2026-12-31; review finding REV-03-rail-grinding-1):** the missed transfer first
+     shared `transfer_id`, which the racer overwrites when it leaves its rail later in the same tick (at the
+     designated end, or by a hit), so the record of item 6 named no transfer in such a tick (id, key and group
+     -1); it has a field of its own, which only the lane press writes and only that record reads. Rejected:
+     leaving `transfer_id` as the press wrote it when the racer leaves the rail, because the judge would then
+     take a missed transfer for one that a hit cut short and write it a record `hit`.
   5. **The grind hop and the priority of Space.** A `JUMP_CONTEXT` press of a racer that is on a rail at the start
      of the tick is the grind hop: the racer leaves the rail upwards with the speed of a jump, the press buffers
      no jump, and a running transfer goes on as a lane change in the air. `RaceSimulation.step` does not offer the
@@ -3494,8 +3501,9 @@ technical connectors. Changes no other entry and no setting of the project file.
      it makes no skid and no Powerstep record); the height runs linearly between the two rails; when the lane
      change completes the racer is on the other rail (`GRIND_TRANSFERRED`, with `LANE_CHANGE_COMPLETED` removed).
      Every other lane press on a rail is dropped and none is queued; one towards a transfer of the rail outside
-     its window is `TRANSFER_MISSED` (a record `outside_window`, no event). A second press during a transfer is
-     dropped. In one tick a racer either completes a transfer or reaches the end of its rail, never both.
+     its window is `TRANSFER_MISSED` (a record `outside_window` of that transfer in every tick, also in the tick
+     in which the racer leaves the rail: item 4; no event). A second press during a transfer is dropped. In one
+     tick a racer either completes a transfer or reaches the end of its rail, never both.
   7. **Exits.** At the designated end (`s >= end_s` after the move, not in a transfer) the racer leaves the rail in
      its lane (`GRIND_ENDED`): on to the ground where the rail ends on the surface, else into the air with no
      vertical speed and the coyote time of an edge. A hop is item 5. A hit on a rail knocks the racer off before
@@ -3604,7 +3612,10 @@ technical connectors. Changes no other entry and no setting of the project file.
   120 ticks per second and at 12 and 18 m/s. Measured there by `tests/race/rail_windows_tool.gd` (evidence
   `RAIL_WINDOWS.md`): the entry, transfer and transition windows in ticks, each boundary confirmed by the race.
   Evidence: `development/autonomy/evidence/03-rail-grinding/` (`COMMANDS.md`, `RAIL_WINDOWS.md`,
-  `repin_first_run.txt`).
+  `repin_first_run.txt`). Item 4 was amended by repair task `03-rail-grinding-fix1-1` (the missed transfer of a
+  lane press has its own field of `StepReport`; two tests, one through the race at the rail end and one of the
+  movement and the judge for a hit on a rail); evidence `development/autonomy/evidence/03-rail-grinding-fix1-1/`
+  (`COMMANDS.md`, `repro_before.md`, `repro_after.md`).
 - **Links.** TD-004, TD-005, TD-007, TD-047 to TD-050, TD-057; `docs/plans/PHASE_03.md` sections 3, 4.2 (C3), 4.3
   (I3, I5, I7) and 4.4; `docs/FLOW_SYSTEM.md` section 20; `docs/ARCHITECTURE.md` section 4.27; KI-072, KI-073,
   KI-075; `tests/movement/test_rail_field.gd`, `tests/race/test_rail_entry.gd`, `tests/race/test_rail_grinding.gd`,

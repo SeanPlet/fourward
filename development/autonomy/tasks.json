@@ -21831,8 +21831,8 @@
           "reference": "docs/FLOW_SYSTEM.md sections 20.5 and 20.6; Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md 'Implementation contracts'; docs/plans/PHASE_03.md section 3 item 3"
         }
       ],
-      "status": "WAITING_USAGE",
-      "sessions": 1,
+      "status": "RUNNING",
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-30T22:05:00Z",
@@ -21854,6 +21854,12 @@
           "from": "RUNNING",
           "to": "WAITING_USAGE",
           "note": "usage limit (rate_limit_event.window); retry 2026-12-30T22:05:00Z"
+        },
+        {
+          "at": "2026-12-30T22:05:02Z",
+          "from": "WAITING_USAGE",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
         }
       ],
       "created_by": "review:REV-03-rail-grinding",

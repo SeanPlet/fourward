@@ -806,7 +806,7 @@ func _press_transfer(state: MotionState, grind: GrindState, rail: int, direction
 		if missed == RailField.NONE:
 			return 0
 		if report != null:
-			report.transfer_id = _rails.transfer_id_at(missed)  # MUTATION
+			report.missed_transfer_id = _rails.transfer_id_at(missed)
 		return TRANSFER_MISSED
 	state.lane_to = _rails.lane_at(_rails.transfer_target_at(transfer))
 	state.lane_change_ticks_done = 0

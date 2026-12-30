@@ -822,10 +822,16 @@ of one route, so every suite of the table above runs as before.
       the route at both ends of the volume, across it, in height from above and from below, the minimum entry
       speed); a jump from the ground comes down on a rail; a lane change on to a surface rail snaps in its last
       quarter; no snap while rising, sliding, stumbling, below the surface or moving away.
-    - `test_rail_grinding.gd` (11 tests): a lane input outside a transfer changes no byte; a transfer starts
+    - `test_rail_grinding.gd` (13 tests): a lane input outside a transfer changes no byte; a transfer starts
       only inside its window and ends on the adjacent rail; the grind hop; one action per press in the order
       hop, landing window, trick window; the exits at the end, by a hop and by a fall with its anchor; a gate
-      crossed on a rail or in a hop counts; the line over both rails to the finish; the cap of a rail.
+      crossed on a rail or in a hop counts; the line over both rails to the finish; the cap of a rail. Two of
+      the 13 are of repair task `03-rail-grinding-fix1-1` (review finding REV-03-rail-grinding-1): a lane press
+      that misses the window of the transfer is one record with the id, the key and the group of the transfer,
+      also in the tick of the rail end (through the race) and in the tick of a hit on the rail. That second test
+      is the one rail test without a race: `RaceSimulation.setup` refuses a course with a solid proxy in the
+      clearance of a rail, so it steps `MovementIntegrator` and `GrindJudge` as the race does, against a
+      blocker that no course may have.
     - `test_rail_rewards.gd` (10 tests): 10 once per rail, nothing after a fall, 20 for a transfer and for a
       technical connector inside its window and nothing outside it, a hop during a transfer, the combo, the cap
       of a group, a shared group, the full meter, the finish, and a paid id after a respawn and a restore (C3).

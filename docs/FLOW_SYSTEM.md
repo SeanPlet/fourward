@@ -52,6 +52,12 @@ ride, the grind hop, rail transfers, technical connectors, the rail grind of 10 
 section 13 close KI-072. No rule of sections 2 to 7, 11, 14, 15 and 17 to 19 changed. Its outputs are in
 `development/autonomy/evidence/03-rail-grinding/` (`COMMANDS.md`, `RAIL_WINDOWS.md`)._
 
+_Repaired by task `03-rail-grinding-fix1-1` on 2026-12-31 (review finding REV-03-rail-grinding-1): a lane press
+that misses the window of a rail transfer is a record of that transfer in every tick, also in the tick in which the
+racer leaves its rail at the designated end or by a hit (sections 20.1, 20.5, 20.11 and 20.12). No rule and no byte
+of the state changed. Its outputs are in `development/autonomy/evidence/03-rail-grinding-fix1-1/` (`COMMANDS.md`,
+`repro_before.md`, `repro_after.md`)._
+
 **State.** Built in Phase 02 and extended in Phase 03; this file states no gate result. **Five sources of FLOW
 exist on the greybox course: the perfect dodge and the perfect
 slide** of task `02-perfect-dodge-slide` (section 14; TD-048), **the Powerstep** of task `02-powerstep-chain`
@@ -1471,7 +1477,8 @@ a course without either moves and is judged as before, to the bit):
 - Step d: `MovementIntegrator.step_on_course(..., ground, grind)` moves the racer with its `GrindState`: it snaps
   on to a rail, rides, hops, transfers and leaves the rail (sections 20.3 to 20.6) and reports each as an event bit
   (`GRIND_STARTED`, `GRIND_ENDED`, `GRIND_HOPPED`, `TRANSFER_STARTED`, `GRIND_TRANSFERRED`, `GRIND_LOST`,
-  `TRANSFER_MISSED`) with the rail and the transfer in the `StepReport`.
+  `TRANSFER_MISSED`) with the rail and the transfer in the `StepReport` (`rail_id`, `transfer_id`; the transfer
+  whose window a lane press missed has a field of its own, `missed_transfer_id`: section 20.5).
 - Step f, after `after_movement` and `after_launch`: `SkillActionValidator.after_grind` (the `GrindJudge`) for
   every racer, also one that has finished (it keeps the entry tick of its grind in step and gets no record, no
   event and no grant). In this order: a jump or a hop of the tick is noted as the last take-off; what an earlier
@@ -1552,6 +1559,14 @@ and 27 at 12 m/s at 60 ticks per second, 36 and 54 at 120).
 - **Every other lane press on a rail is dropped**, and none is queued: a press away from a transfer changes no
   byte of the state; a press towards a transfer of the rail outside its window changes no motion and writes one
   record `route_transition` / `outside_window`; a second press during a transfer is dropped.
+- **The record of a missed press names its transfer in every tick**: the opportunity id, the key and the reward
+  group of the transfer, also in the tick in which the racer reaches the designated end of its rail or is hit on
+  it. The movement reports the missed transfer in `StepReport.missed_transfer_id`, which only the lane press
+  writes and only this record reads; `StepReport.transfer_id` is the transfer that the racer started, completed
+  or was in when a hop or a hit cut it short. (Until repair task `03-rail-grinding-fix1-1` both shared
+  `transfer_id`: leaving the rail in the tick of the press overwrote it, and the record had the id, the key and
+  the group -1. Review finding REV-03-rail-grinding-1; no state, FLOW or hash was affected.) A hit in the tick of
+  a missed press is `hit` for the rail alone: the transfer did not start, so it gets no record `hit`.
 - In one tick a racer either completes a transfer or reaches the end of its rail, never both.
 
 ### 20.6 Exits, payment and reasons
@@ -1709,6 +1724,7 @@ Every suite runs at 60 and at 120 ticks per second and at 12 and 18 m/s:
 | The entry rule at every exact boundary and 1e-9 outside it (s, lateral, height, speed); the window of a transfer holds its first position and not its end; a rail of a branch lies on a lane of its own route and takes a racer of that route only | `tests/movement/test_rail_field.gd` (5 tests) |
 | Through the race: a snap just inside each tolerance and none just outside (s at both ends of the volume, lateral, height from above and from below, the minimum entry speed); a jump from the ground comes down on rail A; a lane change snaps on to rail C in its last quarter; no snap while rising, sliding, stumbling, below the surface or moving away | `tests/race/test_rail_entry.gd` (9 tests) |
 | A lane input outside a transfer changes no byte; a transfer starts only inside its window (the first and the last position, and 1e-9 outside each) and ends on the adjacent rail; a second press is dropped | `tests/race/test_rail_grinding.gd`: `test_a_lane_input_on_a_rail_outside_a_transfer_changes_nothing`, `test_a_transfer_starts_only_inside_its_window`, `test_a_transfer_ends_on_the_adjacent_rail_and_a_second_press_is_dropped` |
+| A press that misses the window of the transfer is one record with the id, the key and the group of the transfer, also in the tick of the rail end (1.5, 1.0 and 0.5 ticks of travel before it) and in the tick of a hit on the rail (minor and major); a press away from the transfer is no record; the state is that of a racer that pressed nothing (repair task `03-rail-grinding-fix1-1`) | `test_a_missed_transfer_press_in_the_tick_of_the_rail_end_names_the_transfer` (through the race), `test_a_missed_transfer_press_in_the_tick_of_a_hit_on_the_rail_names_the_transfer` (the movement and the judge without a race: no course may have that hit) |
 | The hop leaves the rail in the air; one press is one action in the order hop, landing window, trick window | `test_the_grind_hop_leaves_the_rail_in_the_air_and_its_landing_is_a_clean_exit`, `test_one_press_is_one_action_in_the_order_hop_then_landing_then_trick_window` |
 | The three exits; the anchor of a fall; gates on a rail and in a hop; the whole line over both rails to the finish; the cap | `test_the_end_on_the_ground_pays_at_once_and_the_end_above_it_at_the_landing`, `test_a_fall_after_a_hop_recovers_at_the_anchor_behind_it_and_pays_nothing`, `test_a_hit_after_the_end_of_a_rail_pays_nothing`, `test_a_gate_crossed_on_a_rail_or_in_a_hop_counts`, `test_the_line_over_both_rails_counts_every_gate_in_order_to_the_finish`, `test_forward_travel_on_a_rail_is_at_most_its_cap` |
 | 10 once per rail; nothing after a fall; 20 for a transfer and for a technical connector inside its window and nothing outside it; a hop during a transfer pays the rail at its landing and not the transfer (`not_cleared`), which a later completed transfer then earns; the combo, the cap of a group, a shared group and the full meter; the finish; a paid id after a respawn and a restore | `tests/race/test_rail_rewards.gd` (10 tests) |
@@ -1737,11 +1753,16 @@ new value.
 
 - No rail, transfer or technical connector is authored on a course that is played; they come with the templates
   of task `03-segment-templates`, and task `03-traversal-validation` repeats row C3 there.
-- Three paths of the rules are written and not driven by a suite (KI-075). A hit on a rail (`GRIND_LOST`, the
+- Three paths of the rules are written and not driven through a race (KI-075). A hit on a rail (`GRIND_LOST`, the
   record `hit`) and the finish of a racer that is still on a rail or in a transfer (`finished`): the course checks
   refuse every course that could make either (a solid proxy in the clearance of a rail; a rail that does not end
   before the finish gate). And `not_cleared` for a second technical connector crossed before the landing beyond
-  the first: the fixture course has one technical connector.
+  the first: the fixture course has one technical connector. Since repair task `03-rail-grinding-fix1-1` one test
+  drives the first of them without a race: it steps the movement and the judge against a blocker across rail A
+  (a minor and a major hit; the bits, the report, the record `rail_grind` / `hit`, the change `grind_ended` with
+  the tag `minor` or `major`, the racer off its rail). What a race does with that tick (the event, the crash rule
+  of section 7, the ticks after it) and a hit during a transfer (`route_transition` / `hit`) stay undriven, and so
+  do the other two paths.
 - No race rides a rail on a branch: the three rails of the fixture course lie on its main route. A rail on a
   branch is proven for `RailField` alone (KI-075).
 - A rail is not drawn, has no callout and no cue (section 13). A Powerstep on a tagged route transition is not

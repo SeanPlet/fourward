@@ -4,9 +4,10 @@ extends "res://tests/harness/suite.gd"
 ## grinding and parkour"; row C3 of docs/plans/PHASE_03.md section 4.2), at 60 and 120 ticks per
 ## second and at 12 and 18 m/s: a lane input acts only at the marked transfer and inside its
 ## window (a press that misses the window is a record of that transfer in every tick, also in the
-## tick of the rail end: task 03-rail-grinding-fix1-1), JUMP_CONTEXT is the grind hop before any
-## window of a launch, the three exits (the designated end, a hop, a fall), gates crossed on a
-## rail, and the speed cap of a rail.
+## tick of the rail end and in the tick of a hit on the rail: task 03-rail-grinding-fix1-1; the hit
+## is the one case that is stepped without a race, because no course may have it), JUMP_CONTEXT is
+## the grind hop before any window of a launch, the three exits (the designated end, a hop, a
+## fall), gates crossed on a rail, and the speed cap of a rail.
 
 const Kit := preload("res://tests/race/race_kit.gd")
 const Rails := preload("res://tests/race/rail_kit.gd")
@@ -19,6 +20,11 @@ const BEFORE_WINDOW_S: float = 45.0
 ## A record of the skill log as one text (`_records_after`): its tick, outcome, reason, opportunity
 ## id, key, reward group, start tick and the FLOW that it paid.
 const RECORD: String = "%d %s / %s of %d, key %d, group %d, start %d, paid %d"
+## The hit on a rail of the one test that is stepped without a race, because no course may have
+## it: the id of the blocker across rail A, where it begins, and the tick that is stepped.
+const HIT_PROXY: int = 9001
+const HIT_S: float = 70.0
+const HIT_TICK: int = 40
 
 
 func get_timeout_msec() -> int:
@@ -150,6 +156,115 @@ func test_a_missed_transfer_press_in_the_tick_of_the_rail_end_names_the_transfer
 					rate, speed])
 			check_eq(simulation.get_skill_log().size(), 3,
 					"and the log holds nothing else, %d ticks/s, %s m/s" % [rate, speed])
+
+
+func test_a_missed_transfer_press_in_the_tick_of_a_hit_on_the_rail_names_the_transfer() -> void:
+	# Review finding REV-03-rail-grinding-1, the other way off a rail in the tick of a press: a hit
+	# (`GRIND_LOST`). The course checks refuse a solid proxy in the clearance of a rail, so no race
+	# can be set up for it: the movement and the judge of the fixture course are called here as
+	# `RaceSimulation.step` calls them, against a blocker across rail A that no course may have.
+	# The racer starts half a tick of travel before the contact, far beyond the window of the
+	# transfer. The press is one record of the transfer; the hit is `hit` for the rail alone, and
+	# never for the transfer, which did not start.
+	var course: RaceCourse = Rails.build()
+	var line: float = Rails.lane_center(0, Rails.A_LANE)
+	var presses: PackedInt32Array = [InputFrame.LANE_RIGHT, InputFrame.LANE_LEFT, 0]
+	for rate: int in Kit.RATES:
+		for speed: float in Rails.SPEEDS:
+			for major: bool in [false, true]:
+				var note: String = "a %s hit, %d ticks/s, %s m/s" % [
+						"major" if major else "minor", rate, speed]
+				var config: SimulationConfig = Kit.load_simulation(rate)
+				var params: MovementParams = MovementParams.new(Kit.load_movement(speed), config)
+				var blocker: CollisionProxy = CollisionProxy.new()
+				var tags: Array[StringName] = [CollisionProxy.TAG_BLOCKS]
+				if major:
+					tags.append(CollisionProxy.TAG_MAJOR)
+				blocker.id = HIT_PROXY
+				blocker.tags = tags
+				blocker.s_min = HIT_S
+				blocker.s_max = HIT_S + 1.0
+				blocker.lateral_min = line - 0.5 * Rails.LANE_WIDTH
+				blocker.lateral_max = line + 0.5 * Rails.LANE_WIDTH
+				blocker.height_max = 3.0
+				var proxies: Array[CollisionProxy] = [blocker]
+				var hazards: HazardField = HazardField.new(proxies, config)
+				var integrator: MovementIntegrator = MovementIntegrator.new(params,
+						course.build_route_network(), course.build_rail_field())
+				var states: Array[PackedByteArray] = []
+				for pressed: int in presses:
+					states.append(_check_hit_tick(course, config, params, integrator, hazards,
+							major, pressed, note))
+				check(states[0] == states[2] and states[1] == states[2],
+						"the state of a racer that pressed nothing, %s" % note)
+
+
+## One tick of the hit test. A racer on rail A of `course`, half a tick of travel before the
+## blocker of `hazards`, presses `pressed`; the movement steps it and the judge judges it as
+## `RaceSimulation.step` has them do, each with what it has in a race of this course, and the
+## tick is checked. Returns the bytes of its motion, its grind and its FLOW after the tick.
+func _check_hit_tick(course: RaceCourse, config: SimulationConfig, params: MovementParams,
+		integrator: MovementIntegrator, hazards: HazardField, major: bool, pressed: int,
+		case: String) -> PackedByteArray:
+	var note: String = "bits %d, %s" % [pressed, case]
+	var towards: bool = pressed == InputFrame.LANE_RIGHT
+	var key: int = SkillActionId.create(Kit.RACE_ID, 0, Rails.TRANSFER,
+			RailTransfer.ACTION_CODE).key()
+	var rail_key: int = SkillActionId.create(Kit.RACE_ID, 0, Rails.RAIL_A,
+			GrindRail.ACTION_CODE).key()
+	var economy: FlowEconomy = FlowEconomy.new(FlowConfig.new(), config, Kit.RACE_ID)
+	var judge: GrindJudge = GrindJudge.new(course.rails, course.rail_transfers,
+			course.connectors, params, economy, config, Kit.RACE_ID)
+	var motion: MotionState = MotionState.new()
+	motion.reset_to_lane(Rails.A_LANE, Rails.lane_center(0, Rails.A_LANE))
+	motion.forward_speed = params.base_speed
+	motion.s = (HIT_S - 0.5 * params.racer_length
+			- 0.5 * motion.forward_speed * params.tick_seconds)
+	motion.height = Rails.RAIL_HEIGHT
+	motion.mode = MotionState.Mode.GRINDING
+	var grind: GrindState = GrindState.new()
+	grind.rail_id = Rails.RAIL_A
+	grind.entry_tick = HIT_TICK - 1
+	var flow: FlowComponent = FlowComponent.new()
+	var report: StepReport = StepReport.new()
+	var no_anchors: Array[RecoveryAnchor] = []
+	var bits: int = integrator.step_on_course(motion, InputFrame.create(HIT_TICK, pressed), 1.0,
+			HIT_TICK, hazards, no_anchors, report, null, grind)
+	judge.after_movement(HIT_TICK, 0, grind, flow, motion, bits, report, true)
+	var wanted_bits: int = MovementIntegrator.GRIND_LOST | (MovementIntegrator.HIT_MAJOR
+			if major else MovementIntegrator.HIT_MINOR)
+	if towards:
+		wanted_bits |= MovementIntegrator.TRANSFER_MISSED
+	check_eq(bits, wanted_bits, "the events of the movement, %s" % note)
+	check_eq([report.rail_id, report.transfer_id, report.missed_transfer_id, report.proxy_id],
+			[Rails.RAIL_A, Rails.NONE, Rails.TRANSFER if towards else Rails.NONE, HIT_PROXY],
+			"the rail, the transfer, the missed transfer and the proxy of the report, %s" % note)
+	# The press is a record of the transfer; the hit is a record of the rail, and of nothing else.
+	var wanted: PackedStringArray = PackedStringArray()
+	if towards:
+		wanted.append(RECORD % [HIT_TICK, TRANSITION, &"outside_window", Rails.TRANSFER, key,
+				Rails.TRANSFER, HIT_TICK, 0])
+	wanted.append(RECORD % [HIT_TICK, GRIND, &"hit", Rails.RAIL_A, rail_key, Rails.RAIL_A,
+			HIT_TICK - 1, 0])
+	var records: PackedStringArray = _record_texts(economy.get_log().entries(), 0)
+	check_eq(records.size(), wanted.size(), "the number of records of the tick, %s" % note)
+	for index: int in mini(records.size(), wanted.size()):
+		check_eq(records[index], wanted[index], "record %d of the tick, %s" % [index, note])
+	for index: int in range(wanted.size(), records.size()):
+		fail("a record too many in the tick, %s: %s" % [note, records[index]])
+	var changes: PackedStringArray = PackedStringArray()
+	for change: FlowChange in judge.changes():
+		changes.append("%d %d %s" % [change.kind, change.amount, change.cause])
+	check_eq(changes, PackedStringArray(["%d %d %s" % [FlowChange.Kind.GRIND_ENDED, Rails.RAIL_A,
+			"major" if major else "minor"]]),
+			"the one change of the judge: the grind ended by the hit, %s" % note)
+	check(grind.is_idle() and motion.mode == (MotionState.Mode.RECOVERING if major
+			else MotionState.Mode.AIRBORNE), "the racer is off its rail, %s" % note)
+	var writer: CanonicalWriter = CanonicalWriter.new()
+	motion.write_to(writer)
+	grind.write_to(writer)
+	flow.write_to(writer)
+	return writer.to_bytes()
 
 
 func test_a_transfer_ends_on_the_adjacent_rail_and_a_second_press_is_dropped() -> void:
@@ -542,8 +657,13 @@ func test_forward_travel_on_a_rail_is_at_most_its_cap() -> void:
 ## The records that the skill log of a race gained after its first `known` ones, oldest first,
 ## each as the text of `RECORD`.
 func _records_after(simulation: RaceSimulation, known: int) -> PackedStringArray:
+	return _record_texts(simulation.get_skill_log(), known)
+
+
+## The records of a skill log after its first `known` ones, oldest first, each as the text of
+## `RECORD`.
+func _record_texts(entries: Array[SkillLogEntry], known: int) -> PackedStringArray:
 	var texts: PackedStringArray = PackedStringArray()
-	var entries: Array[SkillLogEntry] = simulation.get_skill_log()
 	for index: int in range(known, entries.size()):
 		var entry: SkillLogEntry = entries[index]
 		texts.append(RECORD % [entry.tick, entry.outcome, entry.reason, entry.opportunity_id,

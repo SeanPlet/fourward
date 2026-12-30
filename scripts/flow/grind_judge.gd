@@ -196,7 +196,7 @@ func _judge_rail(tick: int, slot: int, grind: GrindState, flow: FlowComponent,
 		# The missed transfer has its own field: in a tick in which the racer also leaves the rail
 		# (its end, a hit), `report.transfer_id` is the transfer that it was in, which is none.
 		_clear_amounts()
-		_record_transition(tick, slot, report.transfer_id,  # MUTATION
+		_record_transition(tick, slot, report.missed_transfer_id,
 				SkillActionValidator.REASON_OUTSIDE_WINDOW, flow, tick)
 	if (bits & MovementIntegrator.GRIND_TRANSFERRED) != 0:
 		# The rail that the racer left is exited cleanly; then the transfer is the transition.

@@ -3805,13 +3805,16 @@ the bit (regression anchor, plan section 3 item 4).
 
 **In the step** (`MovementIntegrator`, section 4.12): every lane rule uses the lanes of the racer's route, so a
 lane change stops at the edges of that route. After the move of (D) and its sweep on the route the tick
-started on, a racer that is not waiting in a recovery, is on or above the surface (`height >=
--LANDING_TOLERANCE`) and crosses the point of a connector in its target lane `lane_to` takes it in the same
-tick: `s` becomes `to_s + (s - from_s)`, the lateral position and both lanes move by the shift of the lane map
-(the racer keeps its place in the world), queued lane shifts that would leave the new route are dropped, and
-at a drop the height rises by the drop height and a racer on the ground leaves it (`LEFT_GROUND`, coyote time
-as at a ledge). The step returns `ROUTE_CHANGED` and fills `StepReport.connector_index` and `mapped_start_s`.
-Beyond the end of a branch there is no ground: a racer that comes there below the surface falls on its branch.
+started on, a racer that is not waiting in a recovery, started the tick on or above the surface (its height
+before the move is not negative, the test of a landing) and crosses the point of a connector in its target lane
+`lane_to` takes it in the same tick: `s` becomes `to_s + (s - from_s)`, the lateral position and both lanes move
+by the shift of the lane map (the racer keeps its place in the world), queued lane shifts that would leave the
+new route are dropped, and at a drop the height rises by the drop height and a racer on the ground leaves it
+(`LEFT_GROUND`, coyote time as at a ledge). The route change comes before the landing of the tick: a racer whose
+jump comes down in the tick of a connector lands on the new route, or flies on from the re-based height below a
+drop. The step returns `ROUTE_CHANGED` and fills `StepReport.connector_index` and `mapped_start_s`.
+Beyond the end of a branch there is no ground: a racer that comes there below the surface, falling where it
+lost the ground, takes no connector and falls on its branch.
 A stumble that a fork took on to a route without the lane it came from does not turn back.
 
 **Progress** (`RaceProgressTracker`, `RouteGraph`): mapped progress is metres of route 0; on a branch it is

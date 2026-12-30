@@ -36,6 +36,17 @@ func test_a_fork_takes_its_lanes_at_its_point_and_no_others() -> void:
 	check_eq(network.lane_offset_at(0), -3, "lane 3 becomes lane 0")
 	check_eq(network.lateral_shift_at(0), -1.1 - 2.2, "lateral shift of the fork")
 	check_eq(network.drop_height_at(0), 0.0, "a fork does not drop")
+	# A fork of the lanes in the middle takes neither the lanes below them nor the lanes above.
+	var middle: Array[RouteConnector] = [
+		RouteConnector.create(RouteConnector.Kind.FORK, 0, 100.0, 1, 0.0,
+				PackedInt32Array([1, 2]), PackedInt32Array([0, 1])),
+	]
+	var inner: RouteNetwork = RouteNetwork.new(PackedInt32Array([5, 2]), WIDTH, middle,
+			PackedFloat64Array([0.0]))
+	for lane: int in 5:
+		check_eq(inner.crossed(0, 99.9, 100.1, lane),
+				0 if lane == 1 or lane == 2 else RouteNetwork.NONE,
+				"lane %d at a fork of the lanes 1 and 2" % lane)
 
 
 func test_a_merge_takes_every_lane_at_the_end_of_its_route() -> void:

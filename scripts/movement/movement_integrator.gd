@@ -20,13 +20,16 @@ extends RefCounted
 ##
 ## Routes (TD-057, section 4.29): with a `RouteNetwork` every lane rule uses the lanes of the route
 ## that the racer is on, so a lane change stops at the edges of its route, and a racer that crosses
-## the point of a connector in its lane after the move of (D), on or above the surface and not
-## waiting in a recovery, goes on along the target route in the same tick: its position along the
-## route is re-based, its lateral position and lanes move by the shift of the lane map (it keeps
-## its place in the world), queued lane shifts that would leave the new route are dropped, and at
-## a drop its height is re-based by the drop height and it is in the air. Beyond the end of a
-## branch there is no ground. Without a network, or on a course of one route, the movement is the
-## one before, to the bit.
+## the point of a connector in its lane after the move of (D), that started the tick on or above
+## the surface and is not waiting in a recovery, goes on along the target route in the same tick:
+## its position along the route is re-based, its lateral position and lanes move by the shift of
+## the lane map (it keeps its place in the world), queued lane shifts that would leave the new
+## route are dropped, and at a drop its height is re-based by the drop height and it is in the
+## air. The route change comes before the landing of (E): a racer whose jump comes down in that
+## tick lands on the new route, or flies on above the route below a drop. A racer that is below
+## the surface, falling where it lost the ground, takes no connector. Beyond the end of a branch
+## there is no ground. Without a network, or on a course of one route, the movement is the one
+## before, to the bit.
 
 ## What happened in a tick. A step returns a combination of these bits.
 const JUMP_STARTED: int = 1 << 0
@@ -208,10 +211,13 @@ func _advance(state: MotionState, input: InputFrame, speed_multiplier: float,
 			recovery_started = true
 	events |= lateral_events
 	# A route change after the move; the sweep of this tick ran on the route it started on (the
-	# checks of a course keep proxies, ramps and gates away from the ends of a connector).
+	# checks of a course keep proxies, ramps and gates away from the ends of a connector). A
+	# racer that started the tick below the surface is falling where it lost the ground and takes
+	# no connector: the test of the height is the one of a landing in (E), so a racer whose jump
+	# comes down in this tick takes the connector and lands beyond it.
 	if _network != null and state.mode != MotionState.Mode.RECOVERING:
 		var connector: int = _network.crossed(state.route_id, start_s, state.s, state.lane_to)
-		if connector != RouteNetwork.NONE and state.height >= -LANDING_TOLERANCE:
+		if connector != RouteNetwork.NONE and start_height >= 0.0:
 			start_s = (_network.to_s_at(connector)
 					+ (start_s - _network.from_s_at(connector)))
 			events |= _take_connector(state, connector)

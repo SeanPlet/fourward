@@ -3,12 +3,16 @@ extends "res://tests/harness/suite.gd"
 ## (task 03-route-graph; docs/TECHNICAL_PLAN.md TD-004, TD-006 and TD-057), at 60 and 120 ticks per
 ## second and at 12 and 18 m/s: four racers are written on to the routes so that three quarters of
 ## a second hold a fall on a branch, a drop, a fork taken during a lane change and a merge crossed
-## in the air; a snapshot before each tick of that window, restored into another race and replayed
-## with the same inputs, gives the hash and the events of every tick again, from the start of the
-## window and from the tick before and the tick after every route change and the fall. The bytes
-## have version 6 and hold the mapped progress; the layout of version 5 and a route that the course
-## does not have are refused. (tests/flow/test_flow_state.gd refuses the layouts of versions 1 to 5
-## under every label on a course of one route.)
+## in the air; a snapshot of that window, restored into another race and replayed with the same
+## inputs, gives the events of every tick and, at the end of the window, the bytes and the hash of
+## the first run again, from the start of the window and from the tick before and the tick after
+## every route change and the fall. The replay from the start is compared with the bytes of the
+## first run after every tick: equal bytes are equal hashes (`RaceSimulation.state_hash` hashes
+## the bytes of `snapshot`, byte by byte in GDScript, which is why the suite does not take the
+## hash of every replayed tick). The bytes have version 6 and hold the mapped progress; the layout
+## of version 5 and a route that the course does not have are refused.
+## (tests/flow/test_flow_state.gd refuses the layouts of versions 1 to 5 under every label on a
+## course of one route.)
 
 const Kit := preload("res://tests/race/race_kit.gd")
 const Routes := preload("res://tests/race/route_kit.gd")
@@ -36,8 +40,8 @@ func test_a_restored_race_replays_every_tick_on_branches_and_across_route_change
 			if not check_not_null(simulation, "the race is set up, %s" % note):
 				continue
 			var ticks: int = roundi(WINDOW_SECONDS / simulation.get_params().tick_seconds)
+			# The bytes of the state before each tick of the window and, last, after the window.
 			var snapshots: Array[PackedByteArray] = []
-			var hashes: PackedInt64Array = PackedInt64Array()
 			var texts: PackedStringArray = PackedStringArray()
 			# The ticks of the window from which the replay starts: its first, and the tick of
 			# every route change and of every fall with the tick after it.
@@ -53,7 +57,6 @@ func test_a_restored_race_replays_every_tick_on_branches_and_across_route_change
 			for index: int in ticks:
 				snapshots.append(simulation.snapshot())
 				var events: Array[RaceEvent] = simulation.step(inputs_at(simulation, index))
-				hashes.append(simulation.state_hash())
 				texts.append(events_text(events))
 				var marked: bool = not Kit.events_of(events, RaceEvents.FELL).is_empty()
 				falls += 1 if marked else 0
@@ -67,9 +70,11 @@ func test_a_restored_race_replays_every_tick_on_branches_and_across_route_change
 						if slot == 2:
 							changing_at_the_fork = racer.motion.is_changing_lane()
 				if marked:
-					from_ticks.append(index)
-					if index + 1 < ticks:
-						from_ticks.append(index + 1)
+					for from: int in [index, index + 1]:
+						if from < ticks and not from_ticks.has(from):
+							from_ticks.append(from)
+			snapshots.append(simulation.snapshot())
+			var end_hash: int = simulation.state_hash()
 			# The window held what it is for.
 			check_eq(falls, 1, "falls in the window (slot 0 on route 1), %s" % note)
 			check_eq(connectors, PackedInt32Array([-1, Routes.DROP_2, Routes.FORK_3,
@@ -79,24 +84,28 @@ func test_a_restored_race_replays_every_tick_on_branches_and_across_route_change
 					% [from_ticks, note])
 			# Another race of the same set-up takes each snapshot and goes on from it.
 			var fresh: RaceSimulation = Routes.make_race(rate, speed, SLOTS)
-			var wrong_hashes: int = 0
+			var refused: int = 0
+			var wrong_states: int = 0
 			var wrong_events: int = 0
+			var wrong_ends: int = 0
 			var replayed: int = 0
 			for from: int in from_ticks:
-				check_eq(fresh.restore(snapshots[from]), OK, "the snapshot before tick %d of the"
-						% from + " window is taken, %s" % note)
-				if fresh.state_hash() != SimHash.hash_bytes(snapshots[from]):
-					wrong_hashes += 1
+				refused += 1 if fresh.restore(snapshots[from]) != OK else 0
+				wrong_states += 1 if fresh.snapshot() != snapshots[from] else 0
 				for index: int in range(from, ticks):
 					var events: Array[RaceEvent] = fresh.step(inputs_at(fresh, index))
-					wrong_hashes += 1 if fresh.state_hash() != hashes[index] else 0
 					wrong_events += 1 if events_text(events) != texts[index] else 0
+					# The replay of the whole window is compared after every tick.
+					if from == 0 and fresh.snapshot() != snapshots[index + 1]:
+						wrong_states += 1
 					replayed += 1
-			check_eq(wrong_hashes, 0, "replayed ticks with another hash, %s" % note)
+				if fresh.snapshot() != snapshots[ticks] or fresh.state_hash() != end_hash:
+					wrong_ends += 1
+			check_eq(refused, 0, "snapshots of the window that were refused, %s" % note)
+			check_eq(wrong_states, 0, "restored or replayed states with other bytes, %s" % note)
 			check_eq(wrong_events, 0, "replayed ticks with other events, %s" % note)
+			check_eq(wrong_ends, 0, "replays that end in other bytes or another hash, %s" % note)
 			check(replayed > ticks, "ticks replayed: %d, %s" % [replayed, note])
-			check_eq(fresh.snapshot(), simulation.snapshot(), "the same state at the end, %s"
-					% note)
 
 
 func test_a_snapshot_of_racers_on_branches_has_version_6_and_holds_the_mapped_progress() -> void:

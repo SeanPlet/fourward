@@ -206,6 +206,63 @@ func test_a_racer_in_the_air_at_a_drop_keeps_its_flight_and_gains_the_height() -
 			check_eq(events.size(), 0, "no hit and no fall, %s" % note)
 
 
+func test_a_racer_that_comes_down_in_the_tick_of_a_connector_takes_it_and_lands_beyond() -> void:
+	# The last tick of a jump ends below the surface before the landing puts the racer on it. A
+	# racer that crosses a connector in that tick is on the new route like any other: after a
+	# fork and a merge it has landed there, after a drop it falls on to the route below.
+	for rate: int in Kit.RATES:
+		for speed: float in Routes.SPEEDS:
+			var note: String = "%d ticks/s, %s m/s" % [rate, speed]
+			var simulation: RaceSimulation = Routes.make_race(rate, speed, ONE)
+			if not check_not_null(simulation, "the race is set up, %s" % note):
+				continue
+			var params: MovementParams = simulation.get_params()
+			var step: float = step_length(simulation)
+			for connector: int in [Routes.FORK_1, Routes.MERGE_1, Routes.DROP_2]:
+				var where: String = "connector %d, %s" % [connector, note]
+				var from_route: int = Routes.CONNECTOR_FROM_ROUTE[connector]
+				var to_route: int = Routes.CONNECTOR_TO_ROUTE[connector]
+				var lane: int = Routes.CONNECTOR_FIRST_LANE[connector]
+				var stage: int = put_coming_down(simulation, from_route,
+						Routes.CONNECTOR_FROM_S[connector] - 0.5 * step, lane, 1.0)
+				var before: MotionState = Routes.racer_of(simulation, 0).motion
+				var events: Array[RaceEvent] = Kit.step_idle(simulation, 1)
+				var racer: RacerState = Routes.racer_of(simulation, 0)
+				var motion: MotionState = racer.motion
+				check_eq(motion.route_id, to_route, "on the route of the connector, %s" % where)
+				check_near(motion.s, Routes.CONNECTOR_TO_S[connector] + 0.5 * step,
+						Routes.TOLERANCE, "position, %s" % where)
+				check_eq(motion.lane_to, Routes.CONNECTOR_TARGET_LANE[connector],
+						"lane, %s" % where)
+				check_eq(racer.stage_index, stage, "the stage stays, %s" % where)
+				if connector == Routes.DROP_2:
+					# Its flight goes on from the height of the step.
+					check_eq(motion.mode, MotionState.Mode.AIRBORNE, "in the air, %s" % where)
+					check_near(motion.height, Routes.DROP_HEIGHT_M + before.height
+							+ before.vertical_speed * params.tick_seconds
+							- params.gravity_height_step, Routes.TOLERANCE,
+							"the height of its flight and of the step, %s" % where)
+					var ticks: int = 0
+					while motion.mode == MotionState.Mode.AIRBORNE and ticks < rate:
+						events.append_array(Kit.step_idle(simulation, 1))
+						motion = Routes.racer_of(simulation, 0).motion
+						ticks += 1
+					check_eq(motion.route_id, 0, "it comes down on the main route, %s" % where)
+				check_eq(motion.mode, MotionState.Mode.GROUNDED, "it has landed, %s" % where)
+				check_eq(motion.height, 0.0, "on the surface, %s" % where)
+				check_eq(events.size(), 0, "no hit and no fall, %s" % where)
+			# A racer that is already below the surface, falling where it lost the ground, takes
+			# no connector: at the end of route 1 it falls back to the anchor of that route.
+			var end_s: float = Routes.CONNECTOR_FROM_S[Routes.MERGE_1]
+			put_coming_down(simulation, 1, end_s - 0.5 * step, 0, -1.0)
+			var fallen_events: Array[RaceEvent] = Kit.step_idle(simulation, 1)
+			var fallen_racer: MotionState = Routes.racer_of(simulation, 0).motion
+			if check_eq(fallen_events.size(), 1, "one event below the surface, %s" % note):
+				check_eq(fallen_events[0].type, RaceEvents.FELL, "a fall, %s" % note)
+			check_eq(fallen_racer.route_id, 1, "it stays on route 1, %s" % note)
+			check_eq(fallen_racer.s, Routes.ANCHOR_1_S, "at its anchor, %s" % note)
+
+
 func test_a_lane_change_stops_at_the_edges_of_the_route_of_the_racer() -> void:
 	for rate: int in Kit.RATES:
 		for speed: float in Routes.SPEEDS:
@@ -479,6 +536,25 @@ func put(simulation: RaceSimulation, route: int, s: float, lane: int) -> int:
 	Routes.place(state.racers[0], route, s, lane, simulation.get_params().base_speed, stage)
 	if Kit.write_state(simulation, state) != OK:
 		fail("the state of route %d at %s m is not taken" % [route, s])
+	return stage
+
+
+## Writes the racer of slot 0 like `put`, in the air and coming down at the speed of the end of a
+## jump: `above` times the height that it loses in half a tick over the surface (1.0: the next
+## tick takes it through the surface, as the last tick of a jump does; a negative value: it is
+## below the surface already, having lost the ground at `s`). Returns the stage.
+func put_coming_down(simulation: RaceSimulation, route: int, s: float, lane: int,
+		above: float) -> int:
+	var stage: int = put(simulation, route, s, lane)
+	var params: MovementParams = simulation.get_params()
+	var state: RaceState = Kit.read_state(simulation)
+	var motion: MotionState = state.racers[0].motion
+	motion.mode = MotionState.Mode.AIRBORNE
+	motion.vertical_speed = -params.jump_speed
+	motion.height = above * 0.5 * params.jump_speed * params.tick_seconds
+	motion.ground_lost_s = s
+	if Kit.write_state(simulation, state) != OK:
+		fail("the state in the air on route %d at %s m is not taken" % [route, s])
 	return stage
 
 

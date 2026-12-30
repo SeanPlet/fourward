@@ -52,6 +52,11 @@ var ranking_mismatches: PackedStringArray = PackedStringArray()
 var rankings: Dictionary[String, int] = {}
 ## The route on which the observer saw each slot cross the finish gate, or -1.
 var finish_routes: PackedInt32Array = [-1, -1, -1, -1]
+## The ticks of single racers that stayed on their route without a fall, and the least and the
+## largest progress of one of them in metres of the main route (for the report of the tool).
+var moves: int = 0
+var least_gain: float = INF
+var largest_gain: float = -INF
 ## The stage of each slot by the observer, and whether it saw the slot finish.
 var _stages: PackedInt32Array = [0, 0, 0, 0]
 var _finished: PackedByteArray = [0, 0, 0, 0]
@@ -176,6 +181,9 @@ func _judge(tick: int, was: RacerState, now: RacerState, fell: bool) -> void:
 	else:
 		var moved: float = now.motion.s - was.motion.s
 		var gained: float = progress - progress_before
+		moves += 1
+		least_gain = minf(least_gain, gained)
+		largest_gain = maxf(largest_gain, gained)
 		if (moved < 0.0 or gained < 0.0
 				or gained > Routes.MAX_SLOPE * moved + Routes.TOLERANCE):
 			progress_violations.append("%s: %s m along route %d, progress %s m"

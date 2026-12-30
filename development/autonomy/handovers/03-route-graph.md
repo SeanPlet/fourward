@@ -359,6 +359,134 @@ version 6. Greybox and stress corridor stay single-route and bit-identical.
        changes: 903 tests, failed=0, run_msec=55706; the filtered runs; what is unverified). Add a
        section 6 for the next session: the full run after the changes, the bite runs, the tool run,
        the final import and full run with run_msec.
+## Session 5 log (continues the "NOT DONE" list of the session 4 end state, items 1 to 8)
+- Item 1 DONE at the start, tree of session 4 unchanged: `tools/dev/import` exit 0 (registered nothing new);
+  **`tools/dev/run_tests` exit 0: `TESTS_SUMMARY suites=125 tests=909 failed=0`, `TESTS_DURATION
+  run_msec=56112`, `TESTS_HELD files=73 changed=0`, `TESTS_LONG held_back=17`** (route suites in it:
+  connectors 316 ms, progress 984 ms, skills 69 ms, snapshots 1030 ms, validation 29 ms). So the changes of
+  session 4 (items 3 to 5 of its list) hold every greybox pin. Not yet in COMMANDS.md (section 6.1).
+- Items 2, 3, 4 DONE (session 5), all green in `tools/dev/run_tests -- --filter=test_route_` (exit 0,
+  `suites=6 tests=38 failed=0`: progress 1054, snapshots 390, connectors 386, skills 122, validation 78 ms)
+  and `--filter=tests/hygiene/` (exit 0, 7 tests):
+  - tests/race/test_route_snapshots.gd: 1073 -> 390 ms. The recording keeps the bytes before every tick and
+    after the window; the replay from the window start compares the bytes after every tick; the replays from
+    the tick of and after each route change and the fall compare the events of every tick and the bytes +
+    hash at the window end. No hash per replayed tick any more (the hash is a GDScript loop over the bytes).
+  - tests/race/test_route_validation.gd: 11 tests; new
+    `test_a_tick_longer_than_the_clearance_of_the_connectors_is_refused_at_set_up` (least rate computed from
+    the tunables = ceil(18 / (1 - 0.3)) = 26; rate 25 refused with "keeps clear at its connectors", 26 set up,
+    greybox at 25 set up).
+  - NEW tool tests/race/route_progress_report.gd (+ `moves`, `least_gain`, `largest_gain` in route_tour.gd);
+    `tools/dev/godot --headless -s res://tests/race/route_progress_report.gd --
+    --out=res://development/autonomy/evidence/03-route-graph/progress_continuity.txt` exit 0,
+    `ROUTE_PROGRESS_SUMMARY routes=4 connectors=6 runs=4 changes=44 falls=8 merges=24 failed=0 verdict=pass`
+    (evidence file written; re-run it if route code changes).
+- **CHECKPOINT (session 5, supervisor message at 66% context). EXACT STATE:**
+  - **A DEFECT FOUND BY READING, FIX NOT YET MADE.** scripts/movement/movement_integrator.gd `_advance`,
+    the connector block after (D): `if connector != RouteNetwork.NONE and state.height >=
+    -LANDING_TOLERANCE:` tests the height AFTER the move. In the last tick of a jump that height is below
+    the surface (the landing of (E) puts the racer on it afterwards), so a racer whose landing tick is the
+    tick that crosses a connector is refused the route change: at a merge or drop it is then beyond the end
+    of its branch, finds no ground and FALLS to the anchor of the branch; at a fork it stays on route 0 in
+    a lane of the fork. THE FIX (decided): replace the condition by `start_height >= 0.0` (the test that
+    the landing of (E) already uses: a racer that STARTED the tick below the surface is falling where it
+    lost the ground and takes no connector; every other racer takes it, and then lands in (E) on the new
+    route, or after a drop flies on from the re-based height). Also change the comment above that block and
+    the "Routes" paragraph of the class comment ("on or above the surface" -> "that started the tick on or
+    above the surface"), and grep docs/ARCHITECTURE.md for "on or above the surface".
+  - **THE TEST OF IT IS WRITTEN, NOT YET RUN**: tests/race/test_route_connectors.gd,
+    `test_a_racer_that_comes_down_in_the_tick_of_a_connector_takes_it_and_lands_beyond` with the helper
+    `put_coming_down(simulation, route, s, lane, above)` (FORK_1, MERGE_1, DROP_2 with a racer half a tick
+    above the surface coming down at the jump speed; control: a racer below the surface before the end of
+    route 1 stays on route 1 and falls to its anchor at 27 m).
+  - ORDER: (a) `tools/dev/run_tests -- --filter=comes_down_in_the_tick` BEFORE the fix: it must FAIL (keep
+    the output as the bite evidence of this fix in COMMANDS.md section 6); (b) make the fix; (c) the same
+    filter must pass; (d) `tools/dev/run_tests -- --filter=test_route_`, `-- --filter=tests/movement/`
+    (free-run and hazard-run pins must hold: the changed line runs only with a network) and
+    `-- --filter=tests/hygiene/`; (e) run the tool again (command above) to refresh
+    progress_continuity.txt; (f) add the rule to TD-057 ("the route change of a tick comes before its
+    landing; a racer below the surface takes no connector").
+- **CHECKPOINT 2 (session 5, periodic supervisor checkpoint). The block above is DONE:**
+  - (a) the new test FAILED before the fix at every rate and speed (`tools/dev/run_tests --
+    --filter=comes_down_in_the_tick` exit 1: fork not taken, "position ... expected 0.1 ... but got 24.1";
+    merge: "expected 70.1 ... but got 27.0" and one `fell`; drop: "expected 144.1 ... but got 32.0").
+  - (b) FIX MADE in scripts/movement/movement_integrator.gd: the connector condition is
+    `connector != RouteNetwork.NONE and start_height >= 0.0`; comment there and class comment changed;
+    docs/ARCHITECTURE.md section 4.26 "In the step" paragraph changed to the new rule.
+  - (c)/(d) `tools/dev/run_tests -- --filter=test_route_` exit 0: `suites=6 tests=39 failed=0` (connectors
+    10 tests 405 ms, progress 1043, snapshots 403, skills 113, validation 82, network 19).
+    NOT YET RE-RUN after the fix: `--filter=tests/movement/`, `--filter=tests/hygiene/`, the tool (evidence
+    file progress_continuity.txt is from BEFORE the fix: run the tool again), the full run.
+  - BITE RUNS (mark `MUTATION`, revert, `Grep MUTATION` in scripts/ and tests/ must find nothing):
+    DONE 1: old height condition (step (a) above). DONE 2+3 in one run (`--filter=test_route_validation`,
+    exit 1, `tests=11 failed=2`): overlap check of `RouteGraph._overlap_problems` disabled ->
+    `test_overlapping_connectors_are_refused` failed; set-up rule of `RaceSetup.problems` disabled ->
+    `test_a_tick_longer_than_the_clearance_of_the_connectors_is_refused_at_set_up` failed ("problems at 25
+    ticks per second: []"); the other 9 passed. BOTH MUTATIONS ARE REVERTED (no MUTATION in the tree now).
+    STILL TO DO, one at a time: `RouteNetwork.crossed` without the lane range (`--filter=test_route_network`);
+    the `s0`/`lateral0` re-base of `RaceSimulation.step` removed (`--filter=test_route_skills`); the route
+    condition of `SkillActionValidator._resolve` (line 534) removed (`--filter=test_route_skills`); the
+    route check of `RaceSimulation.restore` removed (`--filter=test_route_snapshots`); the tracker with the
+    gates of route 0 on a branch (`--filter=a_gate_counts_only`); `graph.anchor_usable` replaced by true in
+    `RaceSimulation.setup` (`--filter=never_puts_a_racer_beyond`); the connector condition removed entirely
+    (`--filter=comes_down_in_the_tick`: its control must fail).
+- **SESSION 5 END STATE (returned partial on the supervisor's wrap-up at 75% context). THIS BULLET
+  SUPERSEDES the "STILL TO DO" list of checkpoint 2 above and the "NEXT" bullet below.**
+  - TREE: no `MUTATION` anywhere (`Grep MUTATION` over scripts/**/*.gd and tests/**/*.gd: no match). Last
+    runs, on this final tree: `tools/dev/run_tests -- --filter=test_route_` exit 0 (`suites=6 tests=39
+    failed=0`; progress 1014, connectors 405, snapshots 384, skills 122, validation 75, network 20 ms) and
+    `tools/dev/run_tests -- --filter=tests/hygiene/` exit 0 (7 tests). **The full default run and
+    `tools/dev/import` were NOT repeated after the changes of session 5** (last full run: session start,
+    909 tests, failed=0, run_msec=56112, before the integrator fix; the fixed line runs only with a
+    network, so the greybox pins are expected to hold).
+  - BITE RUNS DONE (COMMANDS.md section 6.4): old height condition; overlap check + set-up rule;
+    `RouteNetwork.crossed` without the upper lane bound (the suite did NOT bite at first: a fork of the
+    lanes 1 and 2 of five was added to tests/movement/test_route_network.gd, then it failed as it must).
+  - COMMANDS.md section 6 (6.1 to 6.5) is WRITTEN and holds every run of session 5.
+  - **DO NEXT, in this order:**
+    1. `tools/dev/import`, then the full `tools/dev/run_tests` (must be failed=0; record run_msec; expected
+       about 55 to 56 s).
+    2. Run the tool again (it was last run BEFORE the integrator fix): `tools/dev/godot --headless -s
+       res://tests/race/route_progress_report.gd --
+       --out=res://development/autonomy/evidence/03-route-graph/progress_continuity.txt` (exit 0,
+       `verdict=pass`, 91 lines).
+    3. Remaining bite runs, one at a time, each `# MUTATION`, a filtered run that must FAIL, revert:
+       a. scripts/race/race_simulation.gd `step`: the block `if (bits & MovementIntegrator.ROUTE_CHANGED)
+          != 0:` (re-base of `s0`/`lateral0`) disabled -> `--filter=test_route_skills` (the merge-tick
+          slide test must fail);
+       b. scripts/flow/skill_action_validator.gd line 534: drop `or motion.route_id !=
+          opportunity.route_id` -> `--filter=test_route_skills` (the Powerstep dodge test must fail);
+       c. scripts/race/race_simulation.gd `restore`: drop `or racer.motion.route_id < 0 or
+          racer.motion.route_id >= _route_count` -> `--filter=test_route_snapshots`;
+       d. scripts/race/race_progress_tracker.gd `advance`: do not take `gates = _graph.gates_of(route_id)`
+          -> `--filter=a_gate_counts_only`;
+       e. scripts/race/race_simulation.gd `setup`: `graph.anchor_usable(anchor, stage)` -> `true` ->
+          `--filter=never_puts_a_racer_beyond`;
+       f. scripts/movement/movement_integrator.gd: connector condition without `and start_height >= 0.0`
+          -> `--filter=comes_down_in_the_tick` (its control "it stays on route 1" must fail).
+       If a suite does not bite, add the missing case (as done for test_route_network.gd). Then
+       `Grep MUTATION` must find nothing and `--filter=test_route_` must pass. Add the rows to COMMANDS.md
+       section 6.4 (or a section 7).
+    4. Docs (item 7 of the session 4 list, unchanged; NOTHING of it is written yet except the "In the step"
+       paragraph of ARCH 4.26): TD-057 in docs/TECHNICAL_PLAN.md (the decisions listed in "REMAINING (5)" and
+       item 7 above PLUS: "the route change of a tick comes before its landing; the height test is the one of
+       a landing (`start_height >= 0`), so a racer below the surface takes no connector"; "a racer belongs to
+       the route of the lane it moves to at the fork, and from the fork on it meets only the proxies of that
+       route, also while its lane change still crosses lanes of the other route"); ARCH section 5 rows and the
+       RaceSetup / validator notes of section 4; docs/KNOWN_ISSUES.md (next free KI-073); the Phase 03 task
+       log row of docs/DEVELOPMENT_STATUS.md; docs/TESTING_GUIDE.md 9.1 (tests/race: 5 route suites, 38 tests
+       + test_route_network 4 tests in tests/movement; kit, tour), 9.3 ("The re-pin of task 03-route-graph":
+       values in evidence repin_first_run.txt) and 9.6 (the tool route_progress_report.gd with its markers
+       and exit codes 0/1/2).
+    5. Final `tools/dev/import` + full `tools/dev/run_tests` (docs can break tests/architecture and
+       tests/data: run after the docs), record run_msec in COMMANDS.md (before the task 52095), then return
+       complete.
+- (superseded) NEXT after that (session 5): bite runs (item 6 of the session 4 list, plus: the old height condition =
+  step (a) above; the condition removed entirely must fail the control of the new test; the route filter
+  of `_fall` removed; `graph.anchor_usable` replaced by true), docs (item 7), COMMANDS.md section 6
+  (item 8: the 56112 ms run, every run of session 5, the tool run, the bite runs), final
+  `tools/dev/import` + full `tools/dev/run_tests` with run_msec (must be failed=0 and under 60000).
+  Optional time cut of test_route_progress.gd (about 1 s) if the full run is near 58 s.
 - Review notes of session 4 (for TD-057): the route change is applied after the sweep; a major hit in the
   tick stops the racer before the connector (RECOVERING: no route change); `start_s` is re-based before
   `_note_ground_lost`; `_fall` uses anchors of the racer's route only; a drop gives coyote time like any

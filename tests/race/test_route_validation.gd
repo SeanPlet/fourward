@@ -5,8 +5,9 @@ extends "res://tests/harness/suite.gd"
 ## one negative fixture for each named reason of the task (a connector into another stage, a gate
 ## missing on an active route, overlapping connectors, a lane map out of range, an anchor beyond a
 ## gate, an elevation step without a connector), each a copy of the fixture with one value changed;
-## more defects with their reasons; a branch of a branch; and a course of one route, which has no
-## graph at all.
+## more defects with their reasons; a branch of a branch; a course of one route, which has no
+## graph at all; and the tick rate below which `RaceSetup.problems()` refuses a course with
+## branches, because one tick would move a racer further than its connectors are kept clear.
 
 const Kit := preload("res://tests/race/race_kit.gd")
 const Routes := preload("res://tests/race/route_kit.gd")
@@ -30,6 +31,9 @@ const MORE_DEFECTS: Dictionary[String, String] = {
 	"short_route": "route 3 must be at least 2.0 m long",
 	"partial_merge": "a merge or a drop must map every lane of route 1",
 }
+## A part of the reason with which `RaceSetup.problems()` refuses a tick rate at which one tick
+## moves a racer further than the connectors of a course with branches are kept clear.
+const CLEARANCE_REASON: String = "keeps clear at its connectors"
 
 
 func test_the_fixture_course_has_no_problem_and_its_graph_holds_the_tables() -> void:
@@ -214,6 +218,39 @@ func test_a_branch_of_a_branch_maps_its_progress_through_its_parent() -> void:
 	check_eq(network.crossed(1, 11.9, 12.1, 0), RouteNetwork.NONE, "lane 0 stays on route 1")
 	check_eq(network.lateral_shift_at(6), Routes.lane_center(1, 0) - Routes.lane_center(1, 1),
 			"lane 1 of two becomes lane 0 of two")
+
+
+func test_a_tick_longer_than_the_clearance_of_the_connectors_is_refused_at_set_up() -> void:
+	# Gates, proxies, anchors and skill spans keep `CONNECTOR_CLEARANCE_M` from every connector
+	# end, so that the tick that changes the route meets none of them. That holds while the
+	# movement of one tick at the speed cap and half a racer fit into the clearance: the least
+	# tick rate follows from the tunables, and both rates of the suites lie above it.
+	var movement: MovementConfig = Kit.load_movement()
+	var room: float = RouteGraph.CONNECTOR_CLEARANCE_M - 0.5 * movement.racer_length_m
+	var least_rate: int = ceili(movement.speed_cap_mps / room)
+	check(least_rate > 1 and least_rate < Kit.RATES[0],
+			"the least tick rate of a course with branches, %d, lies below the rates of the suites"
+			% least_rate)
+	var slots: PackedInt32Array = PackedInt32Array([0])
+	for speed: float in Routes.SPEEDS:
+		var note: String = "%s m/s" % speed
+		var coarse: RaceSetup = Routes.make_setup(least_rate - 1, speed, slots)
+		var found: PackedStringArray = coarse.problems()
+		if check_eq(found.size(), 1, "problems at %d ticks per second: %s, %s"
+				% [least_rate - 1, found, note]):
+			check(found[0].contains(CLEARANCE_REASON), "the reason names the clearance: %s, %s"
+					% [found[0], note])
+		var simulation: RaceSimulation = RaceSimulation.new()
+		check_eq(simulation.setup(coarse), ERR_INVALID_PARAMETER, "no race is set up, %s" % note)
+		var fine: RaceSetup = Routes.make_setup(least_rate, speed, slots)
+		check_eq(fine.problems(), PackedStringArray(), "problems at %d ticks per second, %s"
+				% [least_rate, note])
+		check_not_null(Kit.make_race(fine), "a race is set up at that rate, %s" % note)
+	# A course of one route has no connector: the rule asks nothing of it.
+	var single: RaceSetup = Kit.make_setup(least_rate - 1, slots)
+	check_eq(single.problems(), PackedStringArray(), "problems of the greybox course at %d ticks"
+			% (least_rate - 1) + " per second")
+	check_not_null(Kit.make_race(single), "a race on the greybox course is set up at that rate")
 
 
 ## Checks that the course has a problem that holds `reason`, and that no race is set up on it.

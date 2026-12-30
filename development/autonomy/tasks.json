@@ -21662,7 +21662,7 @@
       "review_of": "03-rail-grinding",
       "root": "03-rail-grinding",
       "issues": [],
-      "status": "RUNNING",
+      "status": "CHECKPOINTED",
       "sessions": 2,
       "failures": 0,
       "fingerprints": {},
@@ -21691,6 +21691,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-30T18:30:51Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh session: read development/autonomy/handovers/REV-03-rail-grinding.md (block \"STATE AT THE END OF SESSION 2\"), write and run the small repro.gd described there, run tools/dev/run_tests -- --filte"
         }
       ],
       "created_by": "supervisor:03-rail-grinding",
@@ -21699,6 +21705,12 @@
       "diagnosed": false,
       "last_failure": null,
       "changed_files": [
+        "development/autonomy/evidence/REV-03-rail-grinding/RAIL_WINDOWS_reviewer.md",
+        "development/autonomy/evidence/REV-03-rail-grinding/REVIEW_NOTES.md",
+        "development/autonomy/evidence/REV-03-rail-grinding/probe.gd",
+        "development/autonomy/evidence/REV-03-rail-grinding/probe_calm.gd",
+        "development/autonomy/evidence/REV-03-rail-grinding/probe_calm_output.txt",
+        "development/autonomy/evidence/REV-03-rail-grinding/probe_output.txt",
         "development/autonomy/handovers/REV-03-rail-grinding.md"
       ],
       "id": "REV-03-rail-grinding",
@@ -21710,12 +21722,12 @@
         "summary": null,
         "tests": null,
         "self_check": null,
-        "next_action": "Fresh session: read only development/autonomy/handovers/REV-03-rail-grinding.md (block 'STATE AT THE END OF SESSION 1'). Then, with small outputs: (1) optionally run tests/race/rail_windows_tool.gd into the reviewer evidence folder (expect rows=12 holds=12); (2) optionally one probe script in development/autonomy/evidence/REV-03-rail-grinding/ for a hop from rail A before gate 0 and for the clearance of a transfer between rails of different heights (observation 1 of the handover, a note for 03-traversal-validation); (3) write REVIEW_NOTES.md there; (4) return the verdict: PASS unless a probe finds a defect against AC1 to AC6.",
+        "next_action": "Fresh session: read development/autonomy/handovers/REV-03-rail-grinding.md (block \"STATE AT THE END OF SESSION 2\"), write and run the small repro.gd described there, run tools/dev/run_tests -- --filter=tests/hygiene/, rewrite REVIEW_NOTES.md in the evidence folder, and return the final verdict: NEEDS_FIX with issue missed-transfer-record-loses-id-at-rail-end (minor) if the reproduction confirms it, PASS otherwise.",
         "commit_message": null,
         "evidence": null,
         "blocker": null,
-        "verdict": "PASS",
-        "reason": "PARTIAL return at the supervisor's wrap-up (76 % context). Every mandatory check of AC1 to AC6 was made in this session on the reviewed tree and passed: the code and the seven rail suites were read in full, tools/dev/import and the full tools/dev/run_tests were reproduced (132 suites, 963 tests, failed=0, run_msec=58843), the 44 re-pinned hashes were compared with the diff and with docs/TESTING_GUIDE.md 9.3, docs/FLOW_SYSTEM.md 20 to 20.10 was compared with the code, KI-072 is closed. No defect was found. Not done: the optional reviewer probes, the builder's rail windows tool, the long run and the review notes file; the evidence folder is empty. The verdict field holds the assessment on the evidence so far; the session is returned as partial so a fresh session can run the optional probes and confirm it."
+        "verdict": "NEEDS_FIX",
+        "reason": "PARTIAL return on the supervisor's wrap-up at 76 % context; this is not the final verdict. State: import and the default run are reproduced (exit 0, failed=0, run_msec=58600), the builder's rail windows tool holds (12 of 12), and the reviewer's probes ran 2240 random races with an independent observer. One minor defect was observed: a missed transfer press in the tick of a rail's designated end is logged under opportunity id -1. Its isolated reproduction, the hygiene run with the probe files present and the review notes are still open. The verdict value NEEDS_FIX is the provisional recommendation if the reproduction confirms the defect."
       }
     }
   ],

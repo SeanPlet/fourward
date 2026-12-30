@@ -492,3 +492,151 @@ version 6. Greybox and stress corridor stay single-route and bit-identical.
   `_note_ground_lost`; `_fall` uses anchors of the racer's route only; a drop gives coyote time like any
   edge (`_leave_ground`); `_match` of the validator filters by `motion.route_id`, so no attempt opens on a
   branch (opportunities and launches stay on route 0: `RaceCourse._skill_route_problems`).
+
+## Session 6 log (THIS SECTION SUPERSEDES the "DO NEXT" list of the session 5 end state)
+- **CHECKPOINT (session 6, supervisor message at 65% context). EXACT STATE:**
+  - DONE 1: `tools/dev/import` exit 0; **full `tools/dev/run_tests` exit 0 on the tree of session 5:
+    `TESTS_SUMMARY suites=125 tests=911 failed=0`, `TESTS_DURATION run_msec=55815`, `TESTS_HELD files=73
+    changed=0`, `TESTS_LONG held_back=17`** (route suites: connectors 330, progress 972, skills 69,
+    snapshots 346, validation 42, network 1 ms). The integrator fix of session 5 holds every greybox pin.
+  - DONE 2: the tool was run again after the integrator fix (command of the session 5 list): exit 0, 91
+    lines, `ROUTE_PROGRESS_SUMMARY routes=4 connectors=6 runs=4 changes=44 falls=8 merges=24 failed=0
+    verdict=pass`; evidence progress_continuity.txt is current.
+  - DONE 3: all six remaining bite runs, one at a time, each exit 1 as required, each reverted
+    (`Grep MUTATION` over scripts/**/*.gd and tests/**/*.gd: no match):
+    a. re-base of `s0`/`lateral0` in `RaceSimulation.step` disabled -> `--filter=test_route_skills`:
+       `tests=3 failed=1`, the merge-tick slide ("the slide is no attempt ...: expected <0> but got <1>",
+       "no FLOW ...: expected <0> but got <15>", at every rate and speed);
+    b. `or motion.route_id != opportunity.route_id` dropped in `SkillActionValidator._resolve` ->
+       `--filter=test_route_skills`: `tests=3 failed=1`, the Powerstep dodge ("the attempt resolved ...:
+       expected <[1]> but got <[0]>", "the records of the attempt ...: expected <["perfect_dodge granted
+       0", "powerstep shared 0"]> but got <[]>");
+    c. route check of `RaceSimulation.restore` dropped -> `--filter=test_route_snapshots`: `tests=3
+       failed=1` ("route 4 is refused, 60 ticks/s: expected <30> but got <0>", route -1, "route 1 is
+       refused on a course of one route");
+    d. tracker with the gates of route 0 on a branch -> `--filter=a_gate_counts_only`: `tests=1 failed=1`
+       ("events of the tick, stage 0 over 42.0 m of route 1 ...: expected <checkpoint_passed> but got <>",
+       and the finish on route 3 "expected <finished race_ended> but got <>");
+    e. `graph.anchor_usable(anchor, stage)` -> `true` in `RaceSimulation.setup` ->
+       `--filter=never_puts_a_racer_beyond`: `tests=1 failed=1` ("the anchor of stage 1 ...: expected
+       <6.0> but got <32.0>");
+    f. connector condition without `and start_height >= 0.0` -> `--filter=comes_down_in_the_tick`:
+       `tests=1 failed=1` ("it stays on route 1 ...: expected <1> but got <0>", "at its anchor ...:
+       expected <27.0> but got <30.0>").
+  - AFTER the bite runs, three COMMENT-ONLY edits in scripts (no code changed; **not yet re-run**):
+    scripts/movement/movement_integrator.gd class comment "section 4.29" -> "section 4.26";
+    scripts/race/race_simulation.gd doc comment of `restore` re-wrapped; scripts/race/racer_state.gd doc
+    comment of `copy_progress_from` re-wrapped. The 100-column rule must be checked
+    (`tools/dev/run_tests -- --filter=tests/hygiene/`).
+  - The code and the tests were read in full this session against the acceptance criteria: no defect
+    found; the six route suites cover every criterion (names in `Grep "^func test_"` of
+    tests/**/test_route_*.gd).
+  - **NOT YET WRITTEN (nothing of this exists yet):** COMMANDS.md section 7 (the runs of session 6
+    above); TD-057; the ARCH additions; KNOWN_ISSUES; the Phase 03 task log row; TESTING_GUIDE.
+- **DO NEXT, in this order:**
+  1. docs/TECHNICAL_PLAN.md: insert `### TD-057 ...` directly before the line `## 3. Technical approach
+     per phase, mapped to the gates of 05` (after the TD-056 entry). Format of an entry: heading, the
+     line `_Appended by task `03-route-graph` on 2026-12-30. ..._`, then bullets **Context.**,
+     **Decision.** (numbered items), **Alternatives.**, **Consequences.**, **Status.**, **Links.**
+     Decisions to record: the route model (route 0 = the course fields, `CourseRoute` branches, one fork
+     in and one merge or drop out per branch, parent listed before, lanes 2 to 5); route choice by
+     `lane_to` at the fork; the connector applied after the sweep on the start route and before the
+     landing, height test `start_height >= 0` (a racer below the surface takes none), not in RECOVERING;
+     `s' = to_s + (s - from_s)`, lateral and lanes shifted by the lane map, queued shifts truncated; a
+     drop re-bases the height and gives coyote time; the 1 m clearance (`CONNECTOR_CLEARANCE_M`) of
+     gates, proxies, anchors, skill spans and ramps from connector ends, and the set-up rule
+     `speed_cap * tick + racer_length / 2 <= 1 m` (18/60 + 0.3 = 0.6 m; least rate 26 ticks/s); mapped
+     progress = metres of route 0, knots (0, P fork), (gate, P gate), (L, P exit), active gates; the
+     tracker crosses only the gate of the racer's stage on its route, a route-change tick measured from
+     `mapped_start_s`; `stage_progress` from P; anchors route-local, `anchor_usable`, "an anchor beyond a
+     gate" = on a branch at or beyond the finish gate by its mapped progress, every branch needs an
+     anchor; proxies ids `route * 100000 + ...`; opportunities and launches only on route 0, the frame
+     rule (`s0`, `lateral0` re-based in a ROUTE_CHANGED tick) and the cleared-by-leaving rule of the
+     validator; `MotionState` bytes unchanged, `RacerState.mapped_progress`, snapshot version 6, restore
+     refuses versions 1 to 5 and a route the course does not have; the re-pin (46 values... count them
+     from evidence repin_first_run.txt: test_recorded_scripts 28, test_race_determinism 4,
+     test_scripted_race_runs 2, test_skilled_vs_safe 8, test_recovery_with_flow 2, test_flow_state
+     sizes 395/456/1665); centerline_transform: branch = straight placeholder until
+     03-route-visuals-camera; measured facts (11 route changes, 2 falls, 1 hit, 4 rankings per race of
+     four; largest gain of a route change at most one step). Quotes for the Context: 03 "Progress and
+     finish" ("Map branch progress to shared start/end stage anchors using monotonic local distance along
+     actual route. ... Validate checkpoint crossing in order and finish gate; no arbitrary teleport,
+     grind, portal or recovery bypass. Save last valid recovery anchor; respawn at or behind last valid
+     progress, not beyond next checkpoint. Stage boundaries are placed across all legitimate branches.
+     Avoid rank jumps on merge by testing branch length mappings.") and 01 "Baseline movement" ("Track
+     local coordinates along centreline; support segment curves, lane count changes and route
+     transitions.").
+  2. docs/ARCHITECTURE.md: (a) the paragraph after the `RaceSetup` block of section 4.6 (starts "Phase 01
+     added the typed tunables"): add the tick rule of a course with branches; (b) section 4.26: a
+     paragraph "**In the race step**" (frame rule, cleared-by-leaving rule, set-up rule) and
+     `RaceSetup.problems` + `SkillActionValidator` in the last paragraph "Refinements of other classes";
+     (c) section 5: the intro paragraph ("State on 2026-12-26 (tasks ...") gets `03-route-graph` and a
+     sentence "Phase 03 is running: ..."; the rows "Movement and collision" and "Race" end with
+     "Everything of Phase 03 is not implemented" / "Everything of Phases 03, 04 and 05 is not
+     implemented": replace by "**built, gate pending** for the route graph of Phase 03: task
+     `03-route-graph`, evidence `development/autonomy/evidence/03-route-graph/` (TD-057; section 4.26)
+     ..." and what stays not implemented (rails, transfers; Phases 04 and 05).
+  3. docs/KNOWN_ISSUES.md: KI-072 is the last entry (a table row in section "I. Phase 02 register",
+     line 488); read the end of the file (from line 446) for the format, then add KI-073 (skill
+     opportunities and launches only on route 0; the validator's lane arithmetic is the one of route 0),
+     KI-074 (a branch is drawn as a straight placeholder beside its parent, over the lanes it left, until
+     03-route-visuals-camera), and check whether KI-066 (test time) needs the new run_msec.
+  4. docs/DEVELOPMENT_STATUS.md: the table under `## Phase 03 task log` (line 516; row of
+     `03-test-time-budget` at line 527): add the row of `03-route-graph` in the same columns.
+  5. docs/TESTING_GUIDE.md: 9.1 (line 725: the tests/race and tests/movement rows), 9.3 (line 781: add
+     "The re-pin of task `03-route-graph`": old and new values in evidence repin_first_run.txt; reason
+     `mapped_progress` in `RacerState`, snapshot version 5 -> 6; finish ticks, fractions and the
+     MotionState pins unchanged), 9.6 (line 970: the tool tests/race/route_progress_report.gd, its
+     command, markers ROUTE_PROGRESS_ROUTE/CONNECTOR/CHANGE/FALL/RUN/MERGE/SUMMARY, exit codes 0/1/2).
+  6. COMMANDS.md section 7: every run of session 6 (the list above) and the final runs.
+  7. Final: `tools/dev/run_tests -- --filter=tests/hygiene/`, `tools/dev/import`, full
+     `tools/dev/run_tests` (docs can break tests/architecture and tests/data), record run_msec (before
+     the task 52095; 55815 at the start of session 6), then return complete.
+- **SESSION 6 END STATE (returned partial on the supervisor's wrap-up at 76% context). THIS BULLET
+  SUPERSEDES the "DO NEXT" list directly above: items 1 and 2 of it are DONE, item 3 half.**
+  - WRITTEN in session 6 after the checkpoint (documents only, no script and no test changed):
+    - docs/TECHNICAL_PLAN.md: **TD-057 is written** (12 decision items, alternatives, consequences,
+      status with the measured facts, links), inserted before `## 3. Technical approach per phase`.
+    - docs/ARCHITECTURE.md: section 4.6 (the paragraph after the `RaceSetup` block: the tick rule),
+      section 4.26 (new paragraph "**In the race step**"; the last paragraph names `RaceSetup.problems`
+      and `SkillActionValidator`), section 5 (the intro: "State on 2026-12-30", `03-route-graph`, the
+      sentence "Phase 03 is running: ..."; the rows "Movement and collision" and "Race" now end with the
+      route graph as **built, gate pending**). All prose outside the `gdscript` blocks.
+    - docs/KNOWN_ISSUES.md: rows **KI-073** (skill opportunities and launches on route 0 only) and
+      **KI-074** (a branch has no shape of its own in the world yet) appended to the table of section C
+      (after the KI-071 row). TD-057 and ARCH name both ids.
+  - **NO TEST RUN WAS MADE AFTER THESE DOCUMENT EDITS AND AFTER THE THREE COMMENT-ONLY SCRIPT EDITS.**
+    Last green full run: the start of session 6 (911 tests, failed=0, run_msec=55815). The comment lines
+    were counted by hand at 97 columns or fewer. Unverified until the runs of item 5 below.
+  - **DO NEXT, in this order:**
+    1. `tools/dev/run_tests -- --filter=tests/hygiene/`, then `-- --filter=tests/architecture/` (both must
+       pass; they read the scripts and docs/ARCHITECTURE.md).
+    2. docs/KNOWN_ISSUES.md: add after section I a section `## J. Phase 03 register (appended by each task
+       of Phase 03)` in the format of section H (columns `| Task | Date | Opened | Closed (row in section
+       E) | Changed | Evidence |`, **EV** = `development/autonomy/evidence/`) with one row for
+       `03-route-graph` (2026-12-30; opened KI-073, KI-074 (section C); closed none; changed KI-066: the
+       default run took 52095 ms before the task and 55706, 56112 and 55815 ms with the six route suites,
+       under 60 s, still above the deferred target of 50 s; evidence `EV/03-route-graph/COMMANDS.md`;
+       TD-057). The KI-066 rows of sections C and I may get the same numbers in one clause.
+    3. docs/DEVELOPMENT_STATUS.md: the table under `## Phase 03 task log` (heading at line 516, the row of
+       `03-test-time-budget` at line 527: read lines 516 to 528 for the columns) gets the row of
+       `03-route-graph`.
+    4. docs/TESTING_GUIDE.md: section 9.1 (line 725: the rows of tests/race and tests/movement: the suites
+       test_route_connectors (10 tests), test_route_progress (8), test_route_validation (11),
+       test_route_snapshots (3), test_route_skills (3) and tests/movement/test_route_network (4), the kit
+       tests/race/route_kit.gd and the tour tests/race/route_tour.gd); section 9.3 (line 781: a paragraph
+       "The re-pin of task `03-route-graph`": reason `RacerState.mapped_progress`, snapshot version 5 ->
+       6; 44 hash values: test_race_determinism 4, test_recorded_scripts 28, test_scripted_race_runs 2,
+       test_recovery_with_flow 2, test_skilled_vs_safe 8, and the sizes 395/456/1665 and version 6 of
+       test_flow_state; old and new values in evidence repin_first_run.txt; finish ticks and fractions
+       and the MotionState pins unchanged; confirmed by later green runs in other processes); section 9.6
+       (line 970: the tool `tools/dev/godot --headless -s res://tests/race/route_progress_report.gd --
+       --out=<file>`, its line markers ROUTE_PROGRESS_ROUTE / _CONNECTOR / _CHANGE / _FALL / _RUN / _MERGE
+       / _SUMMARY and exit codes 0 pass, 1 a finding, 2 bad arguments: check the codes in the tool file).
+    5. COMMANDS.md: **section 7 (7.1 to 7.3) IS WRITTEN** (the full run at the start of session 6, the
+       tool run, the six bite runs with their failing lines, the comment-only edits, the documents, what
+       is unverified). Add a section 8 for the next session: the filtered runs of item 1, the documents
+       of items 2 to 4, and the final import and default run with `run_msec`.
+    6. Final: `tools/dev/import`, full `tools/dev/run_tests` (must be `failed=0`, run_msec under 60000;
+       before the task 52095), write both into COMMANDS.md, set the handover, return complete.
+       If a document suite fails, the failure names the file and the line: fix the document, not the test.

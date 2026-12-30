@@ -373,17 +373,16 @@ func snapshot() -> PackedByteArray:
 ## before a set-up, and `ERR_INVALID_DATA` for bytes that are not a snapshot of this race:
 ## another version (snapshots of versions 1 to 5 included, TD-047 to TD-050 and TD-057), another
 ## match or race, another countdown, other racers, a stage or a route that the course does not
-## have, a ranking that
-## is not every racer once, a phase that does not fit the tick, a negative tick or event id, a
-## FLOW meter above the maximum, a paid key of another race or racer, a skill attempt of an
-## opportunity that the course does not have or that starts after the tick, a Powerstep charge
-## other than its chain up to `powerstep_max_transitions`, a mini-turbo of a tier that does not
-## exist, a last qualified transition at or after the tick or of an opportunity that the course
-## does not have, an open launch of a ramp that the course does not have or whose take-off or
-## press lies at or after the tick (`LaunchState.read_from` refuses a launch that the validator
-## cannot reach), or bytes that end early or go on. The state is then unchanged. The motion of a
-## racer is taken as it is (section 4.10 of the architecture). The skill log drops its records of
-## the restored tick and later.
+## have, a ranking that is not every racer once, a phase that does not fit the tick, a negative
+## tick or event id, a FLOW meter above the maximum, a paid key of another race or racer, a skill
+## attempt of an opportunity that the course does not have or that starts after the tick, a
+## Powerstep charge other than its chain up to `powerstep_max_transitions`, a mini-turbo of a
+## tier that does not exist, a last qualified transition at or after the tick or of an
+## opportunity that the course does not have, an open launch of a ramp that the course does not
+## have or whose take-off or press lies at or after the tick (`LaunchState.read_from` refuses a
+## launch that the validator cannot reach), or bytes that end early or go on. The state is then
+## unchanged. The motion of a racer is taken as it is (section 4.10 of the architecture). The
+## skill log drops its records of the restored tick and later.
 func restore(snapshot_bytes: PackedByteArray) -> Error:
 	if not _is_set_up:
 		return ERR_UNCONFIGURED

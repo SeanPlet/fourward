@@ -48,8 +48,7 @@ func copy_from(other: RacerState) -> void:
 
 
 ## Copies the slot, the motion and the progress fields (from `stage_index` to `did_not_finish`,
-## `mapped_progress` included)
-## of `other`; `flow`, `skills` and `launch` keep what they hold.
+## `mapped_progress` included) of `other`; `flow`, `skills` and `launch` keep what they hold.
 func copy_progress_from(other: RacerState) -> void:
 	slot = other.slot
 	motion.copy_from(other.motion)

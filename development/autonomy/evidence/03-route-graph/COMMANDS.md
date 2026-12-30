@@ -333,3 +333,63 @@ runs at the end of section 6.3 passed.
 - Not written yet: TD-057 in `docs/TECHNICAL_PLAN.md`, the rows of `docs/ARCHITECTURE.md` section 5, the entries
   of `docs/KNOWN_ISSUES.md`, the Phase 03 task log row of `docs/DEVELOPMENT_STATUS.md`, and the paragraphs of
   `docs/TESTING_GUIDE.md` (sections 9.1, 9.3 and 9.6).
+
+## 7. Session 6: the full run with the landing-tick fix, the progress report again, the remaining bite runs, documents
+
+Worker session 6 (`claude-fable-5-2`), same HEAD `0d2fab8`.
+
+### 7.1 The tree as session 5 left it (no file changed yet)
+
+- `tools/dev/import` (exit 0): registered `MovementIntegrator`, `RouteNetwork`, `RaceSetup`, `RouteGraph` again.
+- `tools/dev/run_tests` (exit 0), the first default run with the fix of the landing tick (section 6.2):
+
+```
+TESTS_HELD files=73 changed=0
+TESTS_SLOWEST rank=1 msec=5430 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=4204 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=3004 suite=res://tests/hygiene/test_scripts.gd
+TESTS_LONG held_back=17 included=0
+TESTS_DURATION run_msec=55815 since_engine_start_msec=56034
+TESTS_INFO passed=911 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=125 tests=911 failed=0
+```
+
+  In it: `test_route_connectors.gd` 10 tests 330 ms, `test_route_progress.gd` 8 tests 972 ms,
+  `test_route_skills.gd` 3 tests 69 ms, `test_route_snapshots.gd` 3 tests 346 ms, `test_route_validation.gd` 11
+  tests 42 ms, `tests/movement/test_route_network.gd` 4 tests 1 ms; `test_free_run.gd` (5), `test_hazard_run.gd`
+  (7), `test_recorded_scripts.gd` (10), `test_race_determinism.gd` (5) and `test_skilled_vs_safe.gd` (5) passed.
+  This closes the first "unverified" item of section 6.5. `run_msec` 52095 before the task, 55815 here.
+- `tools/dev/godot --headless -s res://tests/race/route_progress_report.gd -- --out=res://development/autonomy/evidence/03-route-graph/progress_continuity.txt`
+  (exit 0), run again after the fix: 91 lines, the last one
+  `ROUTE_PROGRESS_SUMMARY routes=4 connectors=6 runs=4 changes=44 falls=8 merges=24 failed=0 verdict=pass`; every
+  run line reads `stage_mismatches=0 progress_violations=0 connector_violations=0 recovery_violations=0
+  ranking_mismatches=0`, with `changes=11 falls=2 rankings=4 finish_routes=[0, 3, 3, 3]`. The largest gain of a
+  tick with a route change is 0.32310936451685 m against a step of 0.33333333333333 m (60 ticks/s, 18 m/s).
+
+### 7.2 The remaining bite runs (each change marked `MUTATION`, one at a time, and put back)
+
+| Rule broken by one step | Command | Result |
+|---|---|---|
+| `RaceSimulation.step` does not re-base the start of the tick in a tick with `ROUTE_CHANGED` | `tools/dev/run_tests -- --filter=test_route_skills` | exit 1, `tests=3 failed=1`: `test_a_slide_pressed_in_the_tick_of_a_merge_is_judged_on_the_route_that_is_joined` ("the slide is no attempt, 60 ticks/s, 12.0 m/s: expected <0> (int) but got <1> (int)", "no FLOW, ...: expected <0> (int) but got <15> (int)", at both rates and speeds) |
+| `SkillActionValidator._resolve` without `or motion.route_id != opportunity.route_id` | `tools/dev/run_tests -- --filter=test_route_skills` | exit 1, `tests=3 failed=1`: `test_an_open_powerstep_dodge_resolves_on_the_branch_when_its_lane_change_completes` ("the attempt resolved, 60 ticks/s, 12.0 m/s: expected <[1]> (PackedByteArray) but got <[0]> (PackedByteArray)", "the records of the attempt, ...: expected <["perfect_dodge granted 0", "powerstep shared 0"]> ... but got <[]>") |
+| `RaceSimulation.restore` without the check of the route | `tools/dev/run_tests -- --filter=test_route_snapshots` | exit 1, `tests=3 failed=1`: `test_restore_refuses_the_layout_of_version_5_and_a_route_the_course_does_not_have` ("route 4 is refused, 60 ticks/s: expected <30> (int) but got <0> (int)", "route -1 is refused", "route 1 is refused on a course of one route") |
+| `RaceProgressTracker.advance` with the gates of route 0 on a branch | `tools/dev/run_tests -- --filter=a_gate_counts_only` | exit 1, `tests=1 failed=1` ("events of the tick, stage 0 over 42.0 m of route 1, 60 ticks/s, 12.0 m/s: expected <checkpoint_passed> (String) but got <> (String)"; "events of the tick, stage 2 over 18.0 m of route 3, ...: expected <finished race_ended> (String) but got <> (String)") |
+| `RaceSimulation.setup` gives every stage every anchor of a branch (`true` for `graph.anchor_usable`) | `tools/dev/run_tests -- --filter=never_puts_a_racer_beyond` | exit 1, `tests=1 failed=1` ("the anchor of stage 1, 60 ticks/s, 12.0 m/s: expected <6.0> (float) but got <32.0> (float)", "a racer of stage 1 lies at or behind its gate") |
+| The connector condition without `and start_height >= 0.0` | `tools/dev/run_tests -- --filter=comes_down_in_the_tick` | exit 1, `tests=1 failed=1`, the control of the test ("it stays on route 1, 60 ticks/s, 12.0 m/s: expected <1> (int) but got <0> (int)", "at its anchor, ...: expected <27.0> (float) but got <30.0> (float)"); the same command on the unchanged tree: exit 0, `tests=1 failed=0` |
+
+After the last revert a search for `MUTATION` in `scripts/**/*.gd` and `tests/**/*.gd` found nothing. This closes
+the second item of section 6.5: every rule that sessions 4 and 5 added has a test that fails without it.
+
+### 7.3 Changes of session 6, and what is not verified
+
+- Comment-only edits, no code: `scripts/movement/movement_integrator.gd` (the class comment named section 4.29
+  of the architecture, the section is 4.26), `scripts/race/race_simulation.gd` (the comment of `restore`
+  wrapped again), `scripts/race/racer_state.gd` (the comment of `copy_progress_from` wrapped again).
+- Documents: TD-057 in `docs/TECHNICAL_PLAN.md`; `docs/ARCHITECTURE.md` sections 4.6, 4.26 and 5; KI-073 and
+  KI-074 in section C of `docs/KNOWN_ISSUES.md`.
+- **No test run was made after these edits** (the session stopped at the context limit on the supervisor's
+  message): that the hygiene suite, the architecture suite and the default run pass on the final tree of session
+  6 is **unverified**. The last green default run is the one of section 7.1.
+- Not written yet: the Phase 03 register row of `docs/KNOWN_ISSUES.md`, the Phase 03 task log row of
+  `docs/DEVELOPMENT_STATUS.md`, the paragraphs of `docs/TESTING_GUIDE.md` (sections 9.1, 9.3 and 9.6), and the
+  final import and default run with their `run_msec`.

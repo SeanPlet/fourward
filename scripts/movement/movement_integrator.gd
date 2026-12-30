@@ -18,7 +18,7 @@ extends RefCounted
 ## ramp sideways it leaves the ground, as at a drop. A racer in the air lands on a ramp it comes
 ## down on. Where a route has no ramp the movement is that of Phase 01, to the bit.
 ##
-## Routes (TD-057, section 4.29): with a `RouteNetwork` every lane rule uses the lanes of the route
+## Routes (TD-057, section 4.26): with a `RouteNetwork` every lane rule uses the lanes of the route
 ## that the racer is on, so a lane change stops at the edges of its route, and a racer that crosses
 ## the point of a connector in its lane after the move of (D), that started the tick on or above
 ## the surface and is not waiting in a recovery, goes on along the target route in the same tick:

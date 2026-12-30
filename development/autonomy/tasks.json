@@ -20144,7 +20144,7 @@
       "root": "03-route-graph",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 6,
+      "sessions": 7,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-30T07:05:00Z",
@@ -20226,6 +20226,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 6 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-30T08:21:40Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Follow \"SESSION 6 END STATE / DO NEXT\" in development/autonomy/handovers/03-route-graph.md: (1) run tools/dev/run_tests -- --filter=tests/hygiene/ and -- --filter=tests/architecture/; (2) add the Phas"
+        },
+        {
+          "at": "2026-12-30T08:21:41Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 7 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -20240,6 +20252,8 @@
         "development/autonomy/evidence/03-route-graph/skill_comparison.jsonl",
         "development/autonomy/handovers/03-route-graph.md",
         "docs/ARCHITECTURE.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/TECHNICAL_PLAN.md",
         "resources/maps/greybox_course.tres",
         "scripts/flow/skill_action_validator.gd",
         "scripts/movement/movement_integrator.gd",
@@ -20269,6 +20283,7 @@
         "tests/race/route_kit.gd",
         "tests/race/route_kit.gd.uid",
         "tests/race/route_progress_report.gd",
+        "tests/race/route_progress_report.gd.uid",
         "tests/race/route_tour.gd",
         "tests/race/route_tour.gd.uid",
         "tests/race/test_race_determinism.gd",
@@ -20289,99 +20304,108 @@
       "lineage_started_at": "2026-12-27T02:10:21Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 5 (stopped on the supervisor's wrap-up at 75% context). Verified at the start that the session 4 tree is green in the full default run (909 tests, failed=0, run_msec=56112), which closes the two 'unverified' items of session 4. Then: (1) cut tests/race/test_route_snapshots.gd from about 1070 ms to about 390 ms without dropping a rate, a speed or a replay start (bytes compared instead of a GDScript hash per replayed tick; hash still compared at the end of every replay); (2) added the test of the set-up rule that refuses a tick longer than the connector clearance (least rate 26 from the tunables; 25 refused, 26 set up, greybox unaffected); (3) wrote the tool tests/race/route_progress_report.gd and produced the expected evidence progress_continuity.txt (91 lines, verdict=pass); (4) FOUND AND FIXED A SIMULATION DEFECT by reading the step: a racer whose jump came down in the very tick that crosses a connector was refused the route change (the height was tested after the move, where a landing tick is below the surface), so at a fork it stayed on the main route and at a merge or drop it fell to the branch anchor. The condition is now the height at the start of the tick (the test a landing already uses); a new test reproduced the defect at both rates and both speeds before the fix and passes after it, with a control that a racer already below the surface still takes no connector; (5) made three bite runs, one of which showed that test_route_network.gd did not reach the upper lane bound of a fork: a case was added and it now bites. NOT DONE: the full default run and tools/dev/import were not repeated after this session's changes (only the six route suites, 39 tests, and the hygiene suite were re-run, both green); the tool was last run before the integrator fix; six bite runs remain (two of them for the session 4 fixes, still unverified); none of the task documents is written yet (TD-057, ARCHITECTURE section 5 rows, KNOWN_ISSUES, DEVELOPMENT_STATUS task log row, TESTING_GUIDE 9.1/9.3/9.6) except the 'In the step' paragraph of ARCHITECTURE 4.26.",
+        "summary": "Session 6 stopped on the supervisor's wrap-up message at 76% context. The route graph and its six suites are built; what is left is documents and the final verification runs.\n\nVerified this session:\n- The full default run on the session 5 tree passed: 125 suites, 911 tests, failed=0, run_msec=55815 (52095 before the task, under 60 s). The greybox finish ticks, fractions and MotionState pins hold with the landing-tick fix of session 5.\n- The progress report tool was run again after that fix: exit 0, verdict=pass, 44 route changes, 8 falls and 24 merge cases with no violation. `progress_continuity.txt` is current.\n- The six remaining bite runs each failed as required and were reverted; no MUTATION marker is left in scripts/ or tests/.\n- I read the simulation code and the route suites against every acceptance criterion and found no defect.\n\nWritten this session, not yet tested:\n- TD-057 in docs/TECHNICAL_PLAN.md.\n- docs/ARCHITECTURE.md sections 4.6, 4.26 and 5.\n- KI-073 and KI-074 in section C of docs/KNOWN_ISSUES.md.\n- COMMANDS.md section 7.\n- Three comment-only edits in movement_integrator.gd, race_simulation.gd and racer_state.gd.\n\nNo test run was made after these edits, so the final tree is unverified; the last green default run is the one at the start of the session.\n\nStill to do:\n- Phase 03 register row in docs/KNOWN_ISSUES.md.\n- Phase 03 task log row in docs/DEVELOPMENT_STATUS.md.\n- docs/TESTING_GUIDE.md sections 9.1, 9.3 and 9.6.\n- Final import and default run with run_msec recorded.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0 at the start of the session (tree of session 4). Not repeated after this session's changes; no class_name was added."
+            "evidence": "exit 0 at the start of session 6 on the session 5 tree; not repeated after the comment-only and document edits"
           },
           {
             "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "Run at the START of the session on the session 4 tree: exit 0, TESTS_SUMMARY suites=125 tests=909 failed=0, TESTS_DURATION run_msec=56112, TESTS_HELD files=73 changed=0, TESTS_LONG held_back=17. NOT repeated after the changes of this session (integrator fix, changed and new tests, tool): the full run of the final tree is unverified."
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=test_route_",
-            "result": "pass",
-            "evidence": "Last run on the final tree of the session: exit 0, TESTS_SUMMARY suites=6 tests=39 failed=0 (progress 1014 ms, connectors 405, snapshots 384, skills 122, validation 75, network 20)."
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/hygiene/",
-            "result": "pass",
-            "evidence": "Last run on the final tree of the session: exit 0, TESTS_SUMMARY suites=1 tests=7 failed=0."
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=comes_down_in_the_tick",
-            "result": "fail",
-            "evidence": "Run on purpose BEFORE the integrator fix to show the defect: exit 1, tests=1 failed=1 at every rate and speed (fork: 'position ... expected 0.1 ... but got 24.1'; merge: 'expected 70.1 ... but got 27.0' with one fell event; drop: 'expected 144.1 ... but got 32.0'). After the fix the test passes inside the --filter=test_route_ run above."
+            "evidence": "exit 0 at the start of session 6 on the session 5 tree: TESTS_SUMMARY suites=125 tests=911 failed=0, TESTS_DURATION run_msec=55815, TESTS_HELD files=73 changed=0. Not repeated after the edits of this session."
           },
           {
             "command": "tools/dev/godot --headless -s res://tests/race/route_progress_report.gd -- --out=res://development/autonomy/evidence/03-route-graph/progress_continuity.txt",
             "result": "pass",
-            "evidence": "exit 0, 91 lines, ROUTE_PROGRESS_SUMMARY routes=4 connectors=6 runs=4 changes=44 falls=8 merges=24 failed=0 verdict=pass. Run before the integrator fix and not repeated after it."
+            "evidence": "exit 0: ROUTE_PROGRESS_SUMMARY routes=4 connectors=6 runs=4 changes=44 falls=8 merges=24 failed=0 verdict=pass"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=test_route_validation (bite run: overlap check and set-up rule disabled, marked MUTATION, reverted)",
-            "result": "fail",
-            "evidence": "Intended failure: exit 1, tests=11 failed=2 (test_overlapping_connectors_are_refused and test_a_tick_longer_than_the_clearance_of_the_connectors_is_refused_at_set_up); the other 9 passed."
+            "command": "tools/dev/run_tests -- --filter=test_route_skills (bite runs a and b, mutations reverted)",
+            "result": "pass",
+            "evidence": "each mutation gave exit 1 with tests=3 failed=1 as required: the merge-tick slide test without the tick-start re-base, the Powerstep dodge test without the left-the-route rule"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=test_route_network (bite run: upper lane bound of RouteNetwork.crossed ignored, marked MUTATION, reverted)",
-            "result": "fail",
-            "evidence": "First exit 0 (tests=4 failed=0): the suite did not reach the rule. After adding a fork of the lanes 1 and 2 of five to the suite: exit 1, tests=4 failed=1 ('lane 3 at a fork of the lanes 1 and 2: expected <-1> but got <0>'). Intended failure; the mutation is reverted."
+            "command": "tools/dev/run_tests -- --filter=test_route_snapshots (bite run c, mutation reverted)",
+            "result": "pass",
+            "evidence": "exit 1 with tests=3 failed=1 as required: routes 4 and -1, and route 1 on the greybox course, were no longer refused"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=a_gate_counts_only (bite run d, mutation reverted)",
+            "result": "pass",
+            "evidence": "exit 1 with tests=1 failed=1 as required: no checkpoint_passed on route 1, no finish on route 3"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=never_puts_a_racer_beyond (bite run e, mutation reverted)",
+            "result": "pass",
+            "evidence": "exit 1 with tests=1 failed=1 as required: the anchor of stage 1 was 32.0 instead of 6.0"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=comes_down_in_the_tick (bite run f, mutation reverted)",
+            "result": "pass",
+            "evidence": "exit 1 with tests=1 failed=1 as required (the control: route 0 instead of route 1, 30.0 instead of 27.0); the same filter on the unchanged tree: exit 0, tests=1 failed=0"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/hygiene/",
+            "result": "not_run",
+            "evidence": "not run after the three comment-only script edits; the changed lines were counted by hand at 97 columns or fewer"
+          },
+          {
+            "command": "tools/dev/run_tests (final tree of session 6)",
+            "result": "not_run",
+            "evidence": "not run after the document and comment edits; stopped on the supervisor's wrap-up message"
           }
         ],
         "self_check": [
           {
-            "criterion": "Fixture-course suites at 60 and 120 ticks/s and at 12 and 18 m/s prove: a fork by lane, a merge with its lane map, a drop with the re-based height and a landing on the lower route, lane changes refused at route edges, and a hit, a fall and each recovery kind on a branch",
+            "criterion": "Fixture-course suites at 60 and 120 ticks/s and at 12 and 18 m/s prove fork by lane, merge with lane map, drop with re-based height and landing, lane changes refused at route edges, and a hit, a fall and each recovery kind on a branch",
             "status": "pass",
-            "evidence": "tests/race/test_route_connectors.gd (10 tests) green in the filtered run on the final tree, including the new test of a jump that comes down in the tick of a connector. Not yet confirmed by a full default run after this session's integrator fix."
+            "evidence": "tests/race/test_route_connectors.gd (10 tests) passed in the full run at the start of session 6 (911 tests, failed=0); test code not changed since"
           },
           {
             "criterion": "Mapped progress is monotonic along every route and continuous across every fork and merge; two racers reaching a merge in the same tick rank by the TD-005 rules without a jump (C7)",
             "status": "pass",
-            "evidence": "tests/race/test_route_progress.gd (8 tests) green; progress_continuity.txt: not_rising=0 and off_tables=0 on all four routes, difference=0.0 at all six connectors, 44 route changes each with gained equal to of_movement and at most one step, 24 merge cases with ranking equal to the tables. The evidence file was produced before the integrator fix and must be refreshed."
+            "evidence": "tests/race/test_route_progress.gd (8 tests) green; progress_continuity.txt: not_rising=0 on every route, connector difference 0.0, every gain of a route-change tick at most one step, 24 merge cases with ranking equal to the reference tables"
           },
           {
-            "criterion": "A racer advances its stage only by crossing the gate of its own stage on its own route, in order, and no connector or recovery changes the stage or places a racer beyond its next gate (C1, C2, C4, C5)",
+            "criterion": "A racer advances its stage only by crossing the gate of its own stage on its own route, in order; no connector or recovery changes the stage or places a racer beyond its next gate (C1, C2, C4, C5)",
             "status": "pass",
-            "evidence": "test_route_progress.gd: stage observer of the tour (stage_mismatches=0, connector_violations=0, recovery_violations=0 in all four races), the placed gate cases, the fall on route 2 in stage 1 and 2, the finish on route 3. Bite runs for the tracker gates and the anchor stage filter are still to make."
+            "evidence": "test_route_progress.gd (gate, fall and finish tests, tour with independent stage observer: stage_mismatches=0, connector_violations=0, recovery_violations=0); bite runs d and e fail without the rules"
           },
           {
-            "criterion": "The course validation refuses each defect listed in the description with a named reason, one negative fixture each",
+            "criterion": "The course validation refuses each listed defect with a named reason, one negative fixture each",
             "status": "pass",
-            "evidence": "tests/race/test_route_validation.gd (11 tests) green; the overlap check bite run failed as intended."
+            "evidence": "tests/race/test_route_validation.gd (11 tests) green: connector into another stage, gate missing on an active route, overlapping connectors, lane map out of range, anchor beyond a gate, elevation step without a connector"
           },
           {
-            "criterion": "Snapshot, restore and replay of states on branches and across route changes give equal hashes; the snapshot version is raised and bytes of the old version are refused",
+            "criterion": "Snapshot, restore and replay on branches and across route changes give equal hashes; snapshot version raised and old bytes refused",
             "status": "pass",
-            "evidence": "tests/race/test_route_snapshots.gd (3 tests) green: version 6, replays from the window start and from the tick of and after every route change and the fall, layout of version 5 refused. The bite run of the route check of restore is still to make."
+            "evidence": "tests/race/test_route_snapshots.gd (3 tests) and tests/flow/test_flow_state.gd green; SNAPSHOT_VERSION 6, layouts 1 to 5 refused; bite run c fails without the route check"
           },
           {
-            "criterion": "Regression anchor: greybox finish ticks and fractions at both rates, the free-run and hazard-run pins unchanged, re-pinned race hashes listed with old value, new value and reason by docs/TESTING_GUIDE.md section 9.3",
+            "criterion": "Regression anchor: greybox finish ticks and fractions and MotionState pins unchanged; re-pinned hashes listed with old value, new value and reason by docs/TESTING_GUIDE.md section 9.3",
             "status": "unverified",
-            "evidence": "Held in the full run at the start of this session (909 tests, failed=0). Not re-run after the integrator fix of this session (the changed line runs only with a route network). The 9.3 paragraph of docs/TESTING_GUIDE.md is not written yet; old and new values are in evidence repin_first_run.txt."
+            "evidence": "Finishes and pins pass unchanged in the full run (test_recorded_scripts, test_skilled_vs_safe, test_free_run, test_hazard_run); old and new values with the reason are in evidence repin_first_run.txt and TD-057 item 11, but the section 9.3 paragraph of docs/TESTING_GUIDE.md is not written yet"
           },
           {
             "criterion": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec before and after recorded and under 60 s",
             "status": "unverified",
-            "evidence": "Before the task 52095 ms; 56112 ms at the start of this session (exit 0, failed=0). The run after this session's changes was not made, so the final run_msec is not recorded."
+            "evidence": "Green at the start of session 6 (failed=0, run_msec=55815; before the task 52095), recorded in COMMANDS.md section 7.1; not repeated after the comment-only and document edits of this session"
           },
           {
             "criterion": "Docs: ARCHITECTURE sections 4 and 5, TD-057, KNOWN_ISSUES, Phase 03 task log row",
             "status": "fail",
-            "evidence": "Only section 4 of docs/ARCHITECTURE.md is written (4.26 and the refined blocks). TD-057, the section 5 rows, the KNOWN_ISSUES entries, the DEVELOPMENT_STATUS row and the TESTING_GUIDE paragraphs are not written yet."
+            "evidence": "Written: TD-057, ARCHITECTURE 4.6/4.26/5, KI-073 and KI-074. Missing: the Phase 03 task log row of docs/DEVELOPMENT_STATUS.md, the Phase 03 register row of docs/KNOWN_ISSUES.md, docs/TESTING_GUIDE.md sections 9.1, 9.3 and 9.6"
           }
         ],
-        "next_action": "Follow 'SESSION 5 END STATE -> DO NEXT' in development/autonomy/handovers/03-route-graph.md: (1) tools/dev/import, then the full tools/dev/run_tests (must be failed=0; record run_msec, expected about 55 to 56 s); (2) run tests/race/route_progress_report.gd again to refresh progress_continuity.txt after the integrator fix; (3) the six remaining bite runs listed there (a to f), each marked MUTATION and reverted, adding a test case wherever a suite does not bite; (4) the documents: TD-057 in docs/TECHNICAL_PLAN.md, the rows of docs/ARCHITECTURE.md section 5 and the RaceSetup/validator notes, docs/KNOWN_ISSUES.md (next free KI-073), the Phase 03 task log row of docs/DEVELOPMENT_STATUS.md, docs/TESTING_GUIDE.md sections 9.1, 9.3 and 9.6; (5) final tools/dev/import and full tools/dev/run_tests with run_msec recorded in COMMANDS.md, then return complete.",
-        "commit_message": "feat(race): add the route graph with forks, merges, drops and progress across routes",
+        "next_action": "Follow \"SESSION 6 END STATE / DO NEXT\" in development/autonomy/handovers/03-route-graph.md: (1) run tools/dev/run_tests -- --filter=tests/hygiene/ and -- --filter=tests/architecture/; (2) add the Phase 03 register section J with the 03-route-graph row to docs/KNOWN_ISSUES.md; (3) add the 03-route-graph row to the Phase 03 task log of docs/DEVELOPMENT_STATUS.md; (4) write docs/TESTING_GUIDE.md sections 9.1, 9.3 (the re-pin paragraph) and 9.6 (the progress report tool); (5) add COMMANDS.md section 8; (6) run tools/dev/import and the full tools/dev/run_tests, record run_msec, and return complete if failed=0 and under 60 s.",
+        "commit_message": "feat(route-graph): add routes, connectors and mapped progress across branches to the simulation",
         "evidence": [
-          "development/autonomy/evidence/03-route-graph/COMMANDS.md (section 6: every command and output of session 5, what is unverified, what is not done)",
-          "development/autonomy/evidence/03-route-graph/progress_continuity.txt (91 lines; mapped progress along every route, both sides of every connector, 44 route changes, 8 falls, 24 same-tick merge cases at 60/120 ticks/s and 12/18 m/s; verdict=pass; produced before the integrator fix)",
-          "development/autonomy/evidence/03-route-graph/repin_first_run.txt (old and new race hash pins, from session 2)",
-          "development/autonomy/handovers/03-route-graph.md (bullet 'SESSION 5 END STATE' with the exact next actions)",
-          "Grep for MUTATION over scripts/**/*.gd and tests/**/*.gd after the last revert: no match"
+          "development/autonomy/evidence/03-route-graph/COMMANDS.md (section 7: the full run, the tool run, the six bite runs, what is unverified)",
+          "development/autonomy/evidence/03-route-graph/progress_continuity.txt (91 lines, refreshed after the landing-tick fix, verdict=pass)",
+          "development/autonomy/evidence/03-route-graph/repin_first_run.txt (44 re-pinned hash values and the sizes, old and new, with the reason)",
+          "development/autonomy/handovers/03-route-graph.md (session 6 end state and the ordered next actions)"
         ],
         "blocker": null,
         "verdict": null,

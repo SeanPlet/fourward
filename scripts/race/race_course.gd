@@ -256,6 +256,9 @@ func problems() -> PackedStringArray:
 	if has_route_graph():
 		graph = RouteGraph.new(self)
 		found.append_array(graph.problems())
+		# A graph with a problem may hold a missing route or connector: nothing more is read.
+		if not found.is_empty():
+			return found
 		for route_id: int in range(1, route_count()):
 			found.append_array(_rows_of_route_problems(route_id, routes[route_id - 1].row_s,
 					routes[route_id - 1].row_cells))

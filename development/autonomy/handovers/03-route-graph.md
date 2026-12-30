@@ -640,3 +640,155 @@ version 6. Greybox and stress corridor stay single-route and bit-identical.
     6. Final: `tools/dev/import`, full `tools/dev/run_tests` (must be `failed=0`, run_msec under 60000;
        before the task 52095), write both into COMMANDS.md, set the handover, return complete.
        If a document suite fails, the failure names the file and the line: fix the document, not the test.
+
+## Session 7 log (continues the "DO NEXT" list of the session 6 end state, items 1 to 6)
+- Item 1 DONE at the start, tree of session 6 unchanged: `tools/dev/run_tests -- --filter=tests/hygiene/`
+  exit 0 (`suites=1 tests=7 failed=0`, run_msec=8190) and `tools/dev/run_tests --
+  --filter=tests/architecture/` exit 0 (`suites=3 tests=32 failed=0`, run_msec=7837). So the three
+  comment-only script edits and the ARCH edits of session 6 hold the hygiene and document suites.
+- DONE next (same tree: the code of session 6 with its documents, nothing else changed): `tools/dev/import`
+  exit 0; **`tools/dev/run_tests` exit 0: `TESTS_SUMMARY suites=125 tests=911 failed=0`, `TESTS_DURATION
+  run_msec=55916`, `TESTS_HELD files=73 changed=0`, `TESTS_LONG held_back=17`** (route suites: connectors
+  319, progress 992, skills 59, snapshots 361, validation 35, network 1 ms). This closes the "unverified"
+  items of COMMANDS.md section 7.3 (the comment-only edits and the documents of session 6 hold every suite).
+- **CHECKPOINT (session 7, supervisor message at 66% context). EXACT STATE:**
+  - DONE: docs/KNOWN_ISSUES.md is complete for this task: the header note "_Updated by task `03-route-graph`
+    on 2026-12-30 ..._" (count 6 / 9 / 36 / 23 = 74 entries; the four run times 55706, 56112, 55815, 55916),
+    the sentence "**Task `03-route-graph` (2026-12-30 ...)**" at the end of the description cell of the KI-066
+    row of section C, the sentence in the KI-066 row of section I, and the new section `## J. Phase 03
+    register` (rows of `03-test-time-budget` and `03-route-graph`).
+  - **A DEFECT FOUND BY READING, FIX NOT YET MADE** (scripts/race/race_course.gd `problems()`): inside
+    `if has_route_graph():` the loop `for route_id in range(1, route_count()):` reads
+    `routes[route_id - 1].row_s` and `.row_cells` BEFORE the early return, so a course whose `routes` holds a
+    null entry raises a script error there instead of returning the reason "route N is missing" that
+    `RouteGraph._route_problems` already found. THE FIX (decided): return right after
+    `found.append_array(graph.problems())` when `found` is not empty, and only then run the loop over the
+    rows of the branches (keep the second `if not found.is_empty(): return found` after the loop); a graph
+    without problems has no null route, so the loop is safe. THE TEST: in tests/race/test_route_validation.gd
+    inside `test_more_defects_of_the_routes_are_refused_with_their_reasons` (or a new test
+    `test_a_missing_route_is_refused_with_its_reason`): `course.routes[0] = null` on a copy of the fixture ->
+    `course.problems()` holds a reason containing "route 1 is missing". Run `--filter=test_route_validation`
+    BEFORE the fix (must fail or print a script error: keep the output for COMMANDS.md section 8), then fix,
+    then the same filter must pass.
+  - REVIEW DONE THIS SESSION BY READING (no other defect found): the whole diff of
+    scripts/movement/movement_integrator.gd and step_report.gd, route_graph.gd, route_network.gd,
+    route_connector.gd, course_route.gd, race_progress_tracker.gd, the diffs of race_simulation.gd,
+    racer_state.gd, race_setup.gd, skill_action_validator.gd and race_course.gd. Notes for TD-057 (optional
+    one sentence in item 1): a route has ONE lane count over its whole length, so the lanes of a fork stay
+    lanes of the route that the fork leaves beyond the fork point.
+  - NOT YET WRITTEN: the row of `03-route-graph` in the table under `## Phase 03 task log` of
+    docs/DEVELOPMENT_STATUS.md (columns `| Task id | Date | What now exists | Exact verification commands |
+    Result | Evidence path | Unverified items |`; insert after the row of `03-test-time-budget`, before
+    `## Where to look`); docs/TESTING_GUIDE.md (a paragraph "**Since task `03-route-graph`**" after the table
+    of section 9.1, before `### 9.2`; a paragraph "**The re-pin of task `03-route-graph`**" at the end of
+    section 9.3, before `### 9.4`; a row for `tests/race/route_progress_report.gd` in the table of section
+    9.6 or a paragraph after it: command `tools/dev/godot --headless -s
+    res://tests/race/route_progress_report.gd -- --out=<file>`, markers ROUTE_PROGRESS_ROUTE / _CONNECTOR /
+    _CHANGE / _FALL / _RUN / _MERGE / _SUMMARY (+ _FAIL, _FINDING, _COURSE_PROBLEM, _ERROR), exit 0 holds, 1
+    a line does not hold, 2 wrong arguments or the file cannot be written); COMMANDS.md section 8 (the runs
+    of session 7: hygiene 7 tests exit 0; architecture 32 tests exit 0; import exit 0; full run 911 tests
+    failed=0 run_msec=55916; the null-route bite + fix; the final runs).
+  - THEN: `tools/dev/run_tests -- --filter=tests/hygiene/`, `tools/dev/import`, full `tools/dev/run_tests`
+    (failed=0, run_msec under 60000), write both into COMMANDS.md section 8 and here, return complete.
+- **THE NULL-ROUTE DEFECT IS FIXED AND TESTED (session 7, after the checkpoint):**
+  - tests/race/test_route_validation.gd: `MORE_DEFECTS` gained `"missing_route": "route 2 is missing"`
+    (`course.routes[1] = null`) and `"missing_connector": "connector 2 is missing"`
+    (`course.connectors[Routes.FORK_2] = null`), with their cases in `broken()`.
+  - BEFORE the fix `tools/dev/run_tests -- --filter=test_route_validation` exit 1 (`tests=11 failed=1`):
+    `SCRIPT ERROR: Invalid access to property or key 'row_s' on a base object of type 'Nil'` at
+    `RaceCourse.problems (res://scripts/race/race_course.gd:260)`, "missing_route: a problem with the reason
+    'route 2 is missing' among []" and "missing_route: no race is set up: expected <31> (int) but got <0>
+    (int)" (so a race WAS set up on a course with a null route); the case `missing_connector` passed.
+  - THE FIX: scripts/race/race_course.gd `problems()` returns directly after
+    `found.append_array(graph.problems())` when `found` is not empty (comment "A graph with a problem may
+    hold a missing route or connector: nothing more is read."). AFTER it the same command: exit 0,
+    `tests=11 failed=0` (91 ms).
+  - DONE about it: TD-057 item 9 names the missing route or connector, TD-057 item 1 says that a route has
+    one lane count over its whole length; the header note of docs/KNOWN_ISSUES.md names four defects and
+    COMMANDS.md section 8.2.
+  - **RUNS ON THE FINAL CODE (after the fix): `tools/dev/import` exit 0 (registered `RaceCourse`);
+    `tools/dev/run_tests` exit 0: `TESTS_SUMMARY suites=125 tests=911 failed=0`, `TESTS_DURATION
+    run_msec=55596`, `TESTS_HELD files=73 changed=0`, `TESTS_LONG held_back=17`** (route suites: connectors
+    325, progress 995, skills 72, snapshots 369, validation 38, network 1 ms).
+- **SESSION 7 END STATE (returned partial on the supervisor's wrap-up at 76% context). THIS BULLET SUPERSEDES
+  every "NEXT" / "STILL TO WRITE" / "NOT YET WRITTEN" list above.**
+  - CODE AND TESTS ARE FINAL AND GREEN: the last full run (after the null-route fix and after the TD-057
+    edits) is `tools/dev/run_tests` exit 0, `suites=125 tests=911 failed=0`, `run_msec=55596`; `tools/dev/import`
+    exit 0. After that run only docs/KNOWN_ISSUES.md (the number 55596 in four places), COMMANDS.md (section 8,
+    8.1 to 8.4, WRITTEN) and this file were edited; no suite reads them.
+  - DOCUMENTS DONE: TD-057 (docs/TECHNICAL_PLAN.md), docs/ARCHITECTURE.md (4.4, 4.6, 4.12, 4.14, 4.16, 4.26,
+    5), docs/KNOWN_ISSUES.md (KI-073, KI-074, KI-066 in sections C and I, the note at the top, section J).
+  - **DO NEXT, in this order (about 20 minutes; nothing else is open):**
+    1. `tools/dev/run_tests -- --long` ONCE (about 95 s; it was NEVER run by this task: **unverified**). The
+       long tests may hold a race hash that the layout of version 6 changed. If one fails only by a pinned
+       hash, re-pin it by docs/TESTING_GUIDE.md section 9.3 (old value, new value, reason "snapshot version
+       6: `RacerState.mapped_progress`") and append the values to evidence `repin_first_run.txt`; any other
+       failure is a finding to fix. Record the run in COMMANDS.md section 9.
+    2. docs/DEVELOPMENT_STATUS.md: after the row of `03-test-time-budget` (the last row of the table under
+       `## Phase 03 task log`, directly before `## Where to look`) add ONE row, columns `| Task id | Date |
+       What now exists | Exact verification commands | Result | Evidence path | Unverified items |`:
+       `03-route-graph` / 2026-12-30 / WHAT: the route graph (TD-057; ARCH 4.26): `RaceCourse.routes`
+       (`CourseRoute`), `RaceCourse.connectors` (`RouteConnector`: fork by lane range, merge, drop), elevation
+       profiles; `RouteNetwork` (movement) and `RouteGraph` (race: checks with named reasons, gates of every
+       route, stage of a position, mapped progress in metres of route 0, anchors by stage); the route change
+       inside the tick of `MovementIntegrator` (`ROUTE_CHANGED`, `StepReport.connector_index`,
+       `mapped_start_s`, lanes of the racer's route, a drop re-bases the height); the tracker crosses the gates
+       of the racer's route; `RacerState.mapped_progress`; `SNAPSHOT_VERSION` 6 (versions 1 to 5 and a route
+       the course does not have refused); `RaceSetup.problems` refuses a tick longer than the 1 m connector
+       clearance; the skill validator across a route change (KI-073); six suites, 39 tests
+       (test_route_network 4, connectors 10, progress 8, validation 11, snapshots 3, skills 3) on the fixture
+       course of tests/race/route_kit.gd at 60/120 ticks/s and 12/18 m/s, the judge route_tour.gd, the tool
+       route_progress_report.gd; greybox and stress corridor stay courses of one route (greybox .tres writes
+       the four new fields empty); 44 race hashes re-pinned, finish ticks/fractions and MotionState pins
+       unchanged; nothing under scripts/app, camera, environment, debug, benchmark, capture or scenes/
+       changed. COMMANDS: import; run_tests; `run_tests -- --filter=test_route_`; the report tool with
+       `--out=res://development/autonomy/evidence/03-route-graph/progress_continuity.txt`; the comparison
+       tool (`tests/flow/skill_comparison.gd`); the bite runs of COMMANDS.md 6.4, 7.2, 8.2. RESULT: before
+       `run_msec=52095` (119 suites, 872 tests); after, final code, **55596**, exit 0, `suites=125 tests=911
+       failed=0`, `TESTS_HELD files=73 changed=0`, `TESTS_LONG held_back=17` (55706, 56112, 55815, 55916 in the
+       four runs before); under 60 s, above the deferred 50 s (KI-066); report tool exit 0
+       `ROUTE_PROGRESS_SUMMARY routes=4 connectors=6 runs=4 changes=44 falls=8 merges=24 failed=0
+       verdict=pass` (largest gain of a route-change tick 0.3231 m against a step of 0.3333 m); comparison
+       tool exit 0 with finishes 3794/3442 and 7589/6885; eleven rules each fail their test when broken or
+       before their fix; four defects of its own code found by reading and fixed with tests. EVIDENCE:
+       `EV/03-route-graph/COMMANDS.md`, `progress_continuity.txt`, `repin_first_run.txt`,
+       `skill_comparison.jsonl`. UNVERIFIED: how a course with branches is drawn (KI-074: race screen,
+       camera, visuals and debug display never ran on one); skill sources on a branch (KI-073); the feel of
+       forks, merges and drops (KI-007); the result of the long run of item 1 as found.
+    3. docs/TESTING_GUIDE.md, three additions (no suite reads the file):
+       (a) after the table of section 9.1, before `### 9.2`: "**Since task `03-route-graph`** (TD-057)":
+       tests/movement gains test_route_network.gd (4 tests: lane centre arithmetic, a fork takes its lanes at
+       its point and no others, a merge takes every lane at the end, the lane map checks name their reason);
+       tests/race gains five suites on the fixture course of route_kit.gd, every stepping test at both rates
+       and both speeds: test_route_connectors.gd (10: fork by lane, lane change at a fork, merge lane map,
+       drop height and landing, in the air at a drop, coming down in the tick of a connector, lane edges of
+       every route, queued change dropped at a fork, minor hit / major hit / fall recover on the branch,
+       beyond the end of a branch), test_route_progress.gd (8: mapped progress static, the tour, continuity,
+       falls, C1, C4, C5, C7 same-tick merge), test_route_validation.gd (11: the six named reasons, more
+       defects, a branch of a branch, the tick rule of the set-up), test_route_snapshots.gd (3),
+       test_route_skills.gd (3); helpers route_kit.gd (fixture + reference tables that the checks compute
+       on their own) and route_tour.gd (a race of four judged tick by tick: independent stage observer,
+       progress, connectors, recoveries, ranking); the tool route_progress_report.gd (section 9.6).
+       (b) at the end of section 9.3, before `### 9.4`: "**The re-pin of task `03-route-graph`** (TD-057
+       item 11)": `RacerState.mapped_progress` in the bytes and the state hash, `SNAPSHOT_VERSION` 5 -> 6, so
+       every race pin changed: 4 values of test_race_determinism.gd, 28 of test_recorded_scripts.gd, 2
+       `HEADLESS_FINAL_HASH` of tests/app/test_scripted_race_runs.gd, 2 of test_recovery_with_flow.gd, 8 of
+       test_skilled_vs_safe.gd (44), and the sizes 395 / 456 / 1,665 bytes and the refused versions 1 to 5 of
+       test_flow_state.gd; re-pinned by the four steps (second process: COMMANDS.md section 4.1); old and new
+       values and the reason in evidence `repin_first_run.txt`; no movement rule, tunable, shape, course row
+       or script changed; `FINISHES`, the finish ticks/fractions of the safe and skilled scripts (3794, 3442;
+       7589, 6885) and the free-run and hazard-run pins held unchanged; the route suites pin no hash (they
+       compare runs with each other and with the tables of the kit).
+       (c) section 9.6: one row in the tool table (or a paragraph after it): the progress report
+       `tools/dev/godot --headless -s res://tests/race/route_progress_report.gd -- --out=<file>`: lines
+       ROUTE_PROGRESS_ROUTE, _CONNECTOR, _CHANGE, _FALL, _RUN, _MERGE and _SUMMARY (a line that does not hold
+       is repeated behind ROUTE_PROGRESS_FAIL; _FINDING, _COURSE_PROBLEM and _ERROR name what went wrong);
+       exit 0 if every line holds, 1 if one does not, 2 for wrong arguments or a file that cannot be written;
+       `--out` is required; 91 lines on the fixture course.
+    4. COMMANDS.md: add section 9 (the long run of item 1, the documents of items 2 and 3, the final runs).
+       Optional for the record: run the report tool again (command in section 7.1 of COMMANDS.md; expect
+       exit 0, 91 lines, verdict=pass).
+    5. Final: `tools/dev/run_tests -- --filter=tests/hygiene/`, `tools/dev/import`, full `tools/dev/run_tests`
+       (failed=0, run_msec under 60000; 55596 now), record in COMMANDS.md section 9 and here, return
+       complete. commit_message: `feat(race): add the route graph with forks, merges and drops to the
+       simulation`.

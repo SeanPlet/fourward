@@ -3290,7 +3290,9 @@ setting of the project file._
      (0 m), and exactly one merge or drop out of it, at its end (`length_m`); a fork leaves, and a merge or drop
      joins, a route that is listed before the branch, so a branch may fork from a branch and the graph has no
      cycle. A lane map takes consecutive lanes to consecutive lanes (one lateral shift for all of them: a racer
-     keeps its place in the world); a merge and a drop map every lane of their branch. A course without branches
+     keeps its place in the world); a merge and a drop map every lane of their branch. A route has one lane
+     count over its whole length: the lanes of a fork stay lanes of the route that the fork leaves, and a racer
+     that moves into them beyond the fork point stays on that route. A course without branches
      builds no graph and no network and is the course of Phase 01 and 02 in every function.
   2. **Two readers.** `RouteNetwork` (`scripts/movement`) is what the movement needs, converted once at set-up:
      the lanes of every route, the connectors that leave each route with their lane range, lane offset, lateral
@@ -3360,7 +3362,9 @@ setting of the project file._
      fixture each in `tests/race/test_route_validation.gd`: "connector N leads into another stage", "a gate
      missing on an active route", "overlapping connectors", "the lane map is out of range", "an anchor beyond a
      gate" and "an elevation step without a connector" (two knots of a profile at one position with different
-     heights, or a fork or merge between surfaces of different height). Also refused: a broken topology, a drop
+     heights, or a fork or merge between surfaces of different height). Also refused: a missing route or
+     connector (an empty entry of the lists; the checks of the graph end at the first group that finds a
+     problem, and `RaceCourse.problems` reads nothing more of a graph with a problem), a broken topology, a drop
      that does not go down, a branch outside 2 to 5 lanes, progress anchors out of order, a branch without an
      anchor, and everything inside the clearance of item 5.
   10. **Skill sources stay on route 0 in this task.** On a course with branches `RaceCourse.problems` refuses a

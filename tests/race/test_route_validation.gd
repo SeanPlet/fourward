@@ -30,6 +30,8 @@ const MORE_DEFECTS: Dictionary[String, String] = {
 	"anchor_on_no_route": "anchor 6 names route 9, which the course does not have",
 	"short_route": "route 3 must be at least 2.0 m long",
 	"partial_merge": "a merge or a drop must map every lane of route 1",
+	"missing_route": "route 2 is missing",
+	"missing_connector": "connector 2 is missing",
 }
 ## A part of the reason with which `RaceSetup.problems()` refuses a tick rate at which one tick
 ## moves a racer further than the connectors of a course with branches are kept clear.
@@ -306,4 +308,9 @@ func broken(defect: String) -> RaceCourse:
 		"partial_merge":
 			course.connectors[Routes.MERGE_1].from_lanes = PackedInt32Array([0])
 			course.connectors[Routes.MERGE_1].to_lanes = PackedInt32Array([3])
+		"missing_route":
+			# An entry of the list without a route, as a course file with a lost sub-resource has.
+			course.routes[1] = null
+		"missing_connector":
+			course.connectors[Routes.FORK_2] = null
 	return course

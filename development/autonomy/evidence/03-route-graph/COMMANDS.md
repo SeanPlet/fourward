@@ -393,3 +393,110 @@ the second item of section 6.5: every rule that sessions 4 and 5 added has a tes
 - Not written yet: the Phase 03 register row of `docs/KNOWN_ISSUES.md`, the Phase 03 task log row of
   `docs/DEVELOPMENT_STATUS.md`, the paragraphs of `docs/TESTING_GUIDE.md` (sections 9.1, 9.3 and 9.6), and the
   final import and default run with their `run_msec`.
+
+## 8. Session 7: the runs of the session 6 tree, a defect of the course check found by reading, the runs after its fix
+
+Worker session 7 (`claude-fable-5-2`), same HEAD `0d2fab8`.
+
+### 8.1 The tree as session 6 left it (no file changed yet)
+
+- `tools/dev/run_tests -- --filter=tests/hygiene/` (exit 0): `TESTS_SUMMARY suites=1 tests=7 failed=0`
+  (`run_msec=8190`).
+- `tools/dev/run_tests -- --filter=tests/architecture/` (exit 0): `TESTS_SUMMARY suites=3 tests=32 failed=0`
+  (`run_msec=7837`).
+- `tools/dev/import` (exit 0): registered `SkillActionValidator`, `MovementIntegrator`, `RacerState`,
+  `RaceProgressTracker`, `RaceSimulation` again; `first_scan_filesystem`, `update_scripts_classes` and
+  `loading_editor_layout` reached DONE.
+- `tools/dev/run_tests` (exit 0):
+
+```
+TESTS_HELD files=73 changed=0
+TESTS_SLOWEST rank=1 msec=5568 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=4253 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=2978 suite=res://tests/hygiene/test_scripts.gd
+TESTS_LONG held_back=17 included=0
+TESTS_DURATION run_msec=55916 since_engine_start_msec=56137
+TESTS_INFO passed=911 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=125 tests=911 failed=0
+```
+
+  In it: `test_route_connectors.gd` 319 ms, `test_route_progress.gd` 992 ms, `test_route_skills.gd` 59 ms,
+  `test_route_snapshots.gd` 361 ms, `test_route_validation.gd` 35 ms, `test_route_network.gd` 1 ms. This closes
+  the "unverified" item of section 7.3: the comment-only edits and the documents of session 6 hold every suite.
+
+### 8.2 A defect of the course check, found by reading, with its failing run and its fix
+
+`RaceCourse.problems()` read `routes[route_id - 1].row_s` of every branch right after the checks of the graph and
+before its early return. For a course whose `routes` holds an empty entry (a course file with a lost
+sub-resource) the graph had already found "route N is missing", and the next line raised a script error: the
+function gave no reason at all, and a race was set up on that course.
+
+- The cases `missing_route` (`course.routes[1] = null`) and `missing_connector`
+  (`course.connectors[Routes.FORK_2] = null`) were added to `MORE_DEFECTS` and `broken()` of
+  `tests/race/test_route_validation.gd`.
+- `tools/dev/run_tests -- --filter=test_route_validation` **before the fix** (exit 1):
+
+```
+SCRIPT ERROR: Invalid access to property or key 'row_s' on a base object of type 'Nil'.
+   at: RaceCourse.problems (res://scripts/race/race_course.gd:260)
+SCRIPT ERROR: Invalid access to property or key 'elevation_s' on a base object of type 'Nil'.
+   at: RouteGraph.elevation (res://scripts/race/route_graph.gd:141)
+TEST_FAIL res://tests/race/test_route_validation.gd::test_more_defects_of_the_routes_are_refused_with_their_reasons -- missing_route: a problem with the reason 'route 2 is missing' among []
+TEST_FAIL_MORE ... -- missing_route: no race is set up: expected <31> (int) but got <0> (int)
+TEST_FAIL_MORE ... -- logged during the test: script error: Invalid access to property or key 'row_s' on a base object of type 'Nil'. (res://scripts/race/race_course.gd:260 in RaceCourse.problems)
+TEST_SUITE res://tests/race/test_route_validation.gd tests=11 failed=1 skipped=0
+TESTS_SUMMARY suites=1 tests=11 failed=1
+```
+
+  The case `missing_connector` passed in that run (a missing connector was already refused by name).
+- The fix (`scripts/race/race_course.gd`): `problems()` returns directly after the problems of the graph when
+  there is one, and reads the rows of the branches only of a graph without problems.
+- The same command **after the fix** (exit 0): `TEST_SUITE res://tests/race/test_route_validation.gd tests=11
+  failed=0 skipped=0`, `msec=91`, `TESTS_SUMMARY suites=1 tests=11 failed=0`.
+
+This session also read the whole change of the task again (the integrator and the step report, `RouteGraph`,
+`RouteNetwork`, `RouteConnector`, `CourseRoute`, the tracker, the changes of `RaceSimulation`, `RacerState`,
+`RaceSetup`, `SkillActionValidator` and `RaceCourse`) and found no other defect.
+
+### 8.3 The runs on the final code (after the fix of 8.2)
+
+- `tools/dev/import` (exit 0): registered `RaceCourse`; the three steps reached DONE.
+- `tools/dev/run_tests` (exit 0):
+
+```
+TESTS_HELD files=73 changed=0
+TESTS_SLOWEST rank=1 msec=5558 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=4138 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=3004 suite=res://tests/hygiene/test_scripts.gd
+TESTS_LONG held_back=17 included=0
+TESTS_DURATION run_msec=55596 since_engine_start_msec=55816
+TESTS_INFO passed=911 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=125 tests=911 failed=0
+```
+
+  In it: `test_route_connectors.gd` 10 tests 325 ms, `test_route_progress.gd` 8 tests 995 ms,
+  `test_route_skills.gd` 3 tests 72 ms, `test_route_snapshots.gd` 3 tests 369 ms, `test_route_validation.gd` 11
+  tests 38 ms, `tests/movement/test_route_network.gd` 4 tests 1 ms; `test_free_run.gd` (5), `test_hazard_run.gd`
+  (7), `test_recorded_scripts.gd` (10), `test_race_determinism.gd` (5), `test_skilled_vs_safe.gd` (5),
+  `test_flow_state.gd` (9) and `test_scripted_race_runs.gd` (4) passed. **`run_msec` before the task 52095; after
+  it 55596** (55706, 56112, 55815 and 55916 in the four default runs before it that held the route suites), under
+  60 s.
+- The tool `tests/race/route_progress_report.gd` was **not run again** after the fix of 8.2: the fix changes
+  only what `RaceCourse.problems()` returns for a course whose graph has a problem, and the fixture course of the
+  tool has none, so `progress_continuity.txt` (section 7.1) stands; a later session may run it again for the
+  record.
+
+### 8.4 Documents of session 7, and what is not done
+
+- Written: `docs/KNOWN_ISSUES.md` (the note of the task at the top with the count of 74 entries, the sentence of
+  KI-066 in sections C and I, the new section J); `docs/TECHNICAL_PLAN.md` TD-057 (item 1: a route has one lane
+  count over its whole length; item 9: a missing route or connector).
+- **Not written yet** (the session stopped at the context limit on the supervisor's message): the row of the
+  task in the Phase 03 task log of `docs/DEVELOPMENT_STATUS.md`, and the paragraphs of `docs/TESTING_GUIDE.md`
+  (sections 9.1, 9.3 and 9.6). No suite reads either file.
+- Order of the edits and the runs: the two edits of TD-057 and the note at the top of `docs/KNOWN_ISSUES.md`
+  were made before the import and the default run of section 8.3, so that run holds them (the data suites read
+  `docs/TECHNICAL_PLAN.md`). After that run only the number 55596 in four places of `docs/KNOWN_ISSUES.md`, this
+  file and the handover were edited; no suite reads them (a search of `tests/` for `res://docs/` finds
+  `ARCHITECTURE.md`, `TECHNICAL_PLAN.md` and `FLOW_SYSTEM.md` only). The supervisor's run of the configured
+  checks after the session is the authoritative one.

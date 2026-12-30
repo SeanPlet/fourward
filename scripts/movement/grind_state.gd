@@ -22,7 +22,8 @@ const EXIT_HOP: int = 2
 var rail_id: int = NONE
 ## The transfer that the racer is making from that rail (`RailTransfer.id`), or `NONE`.
 var transfer_id: int = NONE
-## The race tick in which the racer came on to the rail, or `NONE`.
+## The race tick in which the racer came on to the rail that it is on, or on to the rail that it
+## left while the exit from it is undecided (`exit_rail_id`); `NONE` otherwise.
 var entry_tick: int = NONE
 ## A rail that the racer left in the air, at an end above the surface or by a hop, while its rail
 ## grind is not decided: it is paid when the racer lands unharmed (a clean exit).
@@ -80,10 +81,10 @@ func write_to(writer: CanonicalWriter) -> void:
 
 ## Takes every field from the reader. Returns false, and changes nothing, if the bytes end early
 ## or hold a state that the simulation cannot reach: a field below `NONE`; a transfer without a
-## rail; an entry tick without a rail, or a rail without one; an exit kind that does not exist; a
-## rail that was left without the kind of the exit, or the reverse; or a racer that is on a rail
-## while the exit from another is undecided. The ids and the ticks are checked against the race by
-## `RaceSimulation.restore`.
+## rail; an exit kind that does not exist; a rail that was left without the kind of the exit, or
+## the reverse; a racer that is on a rail while the exit from another is undecided; or an entry
+## tick without a rail that the racer is on or has left undecided, or such a rail without its
+## entry tick. The ids and the ticks are checked against the race by `RaceSimulation.restore`.
 func read_from(reader: CanonicalReader) -> bool:
 	var values: PackedInt64Array = PackedInt64Array()
 	for index: int in 7:
@@ -98,11 +99,11 @@ func read_from(reader: CanonicalReader) -> bool:
 	var kind: int = values[4]
 	if rail == NONE and values[1] != NONE:
 		return false
-	if (rail == NONE) != (values[2] == NONE):
-		return false
 	if kind < EXIT_NONE or kind > EXIT_HOP or (exit_rail == NONE) != (kind == EXIT_NONE):
 		return false
 	if rail != NONE and exit_rail != NONE:
+		return false
+	if (values[2] == NONE) != (rail == NONE and exit_rail == NONE):
 		return false
 	rail_id = rail
 	transfer_id = values[1]

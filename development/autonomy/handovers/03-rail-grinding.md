@@ -5,10 +5,13 @@ Rails, GrindState, grind hop, rail transfers, technical connectors, rewards rail
 transition 20 (docs/plans/PHASE_03.md section 4.4; row C3 of 4.2), snapshot version 7, data suite, FLOW_SYSTEM.md
 extension, KI-072 closed. Evidence: development/autonomy/evidence/03-rail-grinding/ (COMMANDS.md, RAIL_WINDOWS.md).
 
-## STATE (SESSION 2, checkpoint at 66 % context: code half written, THE TREE DOES NOT PASS YET)
+## STATE (SESSION 2 END: returned partial on the supervisor's wrap-up at 75 % context)
+**THE TREE COMPILES (`tools/dev/import` exit 0, no error line) BUT THE FULL TEST RUN IS EXPECTED TO FAIL and was
+NOT run after the code changes.** Last runs: `tools/dev/import` exit 0; `tools/dev/run_tests --
+--filter=tests/movement/` exit 0, `suites=20 tests=173 failed=0` (free-run and hazard-run pins hold). Evidence:
+COMMANDS.md section 2 (written). No new suite exists; no acceptance criterion is met yet.
 - `run_msec` BEFORE the task (unchanged tree, HEAD 9935af8, `tools/dev/run_tests`, exit 0): **55897 ms**,
   `TESTS_SUMMARY suites=125 tests=911 failed=0`. About 4.1 s are left for the new suites: keep them tiny.
-  (NOT yet written into COMMANDS.md section 2: do that.)
 - WRITTEN in session 2 (all compile: `tools/dev/import` exit 0 after Step A + B, it registered GrindRail,
   GrindState, RailField, RailTransfer):
   - Step A DONE: `scripts/movement/grind_rail.gd` (`ACTION_CODE` 7, `create`, `profile_at`, `height_at`,
@@ -29,13 +32,68 @@ extension, KI-072 closed. Evidence: development/autonomy/evidence/03-rail-grindi
     `RAIL_CLEARANCE_M`, `build_rail_field()`, `rail_of(id)`, `_rail_problems`, `_reward_id_problems`,
     `_rail_clearance_problems`, called at the end of `problems()`); `RacerState.grind` (copy, write, read, after
     `launch`); `FlowChange.Kind` + `GRIND_STARTED, GRIND_ENDED, TRANSFER_STARTED`.
-- NOT WRITTEN YET (the tree is inconsistent until these are in: `RaceEvents.FLOW_TYPES` is shorter than
-  `FlowChange.Kind`, the snapshot layout changed but `SNAPSHOT_VERSION` is still 6, every race hash pin fails):
-  `RaceSetup._rail_problems` (an Edit of it FAILED on a wrong anchor string: nothing of it is in the file),
-  `RaceEvents` (3 types), `FlowConfig` (2 values, .tres, 2 table rows), `scripts/flow/grind_judge.gd`,
-  the validator hooks, `LaunchJudge` (GRIND_STARTED like LANDED), `RaceSimulation` (wiring, priority,
-  `SNAPSHOT_VERSION` 7, restore checks), greybox .tres + `LAYOUT_PROPERTIES`, re-pins, ARCH blocks, every new
-  suite, the tool, every document, COMMANDS.md sections 2 and later.
+  - Step C, second checkpoint, ALSO WRITTEN (not compiled or run yet since the last `tools/dev/import`):
+    `RaceSetup._rail_problems` (called from `problems()`); `RaceEvents` (`GRIND_STARTED`, `GRIND_ENDED`,
+    `TRANSFER_STARTED` in `ORDER` and `FLOW_TYPES`, doc lines); `FlowConfig.rail_grind_flow` 10 and
+    `route_transition_flow` 20 (+ `_launch_problems` refuses negative ones), resources/flow/flow_config.tres
+    (two lines), tests/data/test_flow_defaults.gd (two rows, 37 -> 39 rows, 30 -> 32 pack values, the test
+    renamed `test_the_pack_values_are_the_thirty_two_of_01`, two negative cases).
+  - Step C, third checkpoint, ALSO WRITTEN (compiled by the last import; NOT called by anything yet):
+    `scripts/flow/grind_judge.gd` = class `GrindJudge`:
+    `_init(rails: Array[GrindRail], transfers: Array[RailTransfer], connectors: Array[RouteConnector], params,
+    economy, simulation, race_id)`; `is_active()`; `has_rail(id)`; `rail_route(id)` (-1 if none);
+    `transfer_rail(transfer_id)` (the rail it leaves, or NONE); `has_transition(id)`; `transition_ticks(index)`;
+    `changes()`; `after_movement(tick, slot, grind, flow, motion, bits, report, racing)`;
+    `finish(tick, slot, grind, flow)`; tags `TAG_JUMP/ROUTE/TRANSFER/COMPLETED/HOP/LEFT/RIGHT`.
+    `SkillActionValidator`: ONLY the four constants `OUTCOME_RAIL_GRIND`, `OUTCOME_ROUTE_TRANSITION`,
+    `REASON_FELL`, `REASON_NOT_AIRBORNE` (it does not own a judge yet). `RaceSimulation`: ONLY
+    `SNAPSHOT_VERSION = 7` with its comment (no wiring, no restore check, the doc of `restore` still says
+    "versions 1 to 5"). `GrindState.read_from`: the rule is now `(entry_tick == NONE) == (rail_id == NONE and
+    exit_rail_id == NONE)` (the entry tick is kept while the exit from a rail is undecided: it is the
+    `start_tick` of the record at the landing).
+- NOT WRITTEN YET: the validator hooks (it must build and own the `GrindJudge`), `LaunchJudge` (GRIND_STARTED
+  like LANDED, never eligible), `RaceSimulation` (wiring, priority, restore checks), greybox .tres +
+  `LAYOUT_PROPERTIES`, re-pins, ARCH blocks, every new suite, the tool, every document.
+- RULES OF THE JUDGE AS WRITTEN (for the tests and for FLOW_SYSTEM.md section 20): per tick (1) a
+  `JUMP_STARTED` or `GRIND_HOPPED` sets `jump_tick`; (2) what an earlier tick left open (`exit_rail_id`,
+  `transition_id`) closes with `fell` (FELL) or `hit` (HIT_*) of this tick, or is paid by `LANDED` or
+  `GRIND_STARTED` without harm; (3) rail events: `GRIND_STARTED` -> event `grind_started` (`jump` if
+  `report.airborne`, else `route`); `TRANSFER_STARTED` -> event `transfer_started` (`left`/`right`);
+  `TRANSFER_MISSED` -> record `route_transition`/`outside_window` (no event); `GRIND_TRANSFERRED` -> event
+  `grind_ended`/`transfer`, the rail left is paid, the transfer is paid, event `grind_started`/`transfer`;
+  `GRIND_HOPPED` -> `grind_ended`/`hop`, a running transfer gets `not_cleared`, then the exit is undecided (or
+  `hit`/`fell` if the same tick harmed); `GRIND_ENDED` -> `grind_ended`/`completed`, paid at once if the mode is
+  GROUNDED, else the exit is undecided; `GRIND_LOST` -> `grind_ended`/`minor` or `major`, record `hit` (and `hit`
+  for a running transfer); (4) `ROUTE_CHANGED` over a technical connector (racing only): harm -> `hit`/`fell`;
+  `not report.airborne` -> `not_airborne`; `jump_tick == NONE or tick - jump_tick >= window ticks` ->
+  `outside_window`; `LANDED` in the same tick -> paid; else `transition_id` = its id (an older open one gets
+  `not_cleared`). `finish`: the open exit and transition, the rail that the racer is still on and its running
+  transfer each get `finished`. A racer with `racing == false` only keeps `entry_tick` in step.
+  Record: outcome `rail_grind` or `route_transition`, `opportunity_id` = the id, `start_tick` = entry tick of
+  the grind / first tick of the transfer (`tick - lane_change_ticks + 1`) / take-off tick, action codes 7 and 8,
+  grant through `FlowEconomy.grant` as `RewardGroup.Kind.HAZARD`; an accepted grant adds a `PERFECT_ACTION`
+  change (amount = id, cause = outcome).
+- REASONS OF THE PLAN VALUES (derived in session 2, for TD-058 and tests/data/test_rail_defaults.gd; the
+  movement data: jump apex 1.5 m, air time 0.6 s, so take-off speed 10 m/s and gravity 33.33 m/s2; standing
+  height 1.8 m; lane change 0.16 s; `ProxySchedule` has `delta_height`):
+  - `entry_s_tolerance_m` 2.0: a baseline jump comes down through the height band of a rail 0.8 m high
+    (0.5 to 1.1 m) from 0.455 s to 0.545 s after its take-off; with a volume 4 m long the take-off that snaps
+    lies in a stretch of 4 m + 0.09 s x speed: 5.62 m at 18 m/s = 0.31 s of presses, 5.08 m at 12 m/s = 0.42 s,
+    so the press window of a rail entry is at least the 0.30 s of the trick window of 01, the widest timed press.
+  - `entry_lateral_tolerance_m` 0.55: a quarter of the lane width of 2.2 m; the racer must also be moving to
+    the lane of the rail (in its lane, or in the last quarter of a lane change into it).
+  - `entry_height_tolerance_m` 0.3: more than the 0.167 m that the fastest fall of a baseline jump (10 m/s at
+    the landing) covers in a tick at 60 ticks/s, and the test is swept, so no rate lets a fall pass through.
+  - `min_entry_speed_mps` 9.0: three quarters of the base speed of 12 m/s ("suitable velocity", 01): a racer
+    in normal travel has it; one that starts again after a crash or a fall (speed 0) has not yet.
+  - `speed_cap_mps` 18.0: the speed cap of 01 "Baseline movement": a rail is never faster than the fastest
+    travel on the ground, and not slower, so the technical line is not a detour by speed.
+  - `required_clearance_m` 1.8: the standing height of the racer volume.
+  - `RailTransfer.window_seconds` 0.3 and `RouteConnector.transition_window_seconds` 0.3: the trick window of
+    01 (0.30 s), the widest timed press of the pack; at the cap the transfer window is 5.4 m of rail
+    (18 ticks at 60 ticks/s, 36 at 120).
+- RISK seen but not checked: suites of audio, HUD or the event catalogue that hold one row per type of
+  `RaceEvents.ORDER` may fail for the three new types (look at the first full run before re-pinning).
 - DECISIONS MADE WHILE CODING (they refine the design below; record them in TD-058):
   1. `StepReport.airborne` (the racer was in the air during the move) replaces `crossed_in_air`: one field for
      "snapped from a jump" and "crossed a connector in the air". Filled only when `grind != null`.
@@ -241,19 +299,32 @@ rails moves as before, to the bit)
 ## EXACT NEXT ACTION (continue Step C; Steps A and B are done)
 1. DONE. 2. DONE (the unit suite tests/movement/test_rail_field.gd is NOT written yet: it belongs to Step E).
 3. DONE (re-run `tools/dev/run_tests -- --filter=tests/movement/` once: expect failed=0).
-4. Step C, the rest, in this order: `RaceSetup._rail_problems` (append to `problems()` before its `return found`;
-   entry volume and transfer window at least one tick at the cap; `at_s + window + cap x lane change <=
-   min(from.end_s, to.end_s)`, reason "... it needs a lane change faster than ..."); `RaceEvents` (`grind_started`,
-   `grind_ended`, `transfer_started` appended to `ORDER` and `FLOW_TYPES`, + the doc lines); `FlowConfig`
-   (`rail_grind_flow` 10, `route_transition_flow` 20 in the first pack group; resources/flow/flow_config.tres;
-   tests/data/test_flow_defaults.gd two rows, 37 -> 39); `scripts/flow/grind_judge.gd`; `SkillActionValidator`
-   (owns the judge; constants `OUTCOME_RAIL_GRIND`, `OUTCOME_ROUTE_TRANSITION`, `REASON_FELL`,
-   `REASON_NOT_AIRBORNE`; `after_grind`, `finish_grind`, `grind_changes`, lookups for `restore`); `LaunchJudge`
-   (`GRIND_STARTED` like `LANDED`, never eligible); `RaceSimulation` (rail field to the integrator, `racer.grind`
-   to `step_on_course` when the course has rails or technical connectors, `motion.mode != GRINDING` before the
-   launch windows are asked, the judge after `after_launch` and at the finish, `SNAPSHOT_VERSION` 7, restore
-   checks); resources/maps/greybox_course.tres (`rails = []`, `rail_transfers = []`) and `LAYOUT_PROPERTIES` of
-   tests/data/test_course_data.gd. Then `tools/dev/import` and the full run: only hash pins, the sizes of
+4. Step C, the rest, in this order (`RaceSetup._rail_problems`, `RaceEvents`, `FlowConfig`, `GrindJudge`, the
+   four constants and `SNAPSHOT_VERSION = 7` are DONE):
+   a. `SkillActionValidator`: `_init` gets three optional trailing arguments `rails: Array[GrindRail] = []`,
+      `transfers: Array[RailTransfer] = []`, `connectors: Array[RouteConnector] = []` and builds
+      `_grind_judge = GrindJudge.new(rails, transfers, connectors, params, economy, simulation, race_id)`; add
+      `judges_rails()` (`is_active`), `after_grind(...)`, `finish_grind(...)`, `grind_changes()`, and the
+      lookups `has_rail`, `rail_route`, `transfer_rail`, `has_transition`, `transition_ticks` for `restore` and
+      the tests; extend the class comment.
+   b. `LaunchJudge.after_launch`: `elif (bits & (LANDED | GRIND_STARTED)) != 0: _land(..., on_rail)`; in `_land` a
+      landing on a rail is never on the eligible surface (`not_eligible`, no penalty; the trick is paid).
+   c. `RaceSimulation.setup`: `MovementIntegrator.new(_params, network, course.build_rail_field())`; the
+      validator with `course.rails, course.rail_transfers, course.connectors`; `_grinds =
+      _validator.judges_rails()`. `step`: `motion.mode != MotionState.Mode.GRINDING` added to the condition that
+      offers a JUMP_CONTEXT press to the launch windows (priority: grind hop first); `step_on_course(...,
+      _ground, racer.grind if _grinds else null)`; after `after_launch`: `if _grinds: _validator.after_grind(tick,
+      racer.slot, racer.grind, flow, motion, bits, _report, racing)` + `_add_flow_events(...,
+      _validator.grind_changes())`; at the finish `_validator.finish_grind(...)` + its events. `restore`: refuse
+      mode GRINDING without `grind.rail_id` and the reverse; a rail that the course does not have or of another
+      route than `motion.route_id`; a `transfer_id` whose `transfer_rail` is not `rail_id`; an `exit_rail_id` or
+      `transition_id` that the course does not have; `entry_tick`/`jump_tick` at or after the restored tick; and,
+      on a course without rails and technical connectors, any grind that is not idle (`is_idle()`; `jump_tick`
+      must be NONE there too). Update the doc comment of `restore` ("versions 1 to 6", TD-058).
+   d. resources/maps/greybox_course.tres (`rails = []`, `rail_transfers = []`; look at how `routes`/`connectors`
+      are written there, also resources/maps/stress_corridor_course.tres) and `LAYOUT_PROPERTIES` of
+      tests/data/test_course_data.gd.
+   Then `tools/dev/import` and the full run: only hash pins, the sizes of
    tests/flow/test_flow_state.gd, the event catalogue test and the ARCH document test may fail; finish ticks
    and fractions must be unchanged. Keep that output as evidence `repin_first_run.txt` (old and new values).
 5. Step D: re-pin (TESTING_GUIDE 9.3), ARCH blocks (new section 4.27 + refined blocks + `IMPLEMENTED`), green run.

@@ -75,6 +75,19 @@ const OUTCOME_LANDING_PENALTY: StringName = &"landing_penalty"
 ## that window; the racer came down outside the eligible landing surface (no penalty).
 const REASON_NO_PRESS: StringName = &"no_press"
 const REASON_NOT_ELIGIBLE: StringName = &"not_eligible"
+## The outcomes of the records of a rail and of a route transition (TD-058; `GrindJudge`), and the
+## tags of their `perfect_action` events: the rail grind of a rail, and the perfect route
+## transition of a rail transfer or of a technical connector.
+const OUTCOME_RAIL_GRIND: StringName = &"rail_grind"
+const OUTCOME_ROUTE_TRANSITION: StringName = &"route_transition"
+## Reasons of those records beside `granted`, `meter_full_combo_only`, `duplicate`, `hit` (a hit
+## knocked the racer off its rail, or came before it had landed), `finished`, `outside_window` (a
+## lane press towards a rail transfer outside its window; a technical connector crossed in the air
+## from a take-off before its window) and `not_cleared` (a hop cut a rail transfer short; a second
+## technical connector was crossed before the landing): the racer fell before it had landed; it
+## crossed a technical connector on the ground.
+const REASON_FELL: StringName = &"fell"
+const REASON_NOT_AIRBORNE: StringName = &"not_airborne"
 
 const _HARM: int = (MovementIntegrator.HIT_MINOR | MovementIntegrator.HIT_MAJOR
 		| MovementIntegrator.FELL)

@@ -23,8 +23,9 @@ extends RefCounted
 ## The first value of the bytes of `snapshot()`. It changes with the byte layout: 2 since the
 ## FLOW state is part of `RacerState` (TD-047), 3 since the skill attempts are (TD-048), 4 since
 ## the Powerstep state and the Powerstep flag of an attempt are (TD-049), 5 since the launch of a
-## racer is (TD-050), 6 since its mapped progress across routes is (TD-057).
-const SNAPSHOT_VERSION: int = 6
+## racer is (TD-050), 6 since its mapped progress across routes is (TD-057), 7 since its grind is
+## (TD-058).
+const SNAPSHOT_VERSION: int = 7
 
 const _HARM: int = (MovementIntegrator.HIT_MINOR | MovementIntegrator.HIT_MAJOR
 		| MovementIntegrator.FELL)

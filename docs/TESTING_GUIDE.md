@@ -119,6 +119,14 @@ of the time notes of section 1, and in section 9 the additions that its header n
 outputs of that task are in `development/autonomy/evidence/03-route-graph/`; **RG** is its `COMMANDS.md`, beside
 `progress_continuity.txt`, `repin_first_run.txt` and `skill_comparison.jsonl`. No other section was changed._
 
+_Updated by task `03-rail-grinding` on 2026-12-30 (Phase 03, TD-058, rails and route transitions): a dated note at
+the end of the time notes of section 1, and in section 9 the additions that its header names (the rail suites and
+their kit in section 9.1, the re-pin with its two tables of old and new values in section 9.3, the data suite of the
+rails in section 9.4, the tool of the rail windows in section 9.6). The outputs of that task are in
+`development/autonomy/evidence/03-rail-grinding/`; **RL** is its `COMMANDS.md`, beside `RAIL_WINDOWS.md`,
+`repin_first_run.txt` (**RR** in section 9.3) and the command files of its sessions 3, 4, 5 and 7. No other
+section was changed._
+
 No third-party test framework is used; none can be downloaded. The harness is about 600 lines of typed GDScript
 (`tests/run_all.gd` and the five files `runner.gd`, `suite.gd`, `report.gd`, `case_record.gd` and
 `engine_error_capture.gd` in `tests/harness/`).
@@ -344,6 +352,19 @@ rule of 60 s is about 4 s**; the target of 50 s stays open (KI-066). The task mo
 its own suites cheaper instead (the snapshot suite from about 1.1 s to 0.4 s, by comparing the bytes of the state
 where it had computed a hash in every replayed tick, **RG** section 6.2), and every route test runs at both rates
 and both speeds in the default run.
+
+On 2026-12-30 task `03-rail-grinding` (TD-058) added seven rail suites with 52 tests (section 9.1), 865 ms of the
+default run together in its final run; the hygiene suite, which reads every script, took about 0.5 s more with the
+new files (3455 ms against 2966 ms). Before its first change the default run took `run_msec=55897` (125 suites, 911
+tests, **RL** section 2.1); on its final tree `run_msec=58373` with `TESTS_SUMMARY suites=132 tests=963 failed=0`,
+`TESTS_HELD files=73 changed=0` and `TESTS_LONG held_back=17` (**RL** section 8; 58278 and 58145 in the two default
+runs before it, which held 961 of those tests, **RL** section 6). The long run has 980 tests and took
+`run_msec=100138` (exit 0, **RL** section 8). **The margin to the rule of 60 s is about 1.6 s**; the target of 50 s
+stays open (KI-066). The task moved no test to the long run and every rail test runs at both rates and both speeds
+in the default run; about 1.1 s of the 2.5 s that the run gained are explained neither by the new suites nor by the
+hygiene suite (the race state is 56 bytes larger per racer; the spread between runs of one tree was not measured).
+**The next task that adds suites has to make room first** (rule 5 of section 5: the long run, or cheaper suites),
+or the default run passes 60 s.
 
 `tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
 `tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.
@@ -743,6 +764,11 @@ section 9.2, the pins of the race in section 9.3, the suite of the course in sec
 _Extended by task `03-route-graph` on 2026-12-30 (TD-057, the routes of a course): the list after the table of
 section 9.1 (six route suites, their kit and their judge), the re-pin of that task with its table of old and new
 values at the end of section 9.3, and the last row of section 9.6 (the progress report)._
+
+_Extended by task `03-rail-grinding` on 2026-12-30 (TD-058, rails and route transitions): the rail suites and their
+kit `rail_kit.gd` in the list after the table of section 9.1, the re-pin of that task with its two tables of old and
+new values at the end of section 9.3, the data suite of the rails at the end of section 9.4, and the rail windows
+tool at the end of section 9.6._
 
 ### 9.1 The six areas
 

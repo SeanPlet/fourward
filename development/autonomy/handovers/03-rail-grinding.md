@@ -5,7 +5,59 @@ Rails, GrindState, grind hop, rail transfers, technical connectors, rewards rail
 transition 20 (docs/plans/PHASE_03.md section 4.4; row C3 of 4.2), snapshot version 7, data suite, FLOW_SYSTEM.md
 extension, KI-072 closed. Evidence: development/autonomy/evidence/03-rail-grinding/ (COMMANDS.md, RAIL_WINDOWS.md).
 
-## STATE AT THE END OF SESSION 7 (returned partial on the supervisor's wrap-up at 76 % context) - READ THIS FIRST
+## SESSION 8 PROGRESS (newest last) - READ THIS FIRST
+- Steps 1 and 2 of the list below are DONE. Grep `MUTATION` over scripts/, tests/, resources/: no match.
+  `tools/dev/import` exit 0, no error line. `tools/dev/run_tests -- --filter=tests/hygiene/` exit 0
+  `tests=7 failed=0` (3851 ms). **THE FULL RUN: `tools/dev/run_tests` exit 0, `TESTS_HELD files=73 changed=0`,
+  `TESTS_LONG held_back=17 included=0`, `TESTS_DURATION run_msec=58373 since_engine_start_msec=58594`,
+  `TESTS_INFO passed=963 skipped=0 engine_warnings=0 filter=<none>`, `TESTS_SUMMARY suites=132 tests=963
+  failed=0`** (rail suites: defaults 129 ms, field 1, entry 69, grinding 317, rewards 145, snapshots 191,
+  validation 13; hygiene 3455). No script, test or resource was edited in session 8 before or after it.
+- LEFT after that run (documents only, none is read by a test: docs/KNOWN_ISSUES.md, docs/DEVELOPMENT_STATUS.md,
+  evidence COMMANDS.md): steps 3, 4, 5 of the list below with `run_msec=58373`; then step 6 and return complete.
+- Step 3 DONE: docs/KNOWN_ISSUES.md has `run_msec=58373` in the head paragraph, in the rows of KI-066 of
+  sections C (a new bold sentence before "The register of section I is the present one") and I, and in the row
+  of section J. They cite `EV/03-rail-grinding/COMMANDS.md` sections 2.1, 6 and 8: **COMMANDS.md must get
+  section 6 = session 6 (the two full runs) and section 8 = the final runs of session 8.**
+- ALSO RUN in session 8 on the same tree (no file under scripts/, tests/, resources/ edited):
+  the tool `tools/dev/godot --headless -s res://tests/race/rail_windows_tool.gd --
+  --out=development/autonomy/evidence/03-rail-grinding/RAIL_WINDOWS.md` exit 0, `RAIL_WINDOWS_SUMMARY rows=12
+  holds=12`, the 12 rows equal to those of session 5; **the long run `tools/dev/run_tests -- --long` exit 0,
+  `TESTS_LONG held_back=0 included=17`, `TESTS_DURATION run_msec=100138`, `TESTS_INFO passed=980 skipped=0
+  engine_warnings=0`, `TESTS_SUMMARY suites=132 tests=980 failed=0`** (the first long run of the task: no
+  long-only pin needed a re-pin).
+- SUPERVISOR CHECKPOINT (session 8, 66 % context). **EVERY STEP OF THE LIST IS DONE; THE TASK IS COMPLETE.**
+  - Step 4 DONE: docs/DEVELOPMENT_STATUS.md has the row of `03-rail-grinding` (last row of "## Phase 03 task
+    log", before `## Where to look`), with `run_msec` 55897 before and 58373 after, the long run and the tool.
+  - ALSO WRITTEN in docs/TESTING_GUIDE.md (they were missing): the head note "_Updated by task
+    `03-rail-grinding` ..._" (**RL** = this task's COMMANDS.md), the time note at the end of the time notes of
+    section 1 (58373 ms, margin about 1.6 s, the next task must make room first), the header note of section 9.
+  - Step 5 DONE: evidence COMMANDS.md holds sections 1 to 8 (1.3 moved under section 1; 3, 4, 5, 7 = the
+    tables of the session files; 6 = the notes of session 6, marked as notes; 8 = the final runs of session 8
+    as printed, with 8.9 "Not run, not verified"). RAIL_WINDOWS.md is the output of the run of session 8.
+  - Step 6 DONE, after the last edit of a document under docs/: `tools/dev/run_tests --
+    --filter=tests/data/` exit 0 `suites=8 tests=57 failed=0`; `-- --filter=tests/architecture/` exit 0
+    `suites=3 tests=32 failed=0`; `tools/dev/import` exit 0, no error line (the last command of the session).
+  - NO file under scripts/, tests/ or resources/ was edited in session 8. The tests read only
+    docs/ARCHITECTURE.md, docs/TECHNICAL_PLAN.md and docs/FLOW_SYSTEM.md, none edited in session 8.
+  - A READING of scripts/flow/grind_judge.gd (whole) and of the rail part of
+    scripts/movement/movement_integrator.gd was begun after the steps: no defect found. ONE QUESTION LEFT
+    UNCHECKED when the checkpoint came (not a known defect): a snap ends a lane change of the ground in its
+    last quarter without `LANE_CHANGE_COMPLETED`; whether a Powerstep skid of that lane change (E held;
+    `SkillActionValidator` lines 367 to 420, `FlowEconomy`, TD-049) goes on correctly on the rail is driven by
+    no suite. It is named in the structured output as unverified.
+- SUPERVISOR CHECKPOINT 2 (session 8, periodic). Since the checkpoint above: the unchecked question is
+  written as one sentence at the head of the row of KI-075 in docs/KNOWN_ISSUES.md ("**Not checked: a snap
+  out of a Powerstep lane change.**") and as the last bullet of COMMANDS.md section 8.9 (no suite reads either
+  file). That bullet says `tools/dev/import` was run once more after it: that run is the one command still
+  to make (expected exit 0, no error line; if it prints an error, nothing but documents changed since the
+  last green import, so look at the two edited files only).
+- DONE: that `tools/dev/import` ran: exit 0, no error line (the last command of session 8).
+- EXACT NEXT ACTION: return the structured output with status complete (session 8 does that now). Nothing
+  else is open for the build. If a later session is opened by a review finding: read only this block and the
+  finding.
+
+## STATE AT THE END OF SESSION 7 (returned partial on the supervisor's wrap-up at 76 % context)
 **What is left is small: three test commands, three document pieces, one evidence merge.** Commands and
 outcomes of session 7: evidence `session7_commands.md`.
 - THE TREE: every script is as the design says. The mutation that session 6 left in

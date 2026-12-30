@@ -134,6 +134,67 @@ func test_a_transfer_pays_the_rail_and_twenty_for_the_transition_once() -> void:
 					"the meter is as before, %s" % note)
 
 
+func test_a_hop_during_a_transfer_pays_the_rail_at_its_landing_and_not_the_transfer() -> void:
+	for rate: int in Kit.RATES:
+		for speed: float in Rails.SPEEDS:
+			var note: String = "%d ticks/s, %s m/s" % [rate, speed]
+			var simulation: RaceSimulation = Rails.make_race(rate, speed)
+			if not check_not_null(simulation, "the race is set up, %s" % note):
+				continue
+			var transfer_key: int = _key(Rails.TRANSFER, RailTransfer.ACTION_CODE)
+			Rails.put_on_rail(simulation, Rails.RAIL_A, Rails.TRANSFER_S, speed)
+			var events: Array[RaceEvent] = Rails.step(simulation, InputFrame.LANE_RIGHT)
+			check_eq(Rails.tagged(events, RaceEvents.TRANSFER_STARTED, Rails.TRANSFER,
+					GrindJudge.TAG_RIGHT).size(), 1, "the transfer starts, %s" % note)
+			# The hop in the next tick, inside the lane change of the transfer: the condition of
+			# the transition (the arrival on the other rail) is not met.
+			events = Rails.step(simulation, InputFrame.JUMP_CONTEXT)
+			check_eq(Rails.tagged(events, RaceEvents.GRIND_ENDED, Rails.RAIL_A,
+					GrindJudge.TAG_HOP).size(), 1, "the hop ends the grind, %s" % note)
+			check(Kit.events_of(events, ACTION).is_empty()
+					and Kit.events_of(events, RaceEvents.FLOW_GRANTED).is_empty(),
+					"nothing is paid at the hop, %s" % note)
+			var records: Array[SkillLogEntry] = Rails.records(simulation, TRANSITION,
+					Rails.TRANSFER)
+			if check_eq(records.size(), 1, "one record of the transfer, %s" % note):
+				check(records[0].reason == SkillActionValidator.REASON_NOT_CLEARED
+						and records[0].flow_change == 0 and records[0].multiplier == 0,
+						"with the reason not_cleared and no payment, %s" % note)
+			var racer: RacerState = Rails.racer(simulation)
+			check(racer.motion.mode == MotionState.Mode.AIRBORNE
+					and racer.grind.rail_id == Rails.NONE and racer.grind.transfer_id == Rails.NONE
+					and racer.grind.exit_rail_id == Rails.RAIL_A,
+					"it is in the air, on no rail, with the exit from rail A undecided, %s" % note)
+			# It comes down on the ground of the lane of rail B, behind the entry volume of that
+			# rail: a clean exit of rail A.
+			events = Rails.step_until(simulation, ACTION, 120)
+			check_eq(Rails.tagged(events, ACTION, Rails.RAIL_A, GRIND).size(), 1,
+					"the rail is paid at the landing, %s" % note)
+			check(Rails.tagged(events, ACTION, Rails.TRANSFER, TRANSITION).is_empty()
+					and Kit.events_of(events, RaceEvents.GRIND_STARTED).is_empty(),
+					"no transition is paid and it snapped on to no rail, %s" % note)
+			racer = Rails.racer(simulation)
+			check(racer.motion.mode == MotionState.Mode.GROUNDED
+					and racer.motion.lane_from == Rails.B_LANE
+					and racer.motion.lane_to == Rails.B_LANE and racer.grind.is_idle(),
+					"it landed in the lane of rail B with nothing open, %s" % note)
+			check(racer.flow.meter == Rails.GRIND_FLOW and not racer.flow.has_key(transfer_key),
+					"the meter holds 10 and the ledger no key of the transfer, %s" % note)
+			check_eq(Rails.reasons(simulation, GRIND, Rails.RAIL_A), "granted",
+					"the record of the rail, %s" % note)
+			# The transfer was not paid, so a later transfer that completes is its first payment;
+			# the rail is paid already.
+			events = _transfer(simulation, speed)
+			check_eq(Rails.tagged(events, ACTION, Rails.TRANSFER, TRANSITION).size(), 1,
+					"a later transfer is paid, %s" % note)
+			check_eq(Rails.reasons(simulation, TRANSITION, Rails.TRANSFER), "not_cleared,granted",
+					"the records of the transfer, %s" % note)
+			check_eq(Rails.reasons(simulation, GRIND, Rails.RAIL_A), "granted,duplicate",
+					"the records of the rail, %s" % note)
+			check_eq(Rails.racer(simulation).flow.meter, Rails.GRIND_FLOW + Rails.TRANSITION_FLOW,
+					"the meter holds 30, %s" % note)
+
+
 func test_the_combo_the_cap_of_a_group_and_the_full_meter_hold() -> void:
 	for rate: int in Kit.RATES:
 		for speed: float in Rails.SPEEDS:

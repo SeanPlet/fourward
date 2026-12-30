@@ -790,6 +790,27 @@ of one route, so every suite of the table above runs as before.
     across route changes to equal bytes and hashes; a snapshot has version 6 and holds the mapped progress;
     `restore` refuses the layout of version 5 and a route that the course does not have.
   - `test_route_skills.gd` (3 tests): the skill validator across a route change (KI-073).
+  - The rail suites of task `03-rail-grinding` (TD-058; `docs/FLOW_SYSTEM.md` section 20), each at 60 and 120
+    ticks per second and at 12 and 18 m/s on the fixture course of `rail_kit.gd`:
+    - `test_rail_entry.gd` (9 tests): a snap just inside each entry tolerance and none 1e-9 outside it (along
+      the route at both ends of the volume, across it, in height from above and from below, the minimum entry
+      speed); a jump from the ground comes down on a rail; a lane change on to a surface rail snaps in its last
+      quarter; no snap while rising, sliding, stumbling, below the surface or moving away.
+    - `test_rail_grinding.gd` (11 tests): a lane input outside a transfer changes no byte; a transfer starts
+      only inside its window and ends on the adjacent rail; the grind hop; one action per press in the order
+      hop, landing window, trick window; the exits at the end, by a hop and by a fall with its anchor; a gate
+      crossed on a rail or in a hop counts; the line over both rails to the finish; the cap of a rail.
+    - `test_rail_rewards.gd` (10 tests): 10 once per rail, nothing after a fall, 20 for a transfer and for a
+      technical connector inside its window and nothing outside it, a hop during a transfer, the combo, the cap
+      of a group, a shared group, the full meter, the finish, and a paid id after a respawn and a restore (C3).
+    - `test_rail_snapshots.gd` (6 tests): the 56 bytes of `GrindState`, the refusals of `read_from` and of
+      `restore`, version 6 refused, a course without rails, and a replay and a restore inside a grind, a
+      transfer and a hop that go on alike and pay once.
+    - `test_rail_validation.gd` (5 tests): every named problem of a rail, a transfer, a technical connector, the
+      course and the set-up (a window of zero ticks; a transfer that ends off a rail).
+    - With them `tests/movement/test_rail_field.gd` (5 tests: `RailField` alone at every exact boundary) and
+      `tests/data/test_rail_defaults.gd` (6 tests, section 9.4). Together the seven suites take about 0.9 s of
+      the default run.
 - Helpers in `tests/race` (not suites): `route_kit.gd` (bound as `Routes`) builds the fixture course (a main route
   of five lanes with three branches: a fork and a merge, a fork and a drop of 2.5 m, a fork and a merge beyond the
   finish gate), puts the racers of a state on its routes (`place`; a suite writes the state back with
@@ -805,6 +826,19 @@ of one route, so every suite of the table above runs as before.
   8.2: eleven rules, each failing its test when broken or before its fix. One of them, `RouteNetwork.crossed`
   without the upper bound of the lane range, did not fail any test at first; the missing case (a fork of the
   lanes 1 and 2 of five) was added.
+- `rail_kit.gd` (bound as `Rails`; a helper, not a suite) builds the fixture course of the rail suites (01: "two
+  rails and one transition in greybox": rails 701 and 702 with the transfer 711, the surface rail 703, the
+  technical fork 721 on to a branch, a gap under a rail with its anchor, and one marked launch for the priority
+  of `JUMP_CONTEXT`), writes the racer on to the ground, into the air or on to a rail through `restore`
+  (`put_on_ground`, `put_in_air`, `put_on_rail`), steps with a press, and reads the events and the records of the
+  skill log by id. The expected values of a rail check come from the constants of the kit and the formulas of
+  TD-058, never from `RailField` or `GrindJudge`. The rail suites pin no hash. Their bite runs (rule 6 of section
+  9.2) are in `development/autonomy/evidence/03-rail-grinding/session7_commands.md` section 2: six rules, each
+  failing its test when broken (the s tolerance of the entry, the end of the transfer window, the window of a
+  technical connector, the grind hop before the launch windows, no payment for an exit that a fall or the finish
+  closes, no payment for a transfer that a hop cut short). **A bite run ends with a search for its mark:** one of
+  these mutations was left in the tree at the end of a session, the next session found it by reading the file,
+  and no run had been made on it that this guide or a document cites.
 
 ### 9.2 Rules for a simulation suite
 
@@ -1009,6 +1043,72 @@ item 4).
 The reason is the same for every row: the layout of snapshot version 6 with `mapped_progress` in `RacerState`. The
 route suites of this task pin no hash (section 9.1).
 
+**The re-pin of task `03-rail-grinding`** (TD-058 item 13; 2026-12-30). `RacerState` gained `grind` (the
+`GrindState` of 01 "Implementation contracts": seven values of 8 bytes, 56 bytes, written after `launch`), part of
+its canonical bytes and of the state hash, and `SNAPSHOT_VERSION` went from 6 to 7. Every race pin therefore changed,
+also on the greybox course, which has no rail and where the 56 bytes of every racer are those of an idle grind: the
+two values per rate of `tests/race/test_race_determinism.gd` (4), the 28 finish hashes of
+`tests/race/test_recorded_scripts.gd`, the two values of `HEADLESS_FINAL_HASH` of
+`tests/app/test_scripted_race_runs.gd` (the hashes of `clean_01`), the two hashes of `recovery_skill` in
+`tests/flow/test_recovery_with_flow.gd` and the eight hashes of `PINS` in `tests/flow/test_skilled_vs_safe.gd`: 44
+values, each in the table below with its old and its new value (the old value of a row is the new value of the same
+row of the table above). Beside the hashes, these pinned facts of the layout, of the catalogue and of the data
+changed:
+
+| Pinned fact | Old | New | Where |
+|---|---:|---:|---|
+| Bytes of a racer without FLOW | 395 | 451 | `tests/flow/test_flow_state.gd` |
+| Bytes of a snapshot of one racer (both rates) | 456 | 512 | `tests/flow/test_flow_state.gd` |
+| Bytes of a snapshot of four racers (both rates) | 1,665 | 1,889 | `tests/flow/test_flow_state.gd` |
+| `SNAPSHOT_VERSION`; the refused older layouts | 6; versions 1 to 5 | 7; versions 1 to 6 | `tests/flow/test_flow_state.gd` (`test_a_snapshot_of_version_7_round_trips_with_every_flow_field`, `test_snapshots_of_versions_1_to_6_are_refused`), `tests/race/test_route_snapshots.gd` (`..._has_version_7_...`, `test_restore_refuses_the_layouts_of_versions_5_and_6_and_an_unknown_route`) |
+| Event types of `RaceEvents.ORDER` | 23 | 26 (`transfer_started`, `grind_ended`, `grind_started` appended) | `tests/race/test_race_events.gd` |
+| `MotionState.Mode` values (`MODE_COUNT`) | 4 | 5 (`GRINDING` = 4 appended; the mode is one byte, the layout of `MotionState` is unchanged) | `tests/movement/test_motion_state_bytes.gd` |
+| Fields of `StepReport` | | `rail_id`, `transfer_id`, `airborne` added to the list | `tests/movement/test_collision_proxy.gd` |
+| Rows of the FLOW data table; pack values | 37; 30 | 39; 32 (`rail_grind_flow` 10, `route_transition_flow` 20) | `tests/data/test_flow_defaults.gd` |
+
+The pins were taken by the four steps above: the first runs printed the new values (the full run, then
+`tools/dev/run_tests -- --filter=tests/flow/`, `-- --filter=tests/race/` and the recorded scripts alone), and two
+later full runs in another session, each its own process, gave the same ones. **RR** is
+`development/autonomy/evidence/03-rail-grinding/repin_first_run.txt` (every line as printed, "expected old but got
+new"); the comment beside each pin names the reason.
+
+**What did not change is again the proof that the movement is the old one** (plan section 3 item 4, the regression
+anchor). On a course without rails and technical connectors the integrator and the judge take the paths of TD-057 (a
+null field and one flag). `FINISHES` of the 14 Phase 01 scripts held at both rates (3794 and 0.537312303970785 at 60
+ticks per second for the ten clean ones); the two Phase 02 scripts, safe and skilled, still finish at ticks 3794 and
+3442 at 60 ticks per second and 7589 and 6885 at 120, with their fractions; `recovery_skill` still finishes at 3932
+and 7864; and the free-run and hazard-run pins of `MotionState` held, because `MotionState` has no new byte. None of
+those assertions failed in the first runs (RR, its head).
+
+| Pin | 60 ticks per second: old, new | 120 ticks per second: old, new |
+|---|---|---|
+| `test_race_determinism.gd`, the last state | `53685d6595170aad`, `25ea6927bd11a702` | `35b055abd49b656c`, `3134b5c6635a4a9e` |
+| `test_race_determinism.gd`, the samples | `4fde1421efb2f5a7`, `1b5edbdaf01d9d5c` | `4f142ddc96082859`, `0ba689f426150d4c` |
+| `clean_01` (`test_recorded_scripts.gd`, and `HEADLESS_FINAL_HASH`) | `5c7db2970edf610a`, `685b725b88fe0df4` | `7b22b01bfb47f886`, `13bd713002bfccac` |
+| `clean_02` | `4d3579c729f4946f`, `227648e83b2501a1` | `68be0528332af4fa`, `519fc802de4923ab` |
+| `clean_03` | `57d4e81ee966fce9`, `5b161d21d5c9a284` | `0a50fa78b781739d`, `4e615a14a3bfd085` |
+| `clean_04` | `6d9ec44b4bad8587`, `102edbdc317e58aa` | `29f629738aaea5fa`, `6a79239fc8a6098b` |
+| `clean_05` | `25d2627a834ab3e2`, `46a9259ef3be7632` | `1e89f5dee50a68a7`, `1ae5e0e009796173` |
+| `clean_06` | `351cb3d22016b59d`, `22256d5bf93a9877` | `47d2c4c2f5dbaf40`, `2bebdb1f0946a2a2` |
+| `clean_07` | `43b2573e4577ebab`, `4830efe1d86adde8` | `6bef5f83fe593ebe`, `32f0261deee593d7` |
+| `clean_08` | `397b147bca65defc`, `6f7daae7d591afbd` | `2e0feae56aac183a`, `16e69425f4a4a09e` |
+| `clean_09` | `5af23d6ee1524f19`, `70f92251777209ce` | `3fd4e90b97b41c60`, `1035ed4cd1b7a17b` |
+| `clean_10` | `74bc7419ca637fde`, `46d201c3802864bb` | `5c44fd8346a77c50`, `2a918198063dabd9` |
+| `clean_18` | `281a51d9341346e3`, `42e1db2f7d47ee66` | `7e55ec068c1b5e8d`, `0ab054046a045597` |
+| `recovery_minor` | `1d5a885b80804448`, `6373f4b5f642832a` | `6f2e815e1f088cae`, `5555333a293a3c34` |
+| `recovery_major` | `2b085fef059d9c86`, `5d7414194faff6d7` | `33b3b05faaea12f3`, `5c8f7fb5a1212087` |
+| `recovery_fall` | `1f99b6f7d497c4b3`, `1d70ed2e73c75409` | `4b68647f96c12d2c`, `79e7f7117bdfbd2c` |
+| `recovery_skill` (`test_recovery_with_flow.gd`) | `61913ac744d19124`, `014ad36894ff356d` | `6ff830e5f25e40e7`, `5bec4588e1eccb08` |
+| `skill_safe`, the finish (`test_skilled_vs_safe.gd`) | `66aa3c3adaa491a8`, `6ec493c77a7cf664` | `6e0664c7d2033826`, `2ad91571d1e74b22` |
+| `skill_safe`, the samples | `1e85945448de2c3d`, `6504e52839fa2b9e` | `36a2a1771af4700a`, `752da5ac39b60a4c` |
+| `skill_skilled`, the finish | `5f1e3e07ae79aec6`, `69b15ee88dbce46f` | `1cfb1a9f58b2c360`, `7286383cc3d0f6aa` |
+| `skill_skilled`, the samples | `43dcdfb631025b64`, `16f251742cd2cff1` | `3a160353e577ca9f`, `4942f8f65a2cdaf4` |
+
+The reason is the same for every row: the layout of snapshot version 7 with the `GrindState` in `RacerState`. The
+rail suites of this task pin no hash (section 9.1). The value of `HEADLESS_FINAL_HASH` at 120 ticks per second is
+not a line of RR (the suite stopped at its first failing check, the value at 60); it is the hash of `clean_01` at
+that rate, as before.
+
 ### 9.4 The data suites
 
 `tests/data/test_movement_defaults.gd` and `tests/data/test_simulation_defaults.gd` each hold one table. A row
@@ -1037,6 +1137,21 @@ the positions and the lane of the anchors) and looks for both in TD-033. A chang
 changes TD-033 in the same task, and with it the pins of the race and, if a hazard moves, the recorded
 scripts (section 9.3). The structure of the course and the safe option at every hazard are not checked here
 but in `tests/race/test_race_course.gd` and `tests/race/test_course_safe_options.gd`.
+
+`tests/data/test_rail_defaults.gd` (task `03-rail-grinding`) holds the table of the plan values of the rails: the
+six of `GrindRail` (`entry_s_tolerance_m` 2.0, `entry_lateral_tolerance_m` 0.55, `entry_height_tolerance_m` 0.3,
+`min_entry_speed_mps` 9.0, `speed_cap_mps` 18.0, `required_clearance_m` 1.8), `RailTransfer.window_seconds` 0.3,
+`RouteConnector.transition_window_seconds` 0.3 and the constant `RaceCourse.RAIL_CLEARANCE_M` 1.0. 01 gives no
+number for any of them, so each row cites its row of the table of TD-058 item 12 in `docs/TECHNICAL_PLAN.md`, word
+for word. The suite checks that each script default (also of a rail made by `GrindRail.create`) is the cited value,
+that every export of the group "Plan values (TD-058), not pack values" of the three classes has a row and no other
+export stands in that group, and that each value is what its reason says of the loaded movement data and of
+`FlowConfig`: the lateral tolerance a quarter of the lane width, the clearance the standing height, the cap the speed
+cap, the entry speed three quarters of the base speed, both windows the trick window of 01, and the take-off ticks
+of a rail entry at least that window. Its last test runs a race with the plan values and reads that the judge pays
+the pack values 10 and 20, which are rows of `tests/data/test_flow_defaults.gd` (`rail_grind_flow`,
+`route_transition_flow`, cited from 01 "Perfect actions"). A change of a plan value therefore changes its row of
+TD-058 in the same task.
 
 ### 9.5 The architecture suite
 
@@ -1143,6 +1258,24 @@ ticks of the limit of the data file), and `tests/data/test_course_data.gd` holds
 still checks the finish of each of the 14 recorded scripts at both rates. The suites of `tests/race` with
 `tools/dev/run_tests -- --filter=tests/race` took about 19 seconds on the final tree (92 tests with the four
 suites of `tests/racers`, which the text also selects; TT section 4.4).
+
+**The rail windows tool** (task `03-rail-grinding`; `tests/race/rail_windows_tool.gd`, a tool and no suite: the
+runner does not pick it up). It measures, on the fixture course of `rail_kit.gd` at 60 and 120 ticks per second
+and at 12 and 18 m/s, the three windows of the rails in ticks, each number from a race and each bound tried 1e-9 m
+to each side: the take-offs of a jump that snaps on to rail 701 (the stretch of take-off positions, the take-off
+ticks of a sweep one tick of travel apart, the tick before and after), the press ticks that start the transfer 711
+(each completed and paid, the tick before and after `outside_window`), and the take-off ticks before the crossing
+of the technical connector 721 that are paid (the ticks before the window `outside_window`, the tick after the
+crossing `not_airborne`). A row holds if its bounds and its sweep are as said and the window is at least the 0.30 s
+of 01 in ticks. Run:
+
+```
+tools/dev/godot --headless -s res://tests/race/rail_windows_tool.gd -- --out=<file.md>
+```
+
+It writes the report as Markdown, prints `RAIL_WINDOWS_SUMMARY rows=12 holds=12` and exits 0 if every row holds, 1
+if one does not, 2 for a bad argument. Its report on the final tree of the task is
+`development/autonomy/evidence/03-rail-grinding/RAIL_WINDOWS.md`.
 
 ### 9.7 The FLOW tools (from task `02-perfect-dodge-slide`)
 

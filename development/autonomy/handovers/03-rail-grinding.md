@@ -5,6 +5,154 @@ Rails, GrindState, grind hop, rail transfers, technical connectors, rewards rail
 transition 20 (docs/plans/PHASE_03.md section 4.4; row C3 of 4.2), snapshot version 7, data suite, FLOW_SYSTEM.md
 extension, KI-072 closed. Evidence: development/autonomy/evidence/03-rail-grinding/ (COMMANDS.md, RAIL_WINDOWS.md).
 
+## STATE AT THE END OF SESSION 7 (returned partial on the supervisor's wrap-up at 76 % context) - READ THIS FIRST
+**What is left is small: three test commands, three document pieces, one evidence merge.** Commands and
+outcomes of session 7: evidence `session7_commands.md`.
+- THE TREE: every script is as the design says. The mutation that session 6 left in
+  scripts/flow/grind_judge.gd is reverted, and so are the six bite-run mutations of session 7; grep `MUTATION`
+  over scripts/, tests/, resources/ gave no match after the last one. `tools/dev/import` exit 0 (last command
+  of session 7, after the last test edit).
+- TESTS: two tests were added in session 7 (tests/race/test_rail_rewards.gd now 10 tests,
+  tests/movement/test_rail_field.gd now 5), each green alone. **NOT RUN after those edits: tests/hygiene and
+  the full run.** The last full runs are those of session 6 (58278 and 58145 ms, 132 suites, 961 tests,
+  failed=0). Expected now: `TESTS_SUMMARY suites=132 tests=963 failed=0`, `run_msec` under 60000.
+- DOCUMENTS FINISHED: docs/FLOW_SYSTEM.md (head with the cues of `02-flow-audio-cues`, sections 0, 1, 8, 9,
+  10, 12, 13, 16.4, 19 and the new section 20; KI-072 closed there); docs/TESTING_GUIDE.md (9.1 rail suites
+  and `rail_kit.gd`, 9.3 the re-pin tables with every old and new value, 9.4 the data suite, 9.6 the tool);
+  docs/KNOWN_ISSUES.md except the KI-066 sentence (head paragraph with the count 6 / 9 / 36 / 24 = 75
+  entries, KI-072 moved to section E and RESOLVED in section I, the KI-073 sentence, the new KI-075, the row
+  of section J); docs/ARCHITECTURE.md and docs/TECHNICAL_PLAN.md TD-058 (sessions 5 and 6).
+- EXACT NEXT ACTION (session 8), in this order:
+  1. `tools/dev/run_tests -- --filter=tests/hygiene/` (expect `tests=7 failed=0`; if a line of the two edited
+     test files is over 100 columns, break it without changing a check).
+  2. ONE full `tools/dev/run_tests` (about 20k tokens of output). Expect `suites=132 tests=963 failed=0`,
+     `engine_warnings=0`; record `run_msec` (limit 60000; 58278 and 58145 before the two new tests, which add
+     about 35 ms).
+  3. **PARTLY DONE at the very end of session 7:** the row of KI-066 in section I of docs/KNOWN_ISSUES.md HAS
+     its sentence of this task ("Task `03-rail-grinding` (2026-12-30) added seven rail suites ... 58278 and
+     58145 with them ..."); it ends "Two tests were added after those runs (963 tests); the default run with
+     them was not made in the session that wrote this sentence (`EV/03-rail-grinding/session7_commands.md`
+     section 6; section J)." REPLACE that last sentence with the `run_msec` of step 2 and COMMANDS.md as its
+     evidence. The head paragraph and the row of section J name section I only, so the row of section C may
+     stay as it is. What follows is the first wording of this step, kept for the anchors:
+     docs/KNOWN_ISSUES.md, KI-066: one sentence with the run times of this task (55897 before it; 58278 and
+     58145 with the seven rail suites at 961 tests; the run of step 2 at 963 tests; under the rule of 60 s
+     and above the deferred target of 50 s; still OPEN) in its row of section C (anchor: the text "55706,
+     56112, 55815, 55916 and 55596 with them (125 suites, 911 tests" of the sentence of `03-route-graph`; add
+     after that sentence) and in its row of section I (anchor: "(`EV/03-route-graph/COMMANDS.md`; section
+     J)."). Use Grep with `-o` and a short pattern to find the anchors: the rows are thousands of characters
+     long.
+  4. docs/DEVELOPMENT_STATUS.md: one row for `03-rail-grinding` after the row of `03-route-graph` in the table
+     "## Phase 03 task log" (the last row of the file, near line 528). Columns: Task id | Date | What now
+     exists | Exact verification commands | Result | Evidence path | Unverified items. Content: what exists
+     (TD-058 in short: rails as data, `GrindState` and snapshot version 7, the snap, the ride at the cap, the
+     grind hop first in the priority, the transfer window, exits, rail grind 10 and perfect route transition
+     20 through the ledger and the caps, three event types, the checks, seven suites with 52 tests
+     (5 + 9 + 11 + 10 + 6 + 5 + 6), the tool, the documents, KI-072 closed, KI-075 opened); commands
+     (`tools/dev/import`; `tools/dev/run_tests`; the filters `tests/race/test_rail`,
+     `tests/movement/test_rail_field.gd`, `tests/hygiene/`, `tests/architecture/`; the tool command); result
+     (`run_msec` before 55897 with 125 suites and 911 tests; after: the run of step 2; `RAIL_WINDOWS_SUMMARY
+     rows=12 holds=12`; six bite runs; 44 hashes re-pinned, finish ticks, fractions and `MotionState` pins
+     unchanged; the mutation found and reverted); evidence (`EV/03-rail-grinding/COMMANDS.md`,
+     `RAIL_WINDOWS.md`, `repin_first_run.txt`, `session7_commands.md`); unverified (KI-075 items; KI-007; the
+     task not reviewed yet).
+  5. Evidence COMMANDS.md: append "## 3." to "## 8." after its section 2: one section per session 3 to 7 that
+     names its file (`session3_commands.md`, `session4_commands.md`, `session5_commands.md`; session 6 has no
+     file: its facts are in the block "SESSION 6 PROGRESS" below; `session7_commands.md`) with the summary
+     lines, and a last section with the final runs of session 8 (the last lines of the full run as printed).
+     Note the misplaced "### 1.3" at the end of the present file: leave it or move it under section 1.
+  6. After the last document edit: `tools/dev/run_tests -- --filter=tests/data/` and `--
+     --filter=tests/architecture/` (the suites that read docs/TECHNICAL_PLAN.md and docs/ARCHITECTURE.md),
+     each expected `failed=0`. Then return complete with the `run_msec` of step 2.
+- ACCEPTANCE STATUS: criteria 1 to 4: green suites (session 6 full runs; the rail suites again in session 7
+  after the revert); criterion 5: data suite green, the re-pin list with old and new values is in
+  docs/TESTING_GUIDE.md 9.3, the regression anchor held in the runs of session 6; criterion 6:
+  docs/FLOW_SYSTEM.md done and KI-072 closed, import exit 0; **the final full run with `run_msec` is owed**.
+
+## SESSION 7 PROGRESS (newest last; the block above is the summary)
+- FOUND AND REVERTED: session 6 ended inside a bite run and left a mutation in the tree:
+  scripts/flow/grind_judge.gd `_close_open` called `_decide_rail(...)  # MUTATION` (it paid an undecided exit
+  after a fall). Reverted to `_record_rail(tick, slot, grind.exit_rail_id, reason, flow, grind.entry_tick)`.
+  Grep `MUTATION` over scripts/, tests/, resources/: no match left. The two full runs of session 6 (58278 and
+  58145 ms, failed=0) were made BEFORE that mutation; a run after the revert is still owed.
+- BITE RUNS DONE (evidence `session7_commands.md`): the five mutations of the plan (entry `>` to `>=`,
+  transfer `<` to `<=`, crossing `>=` to `>`, the `GRINDING` test of the launch press, pay in `_close_open`)
+  each made its suite fail and each is reverted; the four places were read and hold the right operator; grep
+  `MUTATION`: no match; `tools/dev/run_tests -- --filter=tests/race/test_rail` exit 0 `suites=5 tests=40
+  failed=0`; `--filter=tests/movement/test_rail_field.gd` exit 0 `tests=4 failed=0`.
+- docs/FLOW_SYSTEM.md DONE: the head (a paragraph that names the 14 cue keys of `02-flow-audio-cues` and a
+  paragraph for this task; the State paragraph), sections 0 (row "The rails"), 1 (steps d, f, h), 8 (sizes
+  451/512/1889, version 7, the renamed tests), 9 (the three event types, 26 types), 10 (outcomes `rail_grind`
+  and `route_transition`), 12 (two rows, "32 pack values", a paragraph on the rail data), 13 (the row of
+  `02-flow-audio-cues` marked done = KI-072; a Phase 03 table), 16.4 (the grind hop first) and the NEW section
+  20 (20.1 to 20.12).
+- NEW TEST (10th of tests/race/test_rail_rewards.gd):
+  `test_a_hop_during_a_transfer_pays_the_rail_at_its_landing_and_not_the_transfer` (record `not_cleared`, the
+  rail paid at the landing, a later transfer is the first payment). Green alone (`tests=10 failed=0`, 216 to
+  222 ms); bite run 6 (pay the transfer at the hop) made it fail; reverted; grep `MUTATION`: no match.
+  The suite count is now 132 suites, 962 tests (961 before this test).
+- SUPERVISOR CHECKPOINT (session 7, 65 % context). EXACT STATE:
+  - Code: no script under scripts/ differs from the end of session 6 except the reverted mutation (every
+    bite-run mutation is reverted; grep `MUTATION` over scripts/, tests/, resources/: no match).
+  - SECOND NEW TEST (5th of tests/movement/test_rail_field.gd):
+    `test_a_rail_of_a_branch_lies_on_a_lane_of_its_route_and_takes_a_racer_of_that_route` (a rail on route 1
+    with two lanes: its line, `entry` by route). Green alone: `tools/dev/run_tests --
+    --filter=tests/movement/test_rail_field.gd` exit 0 `tests=5 failed=0`, 24 ms. Expected totals of the
+    full run now: **132 suites, 963 tests** (961 at the end of session 6).
+  - NOT RUN since the two test edits: tests/hygiene (line lengths of the two edited test files were counted by
+    hand: at most 99 columns) and the full run.
+  - docs/KNOWN_ISSUES.md PARTLY DONE: the KI-072 row is moved from section D to the end of the table of
+    section E (resolved, with what was done), section D has a sentence for it, its row of section I reads
+    RESOLVED. STILL TO WRITE there: (a) a head paragraph "_Updated by task `03-rail-grinding` on 2026-12-30
+    ..._" after the paragraph of `03-route-graph` (it ends "(KI-074)._"), with the count **6 BLOCKED, 9
+    UNVERIFIED, 36 OPEN, 24 resolved: 75 entries** (KI-072 closed, KI-075 opened); (b) one sentence at the end
+    of the description of KI-073 (section C): rails, transfers and technical connectors may lie on any route
+    (TD-058; `RailField` takes the lane count of each route, unit test above), skill opportunities and marked
+    launches still on route 0 only, no race suite rides a rail on a branch: stays OPEN; (c) a NEW row KI-075
+    in section C after the row of KI-074 (columns: ID, Issue, Description, Impact, Status, What unblocks it,
+    Owning phase): what of the rails is not proven or not built: three judge paths that no suite drives
+    (`GRIND_LOST` -> `hit`; `finished` for a racer on a rail or in a transfer: both unreachable on a course
+    that passes the checks; `not_cleared` for a second technical connector before the landing: the fixture has
+    one), no race rides a rail on a branch, rails are on no played course (greybox has none) until
+    `03-segment-templates`, not drawn / no callout / no cue until `03-route-visuals-camera`,
+    `03-traversal-feedback`, `03-traversal-audio-cues`, Powerstep on a tagged route transition not built, the
+    plan values untested by a person (KI-007); OPEN; Phase 03; (d) KI-066: one sentence in its rows of
+    sections C and I with the run times (55897 before the task; 58278 and 58145 with the seven rail suites at
+    961 tests; the final run of this session); (e) a row of section J for this task (Opened KI-075, Closed
+    KI-072, Changed KI-066 and KI-073, Evidence).
+  - docs/FLOW_SYSTEM.md section 20.11 still says "`tests/movement/test_rail_field.gd` (4 tests)": change to
+    5 tests and name the branch test; section 20.12 and KI-075 say that no race rides a rail on a branch.
+- SUPERVISOR CHECKPOINT 2 (session 7). DONE SINCE THE CHECKPOINT ABOVE:
+  - docs/KNOWN_ISSUES.md: items (a), (b), (c) and (e) of the list above are WRITTEN (head paragraph with the
+    count 6 / 9 / 36 / 24 = 75 entries, the KI-073 sentence, the new row KI-075 in section C, the row of
+    section J). OPEN there: only (d), the KI-066 sentence in its rows of sections C and I, which needs the
+    `run_msec` of the final run.
+  - docs/FLOW_SYSTEM.md: section 20.11 names 5 tests of test_rail_field.gd and 10 of test_rail_rewards.gd;
+    section 20.12 has the bullet "no race rides a rail on a branch". The file is FINISHED.
+  - docs/TESTING_GUIDE.md: section 9.1 has the rail suites (after `test_route_skills.gd`) and the bullet of
+    `rail_kit.gd` with the bite runs; section 9.3 has "The re-pin of task `03-rail-grinding`": the table of
+    the pinned facts (sizes 395/456/1665 -> 451/512/1889, version 6 -> 7, 23 -> 26 event types, `MODE_COUNT`
+    4 -> 5, the `StepReport` fields, 37 -> 39 rows / 30 -> 32 pack values) and the table of the 44 hash
+    values, old and new. OPEN there: a paragraph in section 9.4 for tests/data/test_rail_defaults.gd (after
+    the paragraph of `tests/data/test_course_data.gd`, which ends "`tests/race/test_course_safe_options.gd`.")
+    and a paragraph at the end of section 9.6 (before `### 9.7`) for the tool tests/race/rail_windows_tool.gd.
+- NEXT, in this order: finish docs/TESTING_GUIDE.md (9.4, 9.6); then steps (4) to (7) of the list below
+  (DEVELOPMENT_STATUS row; COMMANDS.md; import, hygiene, ONE full run; the run time into KI-066, COMMANDS.md,
+  TESTING_GUIDE 9.1 and DEVELOPMENT_STATUS; return complete). Steps (1) and (2) below are done.
+- (the list of the first checkpoint:) (1) finish docs/KNOWN_ISSUES.md as listed; (2) the 20.11 line of docs/FLOW_SYSTEM.md;
+  (3) docs/TESTING_GUIDE.md: the seven new suites with their test counts (test_rail_field 5, test_rail_entry
+  9, test_rail_grinding 11, test_rail_rewards 10, test_rail_snapshots 6, test_rail_validation 5,
+  test_rail_defaults 6), the tool tests/race/rail_windows_tool.gd, and in section 9.3 the re-pin table of
+  version 7 with every old and new value from evidence `repin_first_run.txt` (44 hash values in five suites,
+  sizes 395/456/1665 -> 451/512/1889, version 6 -> 7, 23 -> 26 event types; no finish tick, fraction or
+  `MotionState` pin changed); (4) docs/DEVELOPMENT_STATUS.md: one row of the "Phase 03 task log" (the table
+  near line 516; model: the row of `03-route-graph`); (5) evidence COMMANDS.md: append sections for sessions
+  3 to 7 (point to `session3_commands.md`, `session4_commands.md`, `session5_commands.md`,
+  `session7_commands.md`, with the summary lines of each; session 6: the two full runs 58278 and 58145 ms
+  from this handover); (6) `tools/dev/import`, `tools/dev/run_tests -- --filter=tests/hygiene/`, then ONE
+  full `tools/dev/run_tests` (expect `suites=132 tests=963 failed=0`, `run_msec` under 60000) and write its
+  last lines into COMMANDS.md, KI-066, TESTING_GUIDE and DEVELOPMENT_STATUS; (7) return complete.
+
 ## SESSION 6 PROGRESS (newest last; the numbered list "EXACT NEXT ACTION (session 6)" below is the plan)
 - Step 1 DONE: `tools/dev/import` exit 0; hygiene failed on three lines of 101 columns in
   tests/race/rail_windows_tool.gd (121, 123, 136), re-wrapped without changing the text, then

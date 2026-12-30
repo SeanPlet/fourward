@@ -10,6 +10,7 @@ extends "res://tests/harness/suite.gd"
 const RAIL: int = 41
 const OTHER: int = 42
 const GROUND: int = 43
+const BRANCH: int = 44
 const TRANSFER: int = 51
 const LANES: int = 5
 const LANE_WIDTH: float = 2.2
@@ -153,6 +154,33 @@ func test_the_height_follows_the_profile_and_the_lookups_name_the_rails() -> voi
 	rail.height_m = PackedFloat64Array([0.8, 1.2])
 	check_eq(rail.height_range(40.0, 100.0), Vector2(0.8, 1.2), "the range of the whole rail")
 	check_eq(rail.height_range(62.5, 67.5), Vector2(0.9, 1.1), "the range of a piece of the slope")
+
+
+func test_a_rail_of_a_branch_lies_on_a_lane_of_its_route_and_takes_a_racer_of_that_route() -> void:
+	# Route 1 has two lanes: the centre of its lane 1 lies half a lane width beside its centreline,
+	# where the five lanes of route 0 have no lane centre.
+	var rails: Array[GrindRail] = [
+		GrindRail.create(RAIL, RAIL, 0, LANE, 30.0, 80.0, ENTRY_S, HEIGHT),
+		GrindRail.create(BRANCH, BRANCH, 1, 1, 10.0, 25.0, 12.0, 0.0),
+	]
+	var no_transfers: Array[RailTransfer] = []
+	var field: RailField = RailField.new(rails, no_transfers, PackedInt32Array([LANES, 2]),
+			LANE_WIDTH)
+	var index: int = field.index_of(BRANCH)
+	var line: float = 0.5 * LANE_WIDTH
+	check_eq(field.route_at(index), 1, "its route")
+	check_eq(field.lateral_at(index), line, "the centre of lane 1 of the two lanes of its route")
+	check_eq(field.entry(1, 12.0, line, 1, 0.0, 0.0, 0.0, 12.0), index,
+			"a racer of the branch on its line snaps")
+	check_eq(field.entry(0, 12.0, line, 1, 0.0, 0.0, 0.0, 12.0), RailField.NONE,
+			"a racer of the main route at the same place does not")
+	check_eq(field.entry(2, 12.0, line, 1, 0.0, 0.0, 0.0, 12.0), RailField.NONE,
+			"nor one of a route that the field does not have")
+	var main_line: float = field.lateral_at(field.index_of(RAIL))
+	check_eq(field.entry(0, ENTRY_S, main_line, LANE, HEIGHT, HEIGHT, 0.0, 12.0), 0,
+			"the rail of the main route takes a racer of the main route")
+	check_eq(field.entry(1, ENTRY_S, main_line, LANE, HEIGHT, HEIGHT, 0.0, 12.0), RailField.NONE,
+			"and no racer of the branch")
 
 
 ## A field of one route with five lanes: a rail 0.8 m above lane 1, a rail with a profile above

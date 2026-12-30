@@ -290,7 +290,7 @@ func _close_open(tick: int, slot: int, grind: GrindState, flow: FlowComponent,
 		reason: StringName) -> void:
 	_clear_amounts()
 	if grind.exit_rail_id != GrindState.NONE:
-		_decide_rail(tick, slot, grind.exit_rail_id, flow, grind.entry_tick)  # MUTATION
+		_record_rail(tick, slot, grind.exit_rail_id, reason, flow, grind.entry_tick)
 		grind.exit_rail_id = GrindState.NONE
 		grind.exit_kind = GrindState.EXIT_NONE
 		grind.entry_tick = GrindState.NONE

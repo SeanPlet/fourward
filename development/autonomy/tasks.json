@@ -21261,8 +21261,8 @@
       "review_of": "03-route-graph",
       "root": "03-route-graph",
       "issues": [],
-      "status": "CHECKPOINTED",
-      "sessions": 1,
+      "status": "RUNNING",
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -21284,6 +21284,12 @@
           "from": "RUNNING",
           "to": "CHECKPOINTED",
           "note": "partial: Fresh reviewer session: read development/autonomy/handovers/REV-03-route-graph.md, then (1) run tools/dev/godot --headless -s res://tests/race/route_progress_report.gd -- --out=res://development/auton"
+        },
+        {
+          "at": "2026-12-30T09:07:45Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
         }
       ],
       "created_by": "supervisor:03-route-graph",
@@ -21300,7 +21306,7 @@
       ],
       "id": "REV-03-route-graph",
       "phase": "03",
-      "under_review_sha": "5011c51f801f6389549d4db524242a8a1194b13e",
+      "under_review_sha": "9f5b61500b8e2b178ab5694dd09b11d8aa8ca14d",
       "under_review_tree": "42d9b8b37f6e27ce4fe33faebd01f1e9e08e61a4",
       "last_result": {
         "status": "partial",

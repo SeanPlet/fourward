@@ -127,6 +127,11 @@ rails in section 9.4, the tool of the rail windows in section 9.6). The outputs 
 `repin_first_run.txt` (**RR** in section 9.3) and the command files of its sessions 3, 4, 5 and 7. No other
 section was changed._
 
+_Updated by repair task `03-rail-grinding-fix1-1` on 2026-12-31 (review finding REV-03-rail-grinding-1, the record of
+a lane press that misses a rail transfer): a dated note at the end of the time notes of section 1, and the entry of
+`test_rail_grinding.gd` in the list of section 9.1 (13 tests). The outputs of that task are in
+`development/autonomy/evidence/03-rail-grinding-fix1-1/` (`COMMANDS.md`). No other section was changed._
+
 No third-party test framework is used; none can be downloaded. The harness is about 600 lines of typed GDScript
 (`tests/run_all.gd` and the five files `runner.gd`, `suite.gd`, `report.gd`, `case_record.gd` and
 `engine_error_capture.gd` in `tests/harness/`).
@@ -365,6 +370,15 @@ in the default run; about 1.1 s of the 2.5 s that the run gained are explained n
 hygiene suite (the race state is 56 bytes larger per racer; the spread between runs of one tree was not measured).
 **The next task that adds suites has to make room first** (rule 5 of section 5: the long run, or cheaper suites),
 or the default run passes 60 s.
+
+On 2026-12-31 repair task `03-rail-grinding-fix1-1` (review finding REV-03-rail-grinding-1) added two tests to
+`tests/race/test_rail_grinding.gd` (13 tests; section 9.1) and no suite. Its default run on the final code took
+`run_msec=58174` with `TESTS_SUMMARY suites=132 tests=965 failed=0`, `TESTS_HELD files=73 changed=0` and
+`TESTS_LONG held_back=17` (the run before it, with a line of the new test beyond 100 columns, 58707 and one hygiene
+failure); the suite took 386 ms in that run, against 431 ms alone before its second test and 453 ms alone after
+it. **The margin to the rule of 60 s is about 1.8 s in that run**, inside the spread of the runs of task
+`03-rail-grinding` (58145 to 58373); the target of 50 s stays open (KI-066), and the sentence above about the next
+task that adds suites stands. Outputs: `development/autonomy/evidence/03-rail-grinding-fix1-1/COMMANDS.md`.
 
 `tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
 `tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.

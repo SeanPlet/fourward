@@ -21662,7 +21662,7 @@
       "review_of": "03-rail-grinding",
       "root": "03-rail-grinding",
       "issues": [],
-      "status": "RUNNING",
+      "status": "CHECKPOINTED",
       "sessions": 1,
       "failures": 0,
       "fingerprints": {},
@@ -21679,6 +21679,12 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-30T17:52:22Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh session: read only development/autonomy/handovers/REV-03-rail-grinding.md (block 'STATE AT THE END OF SESSION 1'). Then, with small outputs: (1) optionally run tests/race/rail_windows_tool.gd in"
         }
       ],
       "created_by": "supervisor:03-rail-grinding",
@@ -21686,11 +21692,25 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/handovers/REV-03-rail-grinding.md"
+      ],
       "id": "REV-03-rail-grinding",
       "phase": "03",
       "under_review_sha": "4f5ad66de63213ccfce5c4313b493063e8e2de37",
-      "under_review_tree": "566223000ffbac33633b6f5d9933dba7397141fe"
+      "under_review_tree": "566223000ffbac33633b6f5d9933dba7397141fe",
+      "last_result": {
+        "status": "partial",
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Fresh session: read only development/autonomy/handovers/REV-03-rail-grinding.md (block 'STATE AT THE END OF SESSION 1'). Then, with small outputs: (1) optionally run tests/race/rail_windows_tool.gd into the reviewer evidence folder (expect rows=12 holds=12); (2) optionally one probe script in development/autonomy/evidence/REV-03-rail-grinding/ for a hop from rail A before gate 0 and for the clearance of a transfer between rails of different heights (observation 1 of the handover, a note for 03-traversal-validation); (3) write REVIEW_NOTES.md there; (4) return the verdict: PASS unless a probe finds a defect against AC1 to AC6.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "PARTIAL return at the supervisor's wrap-up (76 % context). Every mandatory check of AC1 to AC6 was made in this session on the reviewed tree and passed: the code and the seven rail suites were read in full, tools/dev/import and the full tools/dev/run_tests were reproduced (132 suites, 963 tests, failed=0, run_msec=58843), the 44 re-pinned hashes were compared with the diff and with docs/TESTING_GUIDE.md 9.3, docs/FLOW_SYSTEM.md 20 to 20.10 was compared with the code, KI-072 is closed. No defect was found. Not done: the optional reviewer probes, the builder's rail windows tool, the long run and the review notes file; the evidence folder is empty. The verdict field holds the assessment on the evidence so far; the session is returned as partial so a fresh session can run the optional probes and confirm it."
+      }
     }
   ],
   "phases": {

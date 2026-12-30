@@ -2186,3 +2186,6 @@
 {"at": "2026-12-30T09:22:22Z", "event": "usage_wait", "task": "REV-03-route-graph", "until": "2026-12-30T12:05:00Z", "source": "rate_limit_event.window", "reset_known": true}
 {"at": "2026-12-30T09:22:23Z", "event": "wip_commit", "sha": "b728d9e074e58e5b430c81a3d59f330cca11e66e", "reason": "usage wait during REV-03-route-graph", "files": 68}
 {"at": "2026-12-30T09:22:27Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "b728d9e074e58e5b430c81a3d59f330cca11e66e"}
+{"at": "2026-12-30T09:22:28Z", "event": "wip_commit", "sha": "2bd2cd873804b9efc3312380ba296975cfc13d17", "reason": "before waiting", "files": 68}
+{"at": "2026-12-30T09:22:31Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "2bd2cd873804b9efc3312380ba296975cfc13d17"}
+{"at": "2026-12-30T09:22:31Z", "event": "wait", "until": "2026-12-30T12:05:00Z", "reason": "usage reset"}

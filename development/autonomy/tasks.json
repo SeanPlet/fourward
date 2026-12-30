@@ -21261,7 +21261,7 @@
       "review_of": "03-route-graph",
       "root": "03-route-graph",
       "issues": [],
-      "status": "RUNNING",
+      "status": "CHECKPOINTED",
       "sessions": 2,
       "failures": 0,
       "fingerprints": {},
@@ -21290,6 +21290,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-30T09:21:48Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh reviewer session: read development/autonomy/handovers/REV-03-route-graph.md; every check is done and no defect was found. (1) git diff --stat 9f5b61500b8e2b178ab5694dd09b11d8aa8ca14d <new snapsh"
         }
       ],
       "created_by": "supervisor:03-route-graph",
@@ -21302,6 +21308,9 @@
         "development/autonomy/evidence/REV-03-route-graph/edge_probe.txt",
         "development/autonomy/evidence/REV-03-route-graph/old_layout_probe.gd",
         "development/autonomy/evidence/REV-03-route-graph/old_layout_probe.txt",
+        "development/autonomy/evidence/REV-03-route-graph/progress_continuity.txt",
+        "development/autonomy/evidence/REV-03-route-graph/replay_probe.gd",
+        "development/autonomy/evidence/REV-03-route-graph/replay_probe.txt",
         "development/autonomy/handovers/REV-03-route-graph.md"
       ],
       "id": "REV-03-route-graph",
@@ -21313,12 +21322,12 @@
         "summary": null,
         "tests": null,
         "self_check": null,
-        "next_action": "Fresh reviewer session: read development/autonomy/handovers/REV-03-route-graph.md, then (1) run tools/dev/godot --headless -s res://tests/race/route_progress_report.gd -- --out=res://development/autonomy/evidence/REV-03-route-graph/progress_continuity.txt and compare its summary with development/autonomy/evidence/03-route-graph/progress_continuity.txt (expect routes=4 connectors=6 runs=4 changes=44 falls=8 merges=24 failed=0 verdict=pass); (2) read docs/TECHNICAL_PLAN.md TD-057, docs/ARCHITECTURE.md section 4.26, KI-073, KI-074 and the KI-066 sentence of docs/KNOWN_ISSUES.md, and the 03-route-graph row of the Phase 03 task log in docs/DEVELOPMENT_STATUS.md for accuracy against the code; (3) read tests/race/test_route_skills.gd and tests/movement/test_route_network.gd; (4) return the final verdict for snapshot 5011c51f801f6389549d4db524242a8a1194b13e. If steps 1 to 3 find nothing, the evidence of session 1 supports PASS on AC1 to AC7.",
+        "next_action": "Fresh reviewer session: read development/autonomy/handovers/REV-03-route-graph.md; every check is done and no defect was found. (1) git diff --stat 9f5b61500b8e2b178ab5694dd09b11d8aa8ca14d <new snapshot id> must show only supervisor ledgers, the reviewer handover and files of development/autonomy/evidence/REV-03-route-graph/; (2) optionally tools/dev/import and tools/dev/run_tests (expect exit 0, suites=125 tests=911 failed=0, about 55.7 s); (3) return the verdict PASS with the criteria table of the handover (AC1 to AC7 PASS, no issue). Do not re-read the code.",
         "commit_message": null,
         "evidence": null,
         "blocker": null,
         "verdict": "PASS",
-        "reason": "PARTIAL SESSION, returned on the supervisor's context messages (79 % and 87 %): the review is not closed and a fresh session is to finish it. State: no defect found. All seven acceptance criteria were checked against evidence that this session produced itself (import exit 0; default run exit 0 with 911 tests, failed=0, 55695 ms; long run exit 0 with 928 tests; the route code, the fixture and five of the seven new test files read in full), so the verdict field carries the provisional reading PASS. Two reviewer probes back it: the state at the finish of all 17 greybox scripts at both rates, written in the old snapshot layout, hashes to the pins committed before the task in 34 of 34 runs (the regression anchor holds to the byte apart from the new field and the version), and 204 checks of edge cases on the fixture course hold (a later-stage racer on a branch, falls below the surface at a fork and at a branch end, hits while lane_from is off the branch, a slide over the drop, a finished racer over a merge). Not yet done, none of it an acceptance criterion known to fail: the content of the task's documents was not read (TD-057, ARCHITECTURE 4.26, KI-073, KI-074, the Phase 03 task-log row), tests/race/test_route_skills.gd and tests/movement/test_route_network.gd were not read (they pass), and the builder's progress report tool was not re-run by the reviewer. One observation for the final notes, not a defect: a racer below the surface in coyote time that jumps in the tick of a fork stays on the main route, as the documented rule says. The handover development/autonomy/handovers/REV-03-route-graph.md holds this state and the next action."
+        "reason": "Returned with status partial on the supervisor's context message (77 %), as instructed. The review itself is complete: in session 2 every acceptance criterion AC1 to AC7 was checked against the code, the tests and evidence that the reviewer reproduced (import, default run 911 tests failed=0 in 55769 ms, long run 928 tests failed=0, the progress report byte-identical to the builder's, three reviewer probes with 34 + 204 + 60 checks and none failed, all 44 re-pinned hashes matched against docs/TESTING_GUIDE.md section 9.3). No defect was found and no issue is open; the verdict that the evidence supports for snapshot 9f5b61500b8e2b178ab5694dd09b11d8aa8ca14d is PASS. Not re-read in session 2: tests/race/route_tour.gd and the rest of tests/race/test_route_progress.gd (read in full by session 1; their results were reproduced). The exact state and the criteria table are in development/autonomy/handovers/REV-03-route-graph.md."
       }
     }
   ],

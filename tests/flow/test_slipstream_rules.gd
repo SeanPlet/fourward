@@ -18,49 +18,62 @@ const NONE: int = DraftState.Verdict.NONE
 const IN_RANGE: int = DraftState.Verdict.IN_RANGE
 const OTHER_ROUTE: int = DraftState.Verdict.OTHER_ROUTE
 const OTHER_LEVEL: int = DraftState.Verdict.OTHER_LEVEL
-## What the judge says of a rival `gap` metres ahead, `lateral` metres beside and `height` metres
-## above a racer at the origin: each bound, and the next number on its far side.
-const BOUNDS: Array[Array] = [
-	[2.0, 0.0, 0.0, IN_RANGE], [1.9999999999999998, 0.0, 0.0, NONE],
-	[8.0, 0.0, 0.0, IN_RANGE], [8.000000000000002, 0.0, 0.0, NONE],
-	[5.0, 0.8, 0.0, IN_RANGE], [5.0, 0.8000000000000002, 0.0, NONE],
-	[5.0, -0.8, 0.0, IN_RANGE], [5.0, -0.8000000000000002, 0.0, NONE],
-	[5.0, 0.0, 1.8, IN_RANGE], [5.0, 0.0, 1.8000000000000003, OTHER_LEVEL],
-	[5.0, 0.0, -1.8, IN_RANGE], [5.0, 0.0, -1.8000000000000003, OTHER_LEVEL],
-	[0.0, 0.0, 0.0, NONE], [-5.0, 0.0, 0.0, NONE],
-]
 ## The pairs of the race test of the bounds: the gap, the lateral offset, and true if the racer
-## behind drafts. The far side of a bound lies `Draft.EPSILON` beyond it.
+## behind drafts. The far side of a bound lies `Draft.EPSILON` beyond it. The lower bound of the
+## gap and the bound of the lateral offset to the other side carry the whole encounter of the
+## first D1 test.
 const RACE_BOUNDS: Array[Array] = [
-	[2.0, 0.0, true], [2.0 - Draft.EPSILON, 0.0, false],
+	[2.0 - Draft.EPSILON, 0.0, false],
 	[8.0, 0.0, true], [8.0 + Draft.EPSILON, 0.0, false],
-	[5.0, 0.8, true], [5.0, 0.8 + Draft.EPSILON, false],
+	[5.0, 0.8 + Draft.EPSILON, false],
 	[5.0, -0.8, true], [5.0, -0.8 - Draft.EPSILON, false],
 ]
 ## D5: where the leader, the chaser and the third start, and the speed scale of each. The third
-## runs 4 m behind the chaser at its speed; the chaser closes in on the leader from 8.5 m.
-const ROLE_S: PackedFloat64Array = [270.0, 261.5, 257.5]
+## runs 4 m behind the chaser at its speed. The chaser closes in on the leader from 8.1025 m at
+## 0.6 m/s: it is inside the 8 m after 10.25 ticks at 60 ticks per second and 20.5 at 120, a
+## quarter of a tick or more away from the tick on either side.
+const ROLE_S: PackedFloat64Array = [269.6025, 261.5, 257.5]
 const ROLE_SCALES: PackedFloat64Array = [1.0, 1.05, 1.05]
-const ASSIGNMENTS: Array[PackedInt32Array] = [
-	[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0],
-]
+## The six assignments of the three roles to the slots, three numbers each: the slot of the
+## leader, of the chaser and of the third. One flat list: the lists inside a constant
+## `Array[PackedInt32Array]` are not packed arrays, and an index into one gives 0.
+const ASSIGNMENTS: PackedInt32Array = [0, 1, 2, 0, 2, 1, 1, 0, 2, 1, 2, 0, 2, 0, 1, 2, 1, 0]
 const TRIO: PackedInt32Array = [0, 1, 2]
+## How the D5 test tells the start of a draft and a draft point of 1 FLOW.
+const STARTED_TEXT: String = "draft_started [&\"started\"] 0; "
+const POINT_TEXT: String = "flow_granted [&\"paid\", &\"draft\"] 1; "
 
 
-func get_timeout_msec() -> int:
-	return 20000
+## What the judge says of a rival `gap` metres ahead, `lateral` metres beside and `height` metres
+## above a racer at the origin: each bound, and the next number on its far side. The far sides
+## are computed, one unit of the last place of a number of that size away: GDScript reads a
+## literal such as 1.9999999999999998 as 2.0.
+func _bounds() -> Array[Array]:
+	var below_two: float = 2.0 - pow(2.0, -52.0)
+	var above_eight: float = 8.0 + pow(2.0, -49.0)
+	var beyond_lateral: float = 0.8 + pow(2.0, -53.0)
+	var beyond_level: float = 1.8 + pow(2.0, -52.0)
+	check(below_two < 2.0 and above_eight > 8.0 and beyond_lateral > 0.8 and beyond_level > 1.8,
+			"the far sides are other numbers than the bounds")
+	return [
+		[2.0, 0.0, 0.0, IN_RANGE], [below_two, 0.0, 0.0, NONE],
+		[8.0, 0.0, 0.0, IN_RANGE], [above_eight, 0.0, 0.0, NONE],
+		[5.0, 0.8, 0.0, IN_RANGE], [5.0, beyond_lateral, 0.0, NONE],
+		[5.0, -0.8, 0.0, IN_RANGE], [5.0, -beyond_lateral, 0.0, NONE],
+		[5.0, 0.0, 1.8, IN_RANGE], [5.0, 0.0, beyond_level, OTHER_LEVEL],
+		[5.0, 0.0, -1.8, IN_RANGE], [5.0, 0.0, -beyond_level, OTHER_LEVEL],
+		[0.0, 0.0, 0.0, NONE], [-5.0, 0.0, 0.0, NONE],
+	]
 
 
 func test_each_bound_of_the_range_belongs_to_it_and_the_next_number_does_not() -> void:
 	var judge: SlipstreamJudge = Draft.judge(60)
 	var behind: MotionState = Draft.motion_at(0.0)
-	for case: Array in BOUNDS:
+	for case: Array in _bounds():
 		var rival: MotionState = Draft.motion_at(case[0], case[1], case[2])
 		var sources: Array[MotionState] = [behind, rival]
 		check_eq(int(judge.verdict_among(behind, sources, 1)), int(case[3]),
 				"gap %s, lateral %s, height %s" % [case[0], case[1], case[2]])
-	check(1.9999999999999998 < 2.0 and 8.000000000000002 > 8.0 and 0.8000000000000002 > 0.8
-			and 1.8000000000000003 > 1.8, "the far sides are other numbers than the bounds")
 	# Only a rival on the route of the racer counts, and one rival in range is enough, whatever
 	# stands beside it in the list and wherever.
 	var elsewhere: MotionState = Draft.motion_at(5.0, 0.0, 0.0, 1)
@@ -87,7 +100,8 @@ func test_d1_a_draft_pays_nothing_for_half_a_second_then_three_per_second_and_tw
 		if not check_not_null(simulation, "the pair is placed, %s" % note):
 			continue
 		var capped_tick: int = Draft.DELAY[rate] + Draft.CAP * Draft.POINT[rate]
-		var ticks: int = capped_tick + 3 * Draft.POINT[rate]
+		# One more point would arrive in the last of these ticks.
+		var ticks: int = capped_tick + Draft.POINT[rate]
 		var seen: Dictionary[String, Variant] = Draft.run(simulation, 0, ticks)
 		check_eq(seen["points"], Draft.point_ticks(rate, Draft.CAP),
 				"the ticks of the twelve points, %s" % note)
@@ -155,7 +169,7 @@ func test_d4_a_draft_changes_neither_the_combo_nor_its_grace_nor_the_speed() -> 
 	for rate: int in Draft.RATES:
 		var note: String = "at %d ticks per second" % rate
 		# The same racer twice: 5 m behind a rival, and with the rival 50 m ahead. Its combo of 2
-		# runs out during the draft.
+		# runs out while the draft pays.
 		var drafting: RaceSimulation = Draft.pair(rate, 5.0)
 		var alone: RaceSimulation = Draft.pair(rate, 50.0)
 		for simulation: RaceSimulation in [drafting, alone]:
@@ -165,7 +179,7 @@ func test_d4_a_draft_changes_neither_the_combo_nor_its_grace_nor_the_speed() -> 
 		var without: RaceState = RaceState.new()
 		var differing: int = 0
 		var graced: int = 0
-		for number: int in Draft.DELAY[rate] + (Draft.CAP + 1) * Draft.POINT[rate]:
+		for number: int in Draft.DELAY[rate] + 4 * Draft.POINT[rate]:
 			Kit.step_idle(drafting, 1)
 			Kit.step_idle(alone, 1)
 			drafting.copy_state_to(with_rival)
@@ -180,7 +194,7 @@ func test_d4_a_draft_changes_neither_the_combo_nor_its_grace_nor_the_speed() -> 
 				differing += 1
 		check_eq(differing, 0, "ticks in which combo, grace, position or speed differ, %s" % note)
 		check_eq(graced, 3 * Draft.DELAY[rate] - 1, "the grace ran out on time, %s" % note)
-		check_eq(with_rival.racers[0].flow.meter, 32, "the draft paid its 12, %s" % note)
+		check_eq(with_rival.racers[0].flow.meter, 24, "the draft paid 4 FLOW, %s" % note)
 		check_eq(without.racers[0].flow.meter, 20, "the twin earned nothing, %s" % note)
 		check_eq(with_rival.racers[0].flow.combo_count, 0, "the combo expired, %s" % note)
 		check_eq(FlowKit.records(drafting, SkillLog.OUTCOME_COMBO_EXPIRED).size(), 1,
@@ -189,56 +203,71 @@ func test_d4_a_draft_changes_neither_the_combo_nor_its_grace_nor_the_speed() -> 
 
 func test_d4_a_full_meter_gets_nothing() -> void:
 	for rate: int in Draft.RATES:
-		for meter: int in [100, 95]:
-			var note: String = "a meter of %d at %d ticks per second" % [meter, rate]
-			var simulation: RaceSimulation = Draft.pair(rate, 5.0)
-			check_eq(FlowKit.set_flow(simulation, 0, meter, 0), OK, "the meter is set, %s" % note)
-			var seen: Dictionary[String, Variant] = Draft.run(simulation, 0,
-					Draft.DELAY[rate] + (Draft.CAP + 2) * Draft.POINT[rate])
-			var racer: RacerState = FlowKit.racer(simulation, 0)
-			check_eq(seen["paid"], 100 - meter, "FLOW paid, %s" % note)
-			check_eq(racer.flow.meter, 100, "the meter ends full, %s" % note)
-			# The points that the full meter cut off belong to the encounter: it is over at 12.
-			check_eq(seen["points"], Draft.point_ticks(rate, Draft.CAP), "twelve points, %s" % note)
-			check_eq(racer.draft.encounter_flow, 12, "the encounter is at its cap, %s" % note)
-			check_eq(FlowKit.records(simulation, SkillLog.OUTCOME_GRANTED,
-					SkillLog.REASON_METER_FULL).size(), 12 - (100 - meter),
-					"records with the reason meter_full, %s" % note)
-			check_eq(racer.flow.combo_count, 0, "no combo, %s" % note)
+		var note: String = "a full meter at %d ticks per second" % rate
+		var simulation: RaceSimulation = Draft.pair(rate, 5.0)
+		check_eq(FlowKit.set_flow(simulation, 0, 100, 0), OK, "the meter is set, %s" % note)
+		var seen: Dictionary[String, Variant] = Draft.run(simulation, 0,
+				Draft.DELAY[rate] + 3 * Draft.POINT[rate])
+		var racer: RacerState = FlowKit.racer(simulation, 0)
+		check_eq(seen["paid"], 0, "no FLOW, %s" % note)
+		check_eq(racer.flow.meter, 100, "the meter, %s" % note)
+		check_eq(seen["points"], Draft.point_ticks(rate, 3), "three points were decided, %s" % note)
+		check_eq(racer.draft.encounter_flow, 3, "and belong to the encounter, %s" % note)
+		check_eq(FlowKit.records(simulation, SkillLog.OUTCOME_GRANTED,
+				SkillLog.REASON_METER_FULL).size(), 3, "each with the reason meter_full, %s" % note)
+		check_eq(racer.flow.combo_count, 0, "no combo, %s" % note)
+	# A meter that fills during the encounter: 5 FLOW are paid, the other seven points are lost,
+	# and the encounter is over at twelve all the same.
+	var filling: RaceSimulation = Draft.pair(60, 5.0)
+	check_eq(FlowKit.set_flow(filling, 0, 95, 0), OK, "a meter of 95")
+	var capped_tick: int = Draft.DELAY[60] + Draft.CAP * Draft.POINT[60]
+	var got: Dictionary[String, Variant] = Draft.run(filling, 0, capped_tick + Draft.POINT[60])
+	var filled: RacerState = FlowKit.racer(filling, 0)
+	check_eq(got["paid"], 5, "a meter of 95 takes 5 FLOW")
+	check_eq(filled.flow.meter, 100, "and is full")
+	check_eq(got["points"], Draft.point_ticks(60, Draft.CAP), "twelve points were decided")
+	check_eq(got["marks"], PackedStringArray(["%d draft_started started 0" % Draft.DELAY[60],
+			"%d draft_ended capped 12" % capped_tick]), "the encounter ends at its cap")
+	check_eq(FlowKit.records(filling, SkillLog.OUTCOME_GRANTED,
+			SkillLog.REASON_METER_FULL).size(), 7, "seven points with the reason meter_full")
 
 
 func test_d5_every_assignment_of_the_roles_to_the_slots_gives_each_role_the_same_flow() -> void:
 	for rate: int in Draft.RATES:
+		# The chaser is in range from the tick after a sixth of a second on.
+		var chaser_start: int = rate / 6 + Draft.DELAY[rate]
+		var ticks: int = Draft.DELAY[rate] + 2 * Draft.POINT[rate] + rate / 12
 		var reference: PackedStringArray = PackedStringArray()
-		for assignment: PackedInt32Array in ASSIGNMENTS:
-			var note: String = "roles in the slots %s at %d ticks per second" % [assignment, rate]
-			var scales: PackedFloat64Array = PackedFloat64Array([1.0, 1.0, 1.0])
+		for case: int in ASSIGNMENTS.size() / 3:
+			var slots: PackedInt32Array = ASSIGNMENTS.slice(3 * case, 3 * case + 3)
+			var note: String = "roles in the slots %s at %d ticks per second" % [slots, rate]
+			var scales: PackedFloat64Array = PackedFloat64Array([0.0, 0.0, 0.0])
 			for role: int in 3:
-				scales[assignment[role]] = ROLE_SCALES[role]
+				scales[slots[role]] = ROLE_SCALES[role]
 			var simulation: RaceSimulation = Draft.race(rate, TRIO, null, scales)
 			var state: RaceState = Kit.read_state(simulation)
 			for role: int in 3:
-				Draft.put(state, assignment[role], ROLE_S[role], 0.0,
-						Draft.SPEED * ROLE_SCALES[role])
+				Draft.put(state, slots[role], ROLE_S[role], 0.0, Draft.SPEED * ROLE_SCALES[role])
 			check_eq(Kit.write_state(simulation, state), OK, "the state is taken, %s" % note)
-			# Per role: every FLOW and draft event with its tick, then the meter.
+			# Per role: every event of its racer with the number of its tick, then the meter.
 			var told: PackedStringArray = PackedStringArray(["", "", ""])
-			for number: int in Draft.DELAY[rate] + 5 * Draft.POINT[rate]:
+			for number: int in range(1, ticks + 1):
 				for event: RaceEvent in Kit.step_idle(simulation, 1):
-					var role: int = assignment.find(event.actor_slot)
-					told[role] += "%d %s %s %d; " % [number, event.type, event.context_tags,
-							int(event.magnitude)]
+					told[slots.find(event.actor_slot)] += "%d %s %s %d; " % [number, event.type,
+							event.context_tags, int(event.magnitude)]
 			state = Kit.read_state(simulation)
 			for role: int in 3:
-				told[role] += "meter %d" % state.racers[assignment[role]].flow.meter
-			if reference.is_empty():
-				reference = told
-				check_eq(state.racers[assignment[0]].flow.meter, 0, "the leader: 0, %s" % note)
-				check(state.racers[assignment[1]].flow.meter >= 1, "the chaser earns, %s" % note)
-				check_eq(state.racers[assignment[2]].flow.meter, 5, "the third: 5, %s" % note)
-				check(told[1] != told[2], "the chaser and the third differ, %s" % note)
-			else:
+				told[role] += "meter %d" % state.racers[slots[role]].flow.meter
+			if case > 0:
 				check_eq(told, reference, "what each role got, %s" % note)
+				continue
+			reference = told
+			check_eq(told[0], "meter 0", "the leader, %s" % note)
+			check_eq(told[1], "%d %s%d %smeter 1" % [chaser_start, STARTED_TEXT,
+					chaser_start + Draft.POINT[rate], POINT_TEXT], "the chaser, %s" % note)
+			check_eq(told[2], "%d %s%d %s%d %smeter 2" % [Draft.DELAY[rate], STARTED_TEXT,
+					Draft.DELAY[rate] + Draft.POINT[rate], POINT_TEXT,
+					Draft.DELAY[rate] + 2 * Draft.POINT[rate], POINT_TEXT], "the third, %s" % note)
 
 
 func test_two_drafts_and_a_grant_of_one_tick_are_published_in_the_order_of_the_slots() -> void:

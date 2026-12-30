@@ -9,7 +9,26 @@ races with rivals (docs/TESTING_GUIDE.md 9.3); solo races keep their hashes; doc
 ARCH sections 4 and 5, a TD entry, Phase 03 task log row); `run_msec` under 60 s.
 Evidence folder: development/autonomy/evidence/03-slipstream/ (COMMANDS.md is expected; NOT written yet).
 
-## SESSION 2 ENDED HERE (supervisor wrap-up at 77 % context; returned status partial) - READ THIS FIRST
+## SESSION 3 PROGRESS - READ THIS FIRST (newer than every block below)
+- `tools/dev/run_tests -- --filter=tests/race/` -> exit 0, `suites=18 tests=148 failed=0` (the re-pins hold).
+- tests/flow/test_slipstream_rules.gd FIXED and trimmed: `-- --filter=test_slipstream_rules` -> `tests=7
+  failed=0`, `msec=404` alone. Causes of the two old failures, both in the tests: (1) a float literal with 17
+  digits is read as the bound itself, so the far sides are computed (`2.0 - pow(2.0, -52.0)`,
+  `8.0 + pow(2.0, -49.0)`, `0.8 + pow(2.0, -53.0)`, `1.8 + pow(2.0, -52.0)`); (2) D5: the lists inside a
+  constant `Array[PackedInt32Array]` are plain Arrays (`typeof` 28) and an index through a variable typed
+  `PackedInt32Array` gave 0, so every role was put into slot 0. Now one flat `PackedInt32Array` of 18 numbers.
+  `%.17g` is no GDScript format (use `%s`).
+- Measured (debug run, 60 ticks/s): a tick of a pair costs about 42 to 46 us, of a solo race 19 us, a pair
+  set-up 0.9 ms, a state read + write 0.3 ms. So 60 s of a pair cost 165 ms at 60 ticks/s and 330 ms at 120.
+- tests/flow/draft_kit.gd has `set_gap`, `swap`, `walled_race(rate)` (open course + full blocker "..B.." at
+  `WALL_S` 300 m, racers at `WALK_SCALE` 0.1) now.
+- Facts found: `draft_ended` [`finished`] cannot be reached in play with the data values (a rival 2 m or more
+  ahead on the same route crosses the finish first, and a finished rival is no source, so the draft ends
+  `out_of_range`); it is reachable with a smaller `draft_min_gap_m` or a restored state. Say so in section 21.
+- NEXT: tests/flow/test_slipstream_guards.gd, tests/flow/test_slipstream_snapshots.gd, bite runs, documents,
+  final runs (steps 2 to 6 of the list below).
+
+## SESSION 2 ENDED HERE (supervisor wrap-up at 77 % context; returned status partial)
 The tree imports (`tools/dev/import` exit 0 after the last new `class_name`). **The default run is RED on
 purpose-unfinished work; no acceptance criterion is claimed.** Evidence so far (real outputs, old and new value
 of every pin): development/autonomy/evidence/03-slipstream/COMMANDS.md.

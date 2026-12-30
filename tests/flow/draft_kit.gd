@@ -32,12 +32,36 @@ const EPSILON: float = 1.0 / 1073741824.0
 const BEHIND_S: float = 260.0
 const COURSE_M: float = 6000.0
 const PAIR: PackedInt32Array = [0, 1]
+## The course of `walled_race`: where its full blocker stands in the middle lane (the shape of
+## resources/obstacles/full_blocker.tres: 1 m long, 2 m wide), and the speed scale of its racers,
+## who walk at a tenth of the base speed so that nobody reaches the blocker during a test.
+const WALL_S: float = 300.0
+const WALK_SCALE: float = 0.1
+const WALK_SPEED: float = 1.2
 
 
 ## A race of the slots on the open course, 6000 m long, after its first racing tick.
 static func race(rate: int, slots: PackedInt32Array, flow_config: FlowConfig = null,
 		scales: PackedFloat64Array = PackedFloat64Array()) -> RaceSimulation:
 	return FlowKit.open_race(rate, slots, flow_config, scales, COURSE_M)
+
+
+## A race of the slots 0 and 1, who walk (`WALK_SCALE`), on the open course with one hazard: a
+## full blocker in the middle lane at `WALL_S`. After its first racing tick; null if the set-up
+## has a problem.
+static func walled_race(rate: int) -> RaceSimulation:
+	var race_setup: RaceSetup = Kit.make_setup(rate, PAIR)
+	var course: RaceCourse = Kit.load_open_course(PackedFloat64Array([COURSE_M / 3.0,
+			COURSE_M * 2.0 / 3.0]), COURSE_M)
+	course.row_s = PackedFloat64Array([WALL_S])
+	course.row_cells = PackedStringArray(["..B.."])
+	race_setup.course = course
+	race_setup.speed_scales = PackedFloat64Array([WALK_SCALE, WALK_SCALE])
+	var simulation: RaceSimulation = Kit.make_race(race_setup)
+	if simulation != null:
+		Kit.skip_countdown(simulation)
+		Kit.step_idle(simulation, 1)
+	return simulation
 
 
 ## Puts the racer at `index` of a state on the ground of route 0 at `s` metres, `lateral` metres
@@ -60,6 +84,24 @@ static func pair(rate: int, gap: float, lateral: float = 0.0,
 	put(state, 0, BEHIND_S)
 	put(state, 1, BEHIND_S + gap, lateral)
 	return simulation if Kit.write_state(simulation, state) == OK else null
+
+
+## Moves the racer of slot 1 of a pair, through a restore, to `gap` metres ahead of the racer of
+## slot 0: how a test takes a rival out of the range and brings it back.
+static func set_gap(simulation: RaceSimulation, gap: float) -> Error:
+	var state: RaceState = Kit.read_state(simulation)
+	state.racers[1].motion.s = state.racers[0].motion.s + gap
+	return Kit.write_state(simulation, state)
+
+
+## Exchanges the positions of the two racers of a pair along the route, through a restore: the
+## leader becomes the racer behind, at the same gap.
+static func swap(simulation: RaceSimulation) -> Error:
+	var state: RaceState = Kit.read_state(simulation)
+	var behind_s: float = state.racers[0].motion.s
+	state.racers[0].motion.s = state.racers[1].motion.s
+	state.racers[1].motion.s = behind_s
+	return Kit.write_state(simulation, state)
 
 
 ## Steps a race `ticks` ticks without an input, numbered from `first`. Returns what the racer of

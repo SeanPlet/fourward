@@ -20143,7 +20143,7 @@
       "review_of": null,
       "root": "03-route-graph",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 8,
       "failures": 0,
       "fingerprints": {},
@@ -20151,7 +20151,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "9935af8d95feb6afac69117a79e4b83e23bb3111",
       "snapshot": "b3f8402efc1a71bbc1c5be164623c2a05b1fa877",
       "verdicts": [],
       "history": [
@@ -20256,6 +20256,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-30T12:15:16Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -20480,8 +20486,8 @@
       "review_of": null,
       "root": "03-rail-grinding",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -20491,7 +20497,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-30T12:15:22Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        }
+      ],
       "created_by": "plan:PLAN-03",
       "priority": 0,
       "repair_cycle": 0,
@@ -20499,7 +20512,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "03-rail-grinding",
-      "phase": "03"
+      "phase": "03",
+      "lineage_started_at": "2026-12-30T12:15:22Z"
     },
     {
       "kind": "build",
@@ -21261,8 +21275,8 @@
       "review_of": "03-route-graph",
       "root": "03-route-graph",
       "issues": [],
-      "status": "WAITING_USAGE",
-      "sessions": 3,
+      "status": "PASSED",
+      "sessions": 4,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-30T12:05:00Z",
@@ -21271,7 +21285,16 @@
       "blocker": null,
       "commit": null,
       "snapshot": null,
-      "verdicts": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-30T12:15:16Z",
+          "sha": "558aad09aaa806b7a628ddc92e68850ea824f1af",
+          "record": "development/autonomy/reviews/REV-03-route-graph-1.json"
+        }
+      ],
       "history": [
         {
           "at": "2026-12-30T08:50:58Z",
@@ -21308,6 +21331,18 @@
           "from": "RUNNING",
           "to": "WAITING_USAGE",
           "note": "usage limit (rate_limit_event.window); retry 2026-12-30T12:05:00Z"
+        },
+        {
+          "at": "2026-12-30T12:05:00Z",
+          "from": "WAITING_USAGE",
+          "to": "RUNNING",
+          "note": "session 4 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-30T12:15:16Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
         }
       ],
       "created_by": "supervisor:03-route-graph",
@@ -21323,23 +21358,24 @@
         "development/autonomy/evidence/REV-03-route-graph/progress_continuity.txt",
         "development/autonomy/evidence/REV-03-route-graph/replay_probe.gd",
         "development/autonomy/evidence/REV-03-route-graph/replay_probe.txt",
+        "development/autonomy/evidence/REV-03-route-graph/session4_verification.md",
         "development/autonomy/handovers/REV-03-route-graph.md"
       ],
       "id": "REV-03-route-graph",
       "phase": "03",
-      "under_review_sha": "9dd6e00bd43665ed48c7cdc6f4a9ea01ab3a4454",
+      "under_review_sha": "558aad09aaa806b7a628ddc92e68850ea824f1af",
       "under_review_tree": "42d9b8b37f6e27ce4fe33faebd01f1e9e08e61a4",
       "last_result": {
-        "status": "partial",
+        "status": null,
         "summary": null,
         "tests": null,
         "self_check": null,
-        "next_action": "Fresh reviewer session: read development/autonomy/handovers/REV-03-route-graph.md; every check is done and no defect was found. (1) git diff --stat 9f5b61500b8e2b178ab5694dd09b11d8aa8ca14d <new snapshot id> must show only supervisor ledgers, the reviewer handover and files of development/autonomy/evidence/REV-03-route-graph/; (2) optionally tools/dev/import and tools/dev/run_tests (expect exit 0, suites=125 tests=911 failed=0, about 55.7 s); (3) return the verdict PASS with the criteria table of the handover (AC1 to AC7 PASS, no issue). Do not re-read the code.",
+        "next_action": "Accept 03-route-graph and commit the snapshot. Follow-on work is already planned: 03-route-visuals-camera draws branches (closes KI-074), and later Phase 03 tasks put skill opportunities on branches (KI-073).",
         "commit_message": null,
         "evidence": null,
         "blocker": null,
         "verdict": "PASS",
-        "reason": "Returned with status partial on the supervisor's context message (77 %), as instructed. The review itself is complete: in session 2 every acceptance criterion AC1 to AC7 was checked against the code, the tests and evidence that the reviewer reproduced (import, default run 911 tests failed=0 in 55769 ms, long run 928 tests failed=0, the progress report byte-identical to the builder's, three reviewer probes with 34 + 204 + 60 checks and none failed, all 44 re-pinned hashes matched against docs/TESTING_GUIDE.md section 9.3). No defect was found and no issue is open; the verdict that the evidence supports for snapshot 9f5b61500b8e2b178ab5694dd09b11d8aa8ca14d is PASS. Not re-read in session 2: tests/race/route_tour.gd and the rest of tests/race/test_route_progress.gd (read in full by session 1; their results were reproduced). The exact state and the criteria table are in development/autonomy/handovers/REV-03-route-graph.md."
+        "reason": "All seven acceptance criteria pass on evidence produced in this session, and no defect was found.\n\n- **Snapshot:** the reviewed snapshot differs from the one session 2 reviewed only in supervisor ledgers, the review handover and reviewer evidence files. The working tree matches it: tracked files by diff, the 18 untracked task files by byte size and modification time. A hash comparison was denied by the permission mode, so that part of the match is not by hash.\n- **Runs:** import exits 0. The default run exits 0 with 125 suites, 911 tests, failed=0 in 55.5 s. The three reviewer probes and the builder's progress report tool all pass again, and the report is byte-identical to the builder's file.\n- **Code and tests:** I read the four new route scripts, the full diff of the eight changed scripts, the fixture kit, the tour judge and the connector, progress, validation and snapshot suites. Each criterion is asserted at 60 and 120 ticks/s and at 12 and 18 m/s against tables that do not ask the code under test.\n- **Regression anchor:** the diff of the old tests changes only the 44 hash pins, the snapshot version and sizes. All 44 old and new values in TESTING_GUIDE section 9.3 match the diff, and finish ticks, fractions and the MotionState pins are unchanged.\n\nObservations, none a defect against AC1 to AC7:\n1. A racer below the surface takes no connector; it stays on its route or falls back to its branch's anchor, and no gate is skipped.\n2. A fork is chosen by the lane the racer is moving to, as TD-057 documents and the tests cover.\n3. \"An anchor beyond a gate\" is refused as an anchor at or beyond the finish gate, which I accept as a faithful reading.\n4. Skill opportunities on branches (KI-073) and how a course with branches is drawn (KI-074) are recorded as known issues and belong to later Phase 03 tasks.\n\nNot repeated this session: the long test run, which session 2 ran green on the same code and which AC7 does not require. Non-visual task, so no images were inspected."
       }
     }
   ],

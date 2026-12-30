@@ -53,7 +53,7 @@ func test_the_catalogue_holds_the_twenty_six_types_in_the_order_of_a_tick() -> v
 		"flow_granted", "combo_changed", "combo_expired", "boost_started", "boost_ended",
 		"overdrive_started", "overdrive_ended", "flow_lost", "perfect_action", "skid_started",
 		"powerstep_qualified", "powerstep_cashout", "chain_expired", "mini_turbo_ended",
-		"skill_missed", "landing_penalty", "grind_started", "grind_ended", "transfer_started",
+		"skill_missed", "landing_penalty", "transfer_started", "grind_ended", "grind_started",
 	]
 	var order: PackedStringArray = PackedStringArray()
 	for type: StringName in RaceEvents.ORDER:

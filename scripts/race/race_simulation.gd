@@ -400,9 +400,9 @@ func snapshot() -> PackedByteArray:
 ## racer, a skill attempt of an opportunity that the course does not have or that starts after
 ## the tick, a Powerstep charge other than its chain up to `powerstep_max_transitions`, a
 ## mini-turbo of a tier that does not exist, a last qualified transition at or after the tick or
-## of an opportunity that the course does not have, an open launch of a ramp that the course does not
-## have or whose take-off or press lies at or after the tick (`LaunchState.read_from` refuses a
-## launch that the validator cannot reach), a grind that does not fit the course or the motion
+## of an opportunity that the course does not have, an open launch of a ramp that the course does
+## not have or whose take-off or press lies at or after the tick (`LaunchState.read_from` refuses
+## a launch that the validator cannot reach), a grind that does not fit the course or the motion
 ## of its racer (`_grind_belongs`; `GrindState.read_from` refuses one that no step can reach),
 ## or bytes that end early or go on. The state is then unchanged. The motion of a racer is taken
 ## as it is (section 4.10 of the architecture). The skill log drops its records of the restored

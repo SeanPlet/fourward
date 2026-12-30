@@ -5,6 +5,133 @@ Rails, GrindState, grind hop, rail transfers, technical connectors, rewards rail
 transition 20 (docs/plans/PHASE_03.md section 4.4; row C3 of 4.2), snapshot version 7, data suite, FLOW_SYSTEM.md
 extension, KI-072 closed. Evidence: development/autonomy/evidence/03-rail-grinding/ (COMMANDS.md, RAIL_WINDOWS.md).
 
+## STATE AT THE END OF SESSION 4 (returned partial on the supervisor's wrap-up at 76 % context)
+**READ THIS BLOCK FIRST; every block below is history.** Commands and outcomes of session 4: evidence
+`session4_commands.md` (merge it and `session3_commands.md` into COMMANDS.md).
+- LAST RUNS: `tools/dev/run_tests -- --filter=tests/race/` exit 0, `suites=18 tests=145 failed=0`
+  (run_msec 22986). `tools/dev/run_tests -- --filter=tests/hygiene/` exit 1: **11 lines over 100 columns in
+  the new test files, NOT FIXED**: tests/race/test_rail_grinding.gd lines 39, 87, 162, 239, 245, 255;
+  tests/race/test_rail_snapshots.gd line 186; tests/race/test_rail_validation.gd lines 65, 87, 168, 204
+  (each 101 to 103 columns; a tab counts as 4). The full `tools/dev/run_tests` was NOT run in session 4:
+  `run_msec` after the task is unknown (before the task 55897 ms; the six rail suites add about 1.05 s).
+- GREEN SUITES ON DISK: tests/movement/test_rail_field.gd (4 tests), tests/race/test_rail_entry.gd (9, 155 ms),
+  test_rail_grinding.gd (11, 395 ms), test_rail_rewards.gd (9, 182 ms), test_rail_snapshots.gd (6, 246 ms),
+  test_rail_validation.gd (5, 46 ms). What each proves: `session4_commands.md`, last section. The kit
+  tests/race/rail_kit.gd gained `jump_snap_ticks`, `put_before_rail_a`, `play_line`, `play_window`, `replay`,
+  `event_texts`, `HOP_S`, `LINE_LIMIT_TICKS`.
+- CODE CHANGES of session 4: (1) doc comment of `RaceSimulation.restore` re-wrapped (long line);
+  (2) the three new event types stand in the order `transfer_started`, `grind_ended`, `grind_started` in
+  `FlowChange.Kind`, `RaceEvents.ORDER` and `FLOW_TYPES` (a completed transfer publishes "left A" before "came
+  on to B"); tests/race/test_race_events.gd follows. Every document must name them in this order.
+  `tools/dev/import` was not re-run after (2); the filtered runs loaded the scripts with `engine_warnings=0`.
+- STILL FAILING (expected): tests/architecture/test_interface_document.gd until the ARCH blocks are updated.
+- EXACT NEXT ACTION (session 5), in this order:
+  1. Fix the 11 long lines (break the line; do not change a check), `tools/dev/import`, then
+     `tools/dev/run_tests -- --filter=tests/hygiene/` (expect failed=0).
+  2. docs/TECHNICAL_PLAN.md: write `### TD-058 ...` directly after the Links bullet of TD-057 (it ends near
+     line 3423, before `## 3. Technical approach per phase`). Form of an entry: the heading, an italic
+     paragraph "_Appended by task `03-rail-grinding` on 2026-12-30 (...)_", then the bullets `**Context.**`,
+     `**Decision.**` (numbered), `**Alternatives.**`, `**Consequences.**`, `**Links.**`. It holds a table of
+     the plan values with exactly these rows (the data suite cites them): `` | `entry_s_tolerance_m` | 2.0 | ``,
+     `` | `entry_lateral_tolerance_m` | 0.55 | ``, `` | `entry_height_tolerance_m` | 0.3 | ``,
+     `` | `min_entry_speed_mps` | 9.0 | ``, `` | `speed_cap_mps` | 18.0 | ``, `` | `required_clearance_m` | 1.8 | ``,
+     `` | `window_seconds` | 0.3 | ``, `` | `transition_window_seconds` | 0.3 | ``, `` | `RAIL_CLEARANCE_M` | 1.0 | ``
+     plus a reason column (reasons: block "REASONS OF THE PLAN VALUES" below; decisions to record: "DECISIONS
+     MADE WHILE CODING" and "DESIGN DECIDED" below, the event order of session 4, and "a grind that ended in a
+     fall leaves the id unpaid; a later clean grind of that rail is its first payment").
+  3. tests/data/test_rail_defaults.gd (pattern tests/data/test_flow_defaults.gd; helper
+     `preload("res://tests/data/default_table.gd")`: `table_problems(rows)`, `value_problems(resource, rows)`,
+     `citation_problems(rows)`, `exported_properties(resource)` -> property name to export group). Rows with
+     the keys property, value, file (`res://docs/TECHNICAL_PLAN.md`), clause "TD-058", fragment (the table row),
+     group "not pack values". Check `GrindRail.new()`, `GrindRail.create(...)`, `RailTransfer.new()`,
+     `RouteConnector.new()` against their rows; that every export of the group "Plan values (TD-058), not pack
+     values" of the three classes has a row and every other export is outside that group (do NOT use
+     `coverage_problems`: it wants a row for the authored exports too); `RaceCourse.RAIL_CLEARANCE_M == 1.0`;
+     and the relations of the reasons against the loaded data (`Kit.load_movement()`: lateral tolerance = lane
+     width / 4, clearance = standing height, cap = speed cap, min entry speed = 0.75 x base speed; windows =
+     `FlowConfig.trick_window_seconds`). The FLOW values 10 and 20 are already rows of test_flow_defaults.gd.
+     GDScript trap met in session 4: a typed constant of nested array literals does not hold packed arrays;
+     build such lists in a function.
+  4. Tool tests/race/rail_windows_tool.gd -> evidence RAIL_WINDOWS.md. Pattern tests/flow/windows_tool.gd:
+     `extends SceneTree`, `_initialize()`, `const UserArgsScript := preload("res://scripts/app/user_args.gd")`,
+     `UserArgsScript.new(OS.get_cmdline_user_args())`, `get_text("out")`, `unknown_names(PackedStringArray(
+     ["out"]))`, lines joined into the file with `FileAccess.open(out_path, FileAccess.WRITE)`, a
+     `RAIL_WINDOWS_SUMMARY rows=%d holds=%d` line, `quit(0 if all hold else 1)`, 2 for bad arguments. Run:
+     `tools/dev/godot --headless -s res://tests/race/rail_windows_tool.gd --
+     --out=development/autonomy/evidence/03-rail-grinding/RAIL_WINDOWS.md`. Rows per rate (60, 120) and speed
+     (12, 18): the entry window of rail A for a jump in take-off ticks (first and last take-off tick that
+     snaps, found by stepping `Rails.put_on_ground` + JUMP_CONTEXT from a sweep of start positions one tick
+     apart, and the tick before and after that do not), the transfer window in ticks (first and last press
+     tick that starts the transfer for a racer that rides from before 50 m, and the ticks beside), the window
+     of the technical connector (take-off `N - 1` ticks before the crossing paid, `N` not; N =
+     `seconds_to_ticks(0.3)`), each confirmed by the race. The hygiene suite must not see a tool as a suite
+     (look at how tests/flow/windows_tool.gd is treated before naming the file).
+  5. ARCH (docs/ARCHITECTURE.md section 4): make tests/architecture/test_interface_document.gd pass (read the
+     test first: it compares the `gdscript` blocks with the public declarations of every class in its
+     `IMPLEMENTED` list). Blocks to refresh: RacerState, RaceSimulation, MotionState, MovementIntegrator,
+     StepReport, RaceEvents, RaceCourse, RaceSetup, FlowConfig, FlowChange, SkillActionValidator, LaunchJudge,
+     RouteConnector; new section 4.27 with GrindRail, RailTransfer, GrindState, RailField, GrindJudge.
+  6. Full `tools/dev/run_tests` (expect failed=0; record `run_msec`, limit 60000), a second run to confirm the
+     pins (TESTING_GUIDE 9.3), bite runs: for example `RailField.entry` `>` to `>=` on the s tolerance,
+     `RailField.transfer` `<` to `<=`, `GrindJudge._judge_crossing` `>=` to `>`, drop the `GRINDING` test of the
+     launch press in `RaceSimulation.step`, pay in `_close_open`; see the suite fail, revert, grep that no
+     mutation is left.
+  7. Documents: docs/FLOW_SYSTEM.md (new section 20 "Rails and route transitions" with the rules as built:
+     blocks "RULES OF THE JUDGE AS WRITTEN" and "DESIGN DECIDED" below; header names the audio cues of
+     02-flow-audio-cues and the row of that task in section 13 is marked done = KI-072 closed),
+     docs/KNOWN_ISSUES.md (KI-072 closed; new KI-075 for what stays open, see below), docs/TESTING_GUIDE.md
+     (suites, 9.3 re-pin table from `repin_first_run.txt`, the tool), docs/DEVELOPMENT_STATUS.md row,
+     evidence COMMANDS.md (merge sessions 3 and 4) and RAIL_WINDOWS.md; final `tools/dev/import` and full run.
+- OPEN, to do if the budget allows, else record in KI-075: no test drives `GRIND_LOST` (a hit on a rail; a
+  valid course cannot make it: test `MovementIntegrator` alone with `RailField` + `HazardField.new(proxies,
+  config)`, proxies from tests/movement/hazard_kit.gd `box(id, tags, [s_min, s_max, lateral_min, lateral_max,
+  height_min, height_max])` with `CollisionProxy.TAG_BLOCKS`/`TAG_MAJOR`), nor the judge's `not_cleared`
+  (second technical connector, hop inside a transfer) and `finished` for a racer still on a rail; rails are
+  not drawn and have no audio until the presentation task; Powerstep on a tagged route transition is not built.
+- ACCEPTANCE STATUS: criteria 1 to 4 have green suites (hygiene lines aside); criterion 5 (data suite, TD
+  table, re-pin list in the documents) and criterion 6 (FLOW_SYSTEM.md, KI-072, full run under 60 s) are OPEN.
+
+## SESSION 4 WORKING NOTES (superseded by the block above)
+- `tools/dev/import` exit 0. Hygiene: one more long line fixed (race_simulation.gd:403, doc comment of
+  `restore`); hygiene NOT re-run yet after that fix.
+- tests/race/test_rail_entry.gd DONE: 9 tests, 166 ms, `failed=0` (`tools/dev/run_tests --
+  --filter=tests/race/test_rail_entry.gd`): s, lateral, height and speed boundaries 1e-9 inside/outside through
+  the race at both rates and speeds, natural jump entry on A, lane-change entry on C, the no-snap cases.
+- tests/race/test_rail_grinding.gd DONE: 11 tests, 398 ms, `failed=0`. tests/race/test_rail_rewards.gd DONE:
+  9 tests, 193 ms, `failed=0`. Kit gained `jump_snap_ticks`, `put_before_rail_a`, `play_line`, `event_texts`.
+- CODE CHANGE of session 4: the three new event types now stand in the order `transfer_started`,
+  `grind_ended`, `grind_started` in `FlowChange.Kind`, `RaceEvents.ORDER` and `FLOW_TYPES` (a completed
+  transfer reads "left A, came on to B"); tests/race/test_race_events.gd follows. Documents must say this order.
+- CHECKPOINT 2 (supervisor, 66 % context, session 4). EXACT STATE:
+  - GREEN, each run alone with `tools/dev/run_tests -- --filter=<file>`: tests/movement/test_rail_field.gd
+    (4 tests), tests/race/test_rail_entry.gd (9 tests, 166 ms), test_rail_grinding.gd (11 tests, 398 ms),
+    test_rail_rewards.gd (9 tests, 193 ms), test_rail_validation.gd (5 tests, 54 ms, after two wrong TEST
+    cases were corrected).
+  - WRITTEN, NOT RUN YET: tests/race/test_rail_snapshots.gd (6 tests: `GrindState` bytes, `read_from`
+    refusals, `_grind_belongs` refusals, version 6 refused, a course without rails, replay + restore at three
+    stops of `Rails.play_window`). It holds one statement to DELETE before the first run: the line
+    `check_eq(simulation.snapshot().slice(4), ...) if false else check(true)` in
+    `test_restore_refuses_a_grind_that_does_not_fit_the_course_or_the_motion` (a slip; the next test covers
+    "a refused restore leaves the race as it was"). Kit gained `play_window`, `replay`, `HOP_S`.
+  - NOT RUN YET in session 4: the full `tools/dev/run_tests` (`run_msec` after the task unknown), tests/hygiene
+    after the last long-line fix, tests/race/test_race_events.gd after the reorder of the three event types.
+- NEXT, in this order:
+  1. Delete that line, run test_rail_snapshots.gd, fix what fails.
+  2. tests/data/test_rail_defaults.gd (pattern tests/data/test_flow_defaults.gd + default_table.gd): rows for
+     the six plan values of `GrindRail`, `RailTransfer.window_seconds`,
+     `RouteConnector.transition_window_seconds`, `RaceCourse.RAIL_CLEARANCE_M`; each cites a TD-058 table row
+     such as "| `entry_s_tolerance_m` | 2.0 |", so TD-058 in docs/TECHNICAL_PLAN.md must be written with
+     exactly those rows (values and reasons: block "REASONS OF THE PLAN VALUES" below).
+  3. Tool tests/race/rail_windows_tool.gd -> evidence RAIL_WINDOWS.md (pattern tests/flow/windows_tool.gd; run
+     `tools/dev/godot --headless -s res://tests/race/rail_windows_tool.gd -- --out=<file>`).
+  4. ARCH: docs/ARCHITECTURE.md section 4 blocks must equal the public declarations (failing test:
+     tests/architecture/test_interface_document.gd; classes listed under "STILL FAILING" below + new section
+     4.27 + `IMPLEMENTED`).
+  5. Full `tools/dev/run_tests` (expect failed=0, `run_msec` < 60000), a second confirming run, bite runs
+     (mutate, see the suite fail, revert).
+  6. Documents: TD-058, docs/FLOW_SYSTEM.md section 20 + header/section 13 for KI-072, KNOWN_ISSUES (KI-072
+     closed), TESTING_GUIDE, DEVELOPMENT_STATUS, COMMANDS.md merged with session3_commands.md.
+
 ## STATE AT THE END OF SESSION 3 (returned partial on the supervisor's wrap-up at 76 % context)
 **READ THIS FIRST.** The tree compiles. The full run is NOT green yet: tests/architecture/
 test_interface_document.gd fails until the ARCH blocks are updated (expected); everything else that was run

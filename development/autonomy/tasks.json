@@ -20487,7 +20487,7 @@
       "root": "03-rail-grinding",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 3,
+      "sessions": 4,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -20527,6 +20527,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 3 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-30T13:07:22Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read the top block of development/autonomy/handovers/03-rail-grinding.md and follow its numbered steps: (1) run tools/dev/import and the hygiene suite; (2) extend tests/race/test_rail_entry.gd with th"
+        },
+        {
+          "at": "2026-12-30T13:07:22Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -20536,12 +20548,16 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/03-rail-grinding/COMMANDS.md",
+        "development/autonomy/evidence/03-rail-grinding/repin_first_run.txt",
+        "development/autonomy/evidence/03-rail-grinding/session3_commands.md",
         "development/autonomy/handovers/03-rail-grinding.md",
         "resources/flow/flow_config.tres",
+        "resources/maps/greybox_course.tres",
         "scripts/flow/flow_change.gd",
         "scripts/flow/flow_config.gd",
         "scripts/flow/grind_judge.gd",
         "scripts/flow/grind_judge.gd.uid",
+        "scripts/flow/launch_judge.gd",
         "scripts/flow/skill_action_validator.gd",
         "scripts/movement/grind_rail.gd",
         "scripts/movement/grind_rail.gd.uid",
@@ -20560,76 +20576,99 @@
         "scripts/race/race_setup.gd",
         "scripts/race/race_simulation.gd",
         "scripts/race/racer_state.gd",
+        "tests/app/test_scripted_race_runs.gd",
+        "tests/data/test_course_data.gd",
         "tests/data/test_flow_defaults.gd",
+        "tests/flow/test_flow_state.gd",
+        "tests/flow/test_recovery_with_flow.gd",
+        "tests/flow/test_skilled_vs_safe.gd",
         "tests/movement/test_collision_proxy.gd",
-        "tests/movement/test_motion_state_bytes.gd"
+        "tests/movement/test_motion_state_bytes.gd",
+        "tests/movement/test_rail_field.gd",
+        "tests/race/rail_kit.gd",
+        "tests/race/test_race_determinism.gd",
+        "tests/race/test_race_events.gd",
+        "tests/race/test_rail_entry.gd",
+        "tests/race/test_recorded_scripts.gd",
+        "tests/race/test_route_snapshots.gd"
       ],
       "id": "03-rail-grinding",
       "phase": "03",
       "lineage_started_at": "2026-12-30T12:15:22Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 2 wrote about half of the rail code and stopped on the supervisor's wrap-up at 75 % context. The tree compiles (tools/dev/import exit 0), but the full test run was NOT run after the changes and is expected to fail: the snapshot layout changed (RacerState.grind, SNAPSHOT_VERSION 7) and nothing is re-pinned, RaceEvents has three more types, ARCH section 4 and the greybox .tres are not updated. No acceptance criterion is met yet and no new suite exists.\n\nMeasured first, on the unchanged tree: run_msec 55897 (125 suites, 911 tests, failed=0), so about 4.1 s remain for the new suites.\n\nWritten and compiling:\n- Movement data: GrindRail, RailTransfer, GrindState (56 bytes), RailField.\n- Movement: MotionState.Mode.GRINDING, three StepReport fields, and the integrator's snap, ride, grind hop, transfer, designated end and knock-off by a hit, with seven new event bits. The movement suites pass (20 suites, 173 tests, failed=0), so the free-run and hazard-run MotionState pins hold.\n- Course and set-up checks: RouteConnector technical fields, RaceCourse.rails / rail_transfers / build_rail_field with named problems (required clearance, overlap, id name space, launch groups, ramps, finish gate, connector clearance), and RaceSetup rules for a zero-tick window and a transfer that needs a faster lane change.\n- State and events: RacerState.grind in the canonical bytes; grind_started, grind_ended, transfer_started appended to FlowChange.Kind and RaceEvents.\n- Rewards: FlowConfig.rail_grind_flow 10 and route_transition_flow 20 with their .tres lines and two cited table rows; GrindJudge is written but nothing calls it yet; the validator has only its four new constants.\n\nStill to do: validator ownership of the judge, LaunchJudge treating a rail snap as a landing, RaceSimulation wiring with the JUMP_CONTEXT priority and restore checks, greybox .tres and LAYOUT_PROPERTIES, the re-pin, ARCH blocks, all new suites and the data suite, the RAIL_WINDOWS tool and evidence, and every document (TD-058, FLOW_SYSTEM.md section 20, KI-072).\n\nOne scripted bulk edit through Bash was denied by the permission rules; I made the same edits with the Edit tool instead. The handover holds the exact state, the judge's rules as written, the reasons for the plan values and the ordered next steps.",
+        "summary": "Session 3 stopped on the supervisor's wrap-up at 76 % context. The task is not finished: the full test run is not green and most acceptance criteria are still unproven.\n\nDone this session:\n- **Wiring (Step C):** `SkillActionValidator` now owns the `GrindJudge`; `LaunchJudge` treats a landing on a rail as a controlled landing that is not on the eligible surface; `RaceSimulation` passes the rail field to the movement, gives the grind hop priority over the launch windows, judges rails after the launch and at the finish, and refuses a grind in `restore` that does not fit the course or the motion. The greybox course file writes the two new exports.\n- **Re-pins (snapshot version 6 to 7):** 44 hash pins, the byte sizes (451/512/1889), the version checks with the version 6 layout now refused, and the event catalogue (26 types). No finish tick or fraction changed. Old and new values are in `repin_first_run.txt`. The second confirming run that TESTING_GUIDE 9.3 asks for is still owed.\n- **First rail tests:** `tests/movement/test_rail_field.gd` (4 tests) checks the entry rule at every exact boundary value and 1e-9 outside, plus the transfer window. `tests/race/rail_kit.gd` is the fixture course (three rails, one transfer, a technical fork, a launch, two gaps). `tests/race/test_rail_entry.gd` (2 tests) shows the fixture is valid at both rates and speeds and that a route entry snaps with `grind_started`. Both suites pass.\n\nStill open:\n- `tests/architecture/test_interface_document.gd` fails until the ARCH blocks are updated.\n- Two over-long lines that failed the hygiene suite were fixed but that suite was not re-run.\n- Not written yet: the boundary test through the race, the grinding, rewards, validation and snapshot suites, the data suite, the windows tool with RAIL_WINDOWS.md, the bite runs, and every document (TD-058, FLOW_SYSTEM.md section 20, KI-072, COMMANDS.md).\n\nThe handover holds the fixture, the decided scenarios and the exact next steps.",
         "tests": [
           {
-            "command": "tools/dev/run_tests (unchanged tree, before any code change)",
+            "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0; TESTS_DURATION run_msec=55897; TESTS_SUMMARY suites=125 tests=911 failed=0 (COMMANDS.md 2.1)"
+            "evidence": "Exit 0, no error line, after the Step C code edits. Not re-run after the later comment-line fixes and the new test files; the two later filtered test runs loaded the scripts without error."
           },
           {
-            "command": "tools/dev/import (after the last code change of the session)",
-            "result": "pass",
-            "evidence": "exit 0, no error line; registered FlowChange, FlowConfig, GrindJudge, SkillActionValidator, GrindState, RouteConnector, RacerState, RaceCourse, RaceEvents, RaceSetup, RaceSimulation (COMMANDS.md 2.4)"
+            "command": "tools/dev/run_tests",
+            "result": "fail",
+            "evidence": "Exit 1. Last full run (after the re-pins): tests/architecture/test_interface_document.gd fails because the ARCH blocks are not updated, and tests/hygiene/test_scripts.gd reported two lines over 100 columns (fixed afterwards, not re-run). The output was cut by the tool, so no TESTS_SUMMARY or run_msec was seen."
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/movement/ (after the last code change)",
+            "command": "tools/dev/run_tests -- --filter=tests/movement/test_rail_field.gd",
             "result": "pass",
-            "evidence": "exit 0; TESTS_DURATION run_msec=18678; TESTS_SUMMARY suites=20 tests=173 failed=0; test_free_run and test_hazard_run pins hold (COMMANDS.md 2.5). An earlier run of the same filter had failed=1 (the StepReport field list of test_collision_proxy.gd, updated afterwards; COMMANDS.md 2.3)."
+            "evidence": "Exit 0: TEST_SUITE tests=4 failed=0, TEST_SUITE_TIME msec=21, TESTS_SUMMARY suites=1 tests=4 failed=0"
           },
           {
-            "command": "tools/dev/run_tests (full run after the code changes)",
-            "result": "not_run",
-            "evidence": "Not run in this session. Expected to fail until the re-pin: race hash pins, sizes in tests/flow/test_flow_state.gd, event catalogue, ARCH interface document, course data layout (greybox .tres lacks the two new exports)."
+            "command": "tools/dev/run_tests -- --filter=tests/race/test_rail_entry.gd",
+            "result": "pass",
+            "evidence": "Exit 0: TEST_SUITE tests=2 failed=0, TEST_SUITE_TIME msec=77, TESTS_SUMMARY suites=1 tests=2 failed=0"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/hygiene/",
+            "result": "fail",
+            "evidence": "Exit 1: suites=1 tests=7 failed=1 (rail_transfer.gd:5 at 101 columns, race_simulation.gd:401 at 105 columns). Both lines were fixed afterwards; the suite was not re-run."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/architecture/",
+            "result": "fail",
+            "evidence": "Exit 1: suites=3 tests=32 failed=1 (test_interface_document.gd: blocks of RacerState, RaceSimulation, MotionState, MovementIntegrator, StepReport, SkillActionValidator, RouteConnector and others differ from the scripts)."
           }
         ],
         "self_check": [
           {
-            "criterion": "Rail entry at 12 and 18 m/s and both tick rates: snap inside every tolerance, none just outside, at the boundary values",
+            "criterion": "Rail entry at 12 and 18 m/s and both tick rates: snap inside every entry tolerance, no snap just outside each (s, lateral, height, entry speed), at the boundary values",
             "status": "unverified",
-            "evidence": "RailField.entry and the integrator's snap are written and compile; no suite tests them yet."
+            "evidence": "The exact boundary values pass on RailField.entry alone (tests/movement/test_rail_field.gd, 4 tests green). Through the race only the route entry on rail C is tested at both rates and speeds; the boundary cases through the race are not written."
           },
           {
-            "criterion": "On a rail: lane input changes nothing outside a transfer; transfer inside its window only; grind hop leaves the rail; one action per press with the priority grind hop, landing window, trick window",
-            "status": "fail",
-            "evidence": "The movement side is written but untested; RaceSimulation does not pass the grind state to the integrator yet and the priority check is not written."
+            "criterion": "On a rail: lane input outside a transfer changes nothing; transfer inside its window only; grind hop leaves the rail airborne; one action per press with the priority grind hop, landing window, trick window",
+            "status": "unverified",
+            "evidence": "Code is wired; tests/race/test_rail_grinding.gd is not written."
           },
           {
-            "criterion": "Exits at the designated end, by hop and by fall; anchor of a fall; gates while grinding in order; no gate skipped and no paid id re-opened after respawn, restore and replay (C3)",
-            "status": "fail",
-            "evidence": "Not wired into the race and not tested."
+            "criterion": "Exit at the designated end, by hop-off and by fall; fall recovery at a validated anchor; gates while grinding count in order; no skipped gate or re-opened paid id after respawn, restore and replay (C3)",
+            "status": "unverified",
+            "evidence": "No suite written yet."
           },
           {
-            "criterion": "Rewards: rail grind 10 once per rail id, nothing after a fall; route transition 20 once per id under its condition; caps, ledger and combo rules; a reason for every outcome",
-            "status": "fail",
-            "evidence": "GrindJudge is written and compiles, but nothing calls it; no reward test exists."
+            "criterion": "Rewards: rail grind 10 once per rail id, nothing after a fall; perfect route transition 20 once per id; caps, ledger and combo rules hold; every outcome has a reason in the skill log",
+            "status": "unverified",
+            "evidence": "GrindJudge is wired into the race step; tests/race/test_rail_rewards.gd is not written."
           },
           {
-            "criterion": "Data suite for every new tunable; regression anchor (finish ticks, fractions, MotionState pins); every re-pin listed with old and new values",
-            "status": "fail",
-            "evidence": "MotionState pins hold (tests/movement/ failed=0). The two FlowConfig rows are in the table; tests/data/test_rail_defaults.gd does not exist; no re-pin done; finish ticks not re-checked."
+            "criterion": "Data suite for every new tunable against a table citing 01 or the TD entry; regression anchor holds; every re-pin listed with old and new values",
+            "status": "unverified",
+            "evidence": "Re-pins are listed in repin_first_run.txt and no failing line named a finish tick, fraction or MotionState pin. tests/data/test_rail_defaults.gd and TD-058 are not written; the confirming second run is owed."
           },
           {
-            "criterion": "docs/FLOW_SYSTEM.md describes the rules as built and KI-072 is closed; import and run_tests exit 0 with failed=0; run_msec under 60 s",
+            "criterion": "docs/FLOW_SYSTEM.md describes the rules as built and KI-072 is closed; tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec under 60 s",
             "status": "fail",
-            "evidence": "No document changed. Import exit 0. The full run was not run after the changes and is expected to fail until the re-pin. run_msec before the task: 55897."
+            "evidence": "No document written yet. The full run exits 1 (interface document test) and no run_msec was recorded this session."
           }
         ],
-        "next_action": "Continue Step C from the handover (section 'EXACT NEXT ACTION', item 4): (a) SkillActionValidator builds and owns the GrindJudge (three optional trailing _init arguments; after_grind, finish_grind, grind_changes, lookups); (b) LaunchJudge treats GRIND_STARTED like LANDED, never eligible; (c) RaceSimulation: rail field to the integrator, racer.grind to step_on_course, mode != GRINDING before the launch windows are asked, the judge after after_launch and at the finish, restore checks for the grind; (d) greybox .tres and LAYOUT_PROPERTIES. Then tools/dev/import and the full run, keep its output as repin_first_run.txt, re-pin by TESTING_GUIDE 9.3, update the ARCH blocks, and go on with Step E (fixture and suites) and Step F (documents, final run under 60 s).",
-        "commit_message": "feat(rails): add rail data, grinding movement and the rail judge (work in progress)",
+        "next_action": "Read the top block of development/autonomy/handovers/03-rail-grinding.md and follow its numbered steps: (1) run tools/dev/import and the hygiene suite; (2) extend tests/race/test_rail_entry.gd with the boundary cases through the race, the no-snap cases and the natural jump and lane-change entries; (3) write test_rail_grinding.gd, test_rail_rewards.gd, test_rail_validation.gd, test_rail_snapshots.gd, tests/data/test_rail_defaults.gd and the tool tests/race/rail_windows_tool.gd with RAIL_WINDOWS.md; (4) update the ARCH blocks, add section 4.27 and extend IMPLEMENTED, get the full run green, do the second confirming run of the pins and the bite runs; (5) write TD-058, FLOW_SYSTEM.md section 20 with KI-072 closed, KNOWN_ISSUES, TESTING_GUIDE, DEVELOPMENT_STATUS and COMMANDS.md (merging session3_commands.md), then the final import and full run with run_msec under 60000.",
+        "commit_message": "feat(rails): wire the grind judge into the race step and raise the snapshot to version 7",
         "evidence": [
-          "development/autonomy/evidence/03-rail-grinding/COMMANDS.md (section 2: the baseline run_msec 55897, the two imports, the two movement runs, and what was not run)",
-          "development/autonomy/handovers/03-rail-grinding.md (exact state, the judge's rules as written, the reasons for the plan values, the ordered next steps)",
-          "RAIL_WINDOWS.md is NOT written yet (the tool does not exist yet)"
+          "development/autonomy/evidence/03-rail-grinding/repin_first_run.txt (old and new value of every re-pinned hash, size and version; only hash, size, version, catalogue and interface-document lines failed, no finish tick or fraction)",
+          "development/autonomy/evidence/03-rail-grinding/session3_commands.md (the ten commands of session 3 with exit codes and outcomes, and what was not run)",
+          "development/autonomy/handovers/03-rail-grinding.md (state at the end of session 3, fixture, decided scenarios, exact next action)",
+          "Before the re-pins: tools/dev/run_tests -- --filter=tests/flow/ gave suites=19 tests=92 failed=4 and --filter=tests/race/ gave suites=13 tests=105 failed=9; after the re-pins the visible part of the full run showed tests/app, tests/data and tests/flow with failed=0. The tests/race suites were not seen green after the re-pins because the output was cut."
         ],
         "blocker": null,
         "verdict": null,

@@ -76,6 +76,10 @@ const TRANSITION_FLOW: int = 20
 const NONE: int = GrindState.NONE
 ## A distance in metres that is far above the rounding of a position and far below a tick.
 const EPSILON: float = 0.000000001
+## More ticks than the line of `play_line` lasts at either rate and speed.
+const LINE_LIMIT_TICKS: int = 4000
+## Where the racer of `play_window` hops off rail B: its hop comes down before the gap.
+const HOP_S: float = 70.0
 
 
 ## The fixture course. `rail_cap` is the speed cap of rail A; with `blocker` a full blocker stands
@@ -302,6 +306,111 @@ static func reasons(simulation: RaceSimulation, outcome: StringName, id: int) ->
 	for entry: SkillLogEntry in records(simulation, outcome, id):
 		parts.append(String(entry.reason))
 	return ",".join(parts)
+
+
+## The tick of a jump from the ground, counted from 1 at the take-off, in which the racer first is
+## not rising and passes the height band of a rail `rail_height` metres up, by the air step of the
+## movement alone.
+static func jump_snap_ticks(params: MovementParams, rail_height: float) -> int:
+	var height: float = 0.0
+	var vertical: float = params.jump_speed
+	var ticks: int = 0
+	while ticks < 100000:
+		var start: float = height
+		height += vertical * params.tick_seconds - params.gravity_height_step
+		vertical -= params.gravity_speed_step
+		ticks += 1
+		if (vertical <= 0.0 and start >= rail_height - HEIGHT_TOLERANCE
+				and height <= rail_height + HEIGHT_TOLERANCE):
+			break
+	return ticks
+
+
+## Writes the racer on to the ground before rail A so that a jump in the next tick comes down
+## over the middle of the entry volume of the rail.
+static func put_before_rail_a(simulation: RaceSimulation, speed: float) -> Error:
+	var params: MovementParams = simulation.get_params()
+	var way: float = float(jump_snap_ticks(params, RAIL_HEIGHT)) * speed * params.tick_seconds
+	return put_on_ground(simulation, A_ENTRY - way, A_LANE, speed)
+
+
+## Plays the line of the fixture to the end of the race: the racer jumps on to rail A, moves across
+## to rail B at the transfer, rides B over gate 0 and the gap to its end, and runs on through gate
+## 1 to the finish. `pressed` receives the bits of every tick, and `hashes`, if `with_hashes`, the
+## state hash after every tick. Returns every event.
+static func play_line(simulation: RaceSimulation, speed: float, pressed: PackedInt32Array,
+		hashes: PackedInt64Array, with_hashes: bool = false) -> Array[RaceEvent]:
+	var all_events: Array[RaceEvent] = []
+	if put_before_rail_a(simulation, speed) != OK:
+		return all_events
+	var probe: RacerState = RacerState.new()
+	var transferred: bool = false
+	var bits: int = InputFrame.JUMP_CONTEXT
+	for _tick: int in LINE_LIMIT_TICKS:
+		pressed.append(bits)
+		all_events.append_array(step(simulation, bits))
+		if with_hashes:
+			hashes.append(simulation.state_hash())
+		if simulation.get_phase() == RaceState.Phase.ENDED:
+			break
+		bits = 0
+		simulation.copy_racer_to(0, probe)
+		if (not transferred and probe.motion.mode == MotionState.Mode.GRINDING
+				and probe.motion.s >= TRANSFER_S):
+			bits = InputFrame.LANE_RIGHT
+			transferred = true
+	return all_events
+
+
+## Plays a window of the fixture with a grind, a transfer and a hop: the racer jumps on to rail A,
+## moves across to rail B at the transfer, hops off B at `HOP_S` and lands before the gap. The
+## window ends with the tick of that landing. `pressed` receives the bits of every tick. Returns
+## every event.
+static func play_window(simulation: RaceSimulation, speed: float,
+		pressed: PackedInt32Array) -> Array[RaceEvent]:
+	var all_events: Array[RaceEvent] = []
+	if put_before_rail_a(simulation, speed) != OK:
+		return all_events
+	var probe: RacerState = RacerState.new()
+	var transferred: bool = false
+	var hopped: bool = false
+	var bits: int = InputFrame.JUMP_CONTEXT
+	for _tick: int in LINE_LIMIT_TICKS:
+		pressed.append(bits)
+		all_events.append_array(step(simulation, bits))
+		bits = 0
+		simulation.copy_racer_to(0, probe)
+		if hopped and probe.motion.mode == MotionState.Mode.GROUNDED:
+			break
+		if probe.motion.mode != MotionState.Mode.GRINDING:
+			continue
+		if not transferred and probe.motion.s >= TRANSFER_S:
+			bits = InputFrame.LANE_RIGHT
+			transferred = true
+		elif (transferred and not hopped and probe.motion.s >= HOP_S
+				and not probe.motion.is_changing_lane()):
+			bits = InputFrame.JUMP_CONTEXT
+			hopped = true
+	return all_events
+
+
+## Steps the race through the ticks `from` up to, not including, `to` of a list of pressed bits.
+## Returns the events.
+static func replay(simulation: RaceSimulation, pressed: PackedInt32Array, from: int,
+		to: int) -> Array[RaceEvent]:
+	var all_events: Array[RaceEvent] = []
+	for index: int in range(from, to):
+		all_events.append_array(step(simulation, pressed[index]))
+	return all_events
+
+
+## The types, magnitudes and first tags of events as one text per event, for a comparison.
+static func event_texts(events: Array[RaceEvent]) -> PackedStringArray:
+	var texts: PackedStringArray = PackedStringArray()
+	for event: RaceEvent in events:
+		texts.append("%d %s %s %s" % [event.tick, event.type, event.magnitude,
+				event.context_tags[0] if not event.context_tags.is_empty() else &""])
+	return texts
 
 
 ## The ticks that a racer which leaves a surface `height` metres above the route surface with

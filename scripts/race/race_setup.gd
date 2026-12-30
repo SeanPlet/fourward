@@ -77,4 +77,46 @@ func problems() -> PackedStringArray:
 			found.append(("a tick at the speed cap moves a racer %s m with half its length, more"
 					+ " than the %s m that a course with branches keeps clear at its connectors")
 					% [reach, RouteGraph.CONNECTOR_CLEARANCE_M])
+	if (config != null and movement != null and course != null and not course.rails.is_empty()
+			and config.ticks_per_second >= 1):
+		found.append_array(_rail_problems())
+	return found
+
+
+## The rails of the course at the tick rate and with the lane change of this race (TD-058; plan
+## section 4.3, I3 and I7): the entry volume of every rail and the window of every transfer are at
+## least one tick wide at the fastest speed of a racer there, and a lane change that starts at the
+## end of the window of a transfer ends on both of its rails.
+func _rail_problems() -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	var tick_seconds: float = config.tick_seconds()
+	var change_seconds: float = (float(config.seconds_to_ticks(movement.lane_change_seconds))
+			* tick_seconds)
+	for rail: GrindRail in course.rails:
+		if rail == null:
+			continue
+		var step: float = movement.speed_cap_mps * tick_seconds
+		if not 2.0 * rail.entry_s_tolerance_m >= step:
+			found.append(("rail %d: its entry volume of %s m is shorter than the %s m of one tick"
+					+ " at the speed cap: a window of zero ticks")
+					% [rail.id, 2.0 * rail.entry_s_tolerance_m, step])
+	for transfer: RailTransfer in course.rail_transfers:
+		if transfer == null:
+			continue
+		var from: GrindRail = course.rail_of(transfer.from_rail_id)
+		var to: GrindRail = course.rail_of(transfer.to_rail_id)
+		if from == null or to == null:
+			continue
+		var cap: float = minf(from.speed_cap_mps, movement.speed_cap_mps)
+		var window: float = transfer.window_length(from.speed_cap_mps)
+		if not window >= cap * tick_seconds:
+			found.append(("rail transfer %d: its window of %s m is shorter than the %s m of one"
+					+ " tick at the cap of its rail: a window of zero ticks")
+					% [transfer.id, window, cap * tick_seconds])
+		var beyond: float = (transfer.at_s + window + cap * change_seconds
+				- minf(from.end_s, to.end_s))
+		if beyond > 0.0:
+			found.append(("rail transfer %d: a lane change that starts at the end of its window"
+					+ " ends %s m beyond its rails: it needs a lane change faster than %s s")
+					% [transfer.id, beyond, change_seconds])
 	return found

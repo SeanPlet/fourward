@@ -56,6 +56,17 @@ extends RefCounted
 ##   perfect landing and lost speed (`FlowConfig.landing_penalty_speed_factor`); `magnitude` is
 ##   the id of the landing surface; one tag: `no_press`, or `outside_window` if a press came
 ##   before the landing window.
+## The types of task 03-rail-grinding (docs/FLOW_SYSTEM.md section 20; TD-058), with the actor; the
+## grants of a rail grind and of a perfect route transition are `perfect_action` events with the
+## tag `rail_grind` or `route_transition` and the id of the rail, or of the rail transfer or the
+## technical connector, as `magnitude`:
+## - `grind_started`: the racer came on to a rail; `magnitude` is the id of the rail; one tag:
+##   `jump` (it snapped on from the air), `route` (from the ground) or `transfer` (a rail
+##   transfer brought it there).
+## - `grind_ended`: the racer left a rail; `magnitude` is the id of the rail; one tag: `completed`
+##   (at the designated end), `hop`, `transfer`, or the hit that knocked it off, `minor` or `major`.
+## - `transfer_started`: a lane press inside the window of a rail transfer started the move to the
+##   neighbouring rail; `magnitude` is the id of the transfer; one tag: `left` or `right`.
 
 const RACE_STARTED: StringName = &"race_started"
 const CHECKPOINT_PASSED: StringName = &"checkpoint_passed"
@@ -80,20 +91,26 @@ const CHAIN_EXPIRED: StringName = &"chain_expired"
 const MINI_TURBO_ENDED: StringName = &"mini_turbo_ended"
 const SKILL_MISSED: StringName = &"skill_missed"
 const LANDING_PENALTY: StringName = &"landing_penalty"
+const GRIND_STARTED: StringName = &"grind_started"
+const GRIND_ENDED: StringName = &"grind_ended"
+const TRANSFER_STARTED: StringName = &"transfer_started"
 ## Every type, in the order in which the events of one tick are published: the seven of Phase
-## 01, then the sixteen of Phase 02. Inside one type the events follow the racer slot, and the
-## events of one racer the order in which they happened; `finished` follows the finish order.
+## 01, then the sixteen of Phase 02, then the three of task 03-rail-grinding. Inside one type the
+## events follow the racer slot, and the events of one racer the order in which they happened;
+## `finished` follows the finish order.
 const ORDER: Array[StringName] = [
 	RACE_STARTED, CHECKPOINT_PASSED, HIT, FELL, RECOVERED, FINISHED, RACE_ENDED,
 	FLOW_GRANTED, COMBO_CHANGED, COMBO_EXPIRED, BOOST_STARTED, BOOST_ENDED, OVERDRIVE_STARTED,
 	OVERDRIVE_ENDED, FLOW_LOST, PERFECT_ACTION, SKID_STARTED, POWERSTEP_QUALIFIED,
 	POWERSTEP_CASHOUT, CHAIN_EXPIRED, MINI_TURBO_ENDED, SKILL_MISSED, LANDING_PENALTY,
+	GRIND_STARTED, GRIND_ENDED, TRANSFER_STARTED,
 ]
 ## The type of each `FlowChange.Kind`, in the order of that enum.
 const FLOW_TYPES: Array[StringName] = [
 	FLOW_GRANTED, COMBO_CHANGED, COMBO_EXPIRED, BOOST_STARTED, BOOST_ENDED, OVERDRIVE_STARTED,
 	OVERDRIVE_ENDED, FLOW_LOST, PERFECT_ACTION, SKID_STARTED, POWERSTEP_QUALIFIED,
 	POWERSTEP_CASHOUT, CHAIN_EXPIRED, MINI_TURBO_ENDED, SKILL_MISSED, LANDING_PENALTY,
+	GRIND_STARTED, GRIND_ENDED, TRANSFER_STARTED,
 ]
 
 const TAG_MINOR: StringName = &"minor"

@@ -24,6 +24,21 @@ enum Kind { FORK, MERGE, DROP }
 @export var to_s: float = 0.0
 @export var from_lanes: PackedInt32Array = PackedInt32Array()
 @export var to_lanes: PackedInt32Array = PackedInt32Array()
+## A technical connector (01 "Perfect actions": "authored technical connector with
+## timing/clearance condition"; docs/FLOW_SYSTEM.md section 20; TD-058): a racer that crosses its
+## point in the air, from a jump or a grind hop that began inside the window before the crossing,
+## and then lands unharmed has made a perfect route transition. The connector moves every racer,
+## with or without that.
+@export var technical: bool = false
+## The opportunity id of the perfect route transition of a technical connector (one name space
+## with the other opportunity ids of the course, `GrindRail.id`), and its reward group.
+@export var transition_id: int = 0
+@export var transition_group_id: int = 0
+
+@export_group("Plan values (TD-058), not pack values")
+## The window of a technical connector: the race time up to and including the tick of the
+## crossing in which the take-off must lie.
+@export var transition_window_seconds: float = 0.3
 
 
 ## A new connector with the given values.
@@ -60,4 +75,17 @@ func lane_map_problems(from_lane_count: int, to_lane_count: int) -> PackedString
 			found.append("the lane map must take consecutive lanes to consecutive lanes")
 	if kind != Kind.FORK and from_lanes.size() != from_lane_count:
 		found.append("a merge or a drop must map every lane of route %d" % from_route)
+	return found
+
+
+## Reasons why the route transition of a technical connector cannot be judged. Empty when it can,
+## and for a connector that is not technical.
+func transition_problems() -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	if not technical:
+		return found
+	if transition_id <= 0:
+		found.append("a technical connector needs a positive transition id")
+	if not is_finite(transition_window_seconds) or transition_window_seconds <= 0.0:
+		found.append("transition_window_seconds must be a positive, finite number")
 	return found

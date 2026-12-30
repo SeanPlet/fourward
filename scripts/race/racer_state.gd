@@ -2,7 +2,8 @@ class_name RacerState
 extends RefCounted
 ## Authoritative state of one racer after one tick (docs/ARCHITECTURE.md section 4.4): its
 ## motion, its progress along the stages of the course (TD-005), its FLOW (TD-047), its skill
-## attempts (TD-048) and its open launch (TD-050). Presentation reads a copy and never writes.
+## attempts (TD-048), its open launch (TD-050) and its grind (TD-058). Presentation reads a copy
+## and never writes.
 ## Every field is part of the canonical bytes.
 
 ## The value of `finish_tick` while the racer has not finished.
@@ -38,6 +39,9 @@ var skills: SkillState = SkillState.new()
 ## The marked launch that the racer flies from, with the presses that its windows took
 ## (docs/FLOW_SYSTEM.md section 16).
 var launch: LaunchState = LaunchState.new()
+## The rail that the racer grinds on and its open rail rewards (docs/FLOW_SYSTEM.md section 20;
+## TD-058).
+var grind: GrindState = GrindState.new()
 
 
 func copy_from(other: RacerState) -> void:
@@ -45,10 +49,12 @@ func copy_from(other: RacerState) -> void:
 	flow.copy_from(other.flow)
 	skills.copy_from(other.skills)
 	launch.copy_from(other.launch)
+	grind.copy_from(other.grind)
 
 
 ## Copies the slot, the motion and the progress fields (from `stage_index` to `did_not_finish`,
-## `mapped_progress` included) of `other`; `flow`, `skills` and `launch` keep what they hold.
+## `mapped_progress` included) of `other`; `flow`, `skills`, `launch` and `grind` keep what they
+## hold.
 func copy_progress_from(other: RacerState) -> void:
 	slot = other.slot
 	motion.copy_from(other.motion)
@@ -79,6 +85,7 @@ func write_to(writer: CanonicalWriter) -> void:
 	flow.write_to(writer)
 	skills.write_to(writer)
 	launch.write_to(writer)
+	grind.write_to(writer)
 
 
 ## Takes every field from the reader. Returns false if the bytes end early or hold a value
@@ -97,6 +104,6 @@ func read_from(reader: CanonicalReader) -> bool:
 	finish_fraction = reader.read_f64()
 	did_not_finish = reader.read_bool()
 	if (reader.has_error() or not flow.read_from(reader) or not skills.read_from(reader)
-			or not launch.read_from(reader)):
+			or not launch.read_from(reader) or not grind.read_from(reader)):
 		return false
 	return not reader.has_error()

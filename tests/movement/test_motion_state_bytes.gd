@@ -97,6 +97,7 @@ func test_the_mode_values_are_pinned() -> void:
 	check_eq(MotionState.Mode.AIRBORNE, 1, "AIRBORNE")
 	check_eq(MotionState.Mode.SLIDING, 2, "SLIDING")
 	check_eq(MotionState.Mode.RECOVERING, 3, "RECOVERING")
+	check_eq(MotionState.Mode.GRINDING, 4, "GRINDING (TD-058)")
 	check_eq(MotionState.MODE_COUNT, MotionState.Mode.size(), "MODE_COUNT")
 
 

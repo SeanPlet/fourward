@@ -29,6 +29,9 @@ const ANCHOR_CLEARANCE_M: float = 1.0
 const ROW_ID_STEP: int = 10
 ## The proxies of a row of a branch have the ids `route * ROUTE_ID_STEP + proxy_id(row, lane)`.
 const ROUTE_ID_STEP: int = 100000
+## A solid proxy whose height range meets the required clearance of a rail keeps this distance
+## from the rail along the route, in the lane of the rail (TD-058).
+const RAIL_CLEARANCE_M: float = 1.0
 
 @export var course_id: StringName = &""
 ## Lanes of the route (MASTER 6) and their width (01 "Baseline movement"). A race needs them
@@ -63,6 +66,10 @@ const ROUTE_ID_STEP: int = 100000
 ## The elevation profile of route 0 (`CourseRoute.elevation_s`). Empty: level at 0 m.
 @export var elevation_s: PackedFloat64Array = PackedFloat64Array()
 @export var elevation_m: PackedFloat64Array = PackedFloat64Array()
+## The rails of the course and the marked transfers between them (TD-058; docs/FLOW_SYSTEM.md
+## section 20). Empty: a course without a rail.
+@export var rails: Array[GrindRail] = []
+@export var rail_transfers: Array[RailTransfer] = []
 
 
 ## Metres from the centreline to the centre of the lane; positive is to the right.
@@ -106,6 +113,25 @@ func build_route_network() -> RouteNetwork:
 	if routes.is_empty():
 		return null
 	return RouteGraph.new(self).build_network()
+
+
+## The rails and the rail transfers that the movement reads (TD-058), or null for a course without
+## a rail: then no racer grinds. For a course without problems.
+func build_rail_field() -> RailField:
+	if rails.is_empty():
+		return null
+	var lane_counts: PackedInt32Array = PackedInt32Array()
+	for route_id: int in route_count():
+		lane_counts.append(lane_count_on(route_id))
+	return RailField.new(rails, rail_transfers, lane_counts, lane_width_m)
+
+
+## The rail with this id, or null.
+func rail_of(rail_id: int) -> GrindRail:
+	for rail: GrindRail in rails:
+		if rail != null and rail.id == rail_id:
+			return rail
+	return null
 
 
 ## The number of stages: one more than there are checkpoints.
@@ -282,6 +308,7 @@ func problems() -> PackedStringArray:
 	found.append_array(_opportunity_problems(proxies))
 	if graph != null and opportunity_set != null:
 		found.append_array(_skill_route_problems(graph))
+	found.append_array(_rail_problems(proxies, graph))
 	return found
 
 
@@ -477,6 +504,128 @@ func _skill_route_problems(graph: RouteGraph) -> PackedStringArray:
 			continue
 		found.append_array(graph.clearance_problems(0, launch.ramp.start_s,
 				launch.landing_end_s, "launch %d" % launch.ramp.id))
+	return found
+
+
+## The rails, the rail transfers and the technical connectors (TD-058; docs/FLOW_SYSTEM.md section
+## 20). A rail lies on a route of the course, before the finish gate and away from the ends of
+## its connectors, and has no problem of its own (`GrindRail.problems`); two rails of one lane do
+## not overlap; no solid proxy reaches into the required clearance of a rail (a rail never forces a
+## hit), and no rail crosses the ramp of a launch. A transfer joins two rails in adjacent lanes of
+## one route, with its window on both. The ids of the rails, the transfers and the transitions of
+## the technical connectors are one name space with the ids of the opportunity set, and none of
+## their reward groups is the group of a launch (a group has one kind).
+func _rail_problems(proxies: Array[CollisionProxy], graph: RouteGraph) -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	var seen: Dictionary[int, bool] = {}
+	var launch_groups: Dictionary[int, bool] = {}
+	var ramps: Array[LaunchRamp] = []
+	if opportunity_set != null:
+		for opportunity: SkillOpportunity in opportunity_set.opportunities:
+			if opportunity != null:
+				seen[opportunity.id] = true
+		for launch: LaunchOpportunity in opportunity_set.launches:
+			if launch == null or launch.ramp == null:
+				continue
+			seen[launch.trick_id()] = true
+			seen[launch.landing_id] = true
+			launch_groups[launch.group_id] = true
+			ramps.append(launch.ramp)
+	var checked: Dictionary[int, GrindRail] = {}
+	for index: int in rails.size():
+		var rail: GrindRail = rails[index]
+		if rail == null:
+			found.append("rail entry %d is empty" % index)
+			continue
+		var lanes: int = lane_count_on(rail.route_id)
+		if lanes == 0:
+			found.append("rail %d names route %d, which the course does not have"
+					% [rail.id, rail.route_id])
+			continue
+		var length: float = route_length_m if rail.route_id == 0 else graph.length(rail.route_id)
+		var own: PackedStringArray = rail.problems(lanes, length)
+		for problem: String in own:
+			found.append("rail %d: %s" % [rail.id, problem])
+		found.append_array(_reward_id_problems(rail.id, rail.group_id, seen, launch_groups,
+				"rail %d" % rail.id))
+		if not own.is_empty():
+			continue
+		var end_progress: float = (rail.end_s if graph == null
+				else graph.mapped_progress(rail.route_id, rail.end_s))
+		if end_progress >= finish_s:
+			found.append("rail %d must end before the finish gate" % rail.id)
+		if graph != null:
+			found.append_array(graph.clearance_problems(rail.route_id, rail.start_s, rail.end_s,
+					"rail %d" % rail.id))
+		for other_id: int in checked:
+			var other: GrindRail = checked[other_id]
+			if (other.route_id == rail.route_id and other.lane == rail.lane
+					and rail.start_s < other.end_s and other.start_s < rail.end_s):
+				found.append("the rails %d and %d overlap in lane %d of route %d"
+						% [other.id, rail.id, rail.lane, rail.route_id])
+		found.append_array(_rail_clearance_problems(rail, proxies))
+		for ramp: LaunchRamp in ramps:
+			if (ramp.route_id == rail.route_id and ramp.lanes.has(rail.lane)
+					and rail.start_s < ramp.lip_s and ramp.start_s < rail.end_s):
+				found.append("rail %d crosses the ramp of launch %d" % [rail.id, ramp.id])
+		checked[rail.id] = rail
+	for index: int in rail_transfers.size():
+		var transfer: RailTransfer = rail_transfers[index]
+		if transfer == null:
+			found.append("rail transfer entry %d is empty" % index)
+			continue
+		var from: GrindRail = checked.get(transfer.from_rail_id)
+		var to: GrindRail = checked.get(transfer.to_rail_id)
+		for problem: String in transfer.problems(from, to):
+			found.append("rail transfer %d: %s" % [transfer.id, problem])
+		found.append_array(_reward_id_problems(transfer.id, transfer.group_id, seen,
+				launch_groups, "rail transfer %d" % transfer.id))
+	for index: int in connectors.size():
+		var connector: RouteConnector = connectors[index]
+		if connector == null or not connector.technical:
+			continue
+		for problem: String in connector.transition_problems():
+			found.append("connector %d: %s" % [index, problem])
+		found.append_array(_reward_id_problems(connector.transition_id,
+				connector.transition_group_id, seen, launch_groups, "connector %d" % index))
+	return found
+
+
+## An opportunity id of a rail, a transfer or a technical connector must be new in the name space
+## of the opportunity ids (`seen`, which it joins), and its reward group no group of a launch.
+func _reward_id_problems(id: int, group_id: int, seen: Dictionary[int, bool],
+		launch_groups: Dictionary[int, bool], what: String) -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	if seen.has(id):
+		found.append("the opportunity id %d stands twice" % id)
+	seen[id] = true
+	if launch_groups.has(group_id):
+		found.append("%s: its reward group %d is that of a launch" % [what, group_id])
+	return found
+
+
+## The required clearance of a rail (01 "required clearance"; plan I5: "a rail never forces a
+## hit"): no solid proxy of its route whose reach comes nearer than `RAIL_CLEARANCE_M` to the rail
+## along the route, in the lane of the rail, has a height range that meets the space from the rail
+## up to `required_clearance_m` above it. A gap is no solid proxy: a rail may cross one.
+func _rail_clearance_problems(rail: GrindRail,
+		proxies: Array[CollisionProxy]) -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	var center: float = lane_center_on(rail.route_id, rail.lane)
+	for proxy: CollisionProxy in proxies:
+		if proxy.route_id != rail.route_id or proxy.is_gap():
+			continue
+		var from_s: float = maxf(rail.start_s, reach_start(proxy) - RAIL_CLEARANCE_M)
+		var to_s: float = minf(rail.end_s, reach_end(proxy) + RAIL_CLEARANCE_M)
+		if (from_s > to_s or _lateral_reach_end(proxy) <= center - 0.5 * lane_width_m
+				or _lateral_reach_start(proxy) >= center + 0.5 * lane_width_m):
+			continue
+		var heights: Vector2 = rail.height_range(from_s, to_s)
+		var rise: float = proxy.schedule.delta_height if proxy.schedule != null else 0.0
+		if (proxy.height_max + maxf(rise, 0.0) > heights.x
+				and proxy.height_min + minf(rise, 0.0) < heights.y + rail.required_clearance_m):
+			found.append("proxy %d reaches into the required clearance of rail %d"
+					% [proxy.id, rail.id])
 	return found
 
 

@@ -20487,7 +20487,7 @@
       "root": "03-rail-grinding",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -20503,6 +20503,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-30T12:27:57Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 2: follow \"EXACT NEXT ACTION (session 2)\" in development/autonomy/handovers/03-rail-grinding.md. First run tools/dev/run_tests on the unchanged tree and record run_msec in COMMANDS.md section "
+        },
+        {
+          "at": "2026-12-30T12:27:58Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -20510,10 +20522,71 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/03-rail-grinding/COMMANDS.md",
+        "development/autonomy/handovers/03-rail-grinding.md"
+      ],
       "id": "03-rail-grinding",
       "phase": "03",
-      "lineage_started_at": "2026-12-30T12:15:22Z"
+      "lineage_started_at": "2026-12-30T12:15:22Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 was reading and design only: no script, test, resource or project document was changed, and no acceptance criterion is met yet. I stopped on the supervisor's wrap-up message at 82 % context.\n\nWhat exists now:\n- The handover holds the complete, decided design, so session 2 can start writing code without re-reading. It covers the rail and transfer data with their plan values, `GrindState` (56 bytes in `RacerState`, snapshot version 7), the `GRINDING` mode and the integrator rules (snap, grind hop, transfer window, designated end, knock-off), the `JUMP_CONTEXT` priority, the `GrindJudge` reward rules for rail grind 10 and perfect route transition 20, the three new event types, the course and set-up checks, the planned fixture, suites and tool, and a six-step build order.\n- The evidence file `COMMANDS.md` records the one check that was run.\n\nChecks:\n- `tools/dev/import` on the unchanged tree of HEAD 9935af8 exited 0.\n- `tools/dev/run_tests` was not run, so `run_msec` before the task is still unmeasured. It is the first action of session 2, before any code change.\n\nDesign choices a reviewer should know about (to be recorded in TD-058, since 01 gives no rule for them):\n- A rail's lateral line is the centre of a lane, so a racer leaving a rail is always in a lane.\n- A rail grind is paid only once the racer is safe after leaving the rail (landing or snapping to another rail); a hit or fall first pays nothing.\n- A grind that ended in a fall leaves the rail id unpaid, so a later clean grind of that rail is its first payment. A paid id is never paid again.\n- A technical route connector pays when the racer crosses its point in the air from a jump or hop started inside the window and then lands unharmed; crossing on the ground still moves the racer, without the bonus.\n- A rail entry while a marked launch is open closes that launch as a controlled landing off the eligible surface.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Exit 0 on the unchanged tree of HEAD 9935af8: first_scan_filesystem DONE, loading_editor_layout DONE, no error line. Output in development/autonomy/evidence/03-rail-grinding/COMMANDS.md section 1.1."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "not_run",
+            "evidence": "Not run in session 1; run_msec before the task is unmeasured. First action of session 2, before any code change."
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "Rail entry at 12 and 18 m/s and both tick rates: snap inside every entry tolerance, no snap just outside (s, lateral, height, entry speed), tested at the boundary values",
+            "status": "fail",
+            "evidence": "Not built yet. The entry rule is designed in the handover; no code or test exists."
+          },
+          {
+            "criterion": "On a rail: lane input outside a transfer connector changes nothing; transfer inside its window moves the racer and outside it does not; grind hop leaves the rail airborne; one action per press with the priority grind hop, landing window, trick window (tests)",
+            "status": "fail",
+            "evidence": "Not built yet. Rules designed in the handover only."
+          },
+          {
+            "criterion": "Exit at the designated end, by hop-off and by fall with recovery at a validated anchor; gates crossed while grinding count in order; rail hopping never skips a gate or re-opens a paid id, including after respawn, snapshot restore and replay (C3)",
+            "status": "fail",
+            "evidence": "Not built yet."
+          },
+          {
+            "criterion": "Rewards: rail grind 10 once per rail id after completion or a clean exit and nothing after a fall; perfect route transition 20 once per id when its condition holds and no bonus outside it; caps, ledger and combo rules hold; every outcome has a reason in the skill log",
+            "status": "fail",
+            "evidence": "Not built yet."
+          },
+          {
+            "criterion": "A data suite checks every new tunable against a table that cites 01 or the TD entry; the regression anchor holds (finish ticks and fractions of the 14 Phase 01 and two Phase 02 scripts; MotionState pins); every re-pin is listed with old and new values",
+            "status": "fail",
+            "evidence": "Not built yet. No code changed, so nothing was re-pinned; the default test run was not executed this session."
+          },
+          {
+            "criterion": "docs/FLOW_SYSTEM.md describes the rules as built and KI-072 is closed; tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
+            "status": "fail",
+            "evidence": "FLOW_SYSTEM.md is unchanged and KI-072 is still open. tools/dev/import exited 0 on the unchanged tree; tools/dev/run_tests was not run and run_msec is not recorded."
+          }
+        ],
+        "next_action": "Session 2: follow \"EXACT NEXT ACTION (session 2)\" in development/autonomy/handovers/03-rail-grinding.md. First run tools/dev/run_tests on the unchanged tree and record run_msec in COMMANDS.md section 2. Then step A: write scripts/movement/grind_rail.gd, rail_transfer.gd, grind_state.gd and rail_field.gd, run tools/dev/import, add tests/movement/test_rail_field.gd and run it with the hygiene suite. Then steps B to F in the order given there (integrator, race and flow wiring, re-pin, fixture suites and tool, documents).",
+        "commit_message": "docs(rails): record the rail grinding design and session state in the task handover",
+        "evidence": [
+          "development/autonomy/evidence/03-rail-grinding/COMMANDS.md (section 1: the import run, what was not run)",
+          "development/autonomy/handovers/03-rail-grinding.md (state, code facts, the decided design, the six-step next action)",
+          "Expected evidence RAIL_WINDOWS.md does not exist yet: no rail code exists"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

@@ -63,6 +63,9 @@ const CASHOUT_VARIANT_COUNT: int = 2
 ## The landing window: the race time up to and including the tick of the contact with the
 ## eligible landing surface in which a press is the perfect landing.
 @export var landing_window_seconds: float = 0.15
+## Base FLOW of a rail grind and of a perfect route transition (01 "Perfect actions"; TD-058).
+@export var rail_grind_flow: int = 10
+@export var route_transition_flow: int = 20
 
 @export_group("Pack values (01 Powerstep; the Powerstep row of Perfect actions)")
 ## Base FLOW of each unique qualified transition.
@@ -183,6 +186,8 @@ func _launch_problems() -> PackedStringArray:
 	var found: PackedStringArray = PackedStringArray()
 	if trick_flow < 0 or perfect_landing_flow < 0:
 		found.append("trick_flow and perfect_landing_flow must not be negative")
+	if rail_grind_flow < 0 or route_transition_flow < 0:
+		found.append("rail_grind_flow and route_transition_flow must not be negative")
 	if trick_window_seconds <= 0.0 or landing_window_seconds <= 0.0:
 		found.append("trick_window_seconds and landing_window_seconds must be positive")
 	if landing_penalty_speed_factor <= 0.0 or landing_penalty_speed_factor > 1.0:

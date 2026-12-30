@@ -31,6 +31,16 @@ var anchor_index: int = NONE
 ## the racer was before the tick, on the scale of the route it is on now. `NONE`: no route change.
 var connector_index: int = NONE
 var mapped_start_s: float = 0.0
+## Rails (TD-058; filled only for a racer whose `GrindState` the step was given). `rail_id`: the
+## rail that the racer snapped on to in this tick, or the rail that it left (at its designated
+## end, by a hop, by a completed transfer or by a hit); `NONE` in a tick without such an event.
+var rail_id: int = NONE
+## The transfer that the racer started or completed in this tick, the one whose window a lane
+## press missed, or the one that a hop or a hit cut short; `NONE` otherwise.
+var transfer_id: int = NONE
+## True if the racer was in the air during the move of this tick: a rail that it snapped on to
+## it reached from a jump, and a connector that it crossed it crossed in the air.
+var airborne: bool = false
 
 
 ## Back to the values of a tick in which nothing happened.
@@ -45,3 +55,6 @@ func clear() -> void:
 	anchor_index = NONE
 	connector_index = NONE
 	mapped_start_s = 0.0
+	rail_id = NONE
+	transfer_id = NONE
+	airborne = false

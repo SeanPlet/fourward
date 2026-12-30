@@ -5,17 +5,54 @@ Rails, GrindState, grind hop, rail transfers, technical connectors, rewards rail
 transition 20 (docs/plans/PHASE_03.md section 4.4; row C3 of 4.2), snapshot version 7, data suite, FLOW_SYSTEM.md
 extension, KI-072 closed. Evidence: development/autonomy/evidence/03-rail-grinding/ (COMMANDS.md, RAIL_WINDOWS.md).
 
-## STATE (SESSION 1 END: returned partial on the supervisor's wrap-up at 82 % context)
-- **NO CODE, TEST OR DOCUMENT CHANGED.** Session 1 was reading and design only. Files written: this handover and
-  evidence `development/autonomy/evidence/03-rail-grinding/COMMANDS.md` (section 1: the one command run).
-- The only check run: `tools/dev/import` on the unchanged tree of HEAD 9935af8: exit 0
-  (`first_scan_filesystem` DONE, `loading_editor_layout` DONE, no error line).
-- `run_msec` before the task: **NOT measured yet** (`tools/dev/run_tests` was not run in session 1; the last
-  figure of task 03-route-graph was 55569 ms, 125 suites, 911 tests, failed=0). Measure it FIRST in session 2,
-  before any code change, and write it into COMMANDS.md section 2. New suites must stay small (about 4 s of the
-  60 are left): few short fixture races, no hash per tick.
-- The design below is complete and decided: session 2 starts writing code at once, without reading the files of
-  the "Reading DONE" list again (open a file only at the place that is being edited).
+## STATE (SESSION 2, checkpoint at 66 % context: code half written, THE TREE DOES NOT PASS YET)
+- `run_msec` BEFORE the task (unchanged tree, HEAD 9935af8, `tools/dev/run_tests`, exit 0): **55897 ms**,
+  `TESTS_SUMMARY suites=125 tests=911 failed=0`. About 4.1 s are left for the new suites: keep them tiny.
+  (NOT yet written into COMMANDS.md section 2: do that.)
+- WRITTEN in session 2 (all compile: `tools/dev/import` exit 0 after Step A + B, it registered GrindRail,
+  GrindState, RailField, RailTransfer):
+  - Step A DONE: `scripts/movement/grind_rail.gd` (`ACTION_CODE` 7, `create`, `profile_at`, `height_at`,
+    `height_range`, `problems(lane_count, route_length)`), `rail_transfer.gd` (`ACTION_CODE` 8, `create`,
+    `window_length(cap)`, `problems(from, to)`), `grind_state.gd` (7 x s64 = `BYTES` 56, `EXIT_NONE/END/HOP`,
+    `is_grinding`, `is_idle`, `clear`, `copy_from`, `write_to`, `read_from`), `rail_field.gd` (`entry`,
+    `transfer`, `missed_transfer`, lookups, `transfer_opens_at`/`transfer_closes_at`/`transfer_direction_at`).
+  - Step B DONE: `MotionState.Mode.GRINDING` (`MODE_COUNT` 5); `StepReport.rail_id`, `transfer_id`, `airborne`;
+    `MovementIntegrator`: bits `GRIND_STARTED 1<<14` to `TRANSFER_MISSED 1<<20`, `_init(params, network, rails)`,
+    `get_rails()`, `step_on_course(..., ground, grind)`, `_move_forward(state, multiplier, speed_cap)`, `_snap`,
+    `_hop`, `_lose_rail`, `_release_rail`, `_press_transfer`, `_rail_height`, `_ride`.
+    `tools/dev/run_tests -- --filter=tests/movement/`: 20 suites, 173 tests, failed=1: the one failure was the
+    field list of `StepReport` in tests/movement/test_collision_proxy.gd, edited AFTER that run (the three new
+    fields added; + `GRINDING == 4` in test_motion_state_bytes.gd). **Free-run and hazard-run pins held.**
+    Re-run of tests/movement/ after those two test edits: NOT yet done.
+  - Step C PARTLY: `RouteConnector` (`technical`, `transition_id`, `transition_group_id`,
+    `transition_window_seconds`, `transition_problems()`); `RaceCourse` (`rails`, `rail_transfers`,
+    `RAIL_CLEARANCE_M`, `build_rail_field()`, `rail_of(id)`, `_rail_problems`, `_reward_id_problems`,
+    `_rail_clearance_problems`, called at the end of `problems()`); `RacerState.grind` (copy, write, read, after
+    `launch`); `FlowChange.Kind` + `GRIND_STARTED, GRIND_ENDED, TRANSFER_STARTED`.
+- NOT WRITTEN YET (the tree is inconsistent until these are in: `RaceEvents.FLOW_TYPES` is shorter than
+  `FlowChange.Kind`, the snapshot layout changed but `SNAPSHOT_VERSION` is still 6, every race hash pin fails):
+  `RaceSetup._rail_problems` (an Edit of it FAILED on a wrong anchor string: nothing of it is in the file),
+  `RaceEvents` (3 types), `FlowConfig` (2 values, .tres, 2 table rows), `scripts/flow/grind_judge.gd`,
+  the validator hooks, `LaunchJudge` (GRIND_STARTED like LANDED), `RaceSimulation` (wiring, priority,
+  `SNAPSHOT_VERSION` 7, restore checks), greybox .tres + `LAYOUT_PROPERTIES`, re-pins, ARCH blocks, every new
+  suite, the tool, every document, COMMANDS.md sections 2 and later.
+- DECISIONS MADE WHILE CODING (they refine the design below; record them in TD-058):
+  1. `StepReport.airborne` (the racer was in the air during the move) replaces `crossed_in_air`: one field for
+     "snapped from a jump" and "crossed a connector in the air". Filled only when `grind != null`.
+  2. A transfer sets `TRANSFER_STARTED` only (no `LANE_CHANGE_STARTED`) and completes as `GRIND_TRANSFERRED`
+     with `LANE_CHANGE_COMPLETED` removed: a transfer is no lane change of the ground, so E makes no skid and no
+     Powerstep record on a rail. In one tick at most one of `GRIND_TRANSFERRED` and `GRIND_ENDED` (the end is
+     found in the next tick).
+  3. A hop and a lane press in one tick: the hop first, then the lane press is the ordinary lane change in the air.
+  4. No snap in a `ROUTE_CHANGED` tick. Mode `GRINDING` without a rail (no step makes it) falls (`AIRBORNE`).
+  5. `GrindRail.problems`: the entry volume must lie on the rail; `RaceCourse`: a rail ends before the finish
+     gate and crosses no ramp of a launch; `RAIL_CLEARANCE_M` 1.0 along the route for the required clearance.
+  6. PLANNED for the judge: it is called for EVERY racer of a course with rails or technical connectors, with a
+     `racing` flag (a finished racer gets the bookkeeping of `entry_tick` only, no record, no grant), so that
+     `GrindState.read_from` never refuses a snapshot of the race itself. A hop during a transfer, and a second
+     technical connector crossed before the landing, close the open transition with the reason `not_cleared`.
+     The validator's `_init` gets three optional trailing arguments (`rails`, `transfers`, `connectors`).
+- The design below is complete and decided; open a file only at the place that is being edited.
 - Reading DONE (do not read again, the facts needed are below): plan 03, pack 01, handover of 03-route-graph,
   docs/FLOW_SYSTEM.md sections 0 to 16, scripts/movement/{movement_integrator,motion_state,step_report,
   route_network,route_connector,movement_params}.gd, scripts/race/{race_simulation,racer_state,race_course,
@@ -201,22 +238,22 @@ rails moves as before, to the bit)
   stays open: Powerstep on a tagged route transition is not built; rails are not drawn until task 8),
   TESTING_GUIDE (9.1, 9.3 re-pin table, 9.6 tool), DEVELOPMENT_STATUS Phase 03 task log row, COMMANDS.md.
 
-## EXACT NEXT ACTION (session 2)
-1. `tools/dev/run_tests` on the unchanged tree: record `run_msec` before (COMMANDS.md section 2). (`tools/dev/import`
-   was run in session 1: exit 0.)
-2. Step A, additive, nothing else changes: scripts/movement/grind_rail.gd, rail_transfer.gd, grind_state.gd,
-   rail_field.gd; `tools/dev/import` (registers the four classes); unit suite tests/movement/test_rail_field.gd
-   (height profile, entry test at each boundary, transfer window half-open, lookups);
-   `tools/dev/run_tests -- --filter=test_rail_field`, then `-- --filter=tests/hygiene/`.
-3. Step B: `MotionState.Mode.GRINDING` (MODE_COUNT 5), the integrator (`_init(params, network, rails)`,
-   `step_on_course(..., ground, grind)`, the bits `1 << 14` to `1 << 20`), `StepReport` (`rail_id`, `transfer_id`,
-   `crossed_in_air`; tests/movement/test_collision_proxy.gd holds its field list);
-   `tools/dev/run_tests -- --filter=tests/movement/`: the free-run and hazard-run pins must hold unchanged.
-4. Step C: `RouteConnector` technical fields, `RaceCourse.rails`/`rail_transfers`/`build_rail_field` + checks
-   (+ greybox .tres and `LAYOUT_PROPERTIES`), `RacerState.grind` + bytes, `FlowConfig` (+ .tres + two table rows),
-   `FlowChange.Kind` + `RaceEvents` (three types), `GrindJudge` + validator hooks + `LaunchJudge` (GRIND_STARTED
-   like LANDED, not eligible), `RaceSimulation` (wiring, priority of JUMP_CONTEXT, `SNAPSHOT_VERSION` 7, restore
-   checks), `RaceSetup.problems` rules. Then `tools/dev/import` and the full run: only hash pins, the sizes of
+## EXACT NEXT ACTION (continue Step C; Steps A and B are done)
+1. DONE. 2. DONE (the unit suite tests/movement/test_rail_field.gd is NOT written yet: it belongs to Step E).
+3. DONE (re-run `tools/dev/run_tests -- --filter=tests/movement/` once: expect failed=0).
+4. Step C, the rest, in this order: `RaceSetup._rail_problems` (append to `problems()` before its `return found`;
+   entry volume and transfer window at least one tick at the cap; `at_s + window + cap x lane change <=
+   min(from.end_s, to.end_s)`, reason "... it needs a lane change faster than ..."); `RaceEvents` (`grind_started`,
+   `grind_ended`, `transfer_started` appended to `ORDER` and `FLOW_TYPES`, + the doc lines); `FlowConfig`
+   (`rail_grind_flow` 10, `route_transition_flow` 20 in the first pack group; resources/flow/flow_config.tres;
+   tests/data/test_flow_defaults.gd two rows, 37 -> 39); `scripts/flow/grind_judge.gd`; `SkillActionValidator`
+   (owns the judge; constants `OUTCOME_RAIL_GRIND`, `OUTCOME_ROUTE_TRANSITION`, `REASON_FELL`,
+   `REASON_NOT_AIRBORNE`; `after_grind`, `finish_grind`, `grind_changes`, lookups for `restore`); `LaunchJudge`
+   (`GRIND_STARTED` like `LANDED`, never eligible); `RaceSimulation` (rail field to the integrator, `racer.grind`
+   to `step_on_course` when the course has rails or technical connectors, `motion.mode != GRINDING` before the
+   launch windows are asked, the judge after `after_launch` and at the finish, `SNAPSHOT_VERSION` 7, restore
+   checks); resources/maps/greybox_course.tres (`rails = []`, `rail_transfers = []`) and `LAYOUT_PROPERTIES` of
+   tests/data/test_course_data.gd. Then `tools/dev/import` and the full run: only hash pins, the sizes of
    tests/flow/test_flow_state.gd, the event catalogue test and the ARCH document test may fail; finish ticks
    and fractions must be unchanged. Keep that output as evidence `repin_first_run.txt` (old and new values).
 5. Step D: re-pin (TESTING_GUIDE 9.3), ARCH blocks (new section 4.27 + refined blocks + `IMPLEMENTED`), green run.

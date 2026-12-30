@@ -293,6 +293,9 @@ func test_a_step_report_starts_empty_and_clear_resets_every_field() -> void:
 	check_eq(empty.proxy_id, StepReport.NONE, "proxy of a new report")
 	check_eq(empty.anchor_index, StepReport.NONE, "anchor of a new report")
 	check_eq(empty.connector_index, StepReport.NONE, "connector of a new report")
+	check_eq([empty.rail_id, empty.transfer_id, empty.airborne],
+			[StepReport.NONE, StepReport.NONE, false], "rail and transfer of a new report")
+	check_eq(StepReport.NONE, GrindState.NONE, "and no rail of a grind")
 	check_eq(StepReport.NONE, RouteNetwork.NONE, "and no connector of a network")
 	check_eq(StepReport.NONE, -1, "NONE")
 	check_eq(StepReport.NONE, MotionState.NO_PROXY, "the same value names no proxy in a state")
@@ -302,6 +305,7 @@ func test_a_step_report_starts_empty_and_clear_resets_every_field() -> void:
 		"tick": 311, "events": MovementIntegrator.HIT_MAJOR, "proxy_id": 12,
 		"contact_fraction": 0.25, "contact_s": 40.5, "contact_lateral": 2.2,
 		"contact_height": 0.75, "anchor_index": 3, "connector_index": 1, "mapped_start_s": -0.25,
+		"rail_id": 701, "transfer_id": 711, "airborne": true,
 	}
 	check_eq(PackedStringArray(changed.keys()), ScriptFields.names_of(report),
 			"the fields of a report, all of them changed by this test")

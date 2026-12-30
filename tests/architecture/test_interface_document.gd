@@ -25,6 +25,7 @@ const IMPLEMENTED: PackedStringArray = [
 	"SkillOpportunity", "SkillOpportunitySet", "SkillState", "SkillActionValidator",
 	"PowerstepState", "LaunchOpportunity", "LaunchState", "LaunchJudge",
 	"RouteConnector", "RouteNetwork", "CourseRoute", "RouteGraph",
+	"GrindRail", "RailTransfer", "GrindState", "RailField", "GrindJudge",
 ]
 ## How the document marks the block of a class that exists, and of one that does not yet.
 const IMPLEMENTED_MARK: String = "Implemented by task"

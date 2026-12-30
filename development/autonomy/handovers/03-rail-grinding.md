@@ -5,6 +5,25 @@ Rails, GrindState, grind hop, rail transfers, technical connectors, rewards rail
 transition 20 (docs/plans/PHASE_03.md section 4.4; row C3 of 4.2), snapshot version 7, data suite, FLOW_SYSTEM.md
 extension, KI-072 closed. Evidence: development/autonomy/evidence/03-rail-grinding/ (COMMANDS.md, RAIL_WINDOWS.md).
 
+## SESSION 6 PROGRESS (newest last; the numbered list "EXACT NEXT ACTION (session 6)" below is the plan)
+- Step 1 DONE: `tools/dev/import` exit 0; hygiene failed on three lines of 101 columns in
+  tests/race/rail_windows_tool.gd (121, 123, 136), re-wrapped without changing the text, then
+  `tools/dev/run_tests -- --filter=tests/hygiene/` exit 0 `tests=7 failed=0`;
+  `tools/dev/run_tests -- --filter=tests/race/` exit 0 `suites=18 tests=145 failed=0` (run_msec 23394).
+- Step 2 DONE: docs/ARCHITECTURE.md section 4.27 (table of what a rail adds to the step, the five blocks
+  GrindRail, RailTransfer, GrindState, RailField, GrindJudge, the judge's order, "One tick of one racer
+  since this task", the table of changed classes), the `RaceSetup` paragraph of 4.6, the state text and the
+  rows "Movement and collision", "Race", "FLOW and skills" of section 5; the five names appended to
+  `IMPLEMENTED`. `tools/dev/run_tests -- --filter=tests/architecture/` exit 0 `suites=3 tests=32 failed=0`.
+- Step 3, the runs, DONE: full `tools/dev/run_tests` twice, both exit 0 with
+  `TESTS_SUMMARY suites=132 tests=961 failed=0`, `engine_warnings=0`: **`run_msec=58278`** then
+  **`run_msec=58145`** (limit 60000; before the task 55897 with 125 suites and 911 tests). The second run
+  confirms every re-pinned value (TESTING_GUIDE 9.3). New suites in the run: test_rail_defaults 118/124 ms,
+  test_rail_field 1, test_rail_entry 66/74, test_rail_grinding 341/323, test_rail_rewards 128/134,
+  test_rail_snapshots 177/191, test_rail_validation 14; hygiene 3448/3429 (before 2966).
+- NEXT: bite runs (step 3), then steps 4, 5 of the plan below. Each full run prints about 20k tokens:
+  use filtered runs while working and ONE full run at the end.
+
 ## STATE AT THE END OF SESSION 5 (returned partial on the supervisor's wrap-up at 75 % context) - READ THIS FIRST
 Commands and outcomes of session 5: evidence `session5_commands.md` (merge it with `session3_commands.md` and
 `session4_commands.md` into COMMANDS.md). No script under scripts/ changed in session 5.

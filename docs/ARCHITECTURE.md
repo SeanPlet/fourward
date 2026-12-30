@@ -810,7 +810,12 @@ lanes of the movement tunables. **Phase 03 (task `03-route-graph`, TD-057 item 5
 it also reports tick settings under which the movement of one tick at the speed cap plus half the racer length
 exceeds `RouteGraph.CONNECTOR_CLEARANCE_M` (1 m; with the data files 18 / 60 + 0.3 = 0.6 m, the least rate is 26
 ticks per second), because the tick that changes a route must meet nothing that the course keeps clear of its
-connectors (section 4.26). **Phase 02 (task `02-flow-meter-boost`, TD-045):** the field
+connectors (section 4.26). **Phase 03 (task `03-rail-grinding`, TD-058 item 11):** for a course with rails it
+also reports **a window of zero ticks** (the entry volume of a rail shorter than the movement of one tick at the
+speed cap, or the window of a rail transfer shorter than one tick at the cap of its rail) and **a transfer that
+needs a faster lane change** (a lane change that starts at the end of the window ends beyond one of its two
+rails), because both depend on the tick and the lane change of the race (rows I3 and I7 of
+`docs/plans/PHASE_03.md` section 4.3; section 4.27). **Phase 02 (task `02-flow-meter-boost`, TD-045):** the field
 `speed_multipliers` of Phase 01, which stood in for the strongest multiplier of 01 until FLOW existed, is
 replaced as this section announced: the strongest multiplier now comes from the FLOW state of each racer, and
 the per-racer value that the tests of `tests/race` need for racers of different speed is `speed_scales`, which
@@ -4138,13 +4143,391 @@ restore refuses a route that the course does not have and bytes of versions 1 to
 tick rule of a course with branches; section 4.6) and `SkillActionValidator` (an attempt of a racer that left
 the route of its opportunity counts as cleared; no signature changed).
 
+### 4.27 Rails: the grind, the rail transfer and the technical connector of task `03-rail-grinding`
+
+The decision is TD-058 (the data of a rail and of a transfer, `GrindState`, the snap, the ride, the grind hop and
+the priority of JUMP_CONTEXT, the lane input on a rail, the exits, the rail grind, the perfect route transition,
+the events, the checks, the plan values, snapshot version 7). The rules as built, with their clauses of 01 and
+their tests, are [`docs/FLOW_SYSTEM.md`](FLOW_SYSTEM.md) section 20. `GrindRail`, `RailTransfer`, `GrindState` and
+`RailField` live in `scripts/movement` (layer S, R12: `MovementIntegrator` reads the field and writes two fields of
+the state) and refer to `scripts/core` and to each other only; `GrindJudge` lives in `scripts/flow` and is owned by
+`SkillActionValidator`, which hands it the calls of `RaceSimulation.step`, so the judge and its outcomes are the
+validator's, like those of `LaunchJudge` (section 4.25). A course without rails and technical connectors builds no
+field and keeps an idle `GrindState` per racer: its movement and its rewards are those of section 4.26, to the bit.
+
+**In the step** (`MovementIntegrator`, section 4.12; everything below needs the rail field of the integrator and
+the `GrindState` of the racer, `step_on_course(..., ground, grind)`):
+
+| Step | What a rail adds |
+|---|---|
+| Before A | A racer in the mode `GRINDING` rides the rail that `GrindState.rail_id` names. A racer in that mode without such a rail, a state that no step makes, is `AIRBORNE` and falls |
+| C | On a rail, a `JUMP_CONTEXT` press is the grind hop (`GRIND_HOPPED`): `AIRBORNE` with the vertical speed of a jump from the height of the rail, the jump buffer emptied, the rail left; a transfer that runs goes on as a lane change in the air, and a lane press of the same tick is then the lane change of the air. Without a hop, a lane press starts the transfer whose window holds the position at the start of the tick (`TRANSFER_STARTED`; `lane_to` is the lane of the other rail), is reported as `TRANSFER_MISSED` if the rail has a transfer in that direction whose window does not hold it, and is dropped otherwise and while a transfer runs; no lane press is queued. No jump and no slide starts on a rail: `JUMP` and `SLIDE` only fill their buffers |
+| D | On a rail the speed approaches its target as on the ground, at most at the lesser of the speed cap and the cap of the rail; the lane change of a transfer moves `lateral` like any other; the height is the height of the rail at the new position, and in a transfer the height between the two rails by the progress of the lane change. A hit on a rail knocks the racer off first (`GRIND_LOST`: `AIRBORNE`, no vertical speed, the rail left), then the stumble or the crash runs as before |
+| After D, without a hit | A transfer whose lane change completed puts the racer on the other rail (`GRIND_TRANSFERRED`; `LANE_CHANGE_COMPLETED` is not returned). Otherwise a racer at or beyond the end of its rail leaves it (`GRIND_ENDED`): `GROUNDED` where the rail ends on the route surface, else `AIRBORNE` with no vertical speed and the coyote time of an edge |
+| After the route change | The snap (`GRIND_STARTED`): a racer that is `GROUNDED` or `AIRBORNE`, rode no rail in this tick, was not hit in it, waits in no recovery and crossed no connector snaps on to the rail that `RailField.entry` gives: mode `GRINDING`, on the line and at the height of the rail, both lanes its lane, no lane change, no queued shift, both buffers and the coyote time 0, the speed at most the cap of the rail |
+| E | Not asked in a tick in which the racer rode a rail or snapped on to one: a rail carries the racer over a gap |
+
+`StepReport.rail_id` names the rail entered or left, `transfer_id` the transfer started, completed, missed or cut
+short, and `airborne` says whether the racer was in the air during the move of the tick (section 4.14).
+
+```gdscript
+class_name GrindRail
+extends Resource
+## Implemented by task `03-rail-grinding` (TD-058). One authored rail of a course (01 "Rail grinding and
+## parkour"): a line above the centre of one lane of one route. Data: `RaceCourse.rails` of a course under
+## resources/maps/. A racer snaps on to it only inside its entry volume, the stretch `entry_s` plus and minus
+## `entry_s_tolerance_m`, within the lateral and the height tolerance and with at least `min_entry_speed_mps`
+## (`RailField.entry`). The target exit is the designated end: at `end_s` the racer leaves the rail in its lane.
+
+## The action code of the rail grind in a `SkillActionId` (1 to 6 are taken by Phase 02).
+const ACTION_CODE: int = 7
+
+## The opportunity id of the rail grind of this rail: it names the rail in the state of a racer, in the skill
+## log and in race events. One name space with the skill opportunities, the tricks, the landings, the rail
+## transfers and the route transitions of the course.
+@export var id: int = 0
+## The reward group of the rail grind (docs/FLOW_SYSTEM.md section 4).
+@export var group_id: int = 0
+@export var route_id: int = 0
+## The stretch of the rail along its route, in metres; `end_s` is the designated end.
+@export var start_s: float = 0.0
+@export var end_s: float = 0.0
+## The lane above whose centre the rail runs.
+@export var lane: int = 0
+## The knots of the height profile: positions along the route in order, and metres above the route surface.
+## Empty: the rail lies on the surface.
+@export var height_s: PackedFloat64Array = PackedFloat64Array()
+@export var height_m: PackedFloat64Array = PackedFloat64Array()
+## The centre of the entry volume along the route.
+@export var entry_s: float = 0.0
+
+## Export group "Plan values (TD-058), not pack values" (01 gives no number; `tests/data/test_rail_defaults.gd`).
+## Half the length of the entry volume along the route.
+@export var entry_s_tolerance_m: float = 2.0
+## The most that the racer may be beside the line of the rail.
+@export var entry_lateral_tolerance_m: float = 0.55
+## The most that the racer may be above or below the rail.
+@export var entry_height_tolerance_m: float = 0.3
+## The least forward speed with which a racer snaps on to the rail.
+@export var min_entry_speed_mps: float = 9.0
+## The most forward speed of a racer on the rail.
+@export var speed_cap_mps: float = 18.0
+## The space above the rail that no solid proxy reaches into: the height of a standing racer.
+@export var required_clearance_m: float = 1.8
+
+## A new rail with the given values, a level height and the plan values of the tolerances.
+static func create(new_id: int, new_group_id: int, new_route_id: int, new_lane: int,
+		new_start_s: float, new_end_s: float, new_entry_s: float,
+		level_height_m: float) -> GrindRail
+
+## The value of a profile at `s`: linear between its knots, level before the first and beyond the last; 0
+## without a knot.
+static func profile_at(knots_s: PackedFloat64Array, knots_m: PackedFloat64Array,
+		s: float) -> float
+
+## Metres of the rail above the route surface at `s`.
+func height_at(s: float) -> float
+
+## The lowest (x) and the highest (y) height of the rail between `from_s` and `to_s`.
+func height_range(from_s: float, to_s: float) -> Vector2
+
+## Reasons why a race cannot use this rail on a route of `lane_count` lanes and `route_length` metres. Empty
+## when it can. A value that is not a finite number is reported alone.
+func problems(lane_count: int, route_length: float) -> PackedStringArray
+```
+
+```gdscript
+class_name RailTransfer
+extends Resource
+## Implemented by task `03-rail-grinding` (TD-058). A marked transfer connector between two rails (01: "lane
+## change only at marked transfer connectors"). Data: `RaceCourse.rail_transfers`. A racer on the rail
+## `from_rail_id` that presses the lane input towards the rail `to_rail_id` inside the window moves across with
+## the lane change of the movement; the completed transfer is a perfect route transition. The window opens at
+## `at_s` and is as long as the speed cap of the rail that the racer leaves carries a racer in `window_seconds`:
+## a press counts if the racer is in the stretch from `at_s` up to, not including, `at_s` plus that length at
+## the start of the tick.
+
+## The action code of a perfect route transition in a `SkillActionId`: a rail transfer, and a technical
+## connector of the route graph (`RouteConnector.technical`).
+const ACTION_CODE: int = 8
+
+## The opportunity id of the perfect route transition of this transfer (the name space of `GrindRail.id`).
+@export var id: int = 0
+## The reward group of the perfect route transition.
+@export var group_id: int = 0
+@export var from_rail_id: int = 0
+@export var to_rail_id: int = 0
+## Metres along the route at which the window opens.
+@export var at_s: float = 0.0
+
+## Export group "Plan values (TD-058), not pack values": the length of the window in race time at the speed cap
+## of the rail that the racer leaves.
+@export var window_seconds: float = 0.3
+
+## A new transfer with the given values and the plan value of the window.
+static func create(new_id: int, new_group_id: int, new_from_rail_id: int, new_to_rail_id: int,
+		new_at_s: float) -> RailTransfer
+
+## Metres of the window on a rail with the speed cap `speed_cap_mps`.
+func window_length(speed_cap_mps: float) -> float
+
+## Reasons why a race cannot use this transfer between the rails `from` and `to` (null: the course has no rail
+## of that id). Empty when it can.
+func problems(from: GrindRail, to: GrindRail) -> PackedStringArray
+```
+
+```gdscript
+class_name GrindState
+extends RefCounted
+## Implemented by task `03-rail-grinding` (TD-058; 01 "Implementation contracts": `GrindState`). The grind of
+## one racer: the rail that it grinds on and the transfer that it is making, and what the judge of the rail
+## rewards still has to decide for it. Part of `RacerState` and of the canonical bytes, so a restore or a replay
+## decides every grind and every route transition exactly once. `MovementIntegrator` writes `rail_id` and
+## `transfer_id`; `GrindJudge` writes the other fields inside `RaceSimulation.step`.
+
+## The value of every field that names nothing.
+const NONE: int = -1
+## The bytes of the state in the canonical layout.
+const BYTES: int = 56
+## The values of `exit_kind`: the racer left `exit_rail_id` at its designated end, or by a hop.
+const EXIT_NONE: int = 0
+const EXIT_END: int = 1
+const EXIT_HOP: int = 2
+
+## The rail that the racer grinds on (`GrindRail.id`), or `NONE`. Set exactly while the mode of its motion is
+## `MotionState.Mode.GRINDING`.
+var rail_id: int = NONE
+## The transfer that the racer is making from that rail (`RailTransfer.id`), or `NONE`.
+var transfer_id: int = NONE
+## The race tick in which the racer came on to the rail that it is on, or on to the rail that it left while the
+## exit from it is undecided (`exit_rail_id`); `NONE` otherwise.
+var entry_tick: int = NONE
+## A rail that the racer left in the air, at an end above the surface or by a hop, while its rail grind is not
+## decided: it is paid when the racer lands unharmed (a clean exit).
+var exit_rail_id: int = NONE
+var exit_kind: int = EXIT_NONE
+## The race tick of the last take-off of the racer: a jump or a grind hop. `NONE` before the first.
+var jump_tick: int = NONE
+## The route transition of a technical connector that the racer crossed in the air inside its window
+## (`RouteConnector.transition_id`), until it lands; `NONE` otherwise.
+var transition_id: int = NONE
+
+## True while the racer is on a rail.
+func is_grinding() -> bool
+
+## True if nothing of a rail or a route transition is open: every field but `jump_tick` is `NONE`.
+func is_idle() -> bool
+
+## Back to the state of a racer that has met no rail.
+func clear() -> void
+
+func copy_from(other: GrindState) -> void
+
+## Appends the state in the canonical byte layout: the seven fields in the order above (s64 each).
+func write_to(writer: CanonicalWriter) -> void
+
+## Takes every field from the reader. Returns false, and changes nothing, if the bytes end early or hold a state
+## that the simulation cannot reach: a field below `NONE`; a transfer without a rail; an exit kind that does not
+## exist; a rail that was left without the kind of the exit, or the reverse; a racer that is on a rail while the
+## exit from another is undecided; or an entry tick without a rail that the racer is on or has left undecided,
+## or such a rail without its entry tick. The ids and the ticks are checked against the race by
+## `RaceSimulation.restore`.
+func read_from(reader: CanonicalReader) -> bool
+```
+
+```gdscript
+class_name RailField
+extends RefCounted
+## Implemented by task `03-rail-grinding` (TD-058). The rails and the rail transfers of a course as the movement
+## needs them: converted once at set-up from `GrindRail` and `RailTransfer` (`RaceCourse.build_rail_field`), like
+## `HazardField` from the proxies; nothing writes to it afterwards. A rail and a transfer are named by their
+## place in the lists that the field was given (an index); `NONE` names none.
+
+const NONE: int = -1
+
+## `lane_counts[r]` is the number of lanes of route r. The rails and transfers are the ones that the checks of
+## the course accepted; an empty entry, and a transfer that names a rail that the field does not have, is left
+## out.
+func _init(rails: Array[GrindRail], transfers: Array[RailTransfer],
+		lane_counts: PackedInt32Array, lane_width: float) -> void
+
+func rail_count() -> int
+
+func transfer_count() -> int
+
+## The index of the rail with this id, or `NONE`.
+func index_of(rail_id: int) -> int
+
+func id_at(index: int) -> int
+
+func route_at(index: int) -> int
+
+func lane_at(index: int) -> int
+
+## Metres from the centreline of its route to the line of the rail.
+func lateral_at(index: int) -> float
+
+func start_s_at(index: int) -> float
+
+## The designated end of the rail.
+func end_s_at(index: int) -> float
+
+func speed_cap_at(index: int) -> float
+
+## Metres of the rail above the route surface at `s`.
+func height_at(index: int, s: float) -> float
+
+## The rail that a racer snaps on to after the move of a tick (01: "Snap only inside valid entry tolerance and
+## with suitable velocity"), or `NONE`. The racer is on route `route_id` at `s` and `lateral` and moves to the
+## lane `lane_to`; it came from `start_height` above the route surface to `height` in this tick, with
+## `vertical_speed` and `forward_speed` after the move. It snaps on to the first rail of the route, in the order
+## of the course, for which all of these hold, each boundary value included: along the route it is at most the s
+## tolerance from the centre of the entry volume; it is at most the lateral tolerance beside the line of the
+## rail, and moving to its lane; it is not rising, it started the tick on or above the route surface, and the
+## height of the rail where it is lies between the height that it ended the tick at minus the height tolerance
+## and the height that it started the tick at plus the tolerance (a sweep: a fast fall does not pass through the
+## volume between two ticks); its forward speed is at least the minimum entry speed.
+func entry(route_id: int, s: float, lateral: float, lane_to: int, start_height: float,
+		height: float, vertical_speed: float, forward_speed: float) -> int
+
+## The transfer that a lane press in `direction` (1 right, -1 left) starts for a racer that is on the rail at
+## `index` at `s` at the start of the tick: the first transfer of that rail in that direction whose window holds
+## `s` (from where it opens up to, not including, where it closes). `NONE` if there is none.
+func transfer(index: int, s: float, direction: int) -> int
+
+## A transfer of the rail at `index` in `direction`, whatever its window: the one that a lane press outside
+## every window missed. `NONE` if the rail has none in that direction.
+func missed_transfer(index: int, direction: int) -> int
+
+## The index of the transfer with this id, or `NONE`.
+func transfer_index_of(transfer_id: int) -> int
+
+func transfer_id_at(index: int) -> int
+
+## The rail that the transfer leaves, and the rail that it leads to (indices).
+func transfer_from_at(index: int) -> int
+
+func transfer_target_at(index: int) -> int
+
+## Where the window of the transfer opens, and where it closes, in metres along the route.
+func transfer_opens_at(index: int) -> float
+
+func transfer_closes_at(index: int) -> float
+
+func transfer_direction_at(index: int) -> int
+```
+
+```gdscript
+class_name GrindJudge
+extends RefCounted
+## Implemented by task `03-rail-grinding` (TD-058). The rail grind and the perfect route transition of a course
+## (01 "Perfect actions": the rows "Rail grind" and "Perfect route transition"), owned by `SkillActionValidator`.
+## The movement decides what a racer does on a rail; the judge reads the events of the tick and the `StepReport`
+## and decides the rewards. A rail grind is paid once per rail id when the racer is safe after leaving the rail:
+## at once if it left at the designated end on to the ground or by a completed transfer; when it lands unharmed,
+## or snaps on to a rail, if it left at an end above the surface or by a hop (a clean exit). A hit or a fall
+## before that pays nothing. A perfect route transition is paid once per id for a rail transfer that completed,
+## and for a technical connector that the racer crossed in the air from a jump or a hop that began inside the
+## window of the connector, when it lands unharmed. Every outcome is a record of the skill log with its reason.
+## No node, no clock, no random source.
+
+## The tag of a `grind_started` event: the racer snapped on from the air, or from the ground, or a rail transfer
+## brought it there.
+const TAG_JUMP: StringName = &"jump"
+const TAG_ROUTE: StringName = &"route"
+const TAG_TRANSFER: StringName = &"transfer"
+## The tag of a `grind_ended` event: the designated end, a hop, a transfer (`TAG_TRANSFER`), or the hit that
+## knocked the racer off (`minor` or `major`, the reasons of `SkillLog`).
+const TAG_COMPLETED: StringName = &"completed"
+const TAG_HOP: StringName = &"hop"
+## The tag of a `transfer_started` event.
+const TAG_LEFT: StringName = &"left"
+const TAG_RIGHT: StringName = &"right"
+
+## The rails, the rail transfers and the connectors of the course (null entries are left out); `economy` is the
+## economy of the race, through which the judge pays and into whose log it writes.
+func _init(rails: Array[GrindRail], transfers: Array[RailTransfer],
+		connectors: Array[RouteConnector], params: MovementParams, economy: FlowEconomy,
+		simulation: SimulationConfig, race_id: int) -> void
+
+## True if the course has something to judge: a rail or a technical connector.
+func is_active() -> bool
+
+func has_rail(rail_id: int) -> bool
+
+## The route of a rail; -1 for a rail that the course does not have.
+func rail_route(rail_id: int) -> int
+
+## The rail that a transfer leaves; `GrindState.NONE` for a transfer that the course does not have.
+func transfer_rail(transfer_id: int) -> int
+
+## True if a technical connector of the course has this transition id.
+func has_transition(transition_id: int) -> bool
+
+## The window of the connector at `index` of the course in ticks for the rate of the race (nearest tick, at
+## least one); 0 for a connector that is not technical.
+func transition_ticks(index: int) -> int
+
+## The changes of the last `after_movement` or `finish`: `grind_started`, `grind_ended`, `transfer_started`, and
+## one `perfect_action` per accepted grant. The list is the judge's own and is emptied by the next of those
+## calls.
+func changes() -> Array[FlowChange]
+
+## One tick of a racer after its movement and the crash rules. `bits` are the events of the movement and
+## `report` its report of this tick; `tick` is the race tick. A racer that has finished (`racing` false) keeps
+## the entry tick of its grind in step with its rail and gets no record, no event and no grant.
+func after_movement(tick: int, slot: int, grind: GrindState, flow: FlowComponent,
+		motion: MotionState, bits: int, report: StepReport, racing: bool) -> void
+
+## The racer finished: an undecided exit and an open transition close unpaid (`finished`), and so does the
+## grind of a racer that is still on its rail. It stays on the rail.
+func finish(tick: int, slot: int, grind: GrindState, flow: FlowComponent) -> void
+```
+
+**What the judge does in one tick** (`GrindJudge.after_movement`), in this order: (1) a `JUMP_STARTED` or a
+`GRIND_HOPPED` sets `jump_tick`; (2) what an earlier tick left open, an undecided exit (`exit_rail_id`) and an open
+transition (`transition_id`), is closed unpaid by a fall (`fell`) or a hit (`hit`) of this tick, or paid by a
+`LANDED` or a `GRIND_STARTED` without one; (3) the rail events of the tick, in the order `GRIND_STARTED`,
+`TRANSFER_STARTED`, `TRANSFER_MISSED`, `GRIND_TRANSFERRED`, `GRIND_HOPPED`, `GRIND_ENDED`, `GRIND_LOST`, each with
+its event, its record or its payment; (4) a `ROUTE_CHANGED` over a technical connector. The table of every outcome
+and reason is `docs/FLOW_SYSTEM.md` section 20.
+
+One tick of one racer since this task (TD-044 item 2 with TD-048 to TD-050, TD-057 and TD-058): `begin`;
+`before_movement`; if the racer is racing, its launch is open, its input has a `JUMP_CONTEXT` press **and it is not
+on a rail**, `take_air_press` (a taken press is removed from the input of the movement; the press of a racer on a
+rail is the grind hop of the movement, so the order of 01 is grind hop, landing window, trick window, jump); the
+movement over the ramps and the rails (`step_on_course(..., ground, grind)`, with the grind only on a course that
+has a rail or a technical connector); the re-base of the start of the tick after `ROUTE_CHANGED`; `crash` for a hit
+or a fall; `SkillActionValidator.after_movement`; `after_launch` if the launch is open or the movement reported
+`LAUNCHED` (a snap closes an open launch like a landing off its eligible surface); **`after_grind` on a course with
+a rail or a technical connector**; the queued grants; `after_movement` of the economy; the tracker (a gate crossed
+on a rail or in a hop counts like any other); at the finish `finish`, `finish_launch` and **`finish_grind`**. The
+changes of the judge are published with the other FLOW changes of the racer in the order of the catalogue.
+
+What the task changed in classes of earlier sections:
+
+| Class | Change | Why |
+|---|---|---|
+| `MotionState` | The mode `GRINDING` appended (`MODE_COUNT` 5); the bytes are unchanged, the mode is one byte (section 4.12) | The grinding motion mode of the task; the free-run and hazard-run pins of Phase 01 stay |
+| `MovementIntegrator` | `_init(params, network, rails)`, `get_rails`, `step_on_course(..., ground, grind)`, the events `GRIND_STARTED` to `TRANSFER_MISSED` (bits 14 to 20), the rows of the table above (section 4.12) | 01 "Rail grinding and parkour"; without a field or without a grind the movement is the one before, to the bit |
+| `StepReport` | Gains `rail_id`, `transfer_id` and `airborne` (section 4.14) | The judge needs the rail, the transfer and whether a snap or a crossing came from the air |
+| `RouteConnector` | Gains `technical`, `transition_id`, `transition_group_id`, `transition_window_seconds` and `transition_problems` (section 4.26) | Plan section 4.4: "a connector marked technical" |
+| `RaceCourse` | Gains `rails`, `rail_transfers`, `RAIL_CLEARANCE_M`, `build_rail_field`, `rail_of`; `problems()` refuses the cases of TD-058 item 11 (section 4.16) | Rails are course data; I5 "a rail never forces a hit" |
+| `RaceSetup` | `problems()` refuses a window of zero ticks and a transfer that needs a faster lane change (section 4.6) | I3 and I7 of plan section 4.3: both depend on the tick and the lane change |
+| `RacerState` | Gains `grind: GrindState`, written after `launch` (section 4.4) | Every grind and every transition is decided once across a restore and a replay (row C3) |
+| `RaceSimulation` | `SNAPSHOT_VERSION` 7; the rail field for the movement; the press of a racer on a rail is not offered to the launch windows; the grind after the launch; `restore` refuses a grind that does not fit the race (section 4.6) | TD-058 items 5 and 13 |
+| `SkillActionValidator` | Owns the `GrindJudge`; `_init(..., rails, transfers, connectors)`, the grind API, two outcomes and two reasons (section 4.23) | Plan section 4.4: the validator pays the rail grind and the perfect route transition |
+| `LaunchJudge` | A snap on to a rail resolves an open launch like a landing that is not on its eligible surface; no signature changed (section 4.25) | A racer that comes down on a rail has landed under control; the landing surface is not the rail |
+| `FlowConfig` | `rail_grind_flow` 10 and `route_transition_flow` 20, pack values of 01 (section 4.22) | 01 "Perfect actions" |
+| `FlowChange`, `RaceEvents` | `TRANSFER_STARTED`, `GRIND_ENDED`, `GRIND_STARTED` appended in this order: 26 event types (sections 4.16 and 4.22) | The task: "Append the new event types to RaceEvents" |
+
 ## 5. Implementing phase of each module
 
 State on 2026-12-30 (tasks `01-sim-core-movement`, `01-collision-recovery`, `01-race-simulation`,
 `01-playable-race-loop`, `01-follow-camera`, `01-placeholder-racer-rig`, `01-hud-shell`,
 `01-input-latency-tick-rate`, `01-stress-corridor`, `01-performance-baseline`, `02-flow-meter-boost`,
 `02-perfect-dodge-slide`, `02-powerstep-chain`, `02-trick-landing`, `02-flow-hud-feedback`,
-`02-flow-audio-cues` and `03-route-graph`; KI-032).
+`02-flow-audio-cues`, `03-route-graph` and `03-rail-grinding`; KI-032).
 Phase 00 built the three engineering modules of the first rows and its gate is accepted (commit `a731e76`).
 Phase 01 is running: its first task built the core types and the free movement of one racer, its second the
 swept collision against proxies and the three recoveries, its third the race (course, progress, events,
@@ -4169,8 +4552,11 @@ camera feedback, the skill read-out; rows "Interface", "Racer visual", "Camera" 
 pending** until the Phase 02 gate passes. Phase 03 is running: its second task, `03-route-graph`, built the route
 graph of the simulation (branches with their own lanes and elevation, forks, merges and drops inside the step,
 gates on every route, mapped progress across routes, recovery on branches, the course checks and snapshot
-version 6; rows "Movement and collision" and "Race"; section 4.26), **built, gate pending** until the Phase 03
-gate passes. **Every other module is not implemented.** A state other
+version 6; rows "Movement and collision" and "Race"; section 4.26), and task `03-rail-grinding` the rails of the
+simulation (rails with entry volumes, the grind, the grind hop, rail transfers and technical connectors inside
+the step, the rail grind and the perfect route transition of `SkillActionValidator`, the course checks and
+snapshot version 7; rows "Movement and collision", "Race" and "FLOW and skills"; section 4.27), **built, gate
+pending** until the Phase 03 gate passes. **Every other module is not implemented.** A state other
 than "not implemented" names the task and its evidence path (section 6). A phase number means "built in that phase and proven by its gate" (the gates are in
 `docs/DEVELOPMENT_ROADMAP.md` section 1).
 
@@ -4186,8 +4572,8 @@ this table first builds what the folder holds.
 | Boot scene | Boot | `scripts/boot`, `scenes/boot` | 00, 01 | 00: task `00-executable-baseline`: main scene, boot arguments. 01: task `01-playable-race-loop`: hand-over to a registered target (`race`, `benchmark`; TD-036); task `01-input-latency-tick-rate`: the target `latency` | **partly implemented**: Phase 00 has passed its gate (task `00-executable-baseline`, evidence `development/autonomy/evidence/00-executable-baseline/`; commit `a731e76`). The hand-over of Phase 01 is **built, gate pending**: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/`; verified on the editor binary by that task, and in an exported release build by task `01-input-latency-tick-rate` (the targets `latency`, `race` and `benchmark`, started through `tools/dev/run_build` with no `override.cfg`; TD-042; evidence `development/autonomy/evidence/01-input-latency-tick-rate/`, `COMMANDS.md` sections 8 and 9; KI-026 resolved) |
 | Benchmark harness | Benchmark harness | `scripts/benchmark`, `scenes/benchmark`, `resources/benchmark` | 00, then every phase | Task `00-benchmark-harness`: greybox corridor, recorder, runner, tools. Later phases add their own scenes to its scene list | **partly implemented**: task `00-benchmark-harness`, evidence `development/autonomy/evidence/00-benchmark-harness/`; Phase 00 has passed its gate, each later phase still adds its scenes. Phase 01 added the latency instrument, **built, gate pending**: task `01-input-latency-tick-rate`, evidence `development/autonomy/evidence/01-input-latency-tick-rate/` (`COMMANDS.md`, `latency/INDEX.md`; TD-041; `docs/BENCHMARKING.md` section 15): `LatencyProbe` (`scenes/benchmark/latency_probe.tscn`, the boot target `latency`), `LatencyArgs`, `LatencyStats`, `LatencyInjector` (presses injected from a second thread at seeded times) and `LatencyCost` (step and restore-plus-replay cost inside rendered frames); it runs in the editor binary and in an exported release build. Phase 01 added the representative stress corridor, **built, gate pending**: task `01-stress-corridor`, evidence `development/autonomy/evidence/01-stress-corridor/` (`COMMANDS.md`, `bench_editor/`, `bench_export/` and `bench_export_debug/` with their `INDEX.md`, `CAPTURES.md`; `docs/BENCHMARKING.md` section 16): `BenchStressCorridor` (a second composition of the benchmark scene beside the unchanged greybox corridor, selected by the presets `stress_representative` and `stress_heavy`), `BenchStressActors` (four rigged racers on the real `RaceSimulation` through `SimulationDriver` with recorded scripts at 18 m/s, the follow camera, the HUD shell, the moving hazard at the race tick, capped effects), `BenchStressRace` (the race bundle), `BenchMemoryProbe` (the memory experiment of KI-027), the switches `--simulation` and `--hud`, the result additions `simulation`, `effects`, `growth` and `memory.process_probe`, and the switch-aware configuration of `BenchIndex`; it runs in the editor binary and, through the boot hand-over, in exported release and debug builds. Phase 01 added the per-race record, **built, gate pending**: task `01-performance-baseline`, evidence `development/autonomy/evidence/01-performance-baseline/` (`COMMANDS.md`, `tables.md`, `bench/INDEX.md`, `bench_debug/INDEX.md`; `docs/BENCHMARKING.md` sections 16.11 and 16.12): the benchmark runner notes each race that a corridor begins (`races_begun`, 0 for the greybox corridor) through `BenchRecorder.note_race_start`, and `BenchRecorder.races_record` gives the result key `races` (per race its frames, frame statistics, first frame, the longest frame of its first 1.0 s and the largest and last snapshot of static and video memory, nodes and objects, and the growth from the first to the last complete race); beside the unchanged Phase 00 file stands the Phase 01 budget file `resources/benchmark/budget_phase01_stress_corridor.json` (`docs/PERFORMANCE_BUDGETS.md` section 8.6) |
 | Core types | Core types | `scripts/core` | 01 | Ticks, identifiers, `InputFrame`, `RaceEvent`, `SimulationConfig`, random streams, hash | **built, gate pending**: task `01-sim-core-movement`, evidence `development/autonomy/evidence/01-sim-core-movement/` (sections 4.2, 4.3, 4.5, 4.8 and 4.11) |
-| Movement and collision | MovementComponent, Momentum | `scripts/movement` | 01, 03 (MovementComponent: 01, 03; Momentum: 01) | 01: MovementComponent: lanes, jump, slide, buffers, swept collision against obstacle proxies, the three recoveries; Momentum: speed. 03: MovementComponent: rails, transfers, route connectors | **built, gate pending** for Phase 01: the free movement (lanes, jump, slide, buffers, speed; section 4.12), task `01-sim-core-movement`, evidence `development/autonomy/evidence/01-sim-core-movement/`; the swept collision against proxies and the three recoveries (section 4.14), task `01-collision-recovery`, evidence `development/autonomy/evidence/01-collision-recovery/`. For the marked launch of Phase 02 (row "FLOW and skills"), task `02-trick-landing` (evidence `development/autonomy/evidence/02-trick-landing/`; TD-050 item 1; section 4.12) added the ramps of the ground profile (`LaunchRamp`, `GroundProfile.set_ramps`), the take-off at the lip (`LAUNCHED`) on the parabola of the jump gravity and the landing on a ramp surface, through `step_on_course(..., ground)`; a route without ramps moves as before, and the pins of `MotionState` are unchanged. **Built, gate pending** for the route connectors of Phase 03: task `03-route-graph`, evidence `development/autonomy/evidence/03-route-graph/` (`COMMANDS.md`, `progress_continuity.txt`; TD-057; section 4.26): `RouteConnector` (fork, merge, drop with a lane map) and `RouteNetwork` (the lanes of every route and its connectors, converted once at set-up); `MovementIntegrator.new(params, network)` uses the lanes of the racer's route in every lane rule, so a lane change stops at the edges of that route, and takes a racer across the connector that it crosses in the lane it is moving to, in the same tick, after the sweep and before the landing (`ROUTE_CHANGED`, `StepReport.connector_index` and `mapped_start_s`): the position re-based, lateral position and lanes shifted by the lane map, queued shifts off the new route dropped, at a drop the height re-based by the elevation difference and the racer in the air; a hit, a crash and a fall recover on the route of the racer. Without a network the movement is the one before, to the bit: the free-run and hazard-run pins of `MotionState` are unchanged. Not implemented: rails and transfers (task `03-rail-grinding`) |
-| Race | RaceManager, RaceProgressTracker, RaceEventBus | `scripts/race`; data in `resources/maps` | 01, 03, 04, 05 (RaceManager: 01, 04, 05; RaceProgressTracker: 01, 03, 04; RaceEventBus: 01, 05) | 01: `RaceSimulation`, RaceManager, RaceProgressTracker on one route, finish gate, countdown and hard limit in ticks (TD-033), RaceEventBus. 03: RaceProgressTracker: branches and checkpoints across them. 04: RaceManager and RaceProgressTracker: manifest-driven hazards, pickups, recovery rules. 05: RaceManager: start on a shared future tick and finish grace; RaceEventBus: events received from the host | **built, gate pending** for Phase 01: task `01-race-simulation`, evidence `development/autonomy/evidence/01-race-simulation/` (sections 4.4, 4.6, 4.7, 4.16 and 4.17): `RaceSetup`, `RaceState`, `RacerState` and `RaceSimulation` for one to four racers with set-up, step, copy, snapshot, restore and hash; the greybox course as `RaceCourse` data; RaceProgressTracker with checkpoints in order, ranking and the finish with its fraction; the countdown and the hard limit; the seven first race events; RaceEventBus; 14 recorded input scripts and the clean-finish checker, with ten headless clean finishes (`finish_runs.jsonl`). Of RaceManager, the inputs of the local racer are gathered for each tick by the simulation driver through its input provider since task `01-playable-race-loop` (row "Application shell and driver"; section 2.4); the inputs of AI and remote racers are Phases 04 and 05. **Built, gate pending** for the branches of Phase 03: task `03-route-graph`, evidence `development/autonomy/evidence/03-route-graph/` (`COMMANDS.md`, `progress_continuity.txt`, `repin_first_run.txt`; TD-057; section 4.26): `CourseRoute` and the route fields of `RaceCourse` (branches with their own length, 2 to 5 lanes, elevation profile, gates and hazard rows; connectors; the elevation of route 0), `RouteGraph` (the checks with their named reasons: a connector into another stage, a gate missing on an active route, overlapping connectors, a lane map out of range, an anchor beyond a gate, an elevation step without a connector; the gates and the stage of every route; the mapped progress in metres of route 0, piecewise linear through forks, gates and merges), RaceProgressTracker across routes (a racer crosses only the gate of its stage on its own route; `RacerState.mapped_progress`; the ranking of TD-005 on one scale), recovery anchors per route filtered by stage, the tick rule of `RaceSetup.problems`, and snapshot version 6 (versions 1 to 5 and a route that the course does not have are refused; the race pins re-pinned by `docs/TESTING_GUIDE.md` section 9.3, the finish ticks and fractions of the 14 scripts and of the safe and skilled scripts unchanged). Proven on the fixture course of `tests/race/route_kit.gd` at 60 and 120 ticks per second and at 12 and 18 m/s (rows C1, C2, C4, C5 and C7 of `docs/plans/PHASE_03.md` section 4.2 for running, jumping and falling); the greybox course and the stress corridor stay courses of one route. Branches are drawn as a straight placeholder until task `03-route-visuals-camera` (KI-074); skill opportunities stay on route 0 until task `03-rail-grinding` (KI-073). Everything of Phases 04 and 05 is not implemented |
+| Movement and collision | MovementComponent, Momentum | `scripts/movement` | 01, 03 (MovementComponent: 01, 03; Momentum: 01) | 01: MovementComponent: lanes, jump, slide, buffers, swept collision against obstacle proxies, the three recoveries; Momentum: speed. 03: MovementComponent: rails, transfers, route connectors | **built, gate pending** for Phase 01: the free movement (lanes, jump, slide, buffers, speed; section 4.12), task `01-sim-core-movement`, evidence `development/autonomy/evidence/01-sim-core-movement/`; the swept collision against proxies and the three recoveries (section 4.14), task `01-collision-recovery`, evidence `development/autonomy/evidence/01-collision-recovery/`. For the marked launch of Phase 02 (row "FLOW and skills"), task `02-trick-landing` (evidence `development/autonomy/evidence/02-trick-landing/`; TD-050 item 1; section 4.12) added the ramps of the ground profile (`LaunchRamp`, `GroundProfile.set_ramps`), the take-off at the lip (`LAUNCHED`) on the parabola of the jump gravity and the landing on a ramp surface, through `step_on_course(..., ground)`; a route without ramps moves as before, and the pins of `MotionState` are unchanged. **Built, gate pending** for the route connectors of Phase 03: task `03-route-graph`, evidence `development/autonomy/evidence/03-route-graph/` (`COMMANDS.md`, `progress_continuity.txt`; TD-057; section 4.26): `RouteConnector` (fork, merge, drop with a lane map) and `RouteNetwork` (the lanes of every route and its connectors, converted once at set-up); `MovementIntegrator.new(params, network)` uses the lanes of the racer's route in every lane rule, so a lane change stops at the edges of that route, and takes a racer across the connector that it crosses in the lane it is moving to, in the same tick, after the sweep and before the landing (`ROUTE_CHANGED`, `StepReport.connector_index` and `mapped_start_s`): the position re-based, lateral position and lanes shifted by the lane map, queued shifts off the new route dropped, at a drop the height re-based by the elevation difference and the racer in the air; a hit, a crash and a fall recover on the route of the racer. Without a network the movement is the one before, to the bit: the free-run and hazard-run pins of `MotionState` are unchanged. **Built, gate pending** for the rails of Phase 03: task `03-rail-grinding`, evidence `development/autonomy/evidence/03-rail-grinding/` (`COMMANDS.md`, `RAIL_WINDOWS.md`; TD-058; section 4.27): `GrindRail` and `RailTransfer` (course data: a line above the centre of a lane with a height profile, an entry volume with its s, lateral and height tolerances, a minimum entry speed, a speed cap, the required clearance and the designated end; a marked transfer between two rails in adjacent lanes with its window), `RailField` (what the step reads, converted once at set-up), `GrindState` (the rail and the transfer of a racer, written by the movement; its other fields are the judge's, row "FLOW and skills") and the mode `MotionState.Mode.GRINDING`; `MovementIntegrator.new(params, network, rails)` with `step_on_course(..., ground, grind)` snaps a racer on to a rail inside every entry tolerance and with the entry speed, from a jump or from the ground, carries it forward at most at the cap of the rail and over a gap, makes the grind hop of a `JUMP_CONTEXT` press, starts a transfer for a lane press inside its window and drops every other lane press, and ends the grind at the designated end, by the hop or by a hit (`GRIND_STARTED` to `TRANSFER_MISSED`; `StepReport.rail_id`, `transfer_id` and `airborne`). Without a rail field or without a grind the movement is the one before, to the bit: the free-run and hazard-run pins of `MotionState` are unchanged. Proven on the fixture course of `tests/race/rail_kit.gd` at 60 and 120 ticks per second and at 12 and 18 m/s; rails are not drawn and make no sound yet (KI-075) |
+| Race | RaceManager, RaceProgressTracker, RaceEventBus | `scripts/race`; data in `resources/maps` | 01, 03, 04, 05 (RaceManager: 01, 04, 05; RaceProgressTracker: 01, 03, 04; RaceEventBus: 01, 05) | 01: `RaceSimulation`, RaceManager, RaceProgressTracker on one route, finish gate, countdown and hard limit in ticks (TD-033), RaceEventBus. 03: RaceProgressTracker: branches and checkpoints across them. 04: RaceManager and RaceProgressTracker: manifest-driven hazards, pickups, recovery rules. 05: RaceManager: start on a shared future tick and finish grace; RaceEventBus: events received from the host | **built, gate pending** for Phase 01: task `01-race-simulation`, evidence `development/autonomy/evidence/01-race-simulation/` (sections 4.4, 4.6, 4.7, 4.16 and 4.17): `RaceSetup`, `RaceState`, `RacerState` and `RaceSimulation` for one to four racers with set-up, step, copy, snapshot, restore and hash; the greybox course as `RaceCourse` data; RaceProgressTracker with checkpoints in order, ranking and the finish with its fraction; the countdown and the hard limit; the seven first race events; RaceEventBus; 14 recorded input scripts and the clean-finish checker, with ten headless clean finishes (`finish_runs.jsonl`). Of RaceManager, the inputs of the local racer are gathered for each tick by the simulation driver through its input provider since task `01-playable-race-loop` (row "Application shell and driver"; section 2.4); the inputs of AI and remote racers are Phases 04 and 05. **Built, gate pending** for the branches of Phase 03: task `03-route-graph`, evidence `development/autonomy/evidence/03-route-graph/` (`COMMANDS.md`, `progress_continuity.txt`, `repin_first_run.txt`; TD-057; section 4.26): `CourseRoute` and the route fields of `RaceCourse` (branches with their own length, 2 to 5 lanes, elevation profile, gates and hazard rows; connectors; the elevation of route 0), `RouteGraph` (the checks with their named reasons: a connector into another stage, a gate missing on an active route, overlapping connectors, a lane map out of range, an anchor beyond a gate, an elevation step without a connector; the gates and the stage of every route; the mapped progress in metres of route 0, piecewise linear through forks, gates and merges), RaceProgressTracker across routes (a racer crosses only the gate of its stage on its own route; `RacerState.mapped_progress`; the ranking of TD-005 on one scale), recovery anchors per route filtered by stage, the tick rule of `RaceSetup.problems`, and snapshot version 6 (versions 1 to 5 and a route that the course does not have are refused; the race pins re-pinned by `docs/TESTING_GUIDE.md` section 9.3, the finish ticks and fractions of the 14 scripts and of the safe and skilled scripts unchanged). Proven on the fixture course of `tests/race/route_kit.gd` at 60 and 120 ticks per second and at 12 and 18 m/s (rows C1, C2, C4, C5 and C7 of `docs/plans/PHASE_03.md` section 4.2 for running, jumping and falling); the greybox course and the stress corridor stay courses of one route. Branches are drawn as a straight placeholder until task `03-route-visuals-camera` (KI-074); skill opportunities and marked launches stay on route 0 (KI-073). **Built, gate pending** for the rails of Phase 03 in the race: task `03-rail-grinding`, evidence `development/autonomy/evidence/03-rail-grinding/` (`COMMANDS.md`, `RAIL_WINDOWS.md`, `repin_first_run.txt`; TD-058; section 4.27): `RaceCourse.rails` and `rail_transfers` with `build_rail_field` and the checks with their named reasons (a rail off its route or lane, beyond the finish gate, near a connector end, over another rail of its lane or over the ramp of a launch; a transfer that does not join two rails in adjacent lanes or whose window leaves them; an opportunity id that stands twice; a solid proxy in the required clearance of a rail), the two tick rules of `RaceSetup.problems` (a window of zero ticks, a transfer that needs a faster lane change), `RacerState.grind` in the canonical bytes with snapshot version 7 (versions 1 to 6 and a grind that does not fit the course or the motion are refused; the race pins re-pinned by `docs/TESTING_GUIDE.md` section 9.3, the finish ticks and fractions of the 14 scripts and of the safe and skilled scripts unchanged), the priority of `JUMP_CONTEXT` in `RaceSimulation.step` (grind hop, then the landing window, then the trick window, one action per press), gates crossed on a rail or in a hop counted in order, the fall from a rail recovered at an anchor of the stage of the racer, and the event types `transfer_started`, `grind_ended` and `grind_started` (26 types). Row C3 of `docs/plans/PHASE_03.md` section 4.2 holds on the fixture course of `tests/race/rail_kit.gd` at 60 and 120 ticks per second and at 12 and 18 m/s; the greybox course and the stress corridor have no rail. Everything of Phases 04 and 05 is not implemented |
 | Input | PlayerController | `scripts/input` | 01, 10 | 01: input map as an addition to `project.godot`, sampler, race and menu contexts (KI-017). 10: rebinding and controller checks | **built, gate pending** for Phase 01: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/` (TD-035, TD-037; section 4.18): the ten actions of 01 in the input map with their keyboard and controller defaults; `RaceInputSampler`, which turns device events into one `InputFrame` per stepped tick, with dead zone, release level and an optional lane repeat as settings; the input contexts `MENU` and `RACE`. Controller events are tested as injected events only (KI-007, KI-044). Everything of Phase 10 is not implemented |
 | Application shell and driver | GameManager, SceneTransitionManager, SettingsManager, Simulation driver | `scripts/app`, `scenes/app` | 01, 05, 09, 10 (GameManager: 01, 05, 09; SceneTransitionManager: 01, 09; SettingsManager: 09, 10; Simulation driver: 01) | 01: GameManager and SceneTransitionManager: shell that starts a race; simulation driver. 05: GameManager: host, join and leave flows. 09: GameManager, SceneTransitionManager and SettingsManager: the whole journey of MASTER 4. 10: SettingsManager: saved settings | **built, gate pending** for Phase 01: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/` (TD-036, TD-037; sections 4.7 and 4.18): `GameManager` with the typed context `AppContext` and no autoload; `SceneTransitionManager` as the swap of one child screen; `SimulationDriver`; the race screen `RaceScreen` (`scenes/race/race_screen.tscn`, script in `scripts/app`) with its countdown text and restart, both replaced by the HUD of task `01-hud-shell` (row "Interface"; `RaceScreen.start_race` also takes recorded scripts for rival slots, for capture fixtures); its scripted mode `ScriptedRaceRuns` with ten consecutive clean rendered finishes whose finish tick, fraction and hashes equal the headless ones (`rendered_finish_runs.jsonl`). Since task `01-follow-camera` (section 4.19) the context also carries the tunables of the camera and the reduced-motion flag, and the race screen holds the follow camera and hands it the frame interval. Since task `02-flow-hud-feedback` (evidence `development/autonomy/evidence/02-flow-hud-feedback/`, `COMMANDS.md` section 3; KI-064) the context also carries the FLOW tunables of `resources/flow/flow_config.tres`, which the race screen and the scripted runs put into `RaceSetup.flow` and hand to the HUD, and the reduced-effects flag; the race screen hands the FLOW feedback to the camera, the effects of the racer and the HUD. Not implemented: background loading, warm-up, the loading screen and back navigation of SceneTransitionManager (Phase 09); SettingsManager; everything of Phases 05, 09 and 10 |
 | Racer visual | Racer visual | `scripts/racers`, `scenes/characters` | 01, 07 | 01: placeholder racer on a temporary rig (TD-019). 07: the four athletes and the animation set | **built, gate pending** for Phase 01: task `01-placeholder-racer-rig`, evidence `development/autonomy/evidence/01-placeholder-racer-rig/` (TD-039, A-050; section 4.20; `COMMANDS.md`, `CAPTURES.md`, `captures/`): the placeholder racer on a temporary rig, made by the Blender generator `asset_sources/characters/placeholder_racer/generate_placeholder_racer.py` (two runs, the same SHA-256) and imported by the editor (`assets/characters/placeholder_racer.glb`: 159 480 bytes, 1 mesh of 4 surfaces and 704 triangles, 4 materials, 15 bones, 9 clips); `RacerClipSelector` chooses the clip and its time from the simulation state; `RacerVisual` draws the model at the interpolated state with the animation player in manual mode, in four colour variants that share mesh, skin, skeleton and animation library; the race screen draws it; `tests/architecture` scans `scripts/racers` for writes of simulation state (R6). The ten rendered finishes keep their finish tick, fraction and hashes (`rendered_finish_runs.jsonl`). Before it, task `01-playable-race-loop` (evidence `development/autonomy/evidence/01-playable-race-loop/`) built `RacerStandIn`, the box of the racer volume, which `RacerVisual` extends (KI-054). The model is temporary and not compared with the pitch. Task `02-flow-hud-feedback` (evidence `development/autonomy/evidence/02-flow-hud-feedback/`; TD-053; `docs/FLOW_SYSTEM.md` section 19.4) added the FLOW effects of the shown racer, **built, gate pending**: `RacerEffectsModel` (a ring pool of fixed size per effect, births on clocks of drawn race time, directions from a generator seeded per racer: sparks in the shape and colour of the tier of the Powerstep chain, three pips that show the charge, the trail of the strongest running source and the athlete-accent band of an Overdrive), `RacerEffects` (one `MultiMeshInstance3D` per shape, instance counts equal to the caps) and `RacerEffectsConfig` (data `assets/effects/racer_effects.tres`); `tests/racers/test_racer_effects.gd` keeps every effect at or below its cap over a scripted race of 60 s. TEMPORARY shapes: the final effects are Phase 09. Everything of Phase 07 is not implemented |
@@ -4196,7 +4582,7 @@ this table first builds what the folder holds.
 | Environment | Environment | `scripts/environment`, `scenes/track_segments`, `scenes/maps` | 01, 08 | 01: greybox course and the representative stress corridor with fake skyline and crowd tiers. 08: the kit, the districts, residency | **built, gate pending** for the greybox course and for the prototype kit of the stress corridor: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/`: `CourseVisuals` builds tier A greybox from the `RaceCourse` data (surface with the gap cut out, lane lines, edges, start line, checkpoints, finish gate, one visual with its own shape and colour per kind of hazard, the scheduled blocker moved by race tick); `tests/environment/test_course_visuals.gd` compares the box of every proxy with the bounds of its visual mesh. Since task `01-follow-camera` (evidence `development/autonomy/evidence/01-follow-camera/`; section 4.19) `CourseVisuals` also builds the colliders that the camera avoids: one static body `TierAColliders` on physics layer 2 with a box per gate post and gate beam; hazards have none on purpose (TD-038 item 6), and the same suite checks both facts. Since task `02-trick-landing` (evidence `development/autonomy/evidence/02-trick-landing/`; TD-050 item 8; section 4.25) `CourseVisuals` also draws the ramp of the marked launch as a wedge per lane and its eligible landing surface as a marking per lane from the launch data, without a collider, and the same suite compares both with the data (proxy against mesh). The representative stress corridor with fake skyline and crowd tiers: task `01-stress-corridor`, evidence `development/autonomy/evidence/01-stress-corridor/` (`docs/BENCHMARKING.md` section 16; `CAPTURES.md`): a performance prototype with the techniques of 09, not the art of Phase 08, built for the benchmark harness (row "Benchmark harness"), whose scripts it does not name (R9). `CourseVisuals` builds its static or its moving part alone (`build_static`, `build_moving`); `SceneryKit` (shared unit meshes and materials, `MultiMesh` chunks with visibility ranges, the manifest of counts, chunks and layer hashes, the tier mark `scenery_tier`, seeded streams); `SceneryTextures` (four detail textures generated at build time, no file); `CorridorTrack` (tier A: railings, hazard silhouettes, tokens, the checkpoint and finish gantry `scenes/track_segments/corridor_gantry.tscn` with its camera collider on physics layer 2, the train of the scheduled moving hazard); `CorridorScenery` (tier B: facade shells, overhead structures, banners, trees, stands, the near crowd in one `MultiMesh` chunk per group and segment with the shader `assets/environments/stress_corridor/crowd_figure.gdshader`; tier C far crowd cards); `CorridorSkyline` (tier C: towers in two depth layers, the bounded far plane, sky and fog); `SceneryTiers` (the checker of rule R11 and of the crowd chunks). `tests/environment/test_corridor_tiers.gd` proves that no tier B or C node has a collider, a physics body or a script, that every collider is tier A for the camera alone and that no crowd chunk spans two segments, with the negative fixture `tests/environment/fixtures/tier_violation.tscn`. `scenes/maps` is not created. Everything of Phase 08 is not implemented |
 | Debug tools | Debug tools | `scripts/debug`, `scenes/debug` | 01 onward | Each phase adds the tools of MASTER 15 that belong to its systems | **built, gate pending** for its first tool: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/`: the module `DebugTools` (`scenes/debug/debug_tools.tscn`), loaded by path where `OS.is_debug_build()` is true and nowhere else, with the read-only collision display `CollisionDisplay` drawn from the proxy data (key F3). Its second tool: task `01-input-latency-tick-rate`, evidence `development/autonomy/evidence/01-input-latency-tick-rate/`: the read-only state read-out `StateReadout` (key F4; `scripts/debug/state_readout.gd`): the tick settings of the race, every duration tunable of the movement in seconds as the data holds it and in the effective ticks of the active rate (`MovementParams`) with the time those ticks last, the frame statistics of the last 240 frames and the tick counters of the driver; `tests/debug/test_state_readout.gd` shows the rows at the active rate, that a refresh leaves the state hash unchanged and that a shell without a debug build has no debug module. The latency instrument is **not** a debug tool (row "Benchmark harness"; TD-014). Its third tool: task `02-flow-hud-feedback`, evidence `development/autonomy/evidence/02-flow-hud-feedback/` (`COMMANDS.md` section 5.6; `docs/FLOW_SYSTEM.md` section 19.7): the read-only skill read-out `SkillReadout` (key F5; `scripts/debug/skill_readout.gd`): the FLOW, combo, boost and Overdrive of the racer, the Powerstep chain with its charge, the active speed sources, the approach timing of each skill attempt by opportunity id, and the newest records of the skill log with the outcome and the reason of each grant, refusal and activation; `tests/debug/test_state_readout.gd` shows its lines, a state hash unchanged by a refresh, and that a shell without a debug build has none. A tool that changes a race waits for the request interface of the host (Phase 05) |
 | Capture fixtures | Capture fixtures | `scripts/capture`, `scenes/capture` | 01 onward | Each phase adds the fixtures of its captures (`docs/VISUAL_REFERENCE_MAP.md` section 3.3) | **built, gate pending** for its first fixture: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/` (`CAPTURES.md`, `captures/`): `scenes/capture/race_capture.tscn` plays one recorded script on the real shell and race screen and saves twelve captures at fixed ticks, each labelled as temporary greybox, at 1920x1080 and at 1280x720. Its second fixture: task `01-follow-camera`, evidence `development/autonomy/evidence/01-follow-camera/` (`CAPTURES.md`, `captures/`, `comparisons/`): `scenes/capture/camera_capture.tscn` plays four recorded scripts on the real shell and race screen and saves ten captures of the follow camera at fixed ticks (running, jump apex, slide, middle of a lane change, each recovery, the jump with reduced motion), two contact sheets (jump, lane change) and one labelled framing comparison with `17_live_race.png`, at 1920x1080 and at 1280x720, each labelled as temporary greybox. Its third fixture: task `01-placeholder-racer-rig`, evidence `development/autonomy/evidence/01-placeholder-racer-rig/` (`CAPTURES.md`, `captures/`): `scenes/capture/racer_capture.tscn` saves 14 captures of the placeholder racer (front, side, rear, one key pose per clip, the four colour variants, the rear view in a real race on the shell and race screen) at 1920x1080 and at 1280x720, each labelled TEMPORARY ASSET; since that task the labels of the two earlier fixtures read "TEMPORARY ASSET: placeholder racer and greybox course blocks". Its fourth fixture: task `01-hud-shell`, evidence `development/autonomy/evidence/01-hud-shell/` (`CAPTURES.md`, `captures/`, `comparisons/`): `scenes/capture/hud_capture.tscn` plays races of one, two and four racers on the real shell and race screen, every racer on a recorded script (`RaceScreen.start_race` with rival scripts), and saves nine HUD captures (countdown 3, GO, one and two racers, four racers before and after a rank swap, a long name, a major recovery, the finish) at 1920x1080, 1280x720 and the ultrawide 2560x1080, and three comparison sheets beside `17_live_race.png` and the live-race pictures of pitch pages 2 and 6, each labelled in-engine with temporary assets. Its fifth fixture: task `01-stress-corridor`, evidence `development/autonomy/evidence/01-stress-corridor/` (`CAPTURES.md`, `captures/`, `comparisons/`): `scenes/capture/stress_corridor_sheet.tscn` (script `scripts/capture/stress_corridor_sheet.gd`) puts captures of the stress corridor, which the benchmark scene takes with `--capture` (all layers, the scenery-only layers and each layer alone, labelled PROTOTYPE with temporary assets, at 1920x1080 and 1280x720), beside `17_live_race.png` in one composition sheet per size, for the separation of near, middle and far scenery only. Its sixth fixture: task `02-flow-hud-feedback`, evidence `development/autonomy/evidence/02-flow-hud-feedback/` (`CAPTURES.md`, `captures/`, `comparisons/`): `scenes/capture/flow_capture.tscn` (script `scripts/capture/flow_capture.gd`, which extends the HUD fixture) plays five races on the real shell and race screen, every racer on a recorded script: the skilled script against three clean scripts on the greybox course (once as it is, twice with 3 x 40 FLOW handed to the economy through `RaceSimulation.submit_skill_event` at race second 30, with reduced effects off and on) and the chain course of the Powerstep tests through the seam `GameManager.course_override` (`scenes/capture/flow_capture_chain_course.tres` and `flow_capture_chain_script.tres`, with reduced effects off and on); it saves 15 captures of C05, C06 and C07 (the FLOW panel empty, below 40, READY, a running boost, each callout, the Powerstep tiers 1 and 2, the Gold Step, OVERDRIVE READY, a running Overdrive, reduced effects on and off) at 1920x1080 and at 1280x720, and six comparison sheets beside `17_live_race.png` and pitch pages 2, 6 and 7, each labelled in-engine with temporary assets; `tests/capture/test_flow_capture.gd` checks its shots and arguments, and its whole headless run in the long run. Later tasks add the fixtures of their captures |
-| FLOW and skills | FlowComponent, SkillActionValidator | `scripts/flow`; data in `resources/flow` | 02, 03 (FlowComponent: 02; SkillActionValidator: 02, 03) | 02: FlowComponent: FLOW, combo, boost, Overdrive; SkillActionValidator: Powerstep, perfect dodge and slide, one trick and landing. 03: SkillActionValidator: grind, transfers, slipstream, route transitions | **built, gate pending** for the FLOW economy of FlowComponent: task `02-flow-meter-boost`, evidence `development/autonomy/evidence/02-flow-meter-boost/` (`COMMANDS.md`; TD-044 to TD-047; section 4.22; `docs/FLOW_SYSTEM.md`): `FlowConfig` with its data file, `FlowComponent` in `RacerState` and in the canonical bytes (snapshot version 2), the meter, the combo with its tiers, cap and grace, reward groups with their caps, the ledger of paid keys, boost and Overdrive through the BOOST bit with the strongest-multiplier speed rule under the cap, the crash and finish rules, eight FLOW events and the bounded skill log, all proven by grants fed through `RaceSimulation.submit_skill_event` in `tests/flow`. **Built, gate pending** for the perfect dodge and perfect slide of SkillActionValidator: task `02-perfect-dodge-slide`, evidence `development/autonomy/evidence/02-perfect-dodge-slide/` (`COMMANDS.md`, `WINDOWS.md`, `script_flow.log`; TD-048; section 4.23; `docs/FLOW_SYSTEM.md` section 14): `SkillOpportunity` and `SkillOpportunitySet` as course data (`resources/maps/greybox_opportunities.tres`, 41 opportunities: 22 overhead signs to slide under, 19 blockers to dodge, the scheduled blocker included; every other hazard listed with its reason), the last safe initiation by a swept formula at the racer's actual speed and the perfect window of `seconds_to_ticks(0.20)` ticks up to it, `SkillActionValidator` inside `RaceSimulation.step` (matching, one verdict per attempt, payment of 15 base FLOW through `FlowEconomy.grant` on the clearance tick, a reason for every outcome in the skill log, one `perfect_action` event per grant), `SkillState` in `RacerState` and in the canonical bytes (snapshot version 3). **Built, gate pending** for the Powerstep of FlowComponent and SkillActionValidator: task `02-powerstep-chain`, evidence `development/autonomy/evidence/02-powerstep-chain/` (`COMMANDS.md`; TD-049; section 4.24; `docs/FLOW_SYSTEM.md` section 15): `PowerstepState` in `FlowComponent` and in the canonical bytes (snapshot version 4), the skid of a lane change with E held and its speed commitment, the qualified transition on a dodge opportunity inside the challenge window after a full clearance with E held from the lane change up to the qualification (repaired by task `02-powerstep-chain-fix1-1`, evidence `development/autonomy/evidence/02-powerstep-chain-fix1-1/`), one per opportunity, sharing the reward group of the perfect dodge, the chain with its 1.8 s gap and its tiers (Powerstep, Hyperstep, Gold Step), the release of E with its cashout and its lockout, the mini-turbo as a source of the strongest-multiplier rule, both cashout variants as data (`mini_turbo_and_flow` the provisional default until task `02-skilled-vs-safe`), five Powerstep events and a reason for every outcome in the skill log. **Built, gate pending** for the trick and the perfect landing of SkillActionValidator: task `02-trick-landing`, evidence `development/autonomy/evidence/02-trick-landing/` (`COMMANDS.md`, `repin_first_run.txt`; TD-050; section 4.25; `docs/FLOW_SYSTEM.md` section 16): one marked launch on the greybox course as data (`LaunchOpportunity` in `SkillOpportunitySet.launches`: ramp 1001 in lane 0 with its lip at 648 m, eligible landing surface 1002, trick offset, launch/landing reward group), placed where none of the 14 recorded scripts passes; the trick window of `seconds_to_ticks(0.30)` ticks after the take-off and the landing window of the last `seconds_to_ticks(0.15)` ticks before the contact predicted at the take-off; `LaunchJudge`, owned by the validator, with the airborne priority of JUMP_CONTEXT (landing window, then trick window, one action per press; section 4.10); the trick (10 base) paid after a controlled landing and the perfect landing (15 base) on the eligible surface, one each per launch, in one `LAUNCH` group (base cap 25, 40 after the multiplier); the landing penalty of a marked drop (`landing_penalty_speed_factor` 0.85, plan value of TD-050); the events `skill_missed` and `landing_penalty`; a reason for every outcome in the skill log; `LaunchState` in `RacerState` and in the canonical bytes (snapshot version 5; the race pins re-pinned by `docs/TESTING_GUIDE.md` section 9.3, the finish ticks and fractions of the 14 scripts and the pins of `MotionState` unchanged). The FLOW panel, the callouts and the effects are presentation of task `02-flow-hud-feedback` (rows "Interface", "Racer visual" and "Camera"); the feedback cues are task `02-flow-audio-cues` (row "Audio"). Not implemented: tokens |
+| FLOW and skills | FlowComponent, SkillActionValidator | `scripts/flow`; data in `resources/flow` | 02, 03 (FlowComponent: 02; SkillActionValidator: 02, 03) | 02: FlowComponent: FLOW, combo, boost, Overdrive; SkillActionValidator: Powerstep, perfect dodge and slide, one trick and landing. 03: SkillActionValidator: grind, transfers, slipstream, route transitions | **built, gate pending** for the FLOW economy of FlowComponent: task `02-flow-meter-boost`, evidence `development/autonomy/evidence/02-flow-meter-boost/` (`COMMANDS.md`; TD-044 to TD-047; section 4.22; `docs/FLOW_SYSTEM.md`): `FlowConfig` with its data file, `FlowComponent` in `RacerState` and in the canonical bytes (snapshot version 2), the meter, the combo with its tiers, cap and grace, reward groups with their caps, the ledger of paid keys, boost and Overdrive through the BOOST bit with the strongest-multiplier speed rule under the cap, the crash and finish rules, eight FLOW events and the bounded skill log, all proven by grants fed through `RaceSimulation.submit_skill_event` in `tests/flow`. **Built, gate pending** for the perfect dodge and perfect slide of SkillActionValidator: task `02-perfect-dodge-slide`, evidence `development/autonomy/evidence/02-perfect-dodge-slide/` (`COMMANDS.md`, `WINDOWS.md`, `script_flow.log`; TD-048; section 4.23; `docs/FLOW_SYSTEM.md` section 14): `SkillOpportunity` and `SkillOpportunitySet` as course data (`resources/maps/greybox_opportunities.tres`, 41 opportunities: 22 overhead signs to slide under, 19 blockers to dodge, the scheduled blocker included; every other hazard listed with its reason), the last safe initiation by a swept formula at the racer's actual speed and the perfect window of `seconds_to_ticks(0.20)` ticks up to it, `SkillActionValidator` inside `RaceSimulation.step` (matching, one verdict per attempt, payment of 15 base FLOW through `FlowEconomy.grant` on the clearance tick, a reason for every outcome in the skill log, one `perfect_action` event per grant), `SkillState` in `RacerState` and in the canonical bytes (snapshot version 3). **Built, gate pending** for the Powerstep of FlowComponent and SkillActionValidator: task `02-powerstep-chain`, evidence `development/autonomy/evidence/02-powerstep-chain/` (`COMMANDS.md`; TD-049; section 4.24; `docs/FLOW_SYSTEM.md` section 15): `PowerstepState` in `FlowComponent` and in the canonical bytes (snapshot version 4), the skid of a lane change with E held and its speed commitment, the qualified transition on a dodge opportunity inside the challenge window after a full clearance with E held from the lane change up to the qualification (repaired by task `02-powerstep-chain-fix1-1`, evidence `development/autonomy/evidence/02-powerstep-chain-fix1-1/`), one per opportunity, sharing the reward group of the perfect dodge, the chain with its 1.8 s gap and its tiers (Powerstep, Hyperstep, Gold Step), the release of E with its cashout and its lockout, the mini-turbo as a source of the strongest-multiplier rule, both cashout variants as data (`mini_turbo_and_flow` the provisional default until task `02-skilled-vs-safe`), five Powerstep events and a reason for every outcome in the skill log. **Built, gate pending** for the trick and the perfect landing of SkillActionValidator: task `02-trick-landing`, evidence `development/autonomy/evidence/02-trick-landing/` (`COMMANDS.md`, `repin_first_run.txt`; TD-050; section 4.25; `docs/FLOW_SYSTEM.md` section 16): one marked launch on the greybox course as data (`LaunchOpportunity` in `SkillOpportunitySet.launches`: ramp 1001 in lane 0 with its lip at 648 m, eligible landing surface 1002, trick offset, launch/landing reward group), placed where none of the 14 recorded scripts passes; the trick window of `seconds_to_ticks(0.30)` ticks after the take-off and the landing window of the last `seconds_to_ticks(0.15)` ticks before the contact predicted at the take-off; `LaunchJudge`, owned by the validator, with the airborne priority of JUMP_CONTEXT (landing window, then trick window, one action per press; section 4.10); the trick (10 base) paid after a controlled landing and the perfect landing (15 base) on the eligible surface, one each per launch, in one `LAUNCH` group (base cap 25, 40 after the multiplier); the landing penalty of a marked drop (`landing_penalty_speed_factor` 0.85, plan value of TD-050); the events `skill_missed` and `landing_penalty`; a reason for every outcome in the skill log; `LaunchState` in `RacerState` and in the canonical bytes (snapshot version 5; the race pins re-pinned by `docs/TESTING_GUIDE.md` section 9.3, the finish ticks and fractions of the 14 scripts and the pins of `MotionState` unchanged). The FLOW panel, the callouts and the effects are presentation of task `02-flow-hud-feedback` (rows "Interface", "Racer visual" and "Camera"); the feedback cues are task `02-flow-audio-cues` (row "Audio"). **Built, gate pending** for the rail grind and the perfect route transition of SkillActionValidator: task `03-rail-grinding`, evidence `development/autonomy/evidence/03-rail-grinding/` (`COMMANDS.md`, `RAIL_WINDOWS.md`; TD-058; section 4.27; `docs/FLOW_SYSTEM.md` section 20): `GrindJudge`, owned by the validator, pays the rail grind (10 base, `FlowConfig.rail_grind_flow`) once per rail id when the racer is safe after leaving the rail (the designated end on to the ground and a completed transfer at once; an end above the surface and a hop at the unharmed landing or the next snap: a clean exit) and nothing after a hit or a fall, and the perfect route transition (20 base, `route_transition_flow`) once per id for a rail transfer that completed inside its window and for a technical connector (`RouteConnector.technical`) crossed in the air from a take-off inside its window of `seconds_to_ticks(0.3)` ticks and landed unharmed, and nothing outside that condition; both through `FlowEconomy.grant` with stable ids, the ledger, reward groups and the group cap of 40; the undecided exit and the open transition are part of `GrindState` in the canonical bytes, so no id is paid twice after a respawn, a restore or a replay; a reason for every grant and refusal in the skill log (`granted`, `meter_full_combo_only`, `duplicate`, `hit`, `fell`, `finished`, `outside_window`, `not_airborne`, `not_cleared`); the entry tolerances, the entry speed, the rail cap, the clearance and the two windows are plan values of TD-058, checked by `tests/data/test_rail_defaults.gd`. Rails and technical connectors have no presentation yet (KI-075). Not implemented: tokens, slipstream |
 | Audio | AudioManager | `scripts/audio`; data in `resources/audio` | 02, 09, 10 | 02: first feedback cues. 09: buses and commentary playback. 10: final audio and music | **built, gate pending** for the first feedback cues of Phase 02: task `02-flow-audio-cues`, evidence `development/autonomy/evidence/02-flow-audio-cues/` (`COMMANDS.md`, `CUES.md`, `rendered_finish_runs.jsonl`; TD-056): `AudioCue` and `AudioCueSet` (data `resources/audio/feedback_cues.tres`: 14 cues, sample rate 44 100 Hz, `voice_cap` 8, bus `Master`, five combo-tier pitch ratios rising strictly), `AudioCueSynth` (original additive synthesis with seeded noise into 16-bit mono `AudioStreamWAV` data at run time, no file, peaks below full scale, the same bytes from every generation), `AudioCueBank` (the 18 streams, made once per process), `AudioCueRouter` (the cue of each confirmed event of the local racer: perfect dodge, perfect slide, trick, clean landing, Powerstep, Hyperstep, Gold Step, cashout, a combo tier that rises, boost, Overdrive, hit; READY and OVERDRIVE READY from the state copies; nothing for a refused grant or a repeated id), `AudioVoicePool` (the cap of voices; a cue never takes the voice of a higher priority, so a hit is never dropped for a skill cue; nothing is ducked) and `AudioManager` (one player per voice), which the race screen creates and feeds like the HUD. `tests/audio/test_audio_cues.gd` proves the binding, the pool and that a skilled race with audio gives the pinned hashes; `tests/architecture` scans `scripts/audio` for writes of simulation state (R6). Not implemented: the buses of MASTER 14, ducking, music and commentary (Phases 09 and 10); audio settings (Phase 10). What a person hears is not verified (KI-007) |
 | Track generation | TrackGenerator / Registry | `scripts/track_generation`, `resources/maps` | 03, 04 | 03: segment definitions, registry, 5 to 8 authored segments, first reachability checker. 04: generator, manifest, validation, fallback, seed sweep | not implemented |
 | AI | AIController | `scripts/ai` | 04, 07 | 04: baseline bot for course validation. 07: difficulties, draft evaluation, takeover | not implemented |

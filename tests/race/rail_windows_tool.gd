@@ -118,9 +118,10 @@ func _table_header(table: int) -> PackedStringArray:
 						+ " the number that the stretch holds. *One tick before* and *after*: the"
 						+ " take-off one tick of travel before the first and behind the last.",
 				"- *Least*: the take-off ticks of the least favourable phase, the length of the"
-						+ " stretch in ticks of travel rounded down; *0.30 s* is the trick window of"
-						+ " 01 in ticks, which the reason of `entry_s_tolerance_m` names.",
-				"- *Holds*: the bounds and the sweep are as said, and *Least* is at least *0.30 s*.",
+						+ " stretch in ticks of travel rounded down; *0.30 s* is the trick window"
+						+ " of 01 in ticks, which the reason of `entry_s_tolerance_m` names.",
+				"- *Holds*: the bounds and the sweep are as said, and *Least* is at least"
+						+ " *0.30 s*.",
 				"",
 				"| Ticks/s | Speed (m/s) | Band ticks | Take-offs that snap (m) | Length (m) "
 						+ "| Bounds | Take-off ticks | Window (s) | One tick before "
@@ -133,8 +134,8 @@ func _table_header(table: int) -> PackedStringArray:
 				"## 2. Rail transfer (711, from rail 701 to rail 702)",
 				"",
 				"- *Window*: where the window opens and closes on rail 701, by the data: 50 m and"
-						+ " 50 m plus the speed cap of the rail (18 m/s) times 0.3 s. A press counts"
-						+ " by the position at the start of its tick.",
+						+ " 50 m plus the speed cap of the rail (18 m/s) times 0.3 s. A press"
+						+ " counts by the position at the start of its tick.",
 				"- *Press ticks*: a racer rides rail 701 from before the window and presses the"
 						+ " lane input towards rail 702 in one tick; the ticks whose press starts"
 						+ " the transfer (`transfer_started`), *of* the ticks that the racer starts"

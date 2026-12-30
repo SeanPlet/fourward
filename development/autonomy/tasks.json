@@ -20487,7 +20487,7 @@
       "root": "03-rail-grinding",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 5,
+      "sessions": 6,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -20551,6 +20551,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 5 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-30T13:45:04Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 6, in this order (details in the handover block 'STATE AT THE END OF SESSION 5'): (1) tools/dev/import, then tools/dev/run_tests -- --filter=tests/hygiene/ and -- --filter=tests/race/ (expect "
+        },
+        {
+          "at": "2026-12-30T13:45:05Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 6 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -20560,10 +20572,14 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/03-rail-grinding/COMMANDS.md",
+        "development/autonomy/evidence/03-rail-grinding/RAIL_WINDOWS.md",
         "development/autonomy/evidence/03-rail-grinding/repin_first_run.txt",
         "development/autonomy/evidence/03-rail-grinding/session3_commands.md",
         "development/autonomy/evidence/03-rail-grinding/session4_commands.md",
+        "development/autonomy/evidence/03-rail-grinding/session5_commands.md",
         "development/autonomy/handovers/03-rail-grinding.md",
+        "docs/ARCHITECTURE.md",
+        "docs/TECHNICAL_PLAN.md",
         "resources/flow/flow_config.tres",
         "resources/maps/greybox_course.tres",
         "scripts/flow/flow_change.gd",
@@ -20592,6 +20608,7 @@
         "tests/app/test_scripted_race_runs.gd",
         "tests/data/test_course_data.gd",
         "tests/data/test_flow_defaults.gd",
+        "tests/data/test_rail_defaults.gd",
         "tests/flow/test_flow_state.gd",
         "tests/flow/test_recovery_with_flow.gd",
         "tests/flow/test_skilled_vs_safe.gd",
@@ -20601,14 +20618,19 @@
         "tests/movement/test_rail_field.gd.uid",
         "tests/race/rail_kit.gd",
         "tests/race/rail_kit.gd.uid",
+        "tests/race/rail_windows_tool.gd",
         "tests/race/test_race_determinism.gd",
         "tests/race/test_race_events.gd",
         "tests/race/test_rail_entry.gd",
         "tests/race/test_rail_entry.gd.uid",
         "tests/race/test_rail_grinding.gd",
+        "tests/race/test_rail_grinding.gd.uid",
         "tests/race/test_rail_rewards.gd",
+        "tests/race/test_rail_rewards.gd.uid",
         "tests/race/test_rail_snapshots.gd",
+        "tests/race/test_rail_snapshots.gd.uid",
         "tests/race/test_rail_validation.gd",
+        "tests/race/test_rail_validation.gd.uid",
         "tests/race/test_recorded_scripts.gd",
         "tests/race/test_route_snapshots.gd"
       ],
@@ -20617,75 +20639,85 @@
       "lineage_started_at": "2026-12-30T12:15:22Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 4 wrote and ran the rail suites; the task is not finished. Returned partial on the supervisor's wrap-up at 76 % context.\n\nState of the checks: `tools/dev/run_tests -- --filter=tests/race/` exits 0 (18 suites, 145 tests, failed=0). `tools/dev/run_tests -- --filter=tests/hygiene/` exits 1: 11 lines of 101 to 103 columns in three new test files, not fixed yet. The full `tools/dev/run_tests` was not run this session and is expected to fail on those lines and on tests/architecture/test_interface_document.gd (ARCH blocks not updated). `run_msec` after the task is unknown.\n\nDone this session:\n- tests/race/test_rail_entry.gd (9 tests), test_rail_grinding.gd (11), test_rail_rewards.gd (9), test_rail_validation.gd (5), test_rail_snapshots.gd (6): all green, about 1.05 s together, at 60/120 ticks/s and 12/18 m/s. They cover acceptance criteria 1 to 4: entry boundaries 1e-9 inside/outside, lane input, transfer window, hop, press priority, the three exits, fall to the anchor, gates on a rail, rewards with caps/ledger/combo/reasons, no second payment after respawn, restore or replay.\n- Code change: the three new event types now publish in the order `transfer_started`, `grind_ended`, `grind_started`, so a completed transfer reads \"left A, came on to B\"; tests/race/test_race_events.gd follows.\n- One over-long doc comment in race_simulation.gd re-wrapped.\n\nStill open: the 11 long lines; TD-058; tests/data/test_rail_defaults.gd; the tool and RAIL_WINDOWS.md; ARCH section 4 blocks; full run with `run_msec`, second confirming run, bite runs; FLOW_SYSTEM.md section 20 and KI-072; KNOWN_ISSUES, TESTING_GUIDE, DEVELOPMENT_STATUS, COMMANDS.md. No test drives a hit on a rail (`GRIND_LOST`) or the judge's `not_cleared` path yet. The handover lists the exact next actions in order.",
+        "summary": "Session 5 (stopped on the supervisor's wrap-up at 75 % context). No script under scripts/ changed. Done this session: (1) the 11 over-long lines of the rail suites are broken and hygiene is green; (2) TD-058 is written in docs/TECHNICAL_PLAN.md (13 decision items, the table of the 9 plan values with reasons, alternatives, consequences, status, links); (3) the data suite tests/data/test_rail_defaults.gd is new and green (6 tests: every plan value of GrindRail, RailTransfer, RouteConnector and RaceCourse.RAIL_CLEARANCE_M against its TD-058 table row, export groups, and the relations of the reasons against the movement and FLOW data); (4) the tool tests/race/rail_windows_tool.gd is new and wrote the evidence RAIL_WINDOWS.md with RAIL_WINDOWS_SUMMARY rows=12 holds=12 (entry, transfer and technical-connector windows in ticks at 60/120 ticks/s and 12/18 m/s, each confirmed by races with the tick on each side outside the window); (5) the docs/ARCHITECTURE.md section 4 blocks of the eleven existing classes that the task refined now equal the scripts, and tests/architecture/test_interface_document.gd is green. Still open: ARCH section 4.27 with blocks for the five new classes and their entry in IMPLEMENTED, the full tools/dev/run_tests with run_msec (never measured after the task), the second confirming run and bite runs, docs/FLOW_SYSTEM.md section 20 and the closing of KI-072, KNOWN_ISSUES (KI-075), TESTING_GUIDE (re-pin table), DEVELOPMENT_STATUS, and the merged COMMANDS.md. The handover holds the exact state and the ordered next actions.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0 at the start of session 4, no error line. Not re-run after the later reorder of three entries in FlowChange.Kind / RaceEvents.ORDER / FLOW_TYPES; the filtered test runs loaded those scripts with engine_warnings=0."
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/race/",
-            "result": "pass",
-            "evidence": "Exit 0. TESTS_DURATION run_msec=22986; TESTS_INFO passed=145 skipped=0 engine_warnings=0; TESTS_SUMMARY suites=18 tests=145 failed=0. Rail suites: entry tests=9 (155 ms), grinding tests=11 (395 ms), rewards tests=9 (182 ms), snapshots tests=6 (246 ms), validation tests=5 (46 ms)."
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/hygiene/",
-            "result": "fail",
-            "evidence": "Exit 1, suites=1 tests=7 failed=1: 11 lines over 100 columns, not fixed: tests/race/test_rail_grinding.gd lines 39, 87, 162, 239, 245, 255; tests/race/test_rail_snapshots.gd line 186; tests/race/test_rail_validation.gd lines 65, 87, 168, 204."
+            "evidence": "Exit 0, no error line; registered FlowChange, RaceEvents, RaceSimulation. Run after the line breaks of the rail suites and BEFORE the two new files of this session (tests/data/test_rail_defaults.gd, tests/race/rail_windows_tool.gd) were written; not re-run after them."
           },
           {
             "command": "tools/dev/run_tests",
             "result": "not_run",
-            "evidence": "Not run in session 4. Expected to fail on the 11 hygiene lines and on tests/architecture/test_interface_document.gd (ARCH blocks not updated). run_msec after the task is not measured (before the task: 55897 ms)."
+            "evidence": "The full run was not made in session 5 (nor in session 4): run_msec after the task is not measured. Before the task: 55897 ms, 125 suites, 911 tests, failed=0."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/hygiene/",
+            "result": "pass",
+            "evidence": "Exit 0: TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0; TESTS_SUMMARY suites=1 tests=7 failed=0. Run before the two new files of this session existed."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/data/test_rail_defaults.gd",
+            "result": "pass",
+            "evidence": "Exit 0 (run after the last edit of the file): tests=6 failed=0 skipped=0, TEST_SUITE_TIME msec=126, TESTS_INFO passed=6 skipped=0 engine_warnings=0."
           },
           {
             "command": "tools/dev/godot --headless -s res://tests/race/rail_windows_tool.gd -- --out=development/autonomy/evidence/03-rail-grinding/RAIL_WINDOWS.md",
+            "result": "pass",
+            "evidence": "Exit 0: RAIL_WINDOWS_SUMMARY rows=12 holds=12. Entry by a jump: 25 and 18 take-off ticks at 60 ticks/s for 12 and 18 m/s, 51 and 38 at 120; transfer 711: 27/18 and 54/36 press ticks, all completed and paid; technical connector 721: 18 and 36 paid take-off ticks, outside_window before the window, not_airborne after the crossing."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/architecture/test_interface_document.gd",
+            "result": "pass",
+            "evidence": "Exit 0 on the last run of the session: tests=6 failed=0 skipped=0, TEST_SUITE_TIME msec=101, TESTS_SUMMARY suites=1 tests=6 failed=0. Two earlier runs of the session exited 1 while the blocks were still being updated (recorded in session5_commands.md)."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/race/",
             "result": "not_run",
-            "evidence": "The tool is not written yet."
+            "evidence": "Not re-run in session 5 after the line breaks in test_rail_grinding.gd, test_rail_snapshots.gd and test_rail_validation.gd (hygiene loaded every script without an error). Last run, session 4: exit 0, suites=18 tests=145 failed=0, run_msec=22986."
           }
         ],
         "self_check": [
           {
-            "criterion": "Rail entry at 12 and 18 m/s and both tick rates: snap inside every tolerance, no snap just outside each (s, lateral, height, entry speed), at the boundary values",
-            "status": "pass",
-            "evidence": "tests/race/test_rail_entry.gd tests=9 failed=0 and tests/movement/test_rail_field.gd (4 tests, green in session 3, not re-run in session 4). Hygiene long lines do not touch these two files."
+            "criterion": "Rail entry at 12 and 18 m/s and both tick rates: a snap inside every entry tolerance with suitable velocity, and no snap just outside each tolerance (s, lateral, height, entry speed), tested at the boundary values",
+            "status": "unverified",
+            "evidence": "tests/race/test_rail_entry.gd (9 tests) and tests/movement/test_rail_field.gd (4 tests) were green in session 4 and are unchanged since; the tool of session 5 re-confirmed the s bounds of the entry by a jump 1e-9 m to each side through races (RAIL_WINDOWS.md). Not re-run as suites in session 5 and not yet part of a green full run."
           },
           {
-            "criterion": "On a rail: lane input outside a transfer changes nothing; transfer inside its window only; grind hop leaves the rail airborne; one action per press in the order hop, landing window, trick window",
-            "status": "pass",
-            "evidence": "tests/race/test_rail_grinding.gd tests=11 failed=0. The file still has 6 lines over 100 columns that fail the hygiene suite."
+            "criterion": "On a rail: lane input outside a transfer changes nothing; transfer inside its window moves the racer and outside does not; grind hop leaves the rail airborne; one action per press with the priority grind hop, landing window, trick window",
+            "status": "unverified",
+            "evidence": "tests/race/test_rail_grinding.gd was green in session 4 (11 tests). In session 5 six of its lines were re-wrapped without changing a check; the hygiene suite loaded it without an error, but the suite was not re-run. The tool confirmed the transfer window on both sides at both rates and speeds."
           },
           {
-            "criterion": "Exits at the designated end, by hop-off and by fall; fall recovers at a validated anchor at or behind the last valid progress and not beyond the next gate; gates on a rail count in order; no gate skipped and no paid id re-opened after respawn, restore and replay (C3)",
-            "status": "pass",
-            "evidence": "test_rail_grinding.gd, test_rail_rewards.gd (respawn and restore), test_rail_snapshots.gd (replay and restore at three stops): all failed=0. A hit while grinding (GRIND_LOST) has no test."
+            "criterion": "Exits at the designated end, by hop-off and by fall with recovery at a validated anchor; gates crossed while grinding count in order; no gate skip and no re-opened paid id after respawn, snapshot restore and replay (C3)",
+            "status": "unverified",
+            "evidence": "Green in session 4 (test_rail_grinding.gd, test_rail_rewards.gd, test_rail_snapshots.gd); two of these files were re-wrapped in session 5 and not re-run."
           },
           {
-            "criterion": "Rewards: rail grind 10 once per rail id, nothing after a fall; perfect route transition 20 once per id inside its condition only; caps, ledger and combo rules hold; every outcome has a reason in the skill log",
-            "status": "pass",
-            "evidence": "tests/race/test_rail_rewards.gd tests=9 failed=0. Reasons seen in tests: granted, duplicate, meter_full_combo_only, fell, hit, finished, outside_window, not_airborne. `not_cleared` and `ledger_full` are not driven by a rail test."
+            "criterion": "Rewards: rail grind 10 once per rail id after completion or a clean exit and nothing after a fall; perfect route transition 20 once per id inside its condition; caps, ledger and combo rules hold; every outcome has a reason in the skill log",
+            "status": "unverified",
+            "evidence": "tests/race/test_rail_rewards.gd green in session 4 (9 tests), unchanged since; the tool of session 5 shows 20 FLOW paid once for every take-off of the connector window and the records outside_window and not_airborne outside it. Not yet part of a green full run."
           },
           {
-            "criterion": "Data suite checks every new tunable against a table citing 01 or the TD entry; regression anchor holds; every re-pin listed with old and new values",
+            "criterion": "A data suite checks every new tunable against a table that cites 01 or the TD entry; the regression anchor holds; every re-pin is listed with old and new values",
             "status": "fail",
-            "evidence": "tests/data/test_rail_defaults.gd and TD-058 are not written. The regression anchor held in the runs made: test_recorded_scripts.gd tests=10 failed=0 and test_race_determinism.gd tests=5 failed=0 in the tests/race/ run; re-pins are listed in repin_first_run.txt but not yet in the documents. tests/movement/ (MotionState pins) was not re-run in session 4."
+            "evidence": "Partly done: tests/data/test_rail_defaults.gd is green (6 tests) against the table of TD-058, and tests/data/test_flow_defaults.gd holds the two pack values. The re-pins are listed with old and new values only in the evidence file repin_first_run.txt and in comments of the test files; the table in docs/TESTING_GUIDE.md section 9.3 is not written, and the anchor has not been confirmed by a full run after the task."
           },
           {
-            "criterion": "docs/FLOW_SYSTEM.md describes the rules as built and KI-072 is closed; import and run_tests exit 0 with failed=0; run_msec under 60 s",
+            "criterion": "docs/FLOW_SYSTEM.md describes the rules as built and KI-072 is closed; tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
             "status": "fail",
-            "evidence": "No document is updated yet. The full run was not made; hygiene fails on 11 long lines and the interface-document test is expected to fail."
+            "evidence": "Not done yet: docs/FLOW_SYSTEM.md section 20 is not written, KI-072 is not closed, and the full tools/dev/run_tests was not run after the task, so run_msec is not measured."
           }
         ],
-        "next_action": "Continue from the block \"STATE AT THE END OF SESSION 4\" of development/autonomy/handovers/03-rail-grinding.md, in its order: (1) break the 11 lines over 100 columns in tests/race/test_rail_grinding.gd (39, 87, 162, 239, 245, 255), test_rail_snapshots.gd (186) and test_rail_validation.gd (65, 87, 168, 204), run tools/dev/import and the hygiene suite; (2) write TD-058 in docs/TECHNICAL_PLAN.md with the plan-value table; (3) write tests/data/test_rail_defaults.gd against that table; (4) write tests/race/rail_windows_tool.gd and produce RAIL_WINDOWS.md; (5) update the ARCH section 4 blocks until tests/architecture/test_interface_document.gd passes; (6) full tools/dev/run_tests with run_msec under 60000, a second confirming run, bite runs; (7) FLOW_SYSTEM.md section 20 and KI-072, KNOWN_ISSUES, TESTING_GUIDE, DEVELOPMENT_STATUS, and merge the session command files into COMMANDS.md.",
-        "commit_message": "feat(race): add rail suites for entry, grinding, rewards, validation and snapshots (work in progress)",
+        "next_action": "Session 6, in this order (details in the handover block 'STATE AT THE END OF SESSION 5'): (1) tools/dev/import, then tools/dev/run_tests -- --filter=tests/hygiene/ and -- --filter=tests/race/ (expect suites=18 tests=145 failed=0); (2) write docs/ARCHITECTURE.md section 4.27 before '## 5.' with exact gdscript blocks for GrindRail, RailTransfer, GrindState, RailField and GrindJudge, append the five names to IMPLEMENTED of tests/architecture/test_interface_document.gd, add the section 5 rows, run tests/architecture/; (3) full tools/dev/run_tests (failed=0, record run_msec under 60000), a second confirming run, bite runs; (4) docs/FLOW_SYSTEM.md section 20 and the header/section 13 change that closes KI-072, docs/KNOWN_ISSUES.md (KI-072 closed, KI-075 opened), docs/TESTING_GUIDE.md (suites, 9.3 re-pin table, the tool), docs/DEVELOPMENT_STATUS.md row, COMMANDS.md merged from the three session files; (5) final import and full run.",
+        "commit_message": "feat(race): add rail grinding, transfers and technical connectors with their FLOW rewards (documents pending)",
         "evidence": [
-          "development/autonomy/evidence/03-rail-grinding/session4_commands.md (every command of session 4 with exit code and outcome, what was not run, what the green runs show)",
-          "development/autonomy/evidence/03-rail-grinding/session3_commands.md",
+          "development/autonomy/evidence/03-rail-grinding/session5_commands.md (the eight commands of this session with exit codes and printed outcomes, and what was not run)",
+          "development/autonomy/evidence/03-rail-grinding/RAIL_WINDOWS.md (output of the tool, rows=12 holds=12)",
+          "development/autonomy/evidence/03-rail-grinding/session4_commands.md and session3_commands.md (earlier sessions; to be merged into COMMANDS.md)",
           "development/autonomy/evidence/03-rail-grinding/repin_first_run.txt (old and new values of every re-pin; no finish tick or fraction changed)",
-          "development/autonomy/evidence/03-rail-grinding/COMMANDS.md (sessions 1 and 2; sessions 3 and 4 still to be merged in)",
-          "development/autonomy/handovers/03-rail-grinding.md (block 'STATE AT THE END OF SESSION 4': exact state and ordered next actions)",
-          "Expected evidence RAIL_WINDOWS.md does not exist yet"
+          "development/autonomy/handovers/03-rail-grinding.md (block 'STATE AT THE END OF SESSION 5': exact state and ordered next actions)",
+          "docs/TECHNICAL_PLAN.md TD-058 (decision entry with the table of plan values that tests/data/test_rail_defaults.gd cites)"
         ],
         "blocker": null,
         "verdict": null,

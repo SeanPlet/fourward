@@ -2,9 +2,10 @@ class_name RailTransfer
 extends Resource
 ## A marked transfer connector between two rails (01 "Rail grinding and parkour": "lane change
 ## only at marked transfer connectors"; docs/plans/PHASE_03.md section 4.4; docs/TECHNICAL_PLAN.md
-## TD-058). Course data (`RaceCourse.rail_transfers`). A racer that grinds on the rail `from_rail_id`
-## and presses the lane input towards the rail `to_rail_id` inside the window moves across to that
-## rail with the lane change of the movement; the completed transfer is a perfect route transition.
+## TD-058). Course data (`RaceCourse.rail_transfers`). A racer that grinds on the rail
+## `from_rail_id` and presses the lane input towards the rail `to_rail_id` inside the window moves
+## across to that rail with the lane change of the movement; the completed transfer is a perfect
+## route transition.
 ##
 ## The window opens at `at_s` on the rail that the racer leaves and is as long as that rail's
 ## speed cap carries a racer in `window_seconds`: a press counts if the racer is in the stretch

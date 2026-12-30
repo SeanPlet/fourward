@@ -22,9 +22,11 @@ const LOG_PATH: String = "res://tests/app/work.tmp/runs.jsonl"
 ## "0f51264bfd356718", 120 "2e31baba63749bca") and by task 02-trick-landing (the launch of the
 ## racer, snapshot version 5, TD-050; before: 60 "4e4a315fb6b0fe1f", 120 "1eeab2c978ad15c5")
 ## and by task 03-route-graph (the mapped progress of the racer, snapshot version 6, TD-057;
-## before: 60 "5bf99f830121033b", 120 "5cfbcbd39b287b6d"); the finish tick stayed.
+## before: 60 "5bf99f830121033b", 120 "5cfbcbd39b287b6d") and by task 03-rail-grinding (the
+## grind of the racer, snapshot version 7, TD-058; before: 60 "5c7db2970edf610a", 120
+## "7b22b01bfb47f886"); the finish tick stayed.
 const HEADLESS_FINAL_HASH: Dictionary[int, String] = {
-	60: "5c7db2970edf610a", 120: "7b22b01bfb47f886",
+	60: "685b725b88fe0df4", 120: "13bd713002bfccac",
 }
 const HEADLESS_FINISH_TICK: Dictionary[int, int] = {60: 3794}
 const RENDERED_KEYS: PackedStringArray = [

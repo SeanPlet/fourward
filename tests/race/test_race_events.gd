@@ -43,21 +43,23 @@ func get_timeout_msec() -> int:
 	return 30000
 
 
-func test_the_catalogue_holds_the_twenty_three_types_in_the_order_of_a_tick() -> void:
+func test_the_catalogue_holds_the_twenty_six_types_in_the_order_of_a_tick() -> void:
 	# The seven of Phase 01, then the eight that task 02-flow-meter-boost appended (TD-047), the
-	# one of task 02-perfect-dodge-slide (TD-048), the five of task 02-powerstep-chain (TD-049)
-	# and the two of task 02-trick-landing (TD-050).
+	# one of task 02-perfect-dodge-slide (TD-048), the five of task 02-powerstep-chain (TD-049),
+	# the two of task 02-trick-landing (TD-050) and the three of task 03-rail-grinding (TD-058):
+	# appended, so that no earlier type changes its place.
 	var expected: PackedStringArray = [
 		"race_started", "checkpoint_passed", "hit", "fell", "recovered", "finished", "race_ended",
 		"flow_granted", "combo_changed", "combo_expired", "boost_started", "boost_ended",
 		"overdrive_started", "overdrive_ended", "flow_lost", "perfect_action", "skid_started",
 		"powerstep_qualified", "powerstep_cashout", "chain_expired", "mini_turbo_ended",
-		"skill_missed", "landing_penalty",
+		"skill_missed", "landing_penalty", "grind_started", "grind_ended", "transfer_started",
 	]
 	var order: PackedStringArray = PackedStringArray()
 	for type: StringName in RaceEvents.ORDER:
 		order.append(String(type))
-	check_eq(order, expected, "the types of Phase 01 and 02 in the order of one tick")
+	check_eq(order, expected, "the types of Phase 01, 02 and 03 in the order of one tick")
+	check_eq(order.size(), 26, "twenty-six types")
 	# The FLOW types follow the order of `FlowChange.Kind`, which the race maps them by.
 	check_eq(RaceEvents.FLOW_TYPES.size(), FlowChange.Kind.size(), "a type per FLOW change")
 	for kind: int in FlowChange.Kind.values():

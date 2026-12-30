@@ -50,7 +50,7 @@ const DEFAULT_PROPERTIES: PackedStringArray = [
 ## the skill opportunities (checked by tests/flow/test_skill_opportunities.gd).
 const LAYOUT_PROPERTIES: PackedStringArray = [
 	"shape_keys", "shapes", "row_s", "row_cells", "anchors", "opportunity_set",
-	"routes", "connectors", "elevation_s", "elevation_m",
+	"routes", "connectors", "elevation_s", "elevation_m", "rails", "rail_transfers",
 ]
 ## The kinds of hazard in the order of the line of TD-033: the file of each shape, and its name
 ## for one proxy and for several. (Three lists: a constant list of packed arrays written as

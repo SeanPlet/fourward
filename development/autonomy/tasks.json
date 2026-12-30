@@ -20487,7 +20487,7 @@
       "root": "03-rail-grinding",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 2,
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -20515,6 +20515,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-30T12:47:39Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Continue Step C from the handover (section 'EXACT NEXT ACTION', item 4): (a) SkillActionValidator builds and owns the GrindJudge (three optional trailing _init arguments; after_grind, finish_grind, gr"
+        },
+        {
+          "at": "2026-12-30T12:47:40Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -20524,64 +20536,100 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/03-rail-grinding/COMMANDS.md",
-        "development/autonomy/handovers/03-rail-grinding.md"
+        "development/autonomy/handovers/03-rail-grinding.md",
+        "resources/flow/flow_config.tres",
+        "scripts/flow/flow_change.gd",
+        "scripts/flow/flow_config.gd",
+        "scripts/flow/grind_judge.gd",
+        "scripts/flow/grind_judge.gd.uid",
+        "scripts/flow/skill_action_validator.gd",
+        "scripts/movement/grind_rail.gd",
+        "scripts/movement/grind_rail.gd.uid",
+        "scripts/movement/grind_state.gd",
+        "scripts/movement/grind_state.gd.uid",
+        "scripts/movement/motion_state.gd",
+        "scripts/movement/movement_integrator.gd",
+        "scripts/movement/rail_field.gd",
+        "scripts/movement/rail_field.gd.uid",
+        "scripts/movement/rail_transfer.gd",
+        "scripts/movement/rail_transfer.gd.uid",
+        "scripts/movement/route_connector.gd",
+        "scripts/movement/step_report.gd",
+        "scripts/race/race_course.gd",
+        "scripts/race/race_events.gd",
+        "scripts/race/race_setup.gd",
+        "scripts/race/race_simulation.gd",
+        "scripts/race/racer_state.gd",
+        "tests/data/test_flow_defaults.gd",
+        "tests/movement/test_collision_proxy.gd",
+        "tests/movement/test_motion_state_bytes.gd"
       ],
       "id": "03-rail-grinding",
       "phase": "03",
       "lineage_started_at": "2026-12-30T12:15:22Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1 was reading and design only: no script, test, resource or project document was changed, and no acceptance criterion is met yet. I stopped on the supervisor's wrap-up message at 82 % context.\n\nWhat exists now:\n- The handover holds the complete, decided design, so session 2 can start writing code without re-reading. It covers the rail and transfer data with their plan values, `GrindState` (56 bytes in `RacerState`, snapshot version 7), the `GRINDING` mode and the integrator rules (snap, grind hop, transfer window, designated end, knock-off), the `JUMP_CONTEXT` priority, the `GrindJudge` reward rules for rail grind 10 and perfect route transition 20, the three new event types, the course and set-up checks, the planned fixture, suites and tool, and a six-step build order.\n- The evidence file `COMMANDS.md` records the one check that was run.\n\nChecks:\n- `tools/dev/import` on the unchanged tree of HEAD 9935af8 exited 0.\n- `tools/dev/run_tests` was not run, so `run_msec` before the task is still unmeasured. It is the first action of session 2, before any code change.\n\nDesign choices a reviewer should know about (to be recorded in TD-058, since 01 gives no rule for them):\n- A rail's lateral line is the centre of a lane, so a racer leaving a rail is always in a lane.\n- A rail grind is paid only once the racer is safe after leaving the rail (landing or snapping to another rail); a hit or fall first pays nothing.\n- A grind that ended in a fall leaves the rail id unpaid, so a later clean grind of that rail is its first payment. A paid id is never paid again.\n- A technical route connector pays when the racer crosses its point in the air from a jump or hop started inside the window and then lands unharmed; crossing on the ground still moves the racer, without the bonus.\n- A rail entry while a marked launch is open closes that launch as a controlled landing off the eligible surface.",
+        "summary": "Session 2 wrote about half of the rail code and stopped on the supervisor's wrap-up at 75 % context. The tree compiles (tools/dev/import exit 0), but the full test run was NOT run after the changes and is expected to fail: the snapshot layout changed (RacerState.grind, SNAPSHOT_VERSION 7) and nothing is re-pinned, RaceEvents has three more types, ARCH section 4 and the greybox .tres are not updated. No acceptance criterion is met yet and no new suite exists.\n\nMeasured first, on the unchanged tree: run_msec 55897 (125 suites, 911 tests, failed=0), so about 4.1 s remain for the new suites.\n\nWritten and compiling:\n- Movement data: GrindRail, RailTransfer, GrindState (56 bytes), RailField.\n- Movement: MotionState.Mode.GRINDING, three StepReport fields, and the integrator's snap, ride, grind hop, transfer, designated end and knock-off by a hit, with seven new event bits. The movement suites pass (20 suites, 173 tests, failed=0), so the free-run and hazard-run MotionState pins hold.\n- Course and set-up checks: RouteConnector technical fields, RaceCourse.rails / rail_transfers / build_rail_field with named problems (required clearance, overlap, id name space, launch groups, ramps, finish gate, connector clearance), and RaceSetup rules for a zero-tick window and a transfer that needs a faster lane change.\n- State and events: RacerState.grind in the canonical bytes; grind_started, grind_ended, transfer_started appended to FlowChange.Kind and RaceEvents.\n- Rewards: FlowConfig.rail_grind_flow 10 and route_transition_flow 20 with their .tres lines and two cited table rows; GrindJudge is written but nothing calls it yet; the validator has only its four new constants.\n\nStill to do: validator ownership of the judge, LaunchJudge treating a rail snap as a landing, RaceSimulation wiring with the JUMP_CONTEXT priority and restore checks, greybox .tres and LAYOUT_PROPERTIES, the re-pin, ARCH blocks, all new suites and the data suite, the RAIL_WINDOWS tool and evidence, and every document (TD-058, FLOW_SYSTEM.md section 20, KI-072).\n\nOne scripted bulk edit through Bash was denied by the permission rules; I made the same edits with the Edit tool instead. The handover holds the exact state, the judge's rules as written, the reasons for the plan values and the ordered next steps.",
         "tests": [
           {
-            "command": "tools/dev/import",
+            "command": "tools/dev/run_tests (unchanged tree, before any code change)",
             "result": "pass",
-            "evidence": "Exit 0 on the unchanged tree of HEAD 9935af8: first_scan_filesystem DONE, loading_editor_layout DONE, no error line. Output in development/autonomy/evidence/03-rail-grinding/COMMANDS.md section 1.1."
+            "evidence": "exit 0; TESTS_DURATION run_msec=55897; TESTS_SUMMARY suites=125 tests=911 failed=0 (COMMANDS.md 2.1)"
           },
           {
-            "command": "tools/dev/run_tests",
+            "command": "tools/dev/import (after the last code change of the session)",
+            "result": "pass",
+            "evidence": "exit 0, no error line; registered FlowChange, FlowConfig, GrindJudge, SkillActionValidator, GrindState, RouteConnector, RacerState, RaceCourse, RaceEvents, RaceSetup, RaceSimulation (COMMANDS.md 2.4)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/movement/ (after the last code change)",
+            "result": "pass",
+            "evidence": "exit 0; TESTS_DURATION run_msec=18678; TESTS_SUMMARY suites=20 tests=173 failed=0; test_free_run and test_hazard_run pins hold (COMMANDS.md 2.5). An earlier run of the same filter had failed=1 (the StepReport field list of test_collision_proxy.gd, updated afterwards; COMMANDS.md 2.3)."
+          },
+          {
+            "command": "tools/dev/run_tests (full run after the code changes)",
             "result": "not_run",
-            "evidence": "Not run in session 1; run_msec before the task is unmeasured. First action of session 2, before any code change."
+            "evidence": "Not run in this session. Expected to fail until the re-pin: race hash pins, sizes in tests/flow/test_flow_state.gd, event catalogue, ARCH interface document, course data layout (greybox .tres lacks the two new exports)."
           }
         ],
         "self_check": [
           {
-            "criterion": "Rail entry at 12 and 18 m/s and both tick rates: snap inside every entry tolerance, no snap just outside (s, lateral, height, entry speed), tested at the boundary values",
-            "status": "fail",
-            "evidence": "Not built yet. The entry rule is designed in the handover; no code or test exists."
+            "criterion": "Rail entry at 12 and 18 m/s and both tick rates: snap inside every tolerance, none just outside, at the boundary values",
+            "status": "unverified",
+            "evidence": "RailField.entry and the integrator's snap are written and compile; no suite tests them yet."
           },
           {
-            "criterion": "On a rail: lane input outside a transfer connector changes nothing; transfer inside its window moves the racer and outside it does not; grind hop leaves the rail airborne; one action per press with the priority grind hop, landing window, trick window (tests)",
+            "criterion": "On a rail: lane input changes nothing outside a transfer; transfer inside its window only; grind hop leaves the rail; one action per press with the priority grind hop, landing window, trick window",
             "status": "fail",
-            "evidence": "Not built yet. Rules designed in the handover only."
+            "evidence": "The movement side is written but untested; RaceSimulation does not pass the grind state to the integrator yet and the priority check is not written."
           },
           {
-            "criterion": "Exit at the designated end, by hop-off and by fall with recovery at a validated anchor; gates crossed while grinding count in order; rail hopping never skips a gate or re-opens a paid id, including after respawn, snapshot restore and replay (C3)",
+            "criterion": "Exits at the designated end, by hop and by fall; anchor of a fall; gates while grinding in order; no gate skipped and no paid id re-opened after respawn, restore and replay (C3)",
             "status": "fail",
-            "evidence": "Not built yet."
+            "evidence": "Not wired into the race and not tested."
           },
           {
-            "criterion": "Rewards: rail grind 10 once per rail id after completion or a clean exit and nothing after a fall; perfect route transition 20 once per id when its condition holds and no bonus outside it; caps, ledger and combo rules hold; every outcome has a reason in the skill log",
+            "criterion": "Rewards: rail grind 10 once per rail id, nothing after a fall; route transition 20 once per id under its condition; caps, ledger and combo rules; a reason for every outcome",
             "status": "fail",
-            "evidence": "Not built yet."
+            "evidence": "GrindJudge is written and compiles, but nothing calls it; no reward test exists."
           },
           {
-            "criterion": "A data suite checks every new tunable against a table that cites 01 or the TD entry; the regression anchor holds (finish ticks and fractions of the 14 Phase 01 and two Phase 02 scripts; MotionState pins); every re-pin is listed with old and new values",
+            "criterion": "Data suite for every new tunable; regression anchor (finish ticks, fractions, MotionState pins); every re-pin listed with old and new values",
             "status": "fail",
-            "evidence": "Not built yet. No code changed, so nothing was re-pinned; the default test run was not executed this session."
+            "evidence": "MotionState pins hold (tests/movement/ failed=0). The two FlowConfig rows are in the table; tests/data/test_rail_defaults.gd does not exist; no re-pin done; finish ticks not re-checked."
           },
           {
-            "criterion": "docs/FLOW_SYSTEM.md describes the rules as built and KI-072 is closed; tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
+            "criterion": "docs/FLOW_SYSTEM.md describes the rules as built and KI-072 is closed; import and run_tests exit 0 with failed=0; run_msec under 60 s",
             "status": "fail",
-            "evidence": "FLOW_SYSTEM.md is unchanged and KI-072 is still open. tools/dev/import exited 0 on the unchanged tree; tools/dev/run_tests was not run and run_msec is not recorded."
+            "evidence": "No document changed. Import exit 0. The full run was not run after the changes and is expected to fail until the re-pin. run_msec before the task: 55897."
           }
         ],
-        "next_action": "Session 2: follow \"EXACT NEXT ACTION (session 2)\" in development/autonomy/handovers/03-rail-grinding.md. First run tools/dev/run_tests on the unchanged tree and record run_msec in COMMANDS.md section 2. Then step A: write scripts/movement/grind_rail.gd, rail_transfer.gd, grind_state.gd and rail_field.gd, run tools/dev/import, add tests/movement/test_rail_field.gd and run it with the hygiene suite. Then steps B to F in the order given there (integrator, race and flow wiring, re-pin, fixture suites and tool, documents).",
-        "commit_message": "docs(rails): record the rail grinding design and session state in the task handover",
+        "next_action": "Continue Step C from the handover (section 'EXACT NEXT ACTION', item 4): (a) SkillActionValidator builds and owns the GrindJudge (three optional trailing _init arguments; after_grind, finish_grind, grind_changes, lookups); (b) LaunchJudge treats GRIND_STARTED like LANDED, never eligible; (c) RaceSimulation: rail field to the integrator, racer.grind to step_on_course, mode != GRINDING before the launch windows are asked, the judge after after_launch and at the finish, restore checks for the grind; (d) greybox .tres and LAYOUT_PROPERTIES. Then tools/dev/import and the full run, keep its output as repin_first_run.txt, re-pin by TESTING_GUIDE 9.3, update the ARCH blocks, and go on with Step E (fixture and suites) and Step F (documents, final run under 60 s).",
+        "commit_message": "feat(rails): add rail data, grinding movement and the rail judge (work in progress)",
         "evidence": [
-          "development/autonomy/evidence/03-rail-grinding/COMMANDS.md (section 1: the import run, what was not run)",
-          "development/autonomy/handovers/03-rail-grinding.md (state, code facts, the decided design, the six-step next action)",
-          "Expected evidence RAIL_WINDOWS.md does not exist yet: no rail code exists"
+          "development/autonomy/evidence/03-rail-grinding/COMMANDS.md (section 2: the baseline run_msec 55897, the two imports, the two movement runs, and what was not run)",
+          "development/autonomy/handovers/03-rail-grinding.md (exact state, the judge's rules as written, the reasons for the plan values, the ordered next steps)",
+          "RAIL_WINDOWS.md is NOT written yet (the tool does not exist yet)"
         ],
         "blocker": null,
         "verdict": null,

@@ -5,7 +5,68 @@ Rails, GrindState, grind hop, rail transfers, technical connectors, rewards rail
 transition 20 (docs/plans/PHASE_03.md section 4.4; row C3 of 4.2), snapshot version 7, data suite, FLOW_SYSTEM.md
 extension, KI-072 closed. Evidence: development/autonomy/evidence/03-rail-grinding/ (COMMANDS.md, RAIL_WINDOWS.md).
 
-## STATE (SESSION 2 END: returned partial on the supervisor's wrap-up at 75 % context)
+## STATE (SESSION 3, in progress; read this block first, the session-2 block below is history)
+- Step C DONE and compiled (`tools/dev/import` exit 0): `SkillActionValidator` owns the `GrindJudge` (`_init`
+  with `rails, transfers, connectors`; `judges_rails`, `has_rail`, `rail_route`, `transfer_rail`,
+  `has_transition`, `transition_ticks`, `after_grind`, `finish_grind`, `grind_changes`); `LaunchJudge` treats
+  `GRIND_STARTED` like `LANDED` (`_land(..., on_rail)`: trick paid, landing `not_eligible`, no penalty);
+  `RaceSimulation`: `_grinds`, rail field to the integrator, JUMP_CONTEXT of a GRINDING racer is not offered to
+  the launch windows, `after_grind` after `after_launch`, `finish_grind` at the finish, `_grind_belongs` in
+  `restore` (a GRINDING racer with an OPEN LAUNCH is accepted on purpose: the priority test needs that state);
+  greybox_course.tres (`rails = []`, `rail_transfers = []`) + `LAYOUT_PROPERTIES`.
+- Step D re-pins DONE (old/new values: evidence `repin_first_run.txt`): 28 pins of
+  tests/race/test_recorded_scripts.gd, 4 of test_race_determinism.gd, 2 of tests/app/test_scripted_race_runs.gd,
+  2 of tests/flow/test_recovery_with_flow.gd, 8 of test_skilled_vs_safe.gd; tests/flow/test_flow_state.gd
+  (sizes 451/512/1889, version 7, layouts 1 to 6 refused), tests/race/test_route_snapshots.gd (version 7,
+  layouts 5 and 6 refused), tests/race/test_race_events.gd (26 types). No finish tick or fraction changed.
+  After that: tests/app, tests/flow, tests/data green in the full run; hygiene fixed (two long lines).
+- STILL FAILING until done: tests/architecture/test_interface_document.gd (ARCH blocks of RacerState,
+  RaceSimulation, MotionState, MovementIntegrator, StepReport, RaceEvents?, RaceCourse, FlowConfig, FlowChange,
+  SkillActionValidator, RouteConnector + new section 4.27 with GrindRail, RailTransfer, GrindState, RailField,
+  GrindJudge + `IMPLEMENTED`). A second confirming run of the re-pinned suites is still owed (TESTING_GUIDE 9.3).
+- NEXT: Step E (fixture tests/race/rail_kit.gd + suites + tool), then ARCH, then Step F documents.
+- CHECKPOINT (supervisor, 67 % context, session 3): nothing of Step E is on disk yet. Last commands:
+  `tools/dev/import` exit 0 (after Step C); `tools/dev/run_tests` exit 1 with ONLY
+  tests/architecture/test_interface_document.gd and two hygiene long lines failing (both long lines fixed
+  afterwards, not re-run yet); `tools/dev/run_tests -- --filter=tests/hygiene/` showed exactly those two lines.
+- FIXTURE DECIDED for tests/race/rail_kit.gd (model: tests/race/route_kit.gd; `Kit.load_open_course(
+  [60, 120], 180)`, countdown 0.5 s, 5 lanes, route length 220):
+  - rail A id 701 group 701 lane 1, 30 to 80, 0.8 m (`GrindRail.create(701, 701, 0, 1, 30, 80, 32, 0.8)`),
+    entry volume 30 to 34; gate 0 (60 m) lies inside it;
+  - rail B id 702 group 702 lane 2, 40 to 100, 0.8 m, entry 42; transfer 711 group 711 A to B at 50 m
+    (window 50 to 55.4 m: `RailTransfer.create(711, 711, 701, 702, 50)`);
+  - a gap row at 92 m `"..G.."` (89.5 to 94.5 m, lane 2, under rail B) with anchor `(0, 86, lane 3)`; a
+    racer that hops off B so that it comes down at 92 m falls (hop start = 92 - speed x air time of a hop
+    from 0.8 m, counted in ticks with `gravity_height_step`/`gravity_speed_step`);
+  - rail C id 703 group 703 lane 0, 150 to 170, height 0 (route entry from the ground, ends on the ground);
+  - branch route 1: `CourseRoute.create(32.0, 2, [1], [10.0])`, fork `RouteConnector.create(FORK, 0, 110, 1,
+    0, [3, 4], [0, 1])` with `technical = true`, `transition_id = 721`, `transition_group_id = 721`; merge
+    `create(MERGE, 1, 32, 0, 142, [0, 1], [3, 4])`; a gap row on the branch at 6 m `"G."` (3.5 to 8.5 m,
+    lane 0) with anchor `(1, 2.0, lane 1)` (every branch needs an anchor; every gap one at or behind it;
+    anchors and rails keep 1 m from connector ends: `RouteGraph.CONNECTOR_CLEARANCE_M`);
+  - a marked launch for the priority test only (see tests/flow/launch_kit.gd `fixture()` lines 56 to 86 for
+    how a `LaunchRamp` + `LaunchOpportunity` + `SkillOpportunitySet` are built): lanes [4], away from the
+    rails, the gap and the fork (for example ramp 8 to 12 m, landing surface up to 24 m).
+- TEST METHOD DECIDED: boundary values of `RailField.entry` exactly on the pure function
+  (tests/movement/test_rail_field.gd: each boundary included, 1e-9 outside refused); through the race with
+  crafted states (`Kit.read_state`/`Kit.write_state`), one tick each, 1e-9 inside snaps and 1e-9 outside does
+  not, at 60/120 ticks/s and 12/18 m/s: s (both ends of the volume: `s0 = bound - speed x tick_seconds`),
+  lateral (racer off its lane centre by the tolerance, `lane_from == lane_to == lane`), height (airborne
+  state, `vertical_speed <= 0`: end height at H + tol, start height at H - tol), speed (`forward_speed` 9.0
+  with `RaceSetup.speed_scales = [9.0 / base]` so the speed is steady; 9.0 - 1e-9 does not snap). No snap
+  when rising, sliding, recovering, below the surface, or changing lane away from the rail.
+  Priority test: a crafted state GRINDING on rail A WITH an open launch whose two windows are open: press 1
+  hops (launch untouched), press 2 in the air is taken by the landing window, press 3 by the trick window,
+  press 4 is a `duplicate` record and reaches the movement (one action per press).
+- Facts for the tests: `RailField.entry` snaps when `start_height >= H - tol and height <= H + tol`,
+  `vertical_speed <= 0`, `start_height >= 0`, `lane_to == rail lane`, `forward_speed >= min` (all after the
+  move, `start_height` before it); snap only in mode GROUNDED/AIRBORNE, no hit in the tick,
+  `recovery_ticks_left <= 0`, no ROUTE_CHANGED. Transfer window is tested on `s` at the START of the tick:
+  `at_s <= s < at_s + cap x 0.3`. Events of a completed transfer in one tick: `grind_started` (B, `transfer`)
+  is published before `grind_ended` (A, `transfer`) because events follow `RaceEvents.ORDER` by type.
+  Elevated designated end: AIRBORNE with coyote time; landing pays the rail (`completed` then `granted`).
+
+## STATE OF SESSION 2 (history: returned partial on the supervisor's wrap-up at 75 % context)
 **THE TREE COMPILES (`tools/dev/import` exit 0, no error line) BUT THE FULL TEST RUN IS EXPECTED TO FAIL and was
 NOT run after the code changes.** Last runs: `tools/dev/import` exit 0; `tools/dev/run_tests --
 --filter=tests/movement/` exit 0, `suites=20 tests=173 failed=0` (free-run and hazard-run pins hold). Evidence:

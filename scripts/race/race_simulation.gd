@@ -18,7 +18,10 @@ extends RefCounted
 ## or a fall applies the crash rules, then `SkillActionValidator` judges and resolves the perfect
 ## actions, the Powerstep transitions and the launch of the racer and the grants of the tick are
 ## decided, the skid, the mini-turbo and the boost run down and a finish resets the transient FLOW
-## state.
+## state. On a course with rails or technical connectors the movement keeps the rail of each racer
+## in its `GrindState`, the JUMP_CONTEXT press of a racer on a rail is the grind hop before any
+## window of a launch, and the validator judges the rail grind and the perfect route transition
+## after the launch (docs/FLOW_SYSTEM.md section 20; TD-058).
 
 ## The first value of the bytes of `snapshot()`. It changes with the byte layout: 2 since the
 ## FLOW state is part of `RacerState` (TD-047), 3 since the skill attempts are (TD-048), 4 since
@@ -52,6 +55,10 @@ var _flow: FlowEconomy = null
 var _validator: SkillActionValidator = null
 ## The ramps of the marked launches of the course for the movement; null without a launch.
 var _ground: GroundProfile = null
+## True on a course with a rail or a technical connector: the grind of every racer is kept in
+## step and judged (TD-058). On every other course the movement and the bytes of a racer are the
+## ones of a course without rails.
+var _grinds: bool = false
 ## The input of a racer for its movement in a tick in which a window of its launch took the
 ## JUMP_CONTEXT press: the input without that press.
 var _air_input: InputFrame = InputFrame.new()
@@ -90,7 +97,7 @@ func setup(race_setup: RaceSetup) -> Error:
 	var graph: RouteGraph = RouteGraph.new(course) if not course.routes.is_empty() else null
 	_route_count = course.route_count()
 	_integrator = MovementIntegrator.new(_params,
-			graph.build_network() if graph != null else null)
+			graph.build_network() if graph != null else null, course.build_rail_field())
 	_tracker = RaceProgressTracker.new(course, graph)
 	_stage_anchors.clear()
 	for stage: int in _tracker.stage_count():
@@ -106,8 +113,10 @@ func setup(race_setup: RaceSetup) -> Error:
 	_skill_log = SkillLog.new(flow_config.skill_log_capacity)
 	_flow = FlowEconomy.new(flow_config, race_setup.config, race_setup.race_id, _skill_log)
 	_validator = SkillActionValidator.new(course.opportunity_set, _hazards, _params, _flow,
-			race_setup.config, race_setup.race_id)
+			race_setup.config, race_setup.race_id, course.rails, course.rail_transfers,
+			course.connectors)
 	_ground = _validator.ground()
+	_grinds = _validator.judges_rails()
 	_flow_order = PackedInt32Array()
 	for type: StringName in RaceEvents.FLOW_TYPES:
 		_flow_order.append(RaceEvents.order_of(type))
@@ -229,9 +238,12 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 			multiplier = _scales[index] * _flow.speed_multiplier(flow)
 			# 01 "Inputs": in the air after a marked launch a JUMP_CONTEXT press goes to the
 			# windows of the launch first; a press that one of them took does not reach the
-			# movement, so it buffers no jump.
+			# movement, so it buffers no jump. The grind hop comes before both: the press of a
+			# racer on a rail is not offered to the windows and reaches the movement, which
+			# hops (TD-058).
 			if (racer.launch.launch_id != LaunchState.NONE
-					and (input.pressed & InputFrame.JUMP_CONTEXT) != 0):
+					and (input.pressed & InputFrame.JUMP_CONTEXT) != 0
+					and motion.mode != MotionState.Mode.GRINDING):
 				if _validator.take_air_press(tick, racer.slot, racer.launch, flow):
 					_air_input.tick = input.tick
 					_air_input.pressed = input.pressed & ~InputFrame.JUMP_CONTEXT
@@ -246,7 +258,7 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 		var recovery_before: MotionState.Recovery = motion.recovery
 		var anchors: Array[RecoveryAnchor] = _stage_anchors[racer.stage_index]
 		var bits: int = _integrator.step_on_course(motion, input, multiplier, racing_tick,
-				_hazards, anchors, _report, _ground)
+				_hazards, anchors, _report, _ground, racer.grind if _grinds else null)
 		if (bits & MovementIntegrator.ROUTE_CHANGED) != 0:
 			# The start of the tick in the frame of the route that the racer is on now, for
 			# everything below that measures the movement of the tick (TD-057).
@@ -271,6 +283,12 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 			_validator.after_launch(tick, racer.slot, racer.launch, flow, motion, bits, s0,
 					lateral0)
 			_add_flow_events(pending, tick, racer.slot, _validator.launch_changes())
+		# The rail and the route transition of the racer, on a course that has one (TD-058): a
+		# finished racer keeps its grind in step and is paid nothing.
+		if _grinds:
+			_validator.after_grind(tick, racer.slot, racer.grind, flow, motion, bits, _report,
+					racing)
+			_add_flow_events(pending, tick, racer.slot, _validator.grind_changes())
 		# The calls below that find nothing to do are not made: this runs for every racer in
 		# every tick, and most ticks have no queued grant, no gate and no FLOW change.
 		if not _queued_slots.is_empty():
@@ -288,6 +306,9 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 				if racer.launch.launch_id != LaunchState.NONE:
 					_validator.finish_launch(tick, racer.slot, racer.launch, flow)
 					_add_flow_events(pending, tick, racer.slot, _validator.launch_changes())
+				if _grinds:
+					_validator.finish_grind(tick, racer.slot, racer.grind, flow)
+					_add_flow_events(pending, tick, racer.slot, _validator.grind_changes())
 				# Finish order inside a tick: the smaller crossing fraction first, then the slot.
 				var place: int = finishers.size()
 				while place > 0 and racer.finish_fraction < finishers[place - 1].finish_fraction:
@@ -372,18 +393,20 @@ func snapshot() -> PackedByteArray:
 
 ## Takes the state of a snapshot of a race with the same set-up. Returns `ERR_UNCONFIGURED`
 ## before a set-up, and `ERR_INVALID_DATA` for bytes that are not a snapshot of this race:
-## another version (snapshots of versions 1 to 5 included, TD-047 to TD-050 and TD-057), another
-## match or race, another countdown, other racers, a stage or a route that the course does not
-## have, a ranking that is not every racer once, a phase that does not fit the tick, a negative
-## tick or event id, a FLOW meter above the maximum, a paid key of another race or racer, a skill
-## attempt of an opportunity that the course does not have or that starts after the tick, a
-## Powerstep charge other than its chain up to `powerstep_max_transitions`, a mini-turbo of a
-## tier that does not exist, a last qualified transition at or after the tick or of an
-## opportunity that the course does not have, an open launch of a ramp that the course does not
+## another version (snapshots of versions 1 to 6 included, TD-047 to TD-050, TD-057 and TD-058),
+## another match or race, another countdown, other racers, a stage or a route that the course
+## does not have, a ranking that is not every racer once, a phase that does not fit the tick, a
+## negative tick or event id, a FLOW meter above the maximum, a paid key of another race or
+## racer, a skill attempt of an opportunity that the course does not have or that starts after
+## the tick, a Powerstep charge other than its chain up to `powerstep_max_transitions`, a
+## mini-turbo of a tier that does not exist, a last qualified transition at or after the tick or
+## of an opportunity that the course does not have, an open launch of a ramp that the course does not
 ## have or whose take-off or press lies at or after the tick (`LaunchState.read_from` refuses a
-## launch that the validator cannot reach), or bytes that end early or go on. The state is then
-## unchanged. The motion of a racer is taken as it is (section 4.10 of the architecture). The
-## skill log drops its records of the restored tick and later.
+## launch that the validator cannot reach), a grind that does not fit the course or the motion
+## of its racer (`_grind_belongs`; `GrindState.read_from` refuses one that no step can reach),
+## or bytes that end early or go on. The state is then unchanged. The motion of a racer is taken
+## as it is (section 4.10 of the architecture). The skill log drops its records of the restored
+## tick and later.
 func restore(snapshot_bytes: PackedByteArray) -> Error:
 	if not _is_set_up:
 		return ERR_UNCONFIGURED
@@ -418,7 +441,8 @@ func restore(snapshot_bytes: PackedByteArray) -> Error:
 					or skills.start_ticks[entry] > restored.tick):
 				return ERR_INVALID_DATA
 		if (not _powerstep_belongs(racer.flow.powerstep, restored.tick)
-				or not _launch_belongs(racer.launch, restored.tick)):
+				or not _launch_belongs(racer.launch, restored.tick)
+				or not _grind_belongs(racer.grind, racer.motion, restored.tick)):
 			return ERR_INVALID_DATA
 	_state = restored
 	_skill_log.discard_from_tick(_state.tick)
@@ -549,3 +573,27 @@ func _launch_belongs(launch: LaunchState, tick: int) -> bool:
 		if past >= tick:
 			return false
 	return true
+
+
+## True if a restored grind fits this race and the motion of its racer (TD-058). On a course
+## without a rail and without a technical connector nothing of it is set and the racer does not
+## grind. Else the racer grinds exactly if it is on a rail, and that rail is one of its route; a
+## transfer that runs leaves that rail; the rail of an undecided exit and an open transition are
+## ones of the course; the entry tick and the last take-off lie before `tick`.
+func _grind_belongs(grind: GrindState, motion: MotionState, tick: int) -> bool:
+	var grinding: bool = motion.mode == MotionState.Mode.GRINDING
+	if not _grinds:
+		return grind.is_idle() and grind.jump_tick == GrindState.NONE and not grinding
+	if grinding != grind.is_grinding():
+		return false
+	if grinding and _validator.rail_route(grind.rail_id) != motion.route_id:
+		return false
+	if (grind.transfer_id != GrindState.NONE
+			and _validator.transfer_rail(grind.transfer_id) != grind.rail_id):
+		return false
+	if grind.exit_rail_id != GrindState.NONE and not _validator.has_rail(grind.exit_rail_id):
+		return false
+	if (grind.transition_id != GrindState.NONE
+			and not _validator.has_transition(grind.transition_id)):
+		return false
+	return grind.entry_tick < tick and grind.jump_tick < tick

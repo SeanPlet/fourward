@@ -1,6 +1,66 @@
-# Handover: 03-traversal-validation (session 5 in progress; read "SESSION 5" first, then older blocks)
+# Handover: 03-traversal-validation (session 6 in progress; read "SESSION 6" first, then older blocks)
 
-## SESSION 5 (newest; THE TRUTH)
+## SESSION 6 END STATE (newest; THE TRUTH; supersedes the session-6 lines below it)
+- Tree: last whole run `suites=144 tests=1041 failed=1 run_msec=59374` (COMMANDS 6.4); the 1 failure
+  (two long lines) FIXED after it (hygiene line test exit 0). Whole run NOT rerun since: expect
+  failed=0, ~59.4 s. ROOM ONLY ~0.6 s.
+- DONE + PASSING: test_recovery side by side (6.2); gate_judge.gd + gate_windows.gd +
+  test_checkpoint_guards.gd (5 tests, C1-C5, C7 + small C6 sample, 36 configs; 6.3); traversal_kit
+  `ruled()` + `rail_entries()`; test_traversal_rules uses `Traversal.ruled()`.
+- EXACT NEXT ACTION (session 7): (1) whole run to confirm failed=0; (2) FREE >= 1.5 s: candidates
+  test_race_simulation (hard-limit 454 ms + slow-racers test: run both rates side by side, prepare on
+  main thread, step in job, checks after), test_race_progress (ranking tests), test_hazard_run 1349,
+  test_camera_capture 1386; also gate windows cost 670 ms: cut copy_state_to per tick if possible;
+  (3) tool tests/track_generation/traversal_guards.gd (extends SceneTree; `-- --out=<file>` JSONL per
+  check + summary {"verdict": "pass"}; checker+rules problems per config, window judge per config,
+  full C6 = whole races from the grid, 4 random racers per race (Fuzz.random_press + Shift hold, seeded),
+  GateJudge observing every tick, >= 1,000 sequences per speed per rate on the course (2,000/rate) +
+  e.g. 48/speed/rate per template; FLOW <= Windows.flow_bound(course, max_s per route, draft starts,
+  cap, speed cap); routes taken counted; replay of every course safe path (Traversal.replay_failures);
+  `--inject=gate_skip_connector` (course copy: shortcut merge moved before the gate of checkpoint 580
+  -> RouteGraph "connector %d leads into another stage") and `--inject=impossible_row` (S01 row 1
+  `BBBBB` -> checker "I1 ... unsolvable") -> exit 1 naming the defect; run it in the background;
+  evidence traversal_guards.jsonl + traversal_guards_injected.jsonl); (4) I3 perfect windows test;
+  (5) docs: TRACK_SEGMENT_GUIDE validation section, ARCH 4.x (TraversalChecker/Probe/Rules) +
+  KNOWN_SIMULATION_SCRIPTS (tests/architecture/test_layer_rules.gd) + IMPLEMENTED
+  (test_interface_document.gd), TESTING_GUIDE, KNOWN_ISSUES, DEVELOPMENT_STATUS row, TD entry.
+
+## SESSION 6 (older lines of this session)
+- Start: import exit 0 (no whole run yet this session; last whole run = session 5 end, 59232 ms).
+- DONE (filtered, passing): tests/movement/test_recovery.gd head-on test and ten-quiet test run their
+  cases side by side (cases/proxies built on the main thread, `head_on_crash(fx, case, proxies,
+  result)` / `watch_side_by_side(runs)` in jobs, every check after, same checks): suite 2368 -> 1941 ms
+  (`--filter=movement/test_recovery` exit 0, 14/14); head-on test 807 -> 510 ms. In COMMANDS.md 6.2.
+- WRITTEN (now run and passing): tests/track_generation/gate_judge.gd (judge of C1-C5, C7 + C6 observer; knows
+  only course data; own knots/entry stages/anchor rule; `start(state)`, `observe(tick, before, after,
+  events)`, `violations`, `violation_count`, `counts` keys "gate r k", "change c", falls, hits,
+  grind_gates, grind_ticks, finishes, merge_ties, rankings; ranking check pairwise with tolerance).
+- WRITTEN, NEVER COMPILED: tests/track_generation/gate_windows.gd: `Placement` (kind, name, route, s,
+  lane, stage, rail index, trigger_s/bits/once plan or random_seed, ticks; outcomes events{type:n},
+  grind_tags, flow_granted, draft_starts, max_s{route:s}, finished, checkpoints_at_end; `saw(type)`),
+  `placements_of(course, judge, params, entries{rail_id: [from_s, trigger_s]}, random_count, seed)`
+  (kinds gate, later_gate, other_gate, connector, outside_fork, merge_tie (2 racers), hit (1 per route),
+  fall (per gap), rail_gate, rail_exit, hop, rail_entry, transfer, random), `clear_lane(...)`,
+  `run(simulation, judge, placements) -> refused texts` (batches of 4 sorted by ticks, pristine
+  snapshot, judge.start/observe per tick), `flow_bound(course, max_s, draft_starts, draft_cap,
+  speed_cap)` (40 x groups reached + cap x drafts). LEAD_M 1.55, AFTER_M 1.0, RANDOM_SECONDS 1.0.
+- EXACT NEXT ACTION: (1) `tools/dev/import`, fix parse errors of gate_judge.gd/gate_windows.gd;
+  (2) move `rules()` of tests/track_generation/test_traversal_rules.gd into traversal_kit.gd as static
+  `ruled()` (same code; rules suite calls `Traversal.ruled()`); entries for windows = facts with rule
+  "I5", kind "entry": rail id from name "the entry of rail %d", [from_s, trigger_s];
+  (3) write tests/track_generation/test_checkpoint_guards.gd: per config (36; Traversal.course_names x
+  Kit.RATES x Traversal.SPEEDS) race = Traversal.replay_race(course, rate, speed) built on the main thread,
+  judge = Judge.new(course, simulation.get_params()); in a side-by-side job: placements_of + run; after:
+  judge.problems == [], violation_count == 0, every gate (r,k) counted "gate r k", every connector
+  "change c", hit/fall/rail_entry(GRIND_STARTED)/transfer(TRANSFER_STARTED)/hop(grind_tags hop)/
+  rail_exit(grind_tags completed) placements saw their event, grind_gates>0 where a gate lies under a
+  rail, merge_ties >= merges+drops, random: flow_granted <= flow_bound, no finish w/o checkpoints;
+  C5 data: branch with P(0) < finish < P(len) has the finish stage gate. Measure; then whole run.
+  (4) tool traversal_guards.gd (--out, --inject=gate_skip_connector|impossible_row, full C6 whole races
+  4 random racers from the grid, 1,000/speed/rate on course + some per template; replay course paths);
+  (5) I3 windows test; (6) docs + COMMANDS.md sections 6.x (record test_recovery 2368->1941 ms).
+
+## SESSION 5 (older)
 - Start: import exit 0; whole run exit 0 `suites=142 tests=1030 failed=0 run_msec=58695` (room 1.3 s).
 - DONE: tests/track_generation/test_traversal_fixtures.gd (6 tests, ALL PASS filtered): I1 unsolvable
   row (S01 row 1 `BBBBB`), I2 rows 3.2 m apart, GRID start (row `.L...` at 5 m, 4 grid paths) and

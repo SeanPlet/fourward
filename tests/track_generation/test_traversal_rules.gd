@@ -17,37 +17,14 @@ const COURSE_RAILS: int = 3
 const COURSE_TRANSFERS: int = 1
 const COURSE_TECHNICAL: int = 1
 
-static var _rules: Dictionary[String, TraversalRules] = {}
-
-
 func get_timeout_msec() -> int:
 	return 30000
 
 
-## Every configuration's rules after `check()`, by `Traversal.config_key`, made side by side once.
+## Every configuration's rules after `check()`, by `Traversal.config_key`, made side by side once
+## per run (`Traversal.ruled()`, which the checkpoint guards share).
 static func rules() -> Dictionary[String, TraversalRules]:
-	if not _rules.is_empty():
-		return _rules
-	var checked: Dictionary[String, TraversalChecker] = Traversal.checked()
-	var keys: PackedStringArray = PackedStringArray()
-	var setups: Array[Array] = []
-	var made: Array[Array] = []
-	for name: String in Traversal.course_names():
-		for rate: int in Kit.RATES:
-			for speed: float in Traversal.SPEEDS:
-				var key: String = Traversal.config_key(name, rate, speed)
-				keys.append(key)
-				setups.append([Traversal.course_of(name), Kit.load_movement(speed),
-						Kit.load_simulation(rate), checked[key]])
-				made.append([])
-	Kit.run_side_by_side(func(index: int) -> void:
-			var found: TraversalRules = TraversalRules.new(setups[index][0], setups[index][1],
-					setups[index][2])
-			found.check(setups[index][3])
-			made[index].append(found), keys.size())
-	for index: int in keys.size():
-		_rules[keys[index]] = made[index][0]
-	return _rules
+	return Traversal.ruled()
 
 
 func test_every_rule_holds_on_every_configuration() -> void:

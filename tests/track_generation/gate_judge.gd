@@ -180,6 +180,10 @@ func progress_of(route: int, s: float) -> float:
 	return knots_p[knots_p.size() - 1]
 
 
+func get_course() -> RaceCourse:
+	return _course
+
+
 ## The position of the gate of `stage` on `route`, or NO_GATE.
 func gate_on(route: int, stage: int) -> float:
 	return _gates[route][stage]

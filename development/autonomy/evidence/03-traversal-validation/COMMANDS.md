@@ -306,3 +306,39 @@ and sample hashes and end ticks 3794 / 7589 hold), suite 1479 ms filtered (1784 
   test_traversal_fixtures 850, test_race_determinism 1366, test_traversal_reachability 2047,
   test_traversal_rules 106 ms. Slowest: hygiene 4407, recorded_scripts 3231, recovery 2344,
   race_simulation 2222, no_tunnelling 2215, race_progress 2084 ms. Room left: about 0.77 s.
+
+## 6. Session 6 (2026-12-31)
+
+### 6.1 Start
+- `tools/dev/import` -> exit 0, no error line.
+
+### 6.2 test_recovery: two tests side by side (time of the default run)
+The head-on test (360 cases) and the ten-quiet-seconds test (26 runs) now build every case (fixture,
+proxies from the shape files) on the main thread, run the crashes / `watch` side by side
+(`WorkerThreadPool`, one fixture per job, no file and no check in a job) and make every check after,
+unchanged. `tools/dev/run_tests -- --filter=movement/test_recovery` -> exit 0, `tests=14 failed=0`,
+suite 2368 ms before, 1941 ms after; `--filter=test_recovery.gd::test_a_racer_that_crashed_head_on`
+807 ms before, 510 ms after (exit 0 both).
+
+### 6.3 Checkpoint guards C1 to C7: tests/track_generation/test_checkpoint_guards.gd
+New: tests/track_generation/gate_judge.gd (judge of C1-C5, C7 and the C6 observer, from course data
+only), tests/track_generation/gate_windows.gd (placed windows), the rules cache moved into
+traversal_kit.gd (`ruled()`, shared with test_traversal_rules.gd), `rail_entries(rules)`.
+- First run `tools/dev/run_tests -- --filter=test_checkpoint_guards` -> exit 1, 4 of 5 pass (no judge
+  violation in any of the 36 configurations; every gate and connector crossed); the hop placement
+  pressed JUMP, but the grind hop is JUMP_CONTEXT (a defect of the placement, fixed).
+- Phase times (temporary print, removed): `GUARD_TIME rules_msec=1253 setup_msec=63
+  windows_msec=1286 ticks=11683 placements=720`; after the cuts (random sample 4 per configuration of
+  0.5 s, lead 1.15 m, run-out 0.4 m): `rules_msec=1326 setup_msec=70 windows_msec=670 ticks=5457
+  placements=576`. One run with the cuts failed `merges reached by two racers in one tick: 1 of 2` on
+  the course (the pair landed in two windows: the sort is not stable); fixed with placement groups
+  (`batches_of`). Then exit 0, `tests=5 failed=0` (suite 2471 ms filtered, with the 36 checker and rules
+  runs that the whole run shares).
+
+### 6.4 Whole default run after 6.2 and 6.3
+`tools/dev/run_tests` -> exit 1: `TESTS_SUMMARY suites=144 tests=1041 failed=1`,
+`TESTS_DURATION run_msec=59374`. The failure: hygiene, `gate_windows.gd:235 has 104 columns` and
+`test_checkpoint_guards.gd:102 has 101 columns` (both fixed; `--filter=test_scripts.gd::
+test_scripts_are_indented` -> exit 0, 1/1). Suite times: test_checkpoint_guards 1969 (it now makes the
+shared checker and rules runs), test_traversal_reachability 818 (was 2047), test_traversal_rules 69,
+test_recovery 1832 ms. Room: only about 0.6 s; more time must be freed before the I3 windows test.

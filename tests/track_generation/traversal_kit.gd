@@ -23,6 +23,7 @@ const COURSE: String = "course"
 const SLOTS: PackedInt32Array = [0, 1, 2, 3]
 
 static var _checked: Dictionary[String, TraversalChecker] = {}
+static var _ruled: Dictionary[String, TraversalRules] = {}
 
 
 ## "course" and the ids of the eight templates, in the order of the registry.
@@ -68,6 +69,44 @@ static func checked() -> Dictionary[String, TraversalChecker]:
 	for index: int in keys.size():
 		_checked[keys[index]] = made[index][0]
 	return _checked
+
+
+## Every configuration's `TraversalRules` after `check()` with the checker of the same
+## configuration, by `config_key`, made side by side once per run. Read only.
+static func ruled() -> Dictionary[String, TraversalRules]:
+	if not _ruled.is_empty():
+		return _ruled
+	var all_checked: Dictionary[String, TraversalChecker] = checked()
+	var keys: PackedStringArray = PackedStringArray()
+	var setups: Array[Array] = []
+	var made: Array[Array] = []
+	for name: String in course_names():
+		for rate: int in Kit.RATES:
+			for speed: float in SPEEDS:
+				var key: String = config_key(name, rate, speed)
+				keys.append(key)
+				setups.append([course_of(name), Kit.load_movement(speed),
+						Kit.load_simulation(rate), all_checked[key]])
+				made.append([])
+	Kit.run_side_by_side(func(index: int) -> void:
+			var found: TraversalRules = TraversalRules.new(setups[index][0], setups[index][1],
+					setups[index][2])
+			found.check(setups[index][3])
+			made[index].append(found), keys.size())
+	for index: int in keys.size():
+		_ruled[keys[index]] = made[index][0]
+	return _ruled
+
+
+## The rail entries that the rules of a configuration found: by rail id, the start of the free
+## racer and the position from which it presses JUMP (NAN if no snap was found).
+static func rail_entries(rules: TraversalRules) -> Dictionary[int, PackedFloat64Array]:
+	var entries: Dictionary[int, PackedFloat64Array] = {}
+	for fact: Dictionary in rules.facts:
+		if String(fact["rule"]) == "I5" and String(fact["kind"]) == "entry":
+			var id: int = int(String(fact["name"]).get_slice(" ", 4))
+			entries[id] = PackedFloat64Array([float(fact["from_s"]), float(fact["trigger_s"])])
+	return entries
 
 
 ## The race of a replay: four racers on `course` at `rate`, at the base speed `speed`.

@@ -315,3 +315,62 @@ func test_a_template_with_a_problem_names_it() -> void:
 	nameless.district = &""
 	check_eq(nameless.problems(Table.LANE_WIDTH_M), PackedStringArray(["it needs an id",
 			"it needs a district"]), "a template without an id and a district")
+
+
+func test_a_branch_track_whose_shape_does_not_fit_its_lanes_names_it() -> void:
+	# The swing of the authored templates: three lanes over two arcs of 13 m.
+	var across: float = float(Table.BRANCH_SHIFT) * Table.LANE_WIDTH_M
+	var peak: float = SegmentTrack.swing_heading_rad(across, Table.SWING_HALF_M)
+	var forward: float = SegmentTrack.swing_forward_m(peak, Table.SWING_HALF_M)
+	var swing: PackedFloat64Array = CourseRoute.plan_at(
+			PackedFloat64Array([0.0, Table.SWING_HALF_M, 2.0 * Table.SWING_HALF_M]),
+			PackedFloat64Array([0.0, rad_to_deg(peak), 0.0]), 2.0 * Table.SWING_HALF_M)
+	check_near(swing[0], across, 0.000000001, "the swing moves the track three lanes across")
+	check_near(swing[1], forward, 0.000000001, "and travels swing_forward_m forward")
+	check_eq(swing[2], 0.0, "it ends in the direction in which it started")
+	check(forward > 24.0 and forward < 2.0 * Table.SWING_HALF_M,
+			"a swing travels less forward than it is long: %s m of 26 m" % forward)
+	check_eq(SegmentTrack.swing_heading_rad(-across, Table.SWING_HALF_M), -peak,
+			"a swing to the left is the mirror")
+	check_eq([SegmentTrack.swing_heading_rad(0.0, Table.SWING_HALF_M),
+			SegmentTrack.swing_forward_m(0.0, Table.SWING_HALF_M)], [0.0, 26.0],
+			"no move across: no turn, and the whole length forward")
+	# U06: the main route swings three lanes to the left behind the fork and the branch runs
+	# straight on, so the branch leaves three lanes to the right of where it started.
+	var u06: TrackSegmentDefinition = template(&"U06")
+	check_eq([u06.tracks[1].lane_offset, u06.tracks[1].lane_shift], [2, Table.BRANCH_SHIFT],
+			"the branch of U06 starts in the grid lanes 2 to 4 and leaves in 5 to 7")
+	check_eq(u06.exit_ports()[1].lane_offset, Table.BESIDE_OFFSET, "its exit port")
+	var unmoved: TrackSegmentDefinition = Segments.copy_with_track(u06, 1)
+	unmoved.tracks[1].lane_shift = 0
+	check_eq(unmoved.problems(Table.LANE_WIDTH_M), PackedStringArray([
+		"track 1 does not end on its lanes of the exit, lane 2 of the lane grid: its centreline"
+				+ " ends 6.600 m from there"]), "a branch whose lane_shift forgets the swing")
+	# R04: the branch is shorter than the main route beside it, by what the swing loses.
+	var r04: TrackSegmentDefinition = template(&"R04")
+	var too_long: TrackSegmentDefinition = Segments.copy_with_track(r04, 1)
+	too_long.tracks[1].length_m = r04.connectors[0].to_s
+	check_eq(too_long.problems(Table.LANE_WIDTH_M), PackedStringArray([
+		"track 1 does not end on where connector 0 joins track 0: its centreline ends %.3f m"
+				% (2.0 * Table.SWING_HALF_M - forward) + " from there"]),
+			"a branch as long as the main route up to the merge: 44 m")
+	# A branch with knots of its own must start and end in the directions of its neighbours.
+	var turned: TrackSegmentDefinition = Segments.copy_with_track(u06, 1)
+	turned.tracks[1].centerline_s = PackedFloat64Array([0.0, 10.0])
+	turned.tracks[1].centerline_heading_deg = PackedFloat64Array([0.0, 5.0])
+	var found: String = "\n".join(turned.problems(Table.LANE_WIDTH_M))
+	check_contains(found, "track 1 does not end on its lanes of the exit, lane 5 of the lane grid",
+			"a branch that turns away and does not come back: its place")
+	check_contains(found, "track 1 does not end in the direction of its lanes of the exit",
+			"and its direction")
+	turned.tracks[1].centerline_heading_deg = PackedFloat64Array([5.0, 0.0])
+	check_contains("\n".join(turned.problems(Table.LANE_WIDTH_M)), "track 1 must start in the"
+			+ " direction of the entrance or of the track that it leaves", "a branch that starts askew")
+	# The knots themselves: on the track, in rising order, one heading each.
+	turned.tracks[1].centerline_s = PackedFloat64Array([10.0, 5.0])
+	check_eq(turned.problems(Table.LANE_WIDTH_M), PackedStringArray([
+		"track 1: the knots of its centreline must lie on the track, each beyond the one before it",
+	]), "knots that go backwards")
+	turned.tracks[1].centerline_s = PackedFloat64Array([10.0])
+	check_eq(turned.problems(Table.LANE_WIDTH_M), PackedStringArray([
+		"track 1: its centreline needs one heading per knot"]), "a knot without a heading")

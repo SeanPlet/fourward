@@ -11,6 +11,104 @@ Fix the three defects of the review `development/autonomy/evidence/REV-03-segmen
    list both in `delete_files` of the structured output). Nothing names them.
 Evidence folder: development/autonomy/evidence/03-segment-templates-fix1-1/ (COMMANDS.md holds session 1 only).
 
+## END OF SESSION 6 (returned `partial` on the supervisor's wrap-up at 75 % context; THIS IS THE TRUTH, it
+## supersedes every list below)
+STATE OF THE TREE: all code and tests of the three defects are written and pass their filters. The two
+failures of the whole run of session 5 are FIXED (fast path of `centerline_transform`; greybox_course.tres and
+`LAYOUT_PROPERTIES` of tests/data/test_course_data.gd). Last whole run (before the fix of the data test and
+before the new registry test): `suites=140 tests=1024 failed=1`, `run_msec=58752` (under 60000). NO whole run
+was made after those two edits: expect `suites=140 tests=1025 failed=0`.
+DONE IN SESSION 6 AFTER THE 67 % CHECKPOINT:
+- docs/TRACK_SEGMENT_GUIDE.md is REWRITTEN for the repair and complete: head note, sections 1, 2, 3.1 (rows
+  `lane_shift`, knots of a branch track, "A swing"), 3.2, 3.3 (U06 1.618 s), 4 (intro, U06, R02, R03, R04, F01),
+  5 (`entry_problems`), 6.1 (`headroom_m`), 6.3, 6.4 (wrap: fork 40, merge 40, 41.15 m), NEW 6.5 (world mapping
+  and `RouteClearance`), 8 (table, route table, shared ground), 9 (rule 8 with the branch shape, rule 15, NEW
+  RULE 19), 11 (row of test_route_clearance.gd, ten classes), 12 (KI-074 wording, limits of the check).
+  Section 10 was left as it is (its filter `track_generation` covers the new suite).
+- NEW TEST `test_a_branch_track_whose_shape_does_not_fit_its_lanes_names_it` in
+  tests/track_generation/test_segment_registry.gd (the swing helpers; U06 with `lane_shift` 0: "... ends 6.600 m
+  from there"; R04 with a branch of 44 m: "... ends 1.153 m from there"; a branch that turns away, starts askew,
+  knots backwards, a knot without a heading): `tools/dev/run_tests -- --filter=test_segment_registry` ->
+  `tests=10 failed=0`. `_branch_shape_problems` had no test before it.
+OPEN, IN THIS ORDER (the next session starts at 1; details of each step stand in the "CHECKPOINT at 67 %" list
+right below, steps 2 to 7 there):
+1. docs/ARCHITECTURE.md section 4.29 intro (three places: "nine classes" -> ten, the row "Result", the
+   paragraph "Presentation data (R4)" which still names "the centreline of a `CourseAssembly`"; a table row for
+   `RouteClearance`). Do not touch the gdscript blocks.
+2. docs/TECHNICAL_PLAN.md TD-060 (items 1, 2, 3, 6, 7, 8, 9, 12, new item 13, Status) and one amended sentence
+   in TD-057 item 12 (line ~3390).
+3. docs/KNOWN_ISSUES.md (head note after line 305, KI-074 line 394, KI-077 line 397, KI-066 line 388, section
+   J row after line 604; the rows are single lines of up to 25000 tokens: Read one line at a time, with
+   `offset` and `limit: 1`, or Edit by a short unique fragment).
+4. docs/DEVELOPMENT_STATUS.md: a new row `03-segment-templates-fix1-1` after the row of `03-segment-templates`
+   (line 532).
+5. `tools/dev/import`; `tools/dev/run_tests -- --filter=architecture`; `-- --filter=hygiene`; the whole
+   `tools/dev/run_tests` (failed=0, `run_msec` < 60000; the tool result is cut in the middle, read
+   `TESTS_SUMMARY` and `TESTS_DURATION` at its end); put the numbers into KI-066, the status row and
+   COMMANDS.md of the evidence folder (NEW sections 5 and 6: the after-probe; the whole runs 60461 failed=2,
+   58752 failed=1 and the final one; the three fixes of sessions 5 and 6: `plan_at` below 0 m, the fast path,
+   the data test; the new registry test).
+6. Structured output `complete` with `delete_files` tests/race/setup_cost.gd and tests/race/setup_cost.gd.uid.
+
+## SESSION 6 PROGRESS (older than the section above)
+- Step 1 DONE: scripts/race/race_course.gd `centerline_transform` has the fast path for route 0 without knots
+  (exactly the value of HEAD); tests/race/test_race_course.gd checks it against `plan_at` at five places.
+  `tools/dev/run_tests -- --filter=test_race_course` -> `tests=13 failed=0`.
+- Whole `tools/dev/run_tests` after step 1: `TESTS_SUMMARY suites=140 tests=1024 failed=1`,
+  `TESTS_DURATION run_msec=58752` (under 60000; track_generation suites 190 + 231 + 49 + 20 + 742 ms).
+- Step 2 DONE: failure B was `tests/data/test_course_data.gd::
+  test_every_exported_value_has_a_row_or_is_a_list_of_the_layout` ("greybox_course.tres writes centerline_s",
+  "... centerline_heading_deg", and the list of exported properties). Fix: resources/maps/greybox_course.tres
+  writes both (empty) lists; `LAYOUT_PROPERTIES` of that suite names both. `--filter=test_course_data` ->
+  `tests=9 failed=0`. Also seen with failed=0: `tests/project/` (10 tests), `tests/harness/` (43 tests).
+- CHECKPOINT at 67 % context of session 6 (supervisor). EXACT STATE:
+  - ALL CODE AND TESTS ARE DONE. Every filter that was run after the last code edit passes. NOT yet run after
+    the fix of failure B: a whole `tools/dev/run_tests` (expected `suites=140 tests=1024 failed=0`, `run_msec`
+    near 58752), `tools/dev/import`, `--filter=hygiene`, `--filter=architecture`.
+  - Files changed in session 6: scripts/race/race_course.gd (fast path), tests/race/test_race_course.gd (its
+    check), resources/maps/greybox_course.tres (two empty lists), tests/data/test_course_data.gd
+    (`LAYOUT_PROPERTIES`), this handover. NO DOCUMENT IS WRITTEN YET for defect 1 (the sources were read).
+  - NEXT, IN THIS ORDER:
+    1. docs/TRACK_SEGMENT_GUIDE.md by the list "Guide places to change" below (facts: "FACTS FOR THE
+       DOCUMENTS" below; all verified again in session 6 against segment_table.gd and the classes).
+    2. docs/ARCHITECTURE.md section 4.29 intro, three places: line ~4815 "The nine classes" -> ten (with
+       `RouteClearance`); line ~4832 row "Result" ("the previews and the centreline in the coordinates of the
+       course" -> the previews; the knots of the centrelines are data of the course); line ~4843 ("the
+       centreline of a `CourseAssembly`" is gone); add a table row for `RouteClearance`. Do not touch blocks.
+    3. docs/TECHNICAL_PLAN.md TD-060 (starts line ~3747): item 1 "nine scripts" -> ten; item 2 (`lane_shift`,
+       knots of a branch track); item 3 (`entry_problems`: a registry with a problem of its own yields no
+       course, defect 2); item 6 (the main route climbs beside the branch and swings on to it); item 7 table
+       "U06 gives 2.062 s" -> 1.618 s (marker 8 m, fork 40 m); item 8 (problems: registry, `RouteClearance`;
+       the knots are data of the course; no centreline in `CourseAssembly`); item 9 (wrap: fork 40 m, merge
+       40 m, swing 26 m, ramp 12 m); item 12 (run times of the repair); NEW item 13 "the world mapping and the
+       room between routes" (root cause, rule, headroom 3.6 = 1.5 + 1.8 + 0.3, why walls and a higher deck
+       were rejected, `plan_at`, the camera regression below 0 m and its fix, the fast path, fingerprint
+       `093c39b7f605f596` -> `619fb0472b439a79`); Status line. Convention: "**Amended by repair task
+       `03-segment-templates-fix1-1` (2026-12-31; review finding ...):**" inside the item. TD-057 item 12
+       (line ~3390, "a straight line beside its parent") gets one amended sentence.
+    4. docs/KNOWN_ISSUES.md: a head note "_Updated by repair task `03-segment-templates-fix1-1` ..._" after
+       line 305; KI-074 row (line 394: the mapping follows knots and is checked as data; OPEN for drawing);
+       KI-077 row (line 397: item (1) wording; NEW item (8) limits of `RouteClearance`: only pairs of
+       DIFFERENT routes (a route that crosses itself is not looked for), it reads elevation profiles and hazard
+       proxies only (no rail, launch ramp, anchor, gate), 1 m along and 1 cm across, strips edge to edge share
+       no ground (the deck at 3.2 m lies edge to edge beside lane 4), no picture has shown any of it); KI-066
+       row (line 388: one sentence with the run times of the repair before "The register of section I is the
+       present one"); section J row after line 604. Counts unchanged: 6 BLOCKED, 9 UNVERIFIED, 38 OPEN, 24
+       resolved: 77 entries.
+    5. docs/DEVELOPMENT_STATUS.md: a NEW row `03-segment-templates-fix1-1` after line 532 (rows are not
+       rewritten); columns: Task id, Date, What now exists, Exact verification commands, Result, Evidence
+       path, Unverified items.
+    6. `tools/dev/run_tests -- --filter=architecture`, `-- --filter=hygiene` (documents are not scanned for
+       line length, scripts are), `tools/dev/import`, whole `tools/dev/run_tests` (failed=0, `run_msec` <
+       60000), then put the final numbers into KI-066, the status row and COMMANDS.md (sections 5 and 6: the
+       after-probe, the two failures of the whole run and their fixes, the final runs).
+    7. Structured output: `delete_files` tests/race/setup_cost.gd and tests/race/setup_cost.gd.uid.
+  - New facts of session 6 for the documents: shared ground of F01 is 11.5 m of the main route (544.00 to
+    555.50 m, 608.50 to 620.00 m) and 13.75 m of the shortcut (0 to 13.75 m, 50.25 to 64.00 m); slides 12 and
+    dodges 21 (33), 40 ids that can pay; `RouteClearance` pairs chunks of different routes only (`_pair_up`:
+    `for b in range(a + 1, routes)`); the old layout had U06 marker 10 m / fork 50 m, R04 merge 30 m / "M"
+    46 m / anchor 36 m, route 1 = 240 m, and the guide and TD-060 still say so everywhere.
+
 ## END OF SESSION 5 (returned `partial` on the supervisor's wrap-up at 76 % context; THIS IS THE TRUTH, it
 ## supersedes everything below; the details stand in "SESSION 5 PROGRESS" right after this section)
 STATE OF THE TREE: the code of all three defects is written. Last runs of session 5, after every edit:

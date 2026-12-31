@@ -194,6 +194,12 @@ func _place_rows(proxies: Array[CollisionProxy], route_id: int, positions: Packe
 ## goes on where it was, and follows its own knots (`CourseRoute.centerline_s`; straight on
 ## without them).
 func centerline_transform(route_id: int, s: float) -> Transform3D:
+	# A straight route 0 (every course without knots) costs no list: the camera, the visuals and
+	# the stand-ins ask for it every frame. The same values as the general path below.
+	if ((route_id <= 0 or route_id > routes.size())
+			and (centerline_s.is_empty() or centerline_heading_deg.is_empty())):
+		return Transform3D(Basis.IDENTITY,
+				Vector3(0.0, CourseRoute.profile_at(elevation_s, elevation_m, s), -s))
 	var plan: PackedFloat64Array = plan_at(route_id, s)
 	var height: float = CourseRoute.profile_at(elevation_s, elevation_m, s)
 	if route_id > 0 and route_id <= routes.size():

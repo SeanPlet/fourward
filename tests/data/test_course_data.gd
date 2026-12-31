@@ -47,10 +47,12 @@ const DEFAULT_PROPERTIES: PackedStringArray = [
 	"lane_count", "lane_width_m", "countdown_seconds", "time_limit_seconds",
 ]
 ## The exported lists of the layout, which have no row: the hazards in rows, the anchors, and
-## the skill opportunities (checked by tests/flow/test_skill_opportunities.gd).
+## the skill opportunities (checked by tests/flow/test_skill_opportunities.gd). The knots of the
+## centreline are empty here: this course is straight (tests/race/test_race_course.gd).
 const LAYOUT_PROPERTIES: PackedStringArray = [
 	"shape_keys", "shapes", "row_s", "row_cells", "anchors", "opportunity_set",
 	"routes", "connectors", "elevation_s", "elevation_m", "rails", "rail_transfers",
+	"centerline_s", "centerline_heading_deg",
 ]
 ## The kinds of hazard in the order of the line of TD-033: the file of each shape, and its name
 ## for one proxy and for several. (Three lists: a constant list of packed arrays written as

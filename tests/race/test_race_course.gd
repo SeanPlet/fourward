@@ -179,6 +179,13 @@ func test_the_world_mapping_goes_through_the_one_centreline_function() -> void:
 			"6.5 m behind the start line, 2.2 m to the right, 1.5 m up")
 	check_eq(course.plan_at(0, -6.5), PackedFloat64Array([0.0, -6.5, 0.0]),
 			"the same place seen from above")
+	# A route 0 without knots takes a short way that builds no list: the place of `plan_at`.
+	check(course.centerline_s.is_empty(), "this course has no knots")
+	for s: float in [-6.5, 0.0, 10.0, 250.0, 720.0]:
+		var plan: PackedFloat64Array = course.plan_at(0, s)
+		var height: float = CourseRoute.profile_at(course.elevation_s, course.elevation_m, s)
+		check_eq(course.centerline_transform(0, s), Transform3D(Basis.IDENTITY,
+				Vector3(plan[0], height, -plan[1])), "the short way at %s m" % s)
 	# A line with knots: backwards in its first heading, and beyond its last knot in its last.
 	var knots_s: PackedFloat64Array = PackedFloat64Array([0.0, 20.0])
 	var behind: PackedFloat64Array = CourseRoute.plan_at(knots_s,

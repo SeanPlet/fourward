@@ -240,9 +240,69 @@ traversal_rules.gd:252 and test_traversal_reachability.gd:108 have 101 columns (
 Suite times: test_traversal_reachability 1959 ms, test_traversal_rules 115 ms, test_no_tunnelling 2155 ms,
 test_segment_safe_options 2 ms (was 734).
 
-### 4.7 After the two line fixes
+### 4.7 After the two line fixes (session 4)
 - `tools/dev/run_tests -- --filter=hygiene` -> exit 0, `TESTS_SUMMARY suites=1 tests=7 failed=0`.
 - `tools/dev/run_tests` -> exit 0: `TESTS_SUMMARY suites=142 tests=1030 failed=0`,
   `TESTS_DURATION run_msec=58561` (`TESTS_INFO passed=1030 skipped=0 engine_warnings=0`). Slowest: hygiene
   4319, recorded_scripts 3256, recovery 2299, no_tunnelling 2241, race_simulation 2220, race_progress 2102,
   test_traversal_reachability 2076, race_determinism 1755 ms; test_traversal_rules 103 ms.
+
+## 5. Session 5 (2026-12-31)
+
+### 5.1 Checks at the start of session 5 (tree as left by session 4)
+- `tools/dev/import` -> exit 0, no error line.
+- `tools/dev/run_tests` -> exit 0: `TESTS_SUMMARY suites=142 tests=1030 failed=0`,
+  `TESTS_DURATION run_msec=58695` (`TESTS_INFO passed=1030 skipped=0 engine_warnings=0`). Slowest:
+  hygiene/test_scripts 4362, race/test_recorded_scripts 3169, movement/test_recovery 2310,
+  movement/test_no_tunnelling 2219, race/test_race_simulation 2133, race/test_race_progress 2104,
+  track_generation/test_traversal_reachability 1971, race/test_race_determinism 1784 ms.
+
+### 5.2 Negative fixtures: tests/track_generation/test_traversal_fixtures.gd
+Six tests on copies of the courses (`duplicate_deep(Resource.DEEP_DUPLICATE_ALL)`), each with one value
+changed, at 60 and 120 ticks/s and 12 and 18 m/s (checker and rules side by side):
+- I1: S01 row 1 made `BBBBB` -> the checker names `I1: route 0 row 1 at ... is unsolvable with baseline
+  movement`.
+- I2: S01 row 0 `BB.BB` and a row `BBB.B` 3.2 m behind it -> `I2: route 0 row 1 at ... lies ... m after
+  route 0 row 0, less than the ... m in which a lane change and the one queued behind it end`; the row
+  behind them is proven.
+- Start kinds that no row of the data needs: a row `.L...` at 5 m, before the line of the start grid ->
+  problems none, 4 paths of kind GRID (one per start lane), all four configurations; a second `.O.O.` row
+  with 9.0 m of room behind the first (more than the jump bound of 8.4 m, less than the slide bound of
+  9.6 m) at 12 m/s, both rates -> problems none, paths of kind SLIDING. (With 8.0 m of room at both
+  speeds the fixture also made hundreds of airborne starts and cost about 0.95 s; now about 0.57 s
+  filtered, cold.)
+- I3: the transfer window of R03 0.005 s -> `TraversalRules`: `I3: the window of transfer %d is zero ticks
+  wide`. I5: the rail of R02 at 2.5 m -> `I5: the entry of rail %d at %.2f m is out of the reach of a
+  baseline jump`; the second rail of R03 ending 0.5 m after the transfer window -> `I5: transfer %d needs
+  a lane change faster than`.
+- I6: an anchor of F02 alone 5 m beyond its finish gate -> the course: `anchor %d must lie between the start
+  and the finish gate`; the rules: `I6: the anchor at ... m of route 0 lies beyond the gate of stage ...`.
+- I4: a preview marker 2 m before the fork of the course and of U06 alone -> `the preview is too short`.
+  Neighbour: R02 with an elevated piece of two lanes after U06 -> `lane count mismatch on the route
+  'elevated'`.
+- C2: the merge of the shortcut moved 10 m before the gate of the last checkpoint -> `RouteGraph` and the
+  course: `connector %d leads into another stage`.
+`tools/dev/run_tests -- --filter=test_traversal_fixtures` -> exit 0, `tests=6 failed=0` (first version
+1661 ms filtered; `--filter=track_generation`, warm: 1613 ms; after the cut of the slide fixture the
+grid/slide test alone 573 ms filtered).
+
+### 5.3 test_race_determinism: the runs of both rates side by side (time of the default run)
+`run_of` makes the runs of 60 and 120 ticks/s at its first call side by side (`Kit.run_side_by_side`): each
+race is set up on the main thread (`prepare_race`) and stepped in a job (`step_race`, which loads no file
+and calls no check); `run_race` = both in turn, as before, for the long test. Every pin is unchanged:
+`tools/dev/run_tests -- --filter=test_race_determinism` -> exit 0, `tests=5 failed=0` (the pinned final
+and sample hashes and end ticks 3794 / 7589 hold), suite 1479 ms filtered (1784 ms in the whole run of 5.1).
+
+### 5.4 Whole default runs after 5.2 and 5.3
+- First: `tools/dev/run_tests` -> exit 1, `TESTS_SUMMARY suites=143 tests=1036 failed=1`,
+  `TESTS_DURATION run_msec=59317`. The failure: `hygiene/test_scripts.gd::test_scripts_are_indented_with_
+  tabs_and_stay_inside_100_columns -- res://tests/track_generation/test_traversal_fixtures.gd:72 has 101
+  columns` (a test name; shortened). Suite times: test_traversal_fixtures 1110 ms, test_race_determinism
+  1416 ms (1784 before 5.3).
+- The slide fixture then limited to 60 ticks/s at 12 m/s (about 0.4 s of checking at 120 ticks/s; every
+  I7 and C2 fixture still runs at both rates and speeds), `tools/dev/import` exit 0, and
+  `tools/dev/run_tests` -> exit 0: `TESTS_SUMMARY suites=143 tests=1036 failed=0`,
+  `TESTS_DURATION run_msec=59232` (`TESTS_INFO passed=1036 skipped=0 engine_warnings=0`). Suite times:
+  test_traversal_fixtures 850, test_race_determinism 1366, test_traversal_reachability 2047,
+  test_traversal_rules 106 ms. Slowest: hygiene 4407, recorded_scripts 3231, recovery 2344,
+  race_simulation 2222, no_tunnelling 2215, race_progress 2084 ms. Room left: about 0.77 s.

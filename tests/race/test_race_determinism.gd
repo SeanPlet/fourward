@@ -207,8 +207,19 @@ func check_run(rate: int) -> void:
 
 
 ## The run of a rate, made once: it keeps the snapshots and the bytes of the states that the replay
-## test needs, in windows planned for the pinned end tick (`END_TICKS`).
+## test needs, in windows planned for the pinned end tick (`END_TICKS`). At the first call the runs
+## of both rates are made side by side (task 03-traversal-validation: the time of the default run):
+## each race is set up on the calling thread and keeps its whole state in its own objects, and a
+## race stepped beside another is the race that it is alone, tick for tick (its pins say so).
 func run_of(rate: int) -> Dictionary:
+	if _runs.is_empty():
+		var prepared: Array[Dictionary] = []
+		for each: int in Kit.RATES:
+			prepared.append(prepare_race(each, END_TICKS.get(each, -1)))
+		Kit.run_side_by_side(func(index: int) -> void:
+				prepared[index]["result"] = step_race(prepared[index]), prepared.size())
+		for index: int in Kit.RATES.size():
+			_runs[Kit.RATES[index]] = prepared[index]["result"]
 	if not _runs.has(rate):
 		_runs[rate] = run_race(rate, END_TICKS.get(rate, -1))
 	return _runs[rate]
@@ -245,13 +256,30 @@ func players_for(race_setup: RaceSetup, start_tick: int) -> Array[InputScriptPla
 ## `windows_of` for that end tick the snapshot before that tick, with the bytes of the state after
 ## each of the `max_replay_ticks` ticks from it on and the events of that tick.
 func run_race(rate: int, planned_end: int) -> Dictionary:
+	return step_race(prepare_race(rate, planned_end))
+
+
+## The race of `run_race`, set up and not yet stepped: `setup`, `simulation`, `start_tick`,
+## `windows` (the ticks before which it keeps a snapshot) and `players` (of the four scripts).
+func prepare_race(rate: int, planned_end: int) -> Dictionary:
 	var race_setup: RaceSetup = Kit.make_setup(rate, SLOTS)
 	var simulation: RaceSimulation = Kit.make_race(race_setup)
 	var start_tick: int = simulation.get_start_tick()
 	var windows: PackedInt32Array = PackedInt32Array()
 	if planned_end >= 0:
 		windows = windows_of(race_setup, start_tick, planned_end)
-	var players: Array[InputScriptPlayer] = players_for(race_setup, start_tick)
+	return {"setup": race_setup, "simulation": simulation, "start_tick": start_tick,
+			"windows": windows, "players": players_for(race_setup, start_tick)}
+
+
+## Steps a race of `prepare_race` to its end and returns what `run_race` describes. It loads no
+## file and calls no check, so it may run beside another.
+func step_race(prepared: Dictionary) -> Dictionary:
+	var race_setup: RaceSetup = prepared["setup"]
+	var simulation: RaceSimulation = prepared["simulation"]
+	var start_tick: int = prepared["start_tick"]
+	var windows: PackedInt32Array = prepared["windows"]
+	var players: Array[InputScriptPlayer] = prepared["players"]
 	var replay_ticks: int = race_setup.config.max_replay_ticks
 	var samples: PackedInt64Array = PackedInt64Array()
 	var snapshots: Dictionary[int, PackedByteArray] = {}

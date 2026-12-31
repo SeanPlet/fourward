@@ -1,6 +1,48 @@
-# Handover: 03-traversal-validation (session 4 in progress; read "SESSION 4" first, then older blocks)
+# Handover: 03-traversal-validation (session 5 in progress; read "SESSION 5" first, then older blocks)
 
-## END OF SESSION 4 (newest; THE TRUTH)
+## SESSION 5 (newest; THE TRUTH)
+- Start: import exit 0; whole run exit 0 `suites=142 tests=1030 failed=0 run_msec=58695` (room 1.3 s).
+- DONE: tests/track_generation/test_traversal_fixtures.gd (6 tests, ALL PASS filtered): I1 unsolvable
+  row (S01 row 1 `BBBBB`), I2 rows 3.2 m apart, GRID start (row `.L...` at 5 m, 4 grid paths) and
+  SLIDING start (second `.O.O.` 9.0 m room at 12 m/s, both rates), I3 zero-tick transfer window
+  (0.005 s), I5 rail at 2.5 m, I5 rail B ends 0.5 m after the window, I6/RaceCourse anchor beyond the
+  finish (F02), I4 short preview (course + U06), neighbour lane count mismatch, C2 shortcut merge before
+  checkpoint 580. Cost: ~0.57 s for the grid/slide test cold (the slide fixture); whole suite not yet timed
+  warm. Courses copied with `duplicate_deep(Resource.DEEP_DUPLICATE_ALL)`.
+- DONE: tests/race/test_race_determinism.gd runs of both rates side by side (`prepare_race` main thread,
+  `step_race` in a job; `run_race` = both, for the long test); 5/5 pass, pins unchanged (COMMANDS 5.3).
+- END OF SESSION 5 STATE: tree GREEN, `suites=143 tests=1036 failed=0 run_msec=59232` (COMMANDS 5.4);
+  fixtures suite 850 ms (slide fixture now 60 Hz / 12 m/s only; GRID at 4 configs; every I7/C2 fixture
+  at 4 configs), determinism 1366 ms. ROOM ONLY ~0.77 s.
+- EXACT NEXT ACTION (session 6): (1) FREE TIME FIRST (need ~2 s for C suites + I3 windows):
+  tests/movement/test_recovery.gd `test_ten_quiet_seconds_after_every_hazard_and_recovery` (build fx/
+  proxies/presses on the main thread, `watch` side by side, checks after; never drop a check), then
+  test_race_simulation / test_race_progress by rate side by side if needed; (2) write tests/track_generation/gate_judge.gd (design below) +
+  test_checkpoint_guards.gd (C1-C5, C7 placed windows, 36 configs side by side, races built on the
+  main thread) + small default-run C6 (random windows); needs RacerState fields: stage_index, finished,
+  checkpoints_passed, mapped_progress, motion.route_id/s, grind, flow (ledger: `flow.has_key(key)`;
+  look for a key list in scripts/flow/flow_component.gd); Kit.expected_ranking(state, course) at
+  tests/race/race_kit.gd:177; (3) tool tests/track_generation/traversal_guards.gd; (4) I3 perfect
+  windows test; (5) docs/ARCH/KNOWN_SIMULATION_SCRIPTS/IMPLEMENTED; guide section 4 F01 `29 m .B` ->
+  31 m, rule 10 text.
+- C JUDGE DESIGN (decided, being written as tests/track_generation/gate_judge.gd): knows only course
+  data (route 0 checkpoints+finish; branch gate_stages/gate_s; connectors; anchors; its OWN progress
+  knots per branch: (0, P(parent, fork.from_s)), (gate_s[i], course gate), (length, P(to_route,
+  exit.to_s))); per tick per racer: observer stage by crossing the gate of its stage on its route
+  (route-change ticks: old route s_before..from_s, new route to_s..s_after); C1/C5 stage+finished ==
+  observer; C2 route change only through a connector of the data, stage of position unchanged; C3 ledger
+  keys only grow, gates while GRINDING counted (R03 gate 1 under rail 802); C4 FELL -> placed on an
+  anchor of the data (route, s) usable for the stage, at/behind progress, not beyond the gate, stage/
+  checkpoints/keys unchanged; C7 reference progress == sim mapped_progress, monotonic, across a route
+  change gained == slope_old*(from_s - s_before) + slope_new*(s_after - to_s); ranking ==
+  Kit.expected_ranking(state, course). Placed windows (4 scenarios per window, Kit.write_state from a
+  pristine post-countdown snapshot): every gate of every route, every connector, rail entry/transfer/
+  exit, a hit per route, a fall per gap, finish with all checkpoints and with one missing, two racers
+  into a merge in one tick. Full C6 in the tool: whole races from the grid, random presses
+  (guard_fuzz_kit.random_press + Shift hold), 1,000 per speed per rate; FLOW bound = 40 x distinct
+  reward groups reached + draft_encounter_cap_flow (12) x draft encounters (rivals present).
+
+## END OF SESSION 4 (older)
 - Tree is GREEN: `tools/dev/run_tests` exit 0 `suites=142 tests=1030 failed=0 run_msec=58561`; hygiene 7/7
   (COMMANDS.md 4.7). Room left in the default run: ~1.4 s. The remaining suites need more: free time next
   with side by side in tests/race/test_race_determinism.gd (1.76 s), tests/movement/test_recovery.gd (2.3 s),

@@ -21503,7 +21503,7 @@
       "root": "03-traversal-validation",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 4,
+      "sessions": 5,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -21555,6 +21555,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 4 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-31T20:00:17Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read the 'END OF SESSION 4' block of development/autonomy/handovers/03-traversal-validation.md. First free default-run time by running test_race_determinism, test_recovery, test_race_simulation or tes"
+        },
+        {
+          "at": "2026-12-31T20:00:17Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 5 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -21570,8 +21582,16 @@
         "scripts/track_generation/traversal_checker.gd.uid",
         "scripts/track_generation/traversal_probe.gd",
         "scripts/track_generation/traversal_probe.gd.uid",
+        "scripts/track_generation/traversal_rules.gd",
+        "scripts/track_generation/traversal_rules.gd.uid",
+        "tests/movement/test_no_tunnelling.gd",
         "tests/track_generation/segment_table.gd",
         "tests/track_generation/test_course_assembly.gd",
+        "tests/track_generation/test_segment_safe_options.gd",
+        "tests/track_generation/test_traversal_reachability.gd",
+        "tests/track_generation/test_traversal_reachability.gd.uid",
+        "tests/track_generation/test_traversal_rules.gd",
+        "tests/track_generation/test_traversal_rules.gd.uid",
         "tests/track_generation/traversal_cost.gd",
         "tests/track_generation/traversal_cost.gd.uid",
         "tests/track_generation/traversal_kit.gd",
@@ -21582,45 +21602,81 @@
       "lineage_started_at": "2026-12-31T18:22:41Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 3 of the traversal validation task. The reachability checker now runs on all 36 configurations (the Phase 03 course and each of the eight templates alone, at 60 and 120 ticks/s and at 12 and 18 m/s) and every run reports problems=0. That makes it ready to back the suites, but none of the C1–C7 or I1–I7 suites exist yet, so no acceptance criterion is met.\n\nWhat changed in the checker (scripts/track_generation/traversal_checker.gd):\n- **Start-grid line:** it marks where the grid racers reach the base speed. This fixed a false I1 report on R02 and R03 alone, where the branch forks from the lead-in and only the start grid lies behind its first row.\n- **Cheaper proofs:**\n  - lanes that no proxy of the row reaches are tried first;\n  - plans from free starts begin as late as they can, with the whole lead tried only on failure;\n  - a no-press plan in such a lane is stepped once;\n  - identical airborne start states are merged;\n  - phases after the first stop once the racer is centred in such a lane.\n- **Anchors:** a racer placed at an anchor that runs free before the free starts begin is covered by them. A pass through a proxy or over a gap under protection now fails the proof; `TraversalProbe.overlaps` was added for this.\n- **Cost:** the 36 runs fell from 7.5 s to 2.25 s one after another, and to 0.83 s side by side on 12 processors.\n\nTest-time work:\n- The baseline default run was 59103 ms, with one hygiene failure (two lines over 100 columns in my new scripts), since fixed.\n- Holding every script for the whole run saved nothing measurable: the parse cost moved to the start of the run. I reverted it, and the three harness files are back to their original content.\n\nNew, written but not yet used: tests/track_generation/traversal_kit.gd. It runs the 36 checks once per run side by side and holds the replay of safe paths in `RaceSimulation`, four racers per batch, compared byte for byte with the checker's end motion. It compiles and passes hygiene.\n\nStill open:\n- the I1/I2 suite and the replay of the course paths;\n- time savings in test_no_tunnelling and test_segment_safe_options;\n- rules I3–I6;\n- the I7 and C2 negative fixtures;\n- the C suites and a small default-run C6;\n- the tool traversal_guards.gd with --out and --inject, and the full fuzz of 2,000 sequences per rate;\n- the docs, the architecture entries, and the two JSONL evidence files.",
+        "summary": "Session 4 of 03-traversal-validation. The tree is green: tools/dev/import exits 0, and tools/dev/run_tests exits 0 with suites=142 tests=1030 failed=0, run_msec=58561 (58986 at the start of the session).\n\nDone this session:\n1. New tests/track_generation/test_traversal_reachability.gd (5 tests). It covers I1 for all 36 configurations (the course and the eight templates alone, 60 and 120 ticks/s, 12 and 18 m/s): problems=0, rows checked, one safe path per start class. It checks the start kinds that occur. For I2 it checks that the lateral, vertical and slide bounds equal the real movement (the lateral bound is exact) and that no path presses anything beyond baseline movement or two contradictory actions in one tick. It replays every safe path the checker reports for the course in RaceSimulation, 4 configurations side by side: none is hit or falls, and every end motion is byte-equal to the checker's. Finding: GRID and SLIDING starts never occur on the authored data, so the fixtures must exercise them.\n2. New scripts/track_generation/traversal_rules.gd (TraversalRules, layer S, with named reasons). It covers I3 window widths in seconds and in metres, I5 rail entries reachable by a baseline jump, transfers inside their window (pressed on the first and last tick of the window it transfers; pressed one tick before or after the window it misses), rail exits, clearances and the baseline alternative of every technical connector, and I6 (every gap has an anchor usable in its stage; every anchor is usable in its own stage).\n3. New tests/track_generation/test_traversal_rules.gd (4 tests): the rules on all 36 configurations, the expected facts on the course, I4 previews on the course and every template alone, and every lane of every launch, which takes off with no press and lands without a hit, with the trick window inside the flight.\n4. The rules first refused the entry of the transfer's target rail (5802; 2802 alone). That was a gap in the rule, not a template defect: a snap needs a racer that is not rising, and the trigger bound was too strict. Fixed and recorded.\n5. tests/movement/test_no_tunnelling.gd now runs side by side with identical tallies (4192 -> about 2250 ms).\n6. The pilot runs in test_segment_safe_options.gd are retired, as guide rule 18 allows; its rule-10 test stays and the drop-deck lane check moved to the rules suite.\n7. The probe gained a public rail_racer and the checker a public free_from; checker behaviour is unchanged.\n\nStill open, in order:\n- I3 perfect-window sweeps and the in-window, outside-window and late-input semantics.\n- The I7 and C2 negative fixtures.\n- C1-C5 and C7 checks by placed windows, and a small C6.\n- The traversal_guards.gd tool with --out and --inject, the full C6 fuzz and the evidence JSONL files.\n- The docs and the architecture lists.\n\nOnly about 1.4 s of room is left in the default run, so more test time must be freed first; the candidates are listed in the handover.",
         "tests": [
-          {
-            "command": "tools/dev/godot --headless -s res://tests/track_generation/traversal_cost.gd",
-            "result": "pass",
-            "evidence": "Final tree: exit 0; all 36 runs problems=0; TRAVERSAL_COST_SUMMARY problems=0 msec=2250.8; TRAVERSAL_COST_SIDE_BY_SIDE runs=36 problems=0 msec=825.2 processors=12 (COMMANDS.md 3.5). The first run this session, on the checker as left by session 2, exited 1 with 8 problems (R02 and R03 alone, COMMANDS.md 3.1); fixed by the start-grid line."
-          },
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0; TraversalChecker and TraversalProbe registered; no error line (COMMANDS.md 3.6)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=test_scripts.gd",
-            "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=1 tests=7 failed=0 on the final tree"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=architecture",
-            "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=3 tests=33 failed=0 on the final tree"
+            "evidence": "exit 0; TraversalRules registered, no error line (final run after the last edits)"
           },
           {
             "command": "tools/dev/run_tests",
-            "result": "fail",
-            "evidence": "Three runs this session, all failed=1, all on trees changed since. (1) Session start: run_msec=59103, failure = hygiene line length in traversal_checker.gd:152 and traversal_probe.gd:10 (both fixed). (2) and (3) With the trial script hold: run_msec=58839 and 59284, failure = a 102-column line in a test I added for the hold; the hold and that test were reverted. Not rerun on the final tree."
+            "result": "pass",
+            "evidence": "exit 0: TESTS_SUMMARY suites=142 tests=1030 failed=0, TESTS_DURATION run_msec=58561 (COMMANDS.md 4.7)"
           },
           {
-            "command": "tools/dev/run_tests (whole default run on the final tree)",
-            "result": "not_run",
-            "evidence": "No new suite exists yet; same suite set as the baseline. Hygiene and architecture filtered runs pass."
+            "command": "tools/dev/run_tests -- --filter=test_traversal_reachability",
+            "result": "pass",
+            "evidence": "5 tests; the replay of every course safe path in RaceSimulation passes at 60/120 Hz and 12/18 m/s"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=test_traversal_rules",
+            "result": "pass",
+            "evidence": "exit 0 tests=4 failed=0 after the rail-entry rule fix (COMMANDS.md 4.4)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-test-time-budget/tunnel_tally_probe.gd",
+            "result": "pass",
+            "evidence": "tallies identical before and after the side-by-side change at both rates (COMMANDS.md 4.3)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=hygiene",
+            "result": "pass",
+            "evidence": "exit 0 tests=7 failed=0 after fixing two 101-column lines"
           }
         ],
-        "self_check": null,
-        "next_action": "Session 4: write tests/track_generation/test_traversal_reachability.gd on top of traversal_kit.gd. It checks I1 (every configuration problems == [] with the expected row counts), the I2 bounds, and the replay of every course safe path in RaceSimulation, the four replays side by side. Then free default-run time (test_no_tunnelling side by side with an equal tally; retire the pilot runs of test_segment_safe_options.gd). Then TraversalRules for I3–I6, the I7 and C2 fixtures, the C suites by placed windows, a small C6, the traversal_guards.gd tool with --out and --inject, the docs and the JSONL evidence, and finally a whole run under 60 s.",
-        "commit_message": "feat(track): add the first traversal reachability checker and its probe",
+        "self_check": [
+          {
+            "criterion": "Default-run suites for C1 to C7 and I1 to I7 at both rates and speeds on each template alone and on the course",
+            "status": "fail",
+            "evidence": "I1, I2, I4, part of I3, I5 and I6 are done and passing; perfect-window semantics, I7, C1-C7 and C6 are not written yet"
+          },
+          {
+            "criterion": "traversal_guards.gd tool with --out and --inject runs recorded",
+            "status": "fail",
+            "evidence": "not written yet"
+          },
+          {
+            "criterion": "Negative fixtures of I7 and C2 refused with named reasons",
+            "status": "fail",
+            "evidence": "the named reasons exist in TraversalChecker, TraversalRules and the existing course validation; the fixture suite is not written yet"
+          },
+          {
+            "criterion": "C6 fuzz of at least 2,000 seeded sequences per rate with an independent observer",
+            "status": "fail",
+            "evidence": "not written yet"
+          },
+          {
+            "criterion": "Every safe path the checker reports for the course is replayed in RaceSimulation without a hit",
+            "status": "pass",
+            "evidence": "test_every_safe_path_of_the_course_replays_in_the_race_without_a_hit passes in the default run (4 configurations, byte-equal end motion); the tool's recorded cross-check comes later"
+          },
+          {
+            "criterion": "Import and run_tests exit 0 with failed=0 and run_msec under 60 s",
+            "status": "pass",
+            "evidence": "import exit 0; run_tests exit 0, suites=142 tests=1030 failed=0, run_msec=58561"
+          },
+          {
+            "criterion": "Regression anchor of plan section 3 item 4 holds",
+            "status": "pass",
+            "evidence": "the recorded-script, determinism and hazard-run pins all pass in the whole run; no simulation code changed this session"
+          }
+        ],
+        "next_action": "Read the 'END OF SESSION 4' block of development/autonomy/handovers/03-traversal-validation.md. First free default-run time by running test_race_determinism, test_recovery, test_race_simulation or test_race_progress side by side, proving equal hashes or tallies before and after. Then add the I3 perfect-window test (PerfectKit _check_pair pattern, with each window opening at or after checker.free_from) and test_traversal_fixtures.gd (I7 and C2 negatives, plus fixtures that exercise the GRID and SLIDING starts). Then the C suites by placed windows and a small C6, then the traversal_guards.gd tool and its evidence JSONL, then the docs and the architecture lists.",
+        "commit_message": "test(track): add reachability and rule suites for the traversal checker",
         "evidence": [
-          "development/autonomy/evidence/03-traversal-validation/COMMANDS.md sections 3.1-3.6 (cost-tool outputs before and after, baseline whole run, the reverted script-hold trial, end-of-session checks)",
-          "development/autonomy/handovers/03-traversal-validation.md block 'END OF SESSION 3' with the exact next action"
+          "development/autonomy/evidence/03-traversal-validation/COMMANDS.md sections 4.1-4.7",
+          "development/autonomy/handovers/03-traversal-validation.md block 'END OF SESSION 4'"
         ],
         "blocker": null,
         "verdict": null,

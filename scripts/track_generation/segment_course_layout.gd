@@ -19,6 +19,10 @@ extends Resource
 ## (`RaceCourse.shape_keys`, `RaceCourse.shapes`).
 @export var shape_keys: PackedStringArray = PackedStringArray()
 @export var shapes: Array[CollisionProxy] = []
+## The room that a route needs above its surface where another route crosses over it, in metres
+## (`RouteClearance`): the apex of a jump, the standing height of a racer and a slab (plan value,
+## TD-060; tests/track_generation compares it with the movement tunables).
+@export var headroom_m: float = 3.6
 
 
 ## Reasons why no course can be assembled with this layout. Empty when one can. The shapes and
@@ -33,4 +37,6 @@ func problems() -> PackedStringArray:
 		found.append("lane_width_m must be a positive, finite number")
 	if shape_keys.size() != shapes.size():
 		found.append("shape_keys and shapes must have the same number of entries")
+	if not is_finite(headroom_m) or headroom_m <= 0.0:
+		found.append("headroom_m must be a positive, finite number")
 	return found

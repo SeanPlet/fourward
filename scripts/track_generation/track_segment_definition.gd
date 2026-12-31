@@ -15,7 +15,8 @@ extends Resource
 ## The transforms, the centreline and the bounds are presentation data (ARCHITECTURE R4): no step
 ## reads them. The local frame is that of `RaceCourse.centerline_transform`: x to the right, y up,
 ## travel along the negative z axis. The centreline is the heading of the main track, in degrees
-## to the right of the entrance, linear between its knots.
+## to the right of the entrance, linear between its knots; a branch track has knots of its own
+## (`SegmentTrack.centerline_s`, `track_plan`).
 
 ## Local ids are 1 to 999: `TrackAssembler.ID_STEP` ids per segment position.
 const LOCAL_ID_LIMIT: int = 1000
@@ -27,8 +28,8 @@ const BOUNDS_HEADROOM_M: float = 3.0
 const BOUNDS_STEP_M: float = 2.0
 ## Positions of the presentation data that differ by less than this are equal, in metres.
 const SHAPE_TOLERANCE_M: float = 0.001
-## A stretch whose heading changes by less than this, in radians, is integrated as a straight.
-const STRAIGHT_TOLERANCE_RAD: float = 0.000000001
+## Headings of the presentation data that differ by less than this are equal, in radians.
+const HEADING_TOLERANCE_RAD: float = 0.000001
 
 ## The id of the template in 03 (`&"S01"`), unique in a registry.
 @export var id: StringName = &""
@@ -124,7 +125,8 @@ func exit_ports() -> Array[SegmentPort]:
 		return ports
 	for track: SegmentTrack in tracks:
 		if track != null and track.leaves:
-			ports.append(SegmentPort.create(track.branch, track.lane_count, track.lane_offset,
+			ports.append(SegmentPort.create(track.branch, track.lane_count,
+					track.lane_offset + track.lane_shift,
 					track.height_at(track.length_m) - main.height_at(main.length_m)))
 	return ports
 
@@ -141,41 +143,69 @@ func local_ids() -> PackedInt32Array:
 ## The frame of the centreline of the main track after `s` metres, in the local space.
 func centerline_transform(s: float) -> Transform3D:
 	var main: SegmentTrack = main_track()
-	var frame: Transform3D = _flat_centerline(s)
-	frame.origin.y = main.height_at(s) if main != null else 0.0
-	return entrance_transform * frame
+	var plan: PackedFloat64Array = track_plan(0, s, 0.0)
+	return entrance_transform * Transform3D(Basis(Vector3.UP, -plan[2]),
+			Vector3(plan[0], main.height_at(s) if main != null else 0.0, -plan[1]))
+
+
+## Where the centreline of track `index` is seen from above after `s` metres, for lanes of
+## `lane_width_m`, from an entrance at the origin (`CourseRoute.plan_at`): metres to the right of
+## the centre of the entrance, metres along its direction, and the heading in radians. The main
+## track follows the knots of the definition. A branch track starts on the entrance line in its
+## lanes of the lane grid, or at its fork where the lanes of the fork go on, and follows its own
+## knots. For a definition whose tracks and connectors have no problem.
+func track_plan(index: int, s: float, lane_width_m: float) -> PackedFloat64Array:
+	if index <= 0:
+		return CourseRoute.plan_at(centerline_s, centerline_heading_deg, s)
+	var track: SegmentTrack = tracks[index]
+	var plan: PackedFloat64Array = CourseRoute.plan_at(track.centerline_s,
+			track.centerline_heading_deg, s)
+	if track.enters:
+		plan[0] += _grid_center(track, track.lane_offset) * lane_width_m
+		return plan
+	for connector: RouteConnector in connectors:
+		if (connector.kind == RouteConnector.Kind.FORK and connector.to_route == index
+				and connector.from_route < index):
+			var fork: PackedFloat64Array = _beside(track_plan(connector.from_route,
+					connector.from_s, lane_width_m), lane_width_m
+					* (_lane_center(tracks[connector.from_route], connector.from_lanes[0])
+					- _lane_center(track, connector.to_lanes[0])))
+			plan[0] += fork[0]
+			plan[1] += fork[1]
+			break
+	return plan
 
 
 ## The box in the local space that holds every track with its headroom, for lanes of
-## `lane_width_m`: the lane grid along the centreline of the main track, from the lowest surface
-## to `BOUNDS_HEADROOM_M` above the highest.
+## `lane_width_m`: the lanes of each track along its own centreline, from the lowest surface to
+## `BOUNDS_HEADROOM_M` above the highest.
 func derived_bounds(lane_width_m: float) -> AABB:
-	var main: SegmentTrack = main_track()
-	if main == null:
+	if main_track() == null:
 		return AABB()
-	var first_lane: int = 0
-	var end_lane: int = main.lane_count
 	var low: float = 0.0
 	var high: float = 0.0
 	for track: SegmentTrack in tracks:
 		if track == null:
 			continue
-		first_lane = mini(first_lane, track.lane_offset)
-		end_lane = maxi(end_lane, track.lane_offset + track.lane_count)
 		for height: float in track.elevation_m:
 			low = minf(low, height)
 			high = maxf(high, height)
-	var half: float = 0.5 * float(main.lane_count) * lane_width_m
-	var left: float = float(first_lane) * lane_width_m - half
-	var right: float = float(end_lane) * lane_width_m - half
 	var bounds: AABB = AABB(Vector3(0.0, low, 0.0), Vector3.ZERO)
-	var steps: int = ceili(main.length_m / BOUNDS_STEP_M)
-	for step: int in steps + 1:
-		var frame: Transform3D = _flat_centerline(minf(float(step) * BOUNDS_STEP_M, main.length_m))
-		for lateral: float in [left, right]:
-			var point: Vector3 = frame.origin + frame.basis.x * lateral
-			bounds = bounds.expand(Vector3(point.x, low, point.z))
-			bounds = bounds.expand(Vector3(point.x, high + BOUNDS_HEADROOM_M, point.z))
+	for index: int in tracks.size():
+		var track: SegmentTrack = tracks[index]
+		if track == null:
+			continue
+		# A track without knots is a straight line: its two ends hold it.
+		var knots: PackedFloat64Array = centerline_s if index == 0 else track.centerline_s
+		var steps: int = 1 if knots.is_empty() else ceili(track.length_m / BOUNDS_STEP_M)
+		var half: float = 0.5 * float(track.lane_count) * lane_width_m
+		for step: int in steps + 1:
+			var plan: PackedFloat64Array = track_plan(index,
+					track.length_m * float(step) / float(steps), lane_width_m)
+			for side: float in [-half, half]:
+				var edge: PackedFloat64Array = _beside(plan, side)
+				bounds = bounds.expand(Vector3(edge[0], low, -edge[1]))
+				bounds = bounds.expand(Vector3(edge[0], high + BOUNDS_HEADROOM_M, -edge[1]))
 	return entrance_transform * bounds
 
 
@@ -278,7 +308,11 @@ func _connector_problems() -> PackedStringArray:
 				tracks[from].lane_count, tracks[to].lane_count)
 		for problem: String in problems_of_map:
 			found.append("connector %d: %s" % [index, problem])
-		if problems_of_map.is_empty() and (tracks[from].lane_offset + connector.from_lanes[0]
+		# A fork leaves a track where the new one starts; a merge or a drop ends its track.
+		var from_offset: int = tracks[from].lane_offset
+		if connector.kind != RouteConnector.Kind.FORK:
+			from_offset += tracks[from].lane_shift
+		if problems_of_map.is_empty() and (from_offset + connector.from_lanes[0]
 				!= tracks[to].lane_offset + connector.to_lanes[0]):
 			found.append("connector %d: its lane map moves the lanes sideways in the lane grid"
 					% index)
@@ -397,6 +431,7 @@ func _shape_problems(lane_width_m: float) -> PackedStringArray:
 			or expected.basis.z.distance_to(exit_transform.basis.z) > SHAPE_TOLERANCE_M):
 		found.append("exit_transform is not the end of the centreline of the main track, %s"
 				% expected)
+	found.append_array(_branch_shape_problems(lane_width_m))
 	if not collision_bounds.grow(SHAPE_TOLERANCE_M).encloses(derived_bounds(lane_width_m)):
 		found.append("collision_bounds does not hold every track: it must enclose %s"
 				% derived_bounds(lane_width_m))
@@ -424,33 +459,56 @@ func _metadata_problems() -> PackedStringArray:
 	return found
 
 
-## The frame of the centreline after `s` metres, from an entrance at the origin and without the
-## height of the track: the integral of the heading, piece by piece between the knots.
-func _flat_centerline(s: float) -> Transform3D:
-	var across: float = 0.0
-	var along: float = 0.0
-	var from_s: float = 0.0
-	var from_heading: float = _heading_at(0.0)
-	var stops: PackedFloat64Array = PackedFloat64Array()
-	for knot: float in centerline_s:
-		if knot > 0.0 and knot < s:
-			stops.append(knot)
-	stops.append(s)
-	for stop: float in stops:
-		var to_heading: float = _heading_at(stop)
-		var length: float = stop - from_s
-		var turn: float = to_heading - from_heading
-		if absf(turn) < STRAIGHT_TOLERANCE_RAD or length <= 0.0:
-			across += length * sin(from_heading)
-			along += length * cos(from_heading)
-		else:
-			across += (cos(from_heading) - cos(to_heading)) * length / turn
-			along += (sin(to_heading) - sin(from_heading)) * length / turn
-		from_s = stop
-		from_heading = to_heading
-	return Transform3D(Basis(Vector3.UP, -from_heading), Vector3(across, 0.0, -along))
+## The shape of each branch track seen from above (`track_plan`): it starts in the direction of
+## the entrance or of the track that it leaves at its fork, and it ends in the direction and on
+## the lanes of the exit (`lane_offset + lane_shift`) or of the track that its merge or drop joins.
+func _branch_shape_problems(lane_width_m: float) -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	for index: int in range(1, tracks.size()):
+		var track: SegmentTrack = tracks[index]
+		var wanted_heading: float = 0.0
+		for connector: RouteConnector in connectors:
+			if connector.kind == RouteConnector.Kind.FORK and connector.to_route == index:
+				wanted_heading = track_plan(connector.from_route, connector.from_s,
+						lane_width_m)[2]
+		if absf(track_plan(index, 0.0, lane_width_m)[2] - wanted_heading) > HEADING_TOLERANCE_RAD:
+			found.append(("track %d must start in the direction of the entrance or of the track"
+					+ " that it leaves: %s degrees") % [index, rad_to_deg(wanted_heading)])
+		var what: String = "its lanes of the exit, lane %d of the lane grid" % (
+				track.lane_offset + track.lane_shift)
+		var wanted: PackedFloat64Array = _beside(track_plan(0, length_m, lane_width_m),
+				lane_width_m * _grid_center(track, track.lane_offset + track.lane_shift))
+		for number: int in connectors.size():
+			var connector: RouteConnector = connectors[number]
+			if connector.kind != RouteConnector.Kind.FORK and connector.from_route == index:
+				what = "where connector %d joins track %d" % [number, connector.to_route]
+				wanted = _beside(track_plan(connector.to_route, connector.to_s, lane_width_m),
+						lane_width_m * (_lane_center(tracks[connector.to_route],
+						connector.to_lanes[0]) - _lane_center(track, connector.from_lanes[0])))
+		var end: PackedFloat64Array = track_plan(index, track.length_m, lane_width_m)
+		var apart: float = sqrt((end[0] - wanted[0]) * (end[0] - wanted[0])
+				+ (end[1] - wanted[1]) * (end[1] - wanted[1]))
+		if apart > SHAPE_TOLERANCE_M:
+			found.append("track %d does not end on %s: its centreline ends %.3f m from there"
+					% [index, what, apart])
+		if absf(end[2] - wanted[2]) > HEADING_TOLERANCE_RAD:
+			found.append("track %d does not end in the direction of %s: %s degrees, not %s"
+					% [index, what, rad_to_deg(end[2]), rad_to_deg(wanted[2])])
+	return found
 
 
-## The heading of the main track at `s`, in radians to the right of the entrance.
-func _heading_at(s: float) -> float:
-	return deg_to_rad(CourseRoute.profile_at(centerline_s, centerline_heading_deg, s))
+## The point `lateral` metres to the right of a point of a centreline (`track_plan`).
+static func _beside(plan: PackedFloat64Array, lateral: float) -> PackedFloat64Array:
+	return PackedFloat64Array([plan[0] + lateral * cos(plan[2]), plan[1] - lateral * sin(plan[2]),
+			plan[2]])
+
+
+## The centre of a lane of a track, in lanes to the right of the centreline of the track.
+static func _lane_center(track: SegmentTrack, lane: int) -> float:
+	return float(lane) - 0.5 * float(track.lane_count - 1)
+
+
+## The centre of a track whose lane 0 lies in lane `offset` of the lane grid, in lanes to the
+## right of the centreline of the main track.
+func _grid_center(track: SegmentTrack, offset: int) -> float:
+	return float(offset) + 0.5 * float(track.lane_count) - 0.5 * float(tracks[0].lane_count)

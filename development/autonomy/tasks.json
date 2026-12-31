@@ -22870,7 +22870,7 @@
         }
       ],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -22886,6 +22886,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-31T10:14:18Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 2: follow \"EXACT NEXT ACTION (session 2)\" of development/autonomy/handovers/03-segment-templates-fix1-1.md. Step 0: read the few texts session 1 did not reach (the pack lines the review cites,"
+        },
+        {
+          "at": "2026-12-31T10:14:19Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
         }
       ],
       "created_by": "review:REV-03-segment-templates",
@@ -22893,9 +22905,99 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/03-segment-templates-fix1-1/COMMANDS.md",
+        "development/autonomy/handovers/03-segment-templates-fix1-1.md",
+        "docs/ARCHITECTURE.md",
+        "scripts/track_generation/segment_registry.gd",
+        "scripts/track_generation/track_assembler.gd",
+        "tests/track_generation/test_course_assembly.gd"
+      ],
       "id": "03-segment-templates-fix1-1",
-      "phase": "03"
+      "phase": "03",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 of the repair, stopped on the supervisor's wrap-up at 77 % context. One of the three defects is fixed and verified; the major one is designed but not started in code.\n\nDONE, defect 2 (assembler-ignores-registry-problems): SegmentRegistry has a new entry_problems() (empty entry, duplicate id, unknown neighbour); TrackAssembler.assemble and assemble_alone list those findings with the prefix \"registry: \" and hand out no course. Template problems are still named once, with the template. A new negative test in test_course_assembly.gd pins the exact reasons for a registry with one id twice (course and one template alone), an empty entry and an unknown neighbour. The ARCH 4.29 block of SegmentRegistry names the new function. Three filtered runs pass after the last edit: track_generation (36 tests), architecture (33), hygiene (7).\n\nNOT STARTED in code, defect 1 (branch-deck-intersects-main-lanes, major): the session went into reading and deciding the layout. Two findings shaped the decision. First, a wall cannot satisfy the review's expectation: a wall that closes a lane under the low end of a ramp is taller than the ramp there, so it reaches through the ramp surface (the reviewer's own probe would list it), a minor hit lets the racer run on through a proxy, and a protected racer passes any proxy; the movement code is outside this scope. Second, task 03-route-visuals-camera draws every route through RaceCourse.centerline_transform and must show both sides of every fork and merge coinciding, but its scope holds no scripts/race; today that mapping is straight and the F01 shortcut ends 12 m short of its merge. So the decided fix is to re-lay the branches beside the main route and to build the true world mapping here: plan-shape knots for branch pieces and for the course routes, a curved centerline_transform, routes that part and join on one shared level surface and differ in height only where they share no ground, DECK_M unchanged at 3.2 m (the marked drop and its tests stay), a RouteClearance check in the assembler with named reasons and negative fixtures. The handover holds the rule, the data model, every number of the new layout, the pins that change and the order of work.\n\nNOT DONE, defect 3 (unused timing probe): tests/race/setup_cost.gd and its .uid are still on disk; a worker has no delete command, so both are listed in delete_files (a search finds no reference to the file except its own header).\n\nNot run in this session: tools/dev/import and the whole tools/dev/run_tests (no new script file was added). No data file, no file of scripts/race and no value of the authoring table was touched, so the course and its pinned fingerprint are those the review saw.",
+        "tests": [
+          {
+            "command": "tools/dev/run_tests -- --filter=track_generation",
+            "result": "pass",
+            "evidence": "exit 0; TESTS_SUMMARY suites=5 tests=36 failed=0; test_course_assembly.gd tests=9 failed=0 (the new negative test of defect 2 among them), test_phase03_course 12, test_segment_registry 9, test_segment_safe_options 5; run_msec=9281"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=architecture",
+            "result": "pass",
+            "evidence": "exit 0; TESTS_SUMMARY suites=3 tests=33 failed=0 (scan 15, interface document 6, layer rules 12)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=hygiene",
+            "result": "pass",
+            "evidence": "exit 0; TESTS_SUMMARY suites=1 tests=7 failed=0"
+          },
+          {
+            "command": "tools/dev/import",
+            "result": "not_run",
+            "evidence": "Not run in session 1: no script file was added, so no new .uid is expected."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "not_run",
+            "evidence": "The whole default run was not made in session 1; run_msec after this repair is not yet measured. The last whole run known is the reviewer's on the tree before the repair: suites=139 tests=1018 failed=0, run_msec=58961."
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "Eight TrackSegmentDefinition data files load; the registry refuses duplicate ids and unknown neighbours",
+            "status": "pass",
+            "evidence": "test_segment_registry.gd tests=9 failed=0 in the filtered run; data files untouched in this session"
+          },
+          {
+            "criterion": "The assembler builds the Phase 03 course deterministically, validation reports no problem, a neighbour mismatch is refused by name",
+            "status": "pass",
+            "evidence": "test_course_assembly.gd tests=9 failed=0; fingerprint 093c39b7f605f596 still pinned and holding (the layout is not yet changed)"
+          },
+          {
+            "criterion": "Each template alone and the assembled course pass the safe-option check at 12 and 18 m/s and at 60 and 120 ticks/s",
+            "status": "pass",
+            "evidence": "test_segment_safe_options.gd tests=5 failed=0 in the filtered run, on the unchanged layout"
+          },
+          {
+            "criterion": "A data test shows the course holds every element of the description",
+            "status": "pass",
+            "evidence": "test_phase03_course.gd tests=12 failed=0 in the filtered run, on the unchanged layout"
+          },
+          {
+            "criterion": "scripts/track_generation scanned by the architecture suite; guide complete; import and whole run exit 0 with failed=0; run_msec under 60 s",
+            "status": "unverified",
+            "evidence": "Architecture filter passes (33 tests). tools/dev/import and the whole run were not run in this session; run_msec not measured."
+          },
+          {
+            "criterion": "Defect 1 (branch-deck-intersects-main-lanes) fixed with fresh evidence",
+            "status": "fail",
+            "evidence": "Not started in code. Layout, rule, data model and check are decided and recorded in the handover."
+          },
+          {
+            "criterion": "Defect 2 (assembler-ignores-registry-problems) fixed with fresh evidence",
+            "status": "pass",
+            "evidence": "entry_problems() + assembler + negative test; filtered runs track_generation, architecture and hygiene all failed=0 (COMMANDS.md section 1)"
+          },
+          {
+            "criterion": "Defect 3 (unused-timing-probe-left-in-tests) fixed with fresh evidence",
+            "status": "fail",
+            "evidence": "The two files are still on disk; listed in delete_files. A search over gd, tscn, tres, cfg and godot files finds the name only in the file's own header."
+          }
+        ],
+        "next_action": "Session 2: follow \"EXACT NEXT ACTION (session 2)\" of development/autonomy/handovers/03-segment-templates-fix1-1.md. Step 0: read the few texts session 1 did not reach (the pack lines the review cites, guide sections 3, 4, 8, 9, TD-060, TD-057 item 12, KI-074, KI-077, test_segment_registry.gd, the tests/race pins of centerline_transform and to_world). Step 2: build defect 1 in the recorded order: (a) plan-shape knots in scripts/race/course_route.gd and the curved RaceCourse.centerline_transform, then the tests/race filter to prove every old pin holds; (b) SegmentTrack knots and lane_shift, ports, definition checks, layout headroom_m; (c) scripts/track_generation/route_clearance.gd and its call in the assembler; (d) the authoring table with the numbers of the handover, then write_segments.gd for the new fingerprint; (e) re-pin the suites and add the negative fixtures; (f) architecture lists and ARCH blocks; (g) an adapted overlap probe in the evidence folder as the before/after measure; (h) guide, TD-060, KI-074, KI-077, status row; (i) tools/dev/import, the hygiene filter and the whole tools/dev/run_tests with run_msec recorded.",
+        "commit_message": "fix(track): refuse an assembly from a registry with a problem of its own",
+        "evidence": [
+          "development/autonomy/evidence/03-segment-templates-fix1-1/COMMANDS.md (section 1: the three filtered runs with their output lines; section 2: what is open)",
+          "development/autonomy/handovers/03-segment-templates-fix1-1.md (state, facts found, the decided layout with its numbers, the pins that change, the exact next action)",
+          "tests/track_generation/test_course_assembly.gd: test_a_registry_with_a_problem_of_its_own_yields_no_course (negative fixture of defect 2)"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     }
   ],
   "phases": {

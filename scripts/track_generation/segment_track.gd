@@ -15,13 +15,25 @@ extends Resource
 const MAIN: StringName = &"main"
 ## The value of `gate_s` for a gate of the segment at which this track is not active.
 const NO_GATE: float = -1.0
+## The steepest peak heading of a swing, in radians.
+const SWING_LIMIT_RAD: float = 1.5
 
 ## The branch that this piece belongs to: `MAIN`, or the id of a branch (`&"elevated"`).
 @export var branch: StringName = MAIN
 @export var lane_count: int = 5
-## The lane of the lane grid of the main route that lane 0 of this track lies in: with
-## `lane_count` it gives the lane indices of the entrance and of the exit of the track.
+## The lane of the lane grid of the main route that lane 0 of this track lies in where the track
+## starts: with `lane_count` it gives the lane indices of the entrance of the track.
 @export var lane_offset: int = 0
+## The lanes that the track moves across the lane grid between its start and its end (positive: to
+## the right): its exit lies at `lane_offset + lane_shift`. The knots of its centreline must make
+## that move (`TrackSegmentDefinition.problems`). 0 for the main route.
+@export var lane_shift: int = 0
+## Knots of the heading of a branch track seen from above, in degrees to the right of the entrance
+## of the segment: linear between the knots, constant beyond them (`CourseRoute.plan_at`). Empty:
+## the track runs straight in the direction of the entrance. The main track leaves them empty:
+## its knots are those of the definition. Presentation data (ARCHITECTURE R4).
+@export var centerline_s: PackedFloat64Array = PackedFloat64Array()
+@export var centerline_heading_deg: PackedFloat64Array = PackedFloat64Array()
 @export var length_m: float = 0.0
 ## True if the piece starts at the entrance of the segment; false if it starts at a fork inside.
 @export var enters: bool = true
@@ -48,12 +60,37 @@ func height_at(s: float) -> float:
 	return CourseRoute.profile_at(elevation_s, elevation_m, s)
 
 
-## The lanes of the main lane grid that the track lies in, in order.
+## The lanes of the main lane grid that the track lies in where it starts, in order.
 func lane_indices() -> PackedInt32Array:
 	var indices: PackedInt32Array = PackedInt32Array()
 	for lane: int in maxi(lane_count, 0):
 		indices.append(lane_offset + lane)
 	return indices
+
+
+## The peak heading, in radians, of a swing: two arcs of `half_length_m` metres each, the first
+## turning out to the peak and the second back, which together move a track `across_m` metres
+## sideways (2 l (1 - cos t) / t = across, by bisection). Positive to the right. A swing needs
+## `half_length_m` of at least 0.81 times the move.
+static func swing_heading_rad(across_m: float, half_length_m: float) -> float:
+	if across_m == 0.0 or half_length_m <= 0.0:
+		return 0.0
+	var low: float = 0.0
+	var high: float = SWING_LIMIT_RAD
+	for step: int in 80:
+		var middle: float = 0.5 * (low + high)
+		if 2.0 * half_length_m * (1.0 - cos(middle)) / middle < absf(across_m):
+			low = middle
+		else:
+			high = middle
+	return signf(across_m) * 0.5 * (low + high)
+
+
+## The metres that a swing with the peak heading `heading_rad` travels forward: 2 l sin t / t.
+static func swing_forward_m(heading_rad: float, half_length_m: float) -> float:
+	if heading_rad == 0.0:
+		return 2.0 * half_length_m
+	return 2.0 * half_length_m * sin(heading_rad) / heading_rad
 
 
 ## Reasons why no course can be assembled from this piece. Empty when one can. What a course
@@ -78,6 +115,16 @@ func problems() -> PackedStringArray:
 	for value: float in elevation_s:
 		if not is_finite(value) or value < 0.0 or value > length_m:
 			found.append("the elevation knot at %s m does not lie on the track" % value)
+	if centerline_s.size() != centerline_heading_deg.size():
+		found.append("its centreline needs one heading per knot")
+	else:
+		for index: int in centerline_s.size():
+			var knot: float = centerline_s[index]
+			if (not is_finite(knot) or not is_finite(centerline_heading_deg[index]) or knot < 0.0
+					or knot > length_m or (index > 0 and knot <= centerline_s[index - 1])):
+				found.append("the knots of its centreline must lie on the track, each beyond the"
+						+ " one before it")
+				break
 	var previous: float = 0.0
 	for value: float in gate_s:
 		if value == NO_GATE:

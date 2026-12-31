@@ -438,7 +438,33 @@ Three test files were changed for the time, nothing else (no file of scripts/, r
    section 4.
 5. Final `tools/dev/import`, `tools/dev/run_tests -- --filter=hygiene`, whole `tools/dev/run_tests`.
 
-## SESSION 6 (this section is the truth; it is newer than everything above)
+## SESSION 7 (this section is the truth; it is newer than everything else in this file)
+### Verified by commands at the start of session 7 (the tree as session 6 left it)
+- `tools/dev/import` -> exit 0, no error line.
+- `tools/dev/run_tests -- --filter=hygiene` -> exit 0, `suites=1 tests=7 failed=0`.
+- `tools/dev/run_tests` (whole default run 3 after the cuts) -> exit 0, `suites=139 tests=1018 failed=0`,
+  **`run_msec=59047`** (runs 1 and 2: 58911, 58614). `TESTS_HELD files=84 changed=0`.
+- Written into COMMANDS.md: the three results at the end of section 5.7 and the last row of the table of 5.6.
+### Log of session 7 (newest last)
+- After the commands: a last check of the deliverables against the five acceptance criteria, by reading
+  (plan section 4.6 and 03 "Segment data and assembly" against `track_segment_definition.gd`, `segment_track.gd`,
+  `track_assembler.gd`, the guide, `test_segment_safe_options.gd` and `segment_kit.gd`). **No defect found; no
+  script, test or data file was changed in session 7.**
+- Documents changed after the whole run (no suite reads them: a search of tests/ for the two file names finds
+  two comments only, so nothing was run again): one sentence in the KI-066 row of docs/KNOWN_ISSUES.md and one in
+  the row of this task in docs/DEVELOPMENT_STATUS.md (the third run, 59047 ms, with the pointer to COMMANDS.md
+  section 5.7); COMMANDS.md section 5.7 (the three commands, the note on the documents, the note that
+  tests/race/setup_cost.gd is handed back for deletion) and the last row of the table of 5.6.
+- **RESULT: returned `complete` in session 7.** `delete_files`: tests/race/setup_cost.gd and
+  tests/race/setup_cost.gd.uid (tests/race/setup_cost_probe.gd of task 02-skill-gate-suites is another, older
+  file and stays). Proposed follow-ups: (1) describe `run_side_by_side` of tests/race/race_kit.gd in
+  docs/TESTING_GUIDE.md section 9 (KI-077 item 7; outside this scope); (2) more room in the default run before
+  the suites of 03-traversal-validation arrive (the room is 1.0 to 1.4 s; the reserve of "END OF SESSION 5":
+  tests/race/test_race_determinism.gd and tests/flow/test_skilled_vs_safe.gd side by side, about 0.4 s each).
+- If the supervisor's own run or a review sends the task back: nothing is half done. Start from the finding;
+  the state above is the whole truth.
+
+## SESSION 6 (older than the section above)
 ### Verified by commands at the start of session 6 (step 1 of the list above is DONE)
 - `tools/dev/import` -> exit 0, no error line.
 - `tools/dev/run_tests -- --filter=tests/race/` -> exit 0, `suites=18 tests=148 failed=0`, `run_msec=21641`

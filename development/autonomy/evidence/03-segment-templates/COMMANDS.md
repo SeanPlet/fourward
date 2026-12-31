@@ -558,7 +558,7 @@ TESTS_SUMMARY suites=18 tests=152 failed=0
 | With the four suites and the architecture changes, nothing saved (section 4.2) | 61430 | 139, 1018 | failed=0, over 60 s |
 | After the two savings, run 1 (section 5.2) | 58911 | 139, 1018 | failed=0 |
 | After the two savings, run 2, with the documents (section 5.4) | 58614 | 139, 1018 | failed=0 |
-| After the last document edit (section 5.7) | see 5.7 | 139, 1018 | see 5.7 |
+| After the last document edit, run 3 (section 5.7, session 7) | 59047 | 139, 1018 | failed=0 |
 
 ### 5.7 The final commands (session 6 ended on the supervisor's wrap-up before they were all run)
 
@@ -571,3 +571,63 @@ After the last edit of `docs/KNOWN_ISSUES.md` and `docs/DEVELOPMENT_STATUS.md`:
 files changed after it are `docs/KNOWN_ISSUES.md`, `docs/DEVELOPMENT_STATUS.md`, this file, `SEGMENTS.md` and the
 handover, none of them a script, a test or a data file. The next session runs the two commands and writes their
 results below this line.
+
+**Session 7 (2026-12-31), on the tree as session 6 left it (no file changed before these three commands):**
+
+`tools/dev/import` -> exit 0, no error line (the two progress blocks `first_scan_filesystem` and
+`loading_editor_layout`, both `[ DONE ]`).
+
+`tools/dev/run_tests -- --filter=hygiene` -> exit 0:
+
+```
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/hygiene/test_scripts.gd msec=4483
+TESTS_SLOWEST rank=1 msec=4483 suite=res://tests/hygiene/test_scripts.gd
+TESTS_DURATION run_msec=9739 since_engine_start_msec=9940
+TESTS_INFO passed=7 skipped=0 engine_warnings=0 filter=hygiene
+TESTS_SUMMARY suites=1 tests=7 failed=0
+```
+
+`tools/dev/run_tests` (whole default run 3 after the savings) -> exit 0. Last lines as printed:
+
+```
+TEST_SUITE res://tests/track_generation/test_course_assembly.gd tests=8 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/track_generation/test_course_assembly.gd msec=180
+TEST_SUITE res://tests/track_generation/test_phase03_course.gd tests=12 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/track_generation/test_phase03_course.gd msec=225
+TEST_SUITE res://tests/track_generation/test_segment_registry.gd tests=9 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/track_generation/test_segment_registry.gd msec=20
+TEST_SUITE res://tests/track_generation/test_segment_safe_options.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/track_generation/test_segment_safe_options.gd msec=718
+TESTS_HELD files=84 changed=0
+TESTS_SLOWEST rank=1 msec=4342 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=2 msec=3899 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=3 msec=3325 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=4 msec=2314 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=5 msec=2192 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=6 msec=2132 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=7 msec=1805 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=8 msec=1435 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=9 msec=1405 suite=res://tests/capture/test_camera_capture.gd
+TESTS_SLOWEST rank=10 msec=1357 suite=res://tests/movement/test_hazard_field.gd
+TESTS_LONG held_back=19 included=0
+TESTS_DURATION run_msec=59047 since_engine_start_msec=59264
+TESTS_INFO passed=1018 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=139 tests=1018 failed=0
+```
+
+The three whole runs after the savings: 58911, 58614 and 59047 ms, each `suites=139 tests=1018 failed=0`. The
+room under the rule of 60 s is about 1.0 to 1.4 s on this machine; runs of one tree differ by about 0.5 s.
+
+After that run session 7 changed documents only: one sentence each in the KI-066 row of `docs/KNOWN_ISSUES.md` and
+in the row of this task in `docs/DEVELOPMENT_STATUS.md` (the third run time), this file and the handover. No
+suite reads those documents (a search of `tests/` for the two file names finds two comments only), so no command
+was run again after them.
+
+**The probe of section 2.4 is handed back for deletion.** `tests/race/setup_cost.gd` (and its `.uid`) measured the
+set-up once (section 2.4); no saving of this task changed the set-up, no suite uses the file, and
+`tests/race/setup_cost_probe.gd` of task `02-skill-gate-suites` is the kept probe of the set-up cost and its
+parts (it splits the set-up in another way; the numbers of section 2.4 come from the file handed back, as it
+stood on that day). The task lists both files in
+`delete_files` of its result; a worker cannot delete a file itself. `tests/race/case_times.gd` (sections 3.3 and
+4.3) stays: it is the per-test timing tool.

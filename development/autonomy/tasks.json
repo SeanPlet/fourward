@@ -22869,11 +22869,11 @@
           ]
         }
       ],
-      "status": "RUNNING",
+      "status": "WAITING_USAGE",
       "sessions": 2,
       "failures": 0,
       "fingerprints": {},
-      "wait_until": null,
+      "wait_until": "2026-12-31T13:05:00Z",
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
@@ -22898,6 +22898,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-31T10:27:43Z",
+          "from": "RUNNING",
+          "to": "WAITING_USAGE",
+          "note": "usage limit (rate_limit_event.window); retry 2026-12-31T13:05:00Z"
         }
       ],
       "created_by": "review:REV-03-segment-templates",
@@ -22909,8 +22915,14 @@
         "development/autonomy/evidence/03-segment-templates-fix1-1/COMMANDS.md",
         "development/autonomy/handovers/03-segment-templates-fix1-1.md",
         "docs/ARCHITECTURE.md",
+        "scripts/race/course_route.gd",
+        "scripts/race/race_course.gd",
+        "scripts/track_generation/route_clearance.gd",
+        "scripts/track_generation/segment_course_layout.gd",
         "scripts/track_generation/segment_registry.gd",
+        "scripts/track_generation/segment_track.gd",
         "scripts/track_generation/track_assembler.gd",
+        "scripts/track_generation/track_segment_definition.gd",
         "tests/track_generation/test_course_assembly.gd"
       ],
       "id": "03-segment-templates-fix1-1",

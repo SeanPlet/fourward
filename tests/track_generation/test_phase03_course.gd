@@ -396,6 +396,12 @@ func test_the_curve_of_u05_is_presentation_data_of_the_course() -> void:
 					+ " lane %d of route %d lie %s m apart") % [connector.from_s,
 					connector.from_lanes[index], connector.from_route, connector.to_lanes[index],
 					connector.to_route, from.distance_to(to)])
+	# Behind its fork a branch runs on backwards in the lanes that it leaves: the follow camera of a
+	# racer that has just taken the branch stands there, on the main route before the fork.
+	var back: Vector3 = (course().to_world(1, -3.0, course().lane_center_on(1, 0), 0.0)
+			- course().to_world(0, split - 3.0, course().lane_center_on(0, 2), 0.0))
+	check(back.length() < 0.001, "3 m behind its fork the branch is the main route: %s m apart"
+			% back.length())
 	# Presentation data only: a course without the knots is the same course to the simulation.
 	var straight: RaceCourse = course().duplicate() as RaceCourse
 	straight.centerline_s = PackedFloat64Array()
@@ -407,7 +413,8 @@ func test_the_curve_of_u05_is_presentation_data_of_the_course() -> void:
 		check_eq([plain.length(route_id), plain.gates_of(route_id),
 				plain.progress_knots_p(route_id)], [graph.length(route_id),
 				graph.gates_of(route_id), graph.progress_knots_p(route_id)],
-				"route %d: its length, its gates and its mapped progress without the knots" % route_id)
+				"route %d: its length, its gates and its mapped progress without the knots"
+				% route_id)
 
 
 ## The heading of the centreline of the main route of the course at `s`, in degrees.
@@ -544,7 +551,8 @@ func test_the_standing_major_hazard_of_r04_is_a_major_hit_and_a_sideways_placeme
 	check_eq([major.route_id, major.s_min, major.s_max], [0, 469.5, 470.5],
 			"it stands on the terrace of R04, 60 m into the segment, behind the merge")
 	check(major.s_min > course().connectors[1].to_s + 12.0,
-			"the approach of its dodge starts behind the merge at %s m" % course().connectors[1].to_s)
+			"the approach of its dodge starts behind the merge at %s m"
+			% course().connectors[1].to_s)
 	check_eq([major.lateral_min, major.lateral_max], [-1.0, 1.0], "in the middle lane")
 	check_eq(course().row_cells[placement(&"R04").first_rows[0]], "..M..",
 			"the lanes beside it are free")

@@ -70,6 +70,8 @@ static func profile_at(knots_s: PackedFloat64Array, knots_v: PackedFloat64Array,
 ## of knots (`knots_deg`, degrees to the right of the direction "along", linear between the knots):
 ## the metres across (to the right), the metres along, and the heading there in radians. Each
 ## stretch between two knots is an arc, integrated exactly; a line without knots runs straight.
+## Before its start (`s` below 0: the camera behind the start grid) the line runs on backwards in
+## its first heading, and beyond its last knot forwards in its last one.
 ## The one integration of a centreline: the world mapping of a course and the segment templates
 ## (scripts/track_generation) share it. Presentation data only (ARCHITECTURE R4).
 static func plan_at(knots_s: PackedFloat64Array, knots_deg: PackedFloat64Array,
@@ -79,6 +81,10 @@ static func plan_at(knots_s: PackedFloat64Array, knots_deg: PackedFloat64Array,
 	var along: float = 0.0
 	var from_s: float = 0.0
 	var from_heading: float = deg_to_rad(profile_at(knots_s, knots_deg, 0.0))
+	if s < 0.0:
+		if from_heading == 0.0:
+			return PackedFloat64Array([0.0, s, 0.0])
+		return PackedFloat64Array([s * sin(from_heading), s * cos(from_heading), from_heading])
 	for index: int in count + 1:
 		var stop: float = minf(knots_s[index], s) if index < count else s
 		if stop <= from_s:

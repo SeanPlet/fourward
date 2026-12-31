@@ -66,10 +66,12 @@ func test_the_course_and_every_template_alone_keep_their_room() -> void:
 	var with_branches: int = 0
 	for id: StringName in Segments.registry().ids():
 		var alone: RaceCourse = Segments.alone(id).course
-		check_eq(found_on(alone), PackedStringArray(), "the routes of %s alone keep their room" % id)
+		check_eq(found_on(alone), PackedStringArray(), "the routes of %s alone keep their room"
+				% id)
 		with_branches += 1 if alone.route_count() > 1 else 0
 	check_eq(with_branches, 5, "templates whose course alone has a branch: U06, R02, R03, R04, F01")
-	check_eq(RouteClearance.problems(null, headroom()), PackedStringArray(), "no course, no finding")
+	check_eq(RouteClearance.problems(null, headroom()), PackedStringArray(),
+			"no course, no finding")
 	check_eq(found_on(Segments.alone(&"S01").course), PackedStringArray(),
 			"a course of one route has no other route to keep its room from")
 	# The room: the apex of a jump, a standing racer and a slab; the deck of the elevated branch is
@@ -113,7 +115,8 @@ func test_a_branch_that_climbs_over_the_lanes_it_forked_from_is_named() -> void:
 	# A deck at the height of the room: its two ramps alone are named.
 	check_eq(found_on(ramp_course(headroom())), PackedStringArray([
 		"surface clearance: route 1 from 5.0 m to 95.0 m lies on ground of route 0 with as little"
-				+ " as 0.30 m between the two surfaces: " + ROOM]), "a deck at 3.6 m over its ramps")
+				+ " as 0.30 m between the two surfaces: " + ROOM]),
+			"a deck at 3.6 m over its ramps")
 	# With another room the same course is another case: 3.2 m apart is enough for a room of 3.2 m
 	# from 16 m to 84 m, so the ramps alone are left.
 	check_eq(RouteClearance.problems(ramp_course(Table.DECK_M), Table.DECK_M).size(), 1,

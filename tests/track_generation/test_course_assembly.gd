@@ -345,9 +345,11 @@ func test_neighbour_problems_names_every_reason_for_a_pair_of_templates() -> voi
 				[&"main", 5, 0, 0.0], "the exit of the main route")
 		check_eq([exits[1].branch, exits[1].lane_count, exits[1].lane_offset, exits[1].height_m],
 				[&"elevated", 3, 5, 3.2],
-				"the exit of the branch: the lanes 5 to 7 of the lane grid, beside the main route, 3.2 m up")
+				"the exit of the branch: the lanes 5 to 7 of the lane grid, beside the main route,"
+				+ " 3.2 m up")
 		check_eq([split.tracks[1].lane_offset, split.tracks[1].lane_shift], [2, 3],
-				"it forks from the lanes 2 to 4 and lies three lanes further to the right at the exit")
+				"it forks from the lanes 2 to 4 and lies three lanes further to the right at the"
+				+ " exit")
 	var entrances: Array[SegmentPort] = registry.find(&"R02").entrance_ports()
 	if check_eq(entrances.size(), 2, "both enter R02"):
 		check_eq(exits[1].mismatches(entrances[1]), PackedStringArray(), "the branch ports fit")
@@ -671,7 +673,8 @@ func test_each_template_alone_is_wrapped_by_a_lead_in_and_a_finish() -> void:
 	check_near(down.length_m, 40.0 + 26.0 - forward, TOLERANCE, "the piece of the finish: 40 m"
 			+ " forward to its merge at 40 m, and what its swing loses")
 	check_near(down.centerline_s[0], down.length_m - 26.0, TOLERANCE, "its swing ends at the merge")
-	check(down.centerline_s[0] > 14.0, "and starts behind the descent, at %s m" % down.centerline_s[0])
+	check(down.centerline_s[0] > 14.0, "and starts behind the descent, at %s m"
+			% down.centerline_s[0])
 	check_eq(TrackAssembler.neighbour_problems(lead, registry.find(&"R03"), false),
 			PackedStringArray(), "R03 follows its lead-in")
 	check_eq(TrackAssembler.neighbour_problems(registry.find(&"R03"), finish, false),

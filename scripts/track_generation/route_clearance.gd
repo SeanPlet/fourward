@@ -418,8 +418,10 @@ func _surface_problems() -> PackedStringArray:
 		_note_heights(a, first)
 		_note_heights(b, second)
 		# Every height of the one chunk against every height of the other: one surface, or apart.
-		var most: float = maxf(_high[a][first] - _low[b][second], _high[b][second] - _low[a][first])
-		var least: float = maxf(_low[a][first] - _high[b][second], _low[b][second] - _high[a][first])
+		var most: float = maxf(_high[a][first] - _low[b][second],
+				_high[b][second] - _low[a][first])
+		var least: float = maxf(_low[a][first] - _high[b][second],
+				_low[b][second] - _high[a][first])
 		if most <= LEVEL_M or least >= _headroom_m - LEVEL_M:
 			continue
 		_compare(a, first, b, second)

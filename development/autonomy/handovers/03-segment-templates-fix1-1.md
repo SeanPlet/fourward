@@ -11,8 +11,155 @@ Fix the three defects of the review `development/autonomy/evidence/REV-03-segmen
    list both in `delete_files` of the structured output). Nothing names them.
 Evidence folder: development/autonomy/evidence/03-segment-templates-fix1-1/ (COMMANDS.md holds session 1 only).
 
-## END OF SESSION 4 (returned `partial` on the supervisor's wrap-up at 77 % context; THIS IS THE TRUTH, it
-## supersedes every list below)
+## END OF SESSION 5 (returned `partial` on the supervisor's wrap-up at 76 % context; THIS IS THE TRUTH, it
+## supersedes everything below; the details stand in "SESSION 5 PROGRESS" right after this section)
+STATE OF THE TREE: the code of all three defects is written. Last runs of session 5, after every edit:
+`--filter=track_generation` `suites=6 tests=41 failed=0`; `--filter=hygiene` `tests=7 failed=0`;
+`--filter=tests/race/` `suites=18 tests=148 failed=0`; `--filter=test_race_screen` `tests=13 failed=0`.
+The WHOLE run does NOT pass yet: last whole run `suites=140 tests=1024 failed=2`, `run_msec=60461` (made
+before the hygiene fix; no whole run since). Evidence: COMMANDS.md section 5, after_probe.gd and
+after_probe_output.txt in the evidence folder.
+OPEN, IN THIS ORDER (the next session starts at 1):
+1. SPEED + exactness: in scripts/race/race_course.gd give `centerline_transform` a fast path at its top for
+   route 0 of a course without knots (`route_id <= 0 or route_id > routes.size()`, and `centerline_s` empty):
+   return `Transform3D(Basis.IDENTITY, Vector3(0.0, CourseRoute.profile_at(elevation_s, elevation_m, s), -s))`,
+   exactly what HEAD returned (`git diff HEAD -- scripts/race/race_course.gd` shows it). The camera, the
+   visuals and the stand-ins call it every frame on the greybox course; today each call builds two packed
+   arrays in `plan_at`. Update the ARCH block only if a public declaration changes (none does).
+2. FIND FAILURE B of the whole run (unknown name; NOT in tests/app, architecture, audio, race, racers,
+   track_generation, ui, hygiene): run one filter each until it shows: `tests/camera/`, `tests/environment/`,
+   `tests/capture/`, `tests/debug/`, `tests/benchmark/`, `tests/movement/`, `tests/flow/`, `tests/core/`,
+   `tests/data/`, `tests/harness/`, `tests/input/`. It may be a second effect of the world mapping (step 1
+   may already cure it) or a test with a time limit. A whole run prints too much: its tool result is cut in
+   the middle, so only `TESTS_SUMMARY` and `TESTS_DURATION` at its end can be read from it.
+3. Whole `tools/dev/run_tests`: need `failed=0` and `run_msec` under 60000 (the reviewer's tree: 58961; the
+   room is about 1 s). If it stays over: `TESTS_SLOWEST`, and `tools/dev/godot --headless -s
+   res://tests/race/case_times.gd -- --suite=<suite>`; the suites of this task cost about 1.26 s in the whole
+   run (test_segment_safe_options 739 ms, test_phase03_course 223, test_course_assembly 218,
+   test_route_clearance 58, test_segment_registry 16). If the target cannot be met after a real attempt at
+   the cause, D-030 (deferrable) applies only when everything else is finished and the checks pass.
+4. DOCUMENTS (none written yet for defect 1; all facts stand under "FACTS FOR THE DOCUMENTS" below):
+   docs/TRACK_SEGMENT_GUIDE.md, docs/TECHNICAL_PLAN.md TD-060 (also: registry problems refuse an assembly;
+   the camera regression and its fix; `plan_at` below 0 m), docs/KNOWN_ISSUES.md KI-074 and KI-077 (and the
+   run time in KI-066 if the document rules ask for it), docs/DEVELOPMENT_STATUS.md row. Then
+   `--filter=architecture` (docs/ARCHITECTURE.md is checked; its blocks were complete at the end of session 4
+   and `plan_at` kept its signature).
+5. `tools/dev/import`, a last whole run, COMMANDS.md (add the final runs to section 5), structured output with
+   `delete_files` tests/race/setup_cost.gd and tests/race/setup_cost.gd.uid (defect 3).
+
+## SESSION 5 PROGRESS (it supersedes the list "NOT DONE" of session 4 below where it says DONE)
+- A. DONE: `tools/dev/import` exit 0; `tools/dev/run_tests -- --filter=track_generation` -> `suites=6 tests=41
+  failed=0` (test_course_assembly 9, test_phase03_course 12, test_route_clearance 5, test_segment_registry 9,
+  test_segment_safe_options 5, test_architecture_scan 1 by the filter).
+- B. DONE: `development/autonomy/evidence/03-segment-templates-fix1-1/after_probe.gd` (brute force through
+  `RaceCourse.centerline_transform` / `to_world`, no `RouteClearance`), run with `tools/dev/godot --headless -s
+  res://development/autonomy/evidence/03-segment-templates-fix1-1/after_probe.gd`, exit 0, output in
+  after_probe_output.txt beside it (106 lines). Last line: `AFTER_SUMMARY
+  phase03_and_alone_places_inside_a_room=0
+  phase03_ticks_with_a_surface_inside_the_body_or_nearer_than_the_room=0 negative_fixtures_named=2 of 2
+  points_not_resolved=0`. Shared ground of the course (all one surface, difference 0.0 m): routes 0/1 at 190.00
+  to 214.75 m and 429.25 to 454.00 m of route 0 (0 to 23.75 m and 237.75 to 261.69 m of route 1); routes 0/2
+  at 544.00 to 555.50 m and 608.50 to 620.00 m of route 0. No proxy on ground of another route. 44 runs (11 per
+  rate and speed), hits=0 falls=0. The layout of the review by hand: 17983 samples inside the room, proxy 14,
+  34 / 23 / 67 / 45 ticks with the ramp inside the body. U06 with the climb at 14 m: assembler "course: surface
+  clearance: route 1 from 14.1 m to 24.1 m ... 0.02 m", brute force 14.25 to 23.75 m of route 1.
+  STILL TO WRITE: COMMANDS.md section 5 (this probe, and the runs of step D).
+- CHECKPOINT at 65 % context of session 5. EXACT STATE:
+  - No code file was changed in session 5 (only the two evidence files after_probe.gd / after_probe_output.txt
+    and this handover). All code of the repair is on disk and passes its own filters (step A).
+  - D was started BEFORE the documents, to learn `run_msec` first: one whole `tools/dev/run_tests` ran and
+    ended with EXIT 1. The one failure seen: `TEST_FAIL res://tests/app/test_race_screen.gd::
+    test_the_screen_hands_the_feedback_of_phase_02_to_the_camera_and_the_hud -- the rival beside the racer is
+    in the view: expected <0> (int) but got <1> (int)` (suite 13 tests, failed=1). tests/app is OUTSIDE the
+    scope of this task and no file of scenes/ or scripts/app was touched; the greybox course has no knots, so
+    `RaceCourse.centerline_transform` should give what it gave. NOT YET KNOWN: whether it fails again
+    (flaky?) or comes from the change of scripts/race/race_course.gd (`centerline_transform` / `plan_at`).
+    The tool output was cut, so `TESTS_DURATION run_msec` and `TESTS_SUMMARY` of that run were NOT seen. The
+    track_generation suites in that whole run: test_course_assembly 224 ms, test_phase03_course 227 ms,
+    test_route_clearance 54 ms, test_segment_registry 15 ms, all failed=0.
+  - C (documents): NOTHING written yet. All facts for them are collected below ("FACTS FOR THE DOCUMENTS").
+- AFTER THE CHECKPOINT (session 5), step 1 below is DONE: the failure was REAL and is FIXED. Cause: the new
+  `CourseRoute.plan_at` returned the origin for every `s` below 0, HEAD mapped it to `-s` behind the start line;
+  the follow camera (scripts/camera/follow_camera_model.gd:180) asks for a place behind the racer, so at the
+  start of a race it stood on the start line. Fix in scripts/race/course_route.gd (`plan_at`: below 0 the line
+  runs on backwards in its first heading; `[0.0, s, 0.0]` without knots, as at HEAD). Regression checks added:
+  tests/race/test_race_course.gd (`test_the_world_mapping_goes_through_the_one_centreline_function`: -6.5 m on
+  the greybox course, a line with knots backwards and beyond its last knot) and
+  tests/track_generation/test_phase03_course.gd (3 m behind its fork the branch is the main route). Runs:
+  `--filter=test_race_screen` failed=1 before, `tests=13 failed=0` after; `--filter=test_race_course` `tests=13
+  failed=0`. NEXT: step 2 (whole run), then 3, 4, 5. Mention the fix in TD-060 / KI-077 / COMMANDS.md.
+- PERIODIC CHECKPOINT 2 of session 5. STATE NOW (this replaces the list "EXACT NEXT ACTIONS" below):
+  - Second whole `tools/dev/run_tests` (after the camera fix): `TESTS_SUMMARY suites=140 tests=1024 failed=2`,
+    `TESTS_DURATION run_msec=60461` (OVER 60000). Failure A: hygiene, nine lines over 100 columns in
+    scripts/track_generation/route_clearance.gd, tests/track_generation/test_course_assembly.gd,
+    test_phase03_course.gd and test_route_clearance.gd: FIXED (lines wrapped), `--filter=hygiene` -> `tests=7
+    failed=0`. Failure B: NOT FOUND YET; its name was in the cut part of the output. It is NOT in tests/race
+    (`--filter=tests/race/` -> `suites=18 tests=148 failed=0`), tests/app, tests/architecture, tests/audio,
+    tests/racers, tests/track_generation, tests/ui (all seen with failed=0). Still to look at, one filter each:
+    `tests/camera/`, `tests/environment/`, `tests/capture/`, `tests/movement/`, `tests/flow/`, `tests/debug/`,
+    `tests/core/`, `tests/data/`, `tests/harness/`, `tests/input/`, `tests/benchmark/` (the world mapping is
+    used by scripts/camera, scripts/environment, scripts/racers, scripts/debug, scripts/benchmark).
+  - RUN TIME: 60461 ms is over the rule. Likely cost: `RaceCourse.centerline_transform` now goes through
+    `plan_at` (two packed arrays per call) for every course, the greybox course too, and the camera, the
+    visuals and the stand-ins call it every frame. NEXT FIX (scripts/race/race_course.gd, in scope): a fast
+    path at the top of `centerline_transform` for route 0 without knots that returns exactly what HEAD
+    returned, `Transform3D(Basis.IDENTITY, Vector3(0.0, height, -s))`; keep `plan_at` as it is. Then the
+    filters `tests/race/`, `track_generation`, `test_race_screen`, and the whole run again; read `run_msec`.
+    If it is still over 60000: find the slow suites with the `TESTS_SLOWEST` lines and
+    `tools/dev/godot --headless -s res://tests/race/case_times.gd -- --suite=<suite>`; the suites of this
+    task cost about 1.26 s together in the whole run (test_segment_safe_options 739 ms, test_phase03_course
+    223, test_course_assembly 218, test_route_clearance 58, test_segment_registry 16).
+  - Then: documents (C), `--filter=architecture`, a last whole run, COMMANDS.md section 5, structured output
+    (`delete_files` tests/race/setup_cost.gd and its .uid).
+- OLDER LIST (steps 1 to 3 are done or replaced by the state above):
+  1. `tools/dev/run_tests -- --filter=test_race_screen` (twice if it passes). If it fails every time: read
+     the test at the named check and `git diff HEAD -- scripts/race/race_course.gd`; the likely cause would be
+     a value of `centerline_transform` / `to_world` that differs from HEAD for a course without knots (HEAD:
+     `Transform3D(Basis.IDENTITY, Vector3(0.0, height, -s))`); fix it in scripts/race (in scope) so that a
+     course without knots maps exactly as at HEAD, then run the filters `race`, `track_generation`,
+     `architecture` again. If it passes alone: it is a flake of that suite; note it with both outputs.
+  2. Whole `tools/dev/run_tests` again; the output is long and gets cut: read `TESTS_SUMMARY` and
+     `TESTS_DURATION run_msec` at its end (if the tool result is cut again, the persisted output file named in
+     the tool result holds it; Read its last 30 lines). Need failed=0 and run_msec < 60000; record it.
+  3. `tools/dev/run_tests -- --filter=hygiene`.
+  4. Documents (C), then `tools/dev/run_tests -- --filter=architecture` once more (ARCHITECTURE.md is checked
+     by tests/architecture/test_interface_document.gd; do not break its blocks), and a last whole run.
+  5. COMMANDS.md section 5 (after-probe summary, the runs of this session), then the structured output with
+     `delete_files` tests/race/setup_cost.gd and tests/race/setup_cost.gd.uid.
+- FACTS FOR THE DOCUMENTS (verified in session 5 against the data files, the suites and the after-probe):
+  - Swing: three lanes (6.6 m) over two arcs of 13 m; peak heading 29.75111978560935 degrees; it travels
+    24.8472722477123 m forward. U06 branch piece 38.847 m (`lane_offset` 2, `lane_shift` 3, level to 26 m,
+    climbs 26 -> 38 m to 3.2 m); main knots of U06 40 / 53 / 66 m: 0, -29.75, 0. R04: main climbs 4 -> 16 m,
+    knots 18 / 31 / 44 m: 0, +29.75, 0; branch piece 42.847 m (`lane_offset` 5, `lane_shift` -3, level 3.2 m),
+    merge at 44 m; "M" row at 60 m; anchors main 4 m and 50 m lane 0, branch 4 m lane 1. R02 / R03 decks:
+    `lane_offset` 5 (grid lanes 5 to 7, beside the main route), level 3.2 m. F01: shortcut level, straight,
+    64 m; main knots 34 / 53 / 72 / 91 / 110 m: 0, 57.175, 0, -57.175, 0.
+  - I4: U06 marker 8 m, fork 40 m: (40 - 2.88 - 8) / 18 = 1.618 s; F01 marker 2 m, fork 34 m: 1.618 s; need
+    1.48 s.
+  - Course: fork 190 m, marker 158 m, merge 454 m; route 1 = 261.6945 m (pieces start at 0, 38.847, 128.847,
+    218.847 m); rail 4801 from 58.85 to 108.85 m; rails 5801 140.85 to 180.85 m, 5802 158.85 to 208.85 m,
+    transfer 5851 at 164.85 m; gate of route 1 at 173.85 m (mapped progress 365); "M" 469.5 to 470.5 m lane 2;
+    drop deck 478 to 494 m, landing to 508 m; F01 marker 512, fork 544, gate 580, merge 620; route 2 64 m,
+    gate 24 m; anchors 13 / 5 / 2; 48 proxies, 26 rows, 33 opportunities; fingerprint `619fb0472b439a79`.
+  - Shared ground by the after-probe (one surface everywhere): see step B above. The layout file
+    phase03_course.tres does not store `headroom_m` (3.6 is the default of `SegmentCourseLayout`).
+  - Wrap of `assemble_alone`: lead-in 80 m, fork 40 m, marker 8 m, piece forks from the main lanes 2 to 4,
+    swings over its first 26 m on the level to the lanes of the entrance, climbs over 28 to 40 m, 41.15 m
+    long, anchor at 3 m; finish 60 m, gate 45 m, piece descends over 2 to 14 m beside the main route, swings
+    over its last 26 m on to the lanes 2 to 4, merges at 40 m, 41.15 m long, anchor at 3 m.
+  - Guide places to change: section 1 table ("nine scripts" -> ten; "four suites" -> five), 2 (the knots of a
+    branch track are in section 3.1), 3.1 (`lane_shift`, `centerline_s` / `centerline_heading_deg` of a
+    track; the elevated branch example), 3.3 (U06 gives 1.618 s: marker 8 m, fork 40 m), 4 (intro sentence
+    with the FALSE "a 3.0 m blocker stands under it"; U06, R02, R04, F01 paragraphs), 5 (`entry_problems`;
+    a registry with a problem of its own yields no course), 6.1 (`headroom_m`), 6.3 (problems: registry and
+    `RouteClearance`; the bullet "`previews` and `centerline_s` ..." is wrong now: the knots are data of the
+    course), 6.4 (the wrap as above), 8 (table rows and route table), 9 (NEW RULE 19 "room between routes"
+    with its three parts and its check `RouteClearance` / test_route_clearance.gd; rule 15 last sentence: a
+    drop connector needs the same room), 11 (row for test_route_clearance.gd; "nine classes" -> ten), 12
+    (KI-074: the world mapping is built; what stays open is that nothing draws it).
+
+## END OF SESSION 4 (returned `partial` on the supervisor's wrap-up at 77 % context; it supersedes every list
+## below)
 DONE and RUN in session 4 (outputs in the evidence file COMMANDS.md section 4):
 - Step 3: the check is optimised (scripts/track_generation/route_clearance.gd, details in the next section).
 - Step 4: tests/track_generation/test_phase03_course.gd re-pinned: 12 tests, failed=0.

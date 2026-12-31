@@ -192,6 +192,84 @@ declaration named, and "RouteClearance has a block in section 4").
 `tools/dev/import` after the new suite file, the filters `track_generation` (all suites together) and
 `hygiene`, and the whole `tools/dev/run_tests` (`run_msec` is not measured yet).
 
+## 5. Session 5 (2026-12-31): the after-probe, a regression found by the whole run, hygiene (NOT finished)
+
+Outputs are copied from the tool results. The whole run does not pass yet (section 5.4).
+
+### 5.1 `tools/dev/import` -> exit 0; `tools/dev/run_tests -- --filter=track_generation` -> exit 0
+```
+TEST_SUITE res://tests/track_generation/test_course_assembly.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/track_generation/test_phase03_course.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/track_generation/test_route_clearance.gd tests=5 failed=0 skipped=0
+TEST_SUITE res://tests/track_generation/test_segment_registry.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/track_generation/test_segment_safe_options.gd tests=5 failed=0 skipped=0
+TESTS_DURATION run_msec=9474 since_engine_start_msec=9674
+TESTS_INFO passed=41 skipped=0 engine_warnings=0 filter=track_generation
+TESTS_SUMMARY suites=6 tests=41 failed=0
+```
+(The last of three runs of this filter in session 5, after every edit of section 5.3 and 5.4.)
+
+### 5.2 The after-probe (`tools/dev/godot --headless -s res://development/autonomy/evidence/03-segment-templates-fix1-1/after_probe.gd`, exit 0)
+Script `after_probe.gd`, whole output `after_probe_output.txt` (106 lines), both beside this file. It measures
+by brute force through `RaceCourse.centerline_transform` / `to_world` (samples every 0.25 m along and 0.275 m
+across each route; a racer stepped in `RaceSimulation`) and asks `RouteClearance` for no place. Its last line:
+```
+AFTER_SUMMARY phase03_and_alone_places_inside_a_room=0 phase03_ticks_with_a_surface_inside_the_body_or_nearer_than_the_room=0 negative_fixtures_named=2 of 2 points_not_resolved=0
+```
+- Shared ground of the course, every sample one surface (largest difference 0.0 m), none inside the room of
+  3.6 m: routes 0 and 1 at 190.00 to 214.75 m and 429.25 to 454.00 m of route 0 (0.00 to 23.75 m and 237.75 to
+  261.69 m of route 1); routes 0 and 2 at 544.00 to 555.50 m and 608.50 to 620.00 m of route 0 (0.00 to 13.75 m
+  and 50.25 to 64.00 m of route 2); routes 1 and 2 share none.
+- `AFTER_PROXIES course=metro_phase03 proxies=48 on_ground_of_another_route=0 ids=[] inside_the_room_of_that_route=0 ids=[]`.
+- 44 runs (11 at each of 60 and 120 ticks/s and 12 and 18 m/s): the reviewer's ramp run (lane 1 to 3 behind
+  the fork), the climb before the merge in every lane, the jumps over proxy 92 and proxy 122 (feet 1.5 m, head
+  3.3 m, no surface of another route above), the branch from fork to merge, both ends of the shortcut, the
+  shortcut: `ticks_with_another_surface_nearer_than_the_room=0`,
+  `ticks_with_a_surface_of_another_route_inside_the_body=0`, `hits=0 falls=0` in each.
+- The eight templates alone: `places_inside_a_room=0` each.
+- Negative fixture 1, the layout of the review made by hand: 17983 samples inside the room (54.25 to 145.75 m
+  of the main route, least 0.067 m), proxy 14 inside the room of the branch, and 34 / 23 / 67 / 45 ticks with
+  the ramp inside the body of a main-route racer in lane 3 (60/12, 60/18, 120/12, 120/18), `hits=0`.
+- Negative fixture 2, U06 with its climb at 14 to 26 m: the assembler says `course: surface clearance: route 1
+  from 14.1 m to 24.1 m lies on ground of route 0 with as little as 0.02 m between the two surfaces: they must
+  be one surface or at least 3.6 m apart`; the brute force finds 14.25 to 23.75 m of route 1 (least 0.067 m)
+  and 202.00 to 214.75 m of route 0 (least 0.016 m).
+
+### 5.3 A regression of this repair, found by the first whole run of the repair, and its fix
+`tools/dev/run_tests` (exit 1) and `tools/dev/run_tests -- --filter=test_race_screen` (exit 1):
+```
+TEST_FAIL res://tests/app/test_race_screen.gd::test_the_screen_hands_the_feedback_of_phase_02_to_the_camera_and_the_hud -- the rival beside the racer is in the view: expected <0> (int) but got <1> (int)
+TESTS_SUMMARY suites=1 tests=13 failed=1
+```
+Cause: `CourseRoute.plan_at` (new in session 2) gave the origin for every position below 0 m, where HEAD
+mapped `s` to `-s` behind the start line; the follow camera stands behind its racer and so stood on the start
+line at the start of a race. Fix: `scripts/race/course_route.gd`, `plan_at` runs on backwards in the first
+heading below 0 m. Checks added: `tests/race/test_race_course.gd` (-6.5 m on the greybox course; a line with
+knots behind its start and beyond its last knot), `tests/track_generation/test_phase03_course.gd` (3 m behind
+its fork the branch is the main route). After the fix:
+```
+TEST_SUITE res://tests/app/test_race_screen.gd tests=13 failed=0 skipped=0
+TESTS_SUMMARY suites=1 tests=13 failed=0
+TEST_SUITE res://tests/race/test_race_course.gd tests=13 failed=0 skipped=0
+TESTS_SUMMARY suites=1 tests=13 failed=0
+```
+`tools/dev/run_tests -- --filter=tests/race/` -> `TESTS_SUMMARY suites=18 tests=148 failed=0`.
+
+### 5.4 The whole run after that fix: NOT passing (`tools/dev/run_tests`, exit 1)
+```
+TESTS_DURATION run_msec=60461 since_engine_start_msec=60681
+TESTS_INFO passed=1022 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=140 tests=1024 failed=2
+```
+- Failure A, hygiene: nine lines over 100 columns in files of sessions 3 and 4. Wrapped;
+  `tools/dev/run_tests -- --filter=hygiene` -> `TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7
+  failed=0`, `TESTS_SUMMARY suites=1 tests=7 failed=0`.
+- Failure B: its name stood in the part of the output that the tool cut; not found before the session ended.
+  It is in none of tests/app, tests/architecture, tests/audio, tests/race, tests/racers,
+  tests/track_generation and tests/ui (each seen with failed=0).
+- `run_msec=60461` is over the rule of 60000 ms. Not repaired in session 5 (the handover names the next fix).
+No whole run was made after the hygiene fix.
+
 ## 2. Open at the end of session 1
 - Defect 1 (`branch-deck-intersects-main-lanes`): not started in code. The layout and the check are decided and
   written down in `development/autonomy/handovers/03-segment-templates-fix1-1.md`.

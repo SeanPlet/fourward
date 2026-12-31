@@ -263,3 +263,137 @@ TESTS_SUMMARY suites=4 tests=34 failed=0
 `run_msec` are not verified. The last whole run is the one of section 2.2 (60812 ms, `failed=1`), from before
 the hygiene fixes and with one of the four suites; with all four the run is expected over 60 s. No
 `tools/dev/import` after the new test files (they add no class name). No architecture filter, no long run.
+
+## 4. Session 5 (2026-12-31): the whole run with all four suites, and the time work; the task is NOT finished
+
+Session 5 ended on the supervisor's wrap-up. **Not done:** a whole default run after the cuts below, the long
+run, the architecture document (section 4.29), every other document, `SEGMENTS.md`.
+
+### 4.1 The state at the start (the architecture changes of session 4 were on disk, unrecorded)
+
+`tools/dev/import` -> exit 0, no error line.
+
+`tools/dev/run_tests -- --filter=architecture` -> exit 0 (`SIMULATION_ORDER` ends with `track_generation`, the
+nine scripts are known simulation scripts, the fixture tree `fixtures/track_layer` has its test):
+
+```
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=15 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=12 failed=0 skipped=0
+TESTS_DURATION run_msec=9135 since_engine_start_msec=9332
+TESTS_SUMMARY suites=3 tests=33 failed=0
+```
+
+### 4.2 The whole default run with all four suites, nothing cut (`failed=0`, and over 60 s)
+
+`tools/dev/run_tests` -> exit 0. Last lines as printed:
+
+```
+TEST_SUITE_TIME res://tests/track_generation/test_course_assembly.gd msec=188
+TEST_SUITE_TIME res://tests/track_generation/test_phase03_course.gd msec=231
+TEST_SUITE_TIME res://tests/track_generation/test_segment_registry.gd msec=16
+TEST_SUITE_TIME res://tests/track_generation/test_segment_safe_options.gd msec=740
+TESTS_HELD files=84 changed=0
+TESTS_SLOWEST rank=1 msec=5690 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=4250 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=3892 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=4 msec=2274 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=5 msec=2203 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=6 msec=2163 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=7 msec=1754 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=8 msec=1434 suite=res://tests/capture/test_camera_capture.gd
+TESTS_SLOWEST rank=9 msec=1333 suite=res://tests/capture/test_race_capture.gd
+TESTS_SLOWEST rank=10 msec=1327 suite=res://tests/movement/test_hazard_run.gd
+TESTS_LONG held_back=19 included=0
+TESTS_DURATION run_msec=61430 since_engine_start_msec=61650
+TESTS_INFO passed=1018 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=139 tests=1018 failed=0
+```
+
+Against 59474 ms before the task (section 1.1): the four suites take 1175 ms, the hygiene suite 3892 ms against
+3473 ms (it loads every script, and the task adds some 20 of them), the layer rules 962 against 906 ms.
+
+### 4.3 Where the time goes (the tool of section 3.3, one suite at a time; every run exit 0, `failed=0`)
+
+`tools/dev/godot --headless -s res://tests/race/case_times.gd -- --suite=res://tests/race/test_recorded_scripts.gd`,
+before any cut (the test of the second run is a long test; the default run holds it back):
+
+```
+CASE_TIME msec=1361 checks=100 failed=0 test=test_the_ten_clean_scripts_are_clean_at_60_ticks_per_second
+CASE_TIME msec=2644 checks=100 failed=0 test=test_the_ten_clean_scripts_are_clean_at_120_ticks_per_second
+CASE_TIME msec=257 checks=25 failed=0 test=test_a_script_is_clean_at_18_metres_per_second_set_through_the_tunables
+CASE_TIME msec=3416 checks=44 failed=0 test=test_a_second_run_of_each_clean_script_gives_the_same_hashes
+CASE_TIME msec=1356 checks=110 failed=0 test=test_the_three_recovery_scripts_reach_a_validated_finish
+CASE_TIME msec=93 checks=24 failed=0 test=test_the_checker_refuses_what_is_not_a_clean_finish
+CASE_TIMES suite=res://tests/race/test_recorded_scripts.gd tests=11 failed=0 msec=9164
+```
+
+The same tool on `tests/race/test_course_safe_options.gd` before any cut: 558 ms and 490 ms for the two speeds,
+`msec=1050` in all. On `tests/race/test_race_progress.gd`: `msec=2123` (the two ranking tests 599 and 1138 ms).
+On `tests/race/test_race_simulation.gd`: 408, 338, 784, 179 and 116 ms for its five slowest tests of the
+default run. On `tests/race/test_race_determinism.gd`: 436 and 855 ms for the run of each rate. On
+`tests/architecture/test_layer_rules.gd`: `msec=939`. On `tests/flow/test_trick_landing.gd`: `msec=1033`,
+spread over 17 tests.
+
+### 4.4 Cut 1: the searches of the recording pilot start where a proxy can still matter
+
+`tests/race/recording_pilot.gd`: `_next_in_lane` and `_is_free` read every proxy from the first one in every
+tick. They now start at the first place whose proxy, or one before it, ends beyond the racer (a binary search
+in the list of the largest end so far), and `_is_free` ends at the first proxy that starts at or beyond the
+front. The same proxies are found by the same comparisons.
+
+`tools/dev/run_tests -- --filter=safe_options` -> exit 0:
+
+```
+TEST_SUITE res://tests/race/test_course_safe_options.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_course_safe_options.gd msec=1098
+TEST_SUITE res://tests/track_generation/test_segment_safe_options.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/track_generation/test_segment_safe_options.gd msec=871
+TESTS_SUMMARY suites=2 tests=8 failed=0
+```
+
+The tool of 4.3 on `tests/race/test_course_safe_options.gd` after it: 493 ms and 439 ms, `msec=934` (1050
+before). **Not run yet:** the long test that plays the pilot against the committed scripts
+(`tools/dev/run_tests -- --long --filter=test_skilled_vs_safe`).
+
+### 4.5 Cut 2: the races of the recorded scripts are stepped side by side
+
+`tests/race/race_kit.gd` got `prepare`, `play_all` and `run_side_by_side` (the worker threads of the engine:
+`WorkerThreadPool.add_group_task`, then `wait_for_group_task_completion`); every race is set up and judged on
+the calling thread, and only its stepping loop runs on a worker thread, on its own objects.
+`tests/race/test_recorded_scripts.gd` plays the ten clean scripts of a rate, and the six races of the recovery
+scripts, that way. Every check and every pinned hash is the one that it was.
+
+The tool of 4.3 on `tests/race/test_recorded_scripts.gd` after it -> exit 0:
+
+```
+CASE_TIME msec=32 checks=173 failed=0 test=test_the_folder_holds_seventeen_scripts_that_a_race_can_play
+CASE_TIME msec=0 checks=13 failed=0 test=test_the_ten_clean_scripts_differ_from_each_other
+CASE_TIME msec=703 checks=100 failed=0 test=test_the_ten_clean_scripts_are_clean_at_60_ticks_per_second
+CASE_TIME msec=1327 checks=100 failed=0 test=test_the_ten_clean_scripts_are_clean_at_120_ticks_per_second
+CASE_TIME msec=267 checks=25 failed=0 test=test_a_script_is_clean_at_18_metres_per_second_set_through_the_tunables
+CASE_TIME msec=3315 checks=44 failed=0 test=test_a_second_run_of_each_clean_script_gives_the_same_hashes
+CASE_TIME msec=666 checks=110 failed=0 test=test_the_three_recovery_scripts_reach_a_validated_finish
+CASE_TIME msec=87 checks=24 failed=0 test=test_the_checker_refuses_what_is_not_a_clean_finish
+CASE_TIME msec=0 checks=26 failed=0 test=test_a_script_player_turns_seconds_into_the_ticks_of_its_race
+CASE_TIME msec=0 checks=17 failed=0 test=test_a_script_with_a_problem_names_it
+CASE_TIME msec=0 checks=17 failed=0 test=test_a_script_player_holds_bits_from_the_start_of_a_hold_to_the_tick_before_its_end
+CASE_TIMES suite=res://tests/race/test_recorded_scripts.gd tests=11 failed=0 msec=6402
+```
+
+The three tests that step whole races side by side: 1361 -> 703 ms, 2644 -> 1327 ms and 1356 -> 666 ms, about
+2.6 s less in the default run of this suite.
+
+`tools/dev/run_tests -- --filter=hygiene` after both cuts -> exit 0:
+
+```
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TESTS_DURATION run_msec=9661 since_engine_start_msec=9863
+TESTS_SUMMARY suites=1 tests=7 failed=0
+```
+
+### 4.6 Not run in session 5
+
+**No whole default run after the cuts**: `run_msec` after them is not measured (about 58.7 s is expected from
+the numbers above, and is not a result). Not run after the cuts: `tools/dev/import`, the filters `tests/race/`
+and `tests/flow/` (a flow kit calls `Kit.play`), the long run.

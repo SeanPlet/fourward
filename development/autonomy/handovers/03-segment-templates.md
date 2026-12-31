@@ -314,6 +314,130 @@ scope, record before/after per suite in COMMANDS.md; never drop a proof, a rate 
    whole run). Then return `complete`, or by rule 11 `blocked`/`deferrable` only if everything else is
    finished, failed=0 and the 60 s target alone is missed after a genuine attempt.
 
+## SESSION 5 (this section is the truth; it is newer than everything above)
+### Found on disk at the start (done after the partial return of session 4, never recorded)
+- tests/architecture/test_layer_rules.gd: `SIMULATION_ORDER` ends with `"track_generation"`, the nine scripts are
+  in `KNOWN_SIMULATION_SCRIPTS`. tests/architecture/test_architecture_scan.gd: the new test
+  `test_the_track_generation_layer_is_scanned_as_simulation_and_stands_after_race` with the fixture tree
+  tests/architecture/fixtures/track_layer/scripts/{race/race_thing.gd, track_generation/track_thing.gd}.
+- Verified in session 5: `tools/dev/import` -> exit 0; `tools/dev/run_tests -- --filter=architecture` -> exit 0,
+  `suites=3 tests=33 failed=0` (scan 15 tests, interface document 6, layer rules 12).
+- Still open of the architecture step: `IMPLEMENTED` in tests/architecture/test_interface_document.gd + ARCH
+  section 4.29 (nine blocks). Then time, documents, evidence (see the log below).
+
+### Log of session 5
+- Whole default run at the start (all four new suites + the architecture changes, nothing cut):
+  `tools/dev/run_tests` -> exit 0, `suites=139 tests=1018 failed=0`, **`run_msec=61430`** (over the rule by
+  1.43 s). New suites in that run: assembly 188 ms, course 231, registry 16, safe options 740; layer rules 962,
+  hygiene 3892 (out of scope; it grows with every script line). Time work started with
+  tests/race/case_times.gd on the slow suites of tests/race.
+
+### STATE AT THE 68 % CONTEXT CHECKPOINT OF SESSION 5 (the truth)
+- **No file but this handover was changed in session 5 so far.** Nothing is cut yet: the default run stands at
+  61430 ms, `failed=0`. Not yet written into COMMANDS.md: section 4 for session 5 (the import, the architecture
+  filter `suites=3 tests=33 failed=0`, the whole run above with its `TESTS_SLOWEST` lines: recorded_scripts
+  5690, no_tunnelling 4250, hygiene 3892, recovery 2274, race_progress 2203, race_simulation 2163, determinism
+  1754, and the per-test times below).
+- Per-test times measured with `tools/dev/godot --headless -s res://tests/race/case_times.gd -- --suite=<path>`
+  (all exit 0, `failed=0`):
+  - tests/race/test_recorded_scripts.gd: clean at 60 1361 ms, clean at 120 2644 ms, 18 m/s 257 ms, recovery
+    scripts 1356 ms, checker refusals 93 ms (the second-run test 3416 ms is a long test).
+  - tests/race/test_race_progress.gd (2123 ms): ranking by stage and progress at every tick 599 ms, ranking
+    with scripted racers 1138 ms, two racers with equal progress 187 ms, beyond a checkpoint 148 ms.
+  - tests/race/test_race_simulation.gd: change of the set-up 408 ms, race without input 338 ms, four racers
+    overlap 784 ms, own speed 179 ms, finished racer 116 ms (two long tests 1630 and 1073 ms).
+  - tests/race/test_course_safe_options.gd: 558 + 490 ms (the two speeds). tests/race/test_race_determinism.gd:
+    436 + 855 + 225 + 231 ms (the long test 1251 ms). tests/architecture/test_layer_rules.gd 939 ms (R1/R2 260,
+    tools layer 415; the scan is already cached). tests/flow/test_trick_landing.gd 1033 ms spread over 17 tests.
+- The per-suite counts of a whole run (steps, copies, set-ups, hashes) are in
+  development/autonomy/evidence/03-slipstream/whole_run_probe.txt (do not measure again): of one run the steps
+  cost 15.6 s, `copy_state_to` 2.45 s (test_race_progress 16558 copies 0.59 s, test_race_simulation 0.33 s,
+  test_route_progress 0.21 s, test_trick_landing 0.18 s), `CleanFinishChecker.observe` 1.87 s, set-ups 1.42 s.
+- **The cuts decided (none started), in this order, each exact (same results, every proof kept):**
+  1. tests/race/recording_pilot.gd: `_next_in_lane` and `_is_free` scan every proxy from index 0 in every tick
+     (the pilot costs about 13 us of the 22 us of a safe-option tick). Add a list of the prefix maxima of
+     `_ends` (`_ends_so_far`, built in `_init` after the sort); start both scans at
+     `_ends_so_far.bsearch(behind, false)` (every index before it has `_ends <= behind`), and end the scan of
+     `_is_free` at the first `_starts[index] >= front` (the lists are sorted by start). tests/benchmark/
+     lane_keeping_pilot.gd extends the pilot and calls `super._is_free` only: compatible. Expected: 0.4 to 0.5 s
+     of test_course_safe_options (1080 ms), 0.15 s of test_segment_safe_options (740 ms), a little of the
+     camera suites. Proof of equality: `tools/dev/run_tests -- --long --filter=test_skilled_vs_safe` (its long
+     test `test_the_pilot_presses_the_committed_scripts` plays the pilot against the committed scripts).
+  2. The two ranking tests of tests/race/test_race_progress.gd copy the whole state of four racers in every
+     tick (36 us) and read the ranking, the phase and the progress fields alone: a new
+     `RaceSimulation.copy_progress_to(target: RaceState)` (tick, phase, ranking, and
+     `RacerState.copy_progress_from` per racer; with `RaceState.copy_progress_from`) saves about 0.4 s there;
+     needs its lines in the ARCH blocks of `RaceSimulation` and `RaceState` (test_interface_document.gd) and a
+     small test of its own in tests/race/test_race_simulation.gd.
+  3. `Kit.run_race` of tests/race/race_kit.gd: one `get_tick()` per tick, the two event statements only for a
+     tick with events (about 0.2 s over the suites that play scripts).
+  4. Only if still needed: `CleanFinishChecker` keeps the snapshot bytes of its samples and hashes them when
+     `get_hashes()` or `summary()` asks (about 0.28 s; 2724 hashes in test_recorded_scripts); one build of the
+     proxies per set-up (about 0.3 s; `RaceCourse.problems` and `RaceSimulation.setup` each build them).
+  5. Considered and NOT decided: stepping the ten clean scripts of a rate on `WorkerThreadPool` threads in
+     tests/race/race_kit.gd (set-ups and checks on the main thread, the loops on the pool; scripts/core,
+     movement, flow and race hold no `static var`): about 3 s, but new to this test tree; use only if 1 to 4
+     leave no margin, and say so in the evidence.
+  Expected from 1 to 3: about 1.2 to 1.5 s (about 60.0 s: no margin); with 4 about 59.4 s.
+- If the target is missed after these: rule 11 (`blocked`, kind `deferrable`) with the measured values, only
+  when everything else is finished and `failed=0`; record the gap in docs/KNOWN_ISSUES.md (KI-066 is the open
+  entry for the test time) and in the evidence.
+- tests/race/setup_cost.gd is unused by any suite: list it (and its `.uid`) in `delete_files` unless section 4
+  of COMMANDS.md uses its numbers (section 2.4 already holds them: delete it).
+
+### END OF SESSION 5 (returned `partial` on the supervisor's wrap-up at 77 % context; THIS IS THE TRUTH)
+Three test files were changed for the time, nothing else (no file of scripts/, resources/ or docs/):
+- tests/race/recording_pilot.gd (cut 1, DONE): `_ends_so_far` + `_first_reaching(behind)`; `_next_in_lane` and
+  `_is_free` start there, `_is_free` ends at the first start at or beyond the front. Measured with
+  case_times on tests/race/test_course_safe_options.gd: 1050 ms before, 934 ms after (less than expected: the
+  scans were about 2.4 us of a tick, not 8). `tools/dev/run_tests -- --filter=safe_options` after it -> exit
+  0, `suites=2 tests=8 failed=0`. **Not yet run:** the long test that plays the pilot against the committed
+  scripts (`tools/dev/run_tests -- --long --filter=test_skilled_vs_safe`): run it, it is the proof of equality.
+- tests/race/race_kit.gd (cut 5, the worker threads, DONE and it works): new `prepare(recording, rate)`,
+  `play_all(recordings, rate)`, `run_side_by_side(job, count)` (`WorkerThreadPool.add_group_task` +
+  `wait_for_group_task_completion`), `_play_prepared(index, races)`; `play` is `prepare` + `_play_prepared`
+  and returns what it returned (plus `players`). Set-ups and checks stay on the calling thread; only the
+  stepping loops run on the pool.
+- tests/race/test_recorded_scripts.gd: `check_clean_scripts` plays its scripts with `Kit.play_all` (the engine
+  errors of the batch count against each script); the recovery test is `prepare_recovery_run` (main thread),
+  `static step_recovery_run(index, runs)` (the job) and `check_recovery_run(run)` (the same checks as before).
+- Measured with case_times on tests/race/test_recorded_scripts.gd (exit 0, `tests=11 failed=0`, every pinned
+  hash holds): clean at 60: 1361 -> 703 ms; clean at 120: 2644 -> 1327 ms; recovery scripts: 1356 -> 666 ms
+  (about 1.9 times faster, not 4: the machine gives about two threads of work). The default-run tests of the
+  suite: about 5.69 s -> about 3.08 s. **Expected whole run: about 58.7 s (61430 - 2600 - 170).**
+- `tools/dev/run_tests -- --filter=hygiene` after all three edits -> exit 0, `tests=7 failed=0`.
+- **NOT yet run after these edits:** `tools/dev/import`, `-- --filter=tests/race/`, `-- --filter=tests/flow/`
+  (tests/flow/guard_recovery_kit.gd line 244 calls `Kit.play`), the whole `tools/dev/run_tests`, the long run.
+  Run the whole default run at least three times: the threads are new to this test tree, and a pinned hash
+  that fails in one of them would show a shared object (none is known: scripts/core, movement, flow and race
+  hold no `static var`).
+- Reserve, if more room is wanted (each about 0.4 s, same means): tests/race/test_race_determinism.gd (`run_of`:
+  split `run_race` into set-up, a static stepping job and the end, and make the runs of both rates at the
+  first call side by side; `events_text` must become static); tests/flow/test_skilled_vs_safe.gd (`first_run`:
+  `Compare.play` of tests/flow/skill_comparison_kit.gd mixes set-up and loop and would have to be split, since
+  a set-up copies the master data of the kit and belongs on the main thread). Cuts 2 to 4 of the list above
+  (progress copy, loop of `run_race`, lazy hashes) are NOT needed if the whole run confirms about 58.7 s.
+- COMMANDS.md section 4 (4.1 to 4.6) is WRITTEN: it holds the runs of session 5 up to the hygiene filter after
+  the cuts. Session 6 adds section 5 (the import, the filters, the long filter, the whole runs after the cuts).
+- The testing guide (docs/TESTING_GUIDE.md) is outside the write scope: describe `run_side_by_side` in the
+  kit (done, comment), in TD-060 or a paragraph of DEVELOPMENT_STATUS, in KI-066, and propose a follow-up task
+  that adds it to section 9 of the guide.
+
+### EXACT NEXT ACTION (session 6)
+1. `tools/dev/import`; `tools/dev/run_tests -- --filter=tests/race/`; `-- --filter=tests/flow/`; the long
+   filter of the pilot; then the whole `tools/dev/run_tests` three times; write COMMANDS.md section 5
+   (`run_msec` before: 59474 at HEAD and 61430 with the task and nothing cut; after: the three runs).
+2. (was: cuts 2 and 3) only if the whole runs leave less than about 1 s of room: the reserve above.
+3. Architecture: `IMPLEMENTED` of tests/architecture/test_interface_document.gd (line 14) + ARCH section 4.29
+   with one `gdscript` block per class of scripts/track_generation (nine: every public declaration, the mark
+   "Implemented by task `03-segment-templates`"); `tools/dev/run_tests -- --filter=architecture`.
+4. Documents: docs/TRACK_SEGMENT_GUIDE.md (each template, the data fields, the id scheme, the authoring
+   rules), TD-060 in docs/TECHNICAL_PLAN.md (layer order after race; `min_reaction_seconds` 1.0, floor 0.5; the
+   drop as a launch deck; ids; `scene_path` a String), ARCH (1.2 row, 2.2 row, 3.1 R12, 3.3, 5 row), KI entries
+   (KI-050 note; KI-066 time; new from KI-077), DEVELOPMENT_STATUS row, evidence SEGMENTS.md and COMMANDS.md
+   section 4.
+5. Final `tools/dev/import`, `tools/dev/run_tests -- --filter=hygiene`, whole `tools/dev/run_tests`.
+
 ## OLDER NEXT-ACTION LIST (session 3; its step 1 and step 2 are DONE, steps 3 to 6 are open)
 1. DONE. `tools/dev/run_tests -- --filter=hygiene` (failed=0).
 2. Write the two missing suites (small, data only; test_segment_registry.gd is DONE):

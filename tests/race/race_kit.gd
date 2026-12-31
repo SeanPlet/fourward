@@ -270,12 +270,58 @@ static func run_race(simulation: RaceSimulation, players: Array[InputScriptPlaye
 ## One race of one recorded script at one tick rate, with a checker on its racer. Returns
 ## `setup`, `simulation`, `checker` and `events`.
 static func play(recording: RaceInputScript, rate: int) -> Dictionary[String, Variant]:
+	var race: Dictionary[String, Variant] = prepare(recording, rate)
+	var races: Array[Dictionary] = [race]
+	_play_prepared(0, races)
+	return race
+
+
+## The race of one recorded script at one tick rate, set up and not yet stepped: `setup`,
+## `simulation`, `checker`, `players` (the one player of the script) and `events` (empty).
+static func prepare(recording: RaceInputScript, rate: int) -> Dictionary[String, Variant]:
 	var race_setup: RaceSetup = setup_for(recording, rate)
 	var simulation: RaceSimulation = make_race(race_setup)
 	var checker: CleanFinishChecker = CleanFinishChecker.new(race_setup, recording.slot)
 	var players: Array[InputScriptPlayer] = [
 		InputScriptPlayer.new(recording, race_setup.config, simulation.get_start_tick()),
 	]
-	var checkers: Array[CleanFinishChecker] = [checker]
-	var events: Array[RaceEvent] = run_race(simulation, players, checkers)
-	return {"setup": race_setup, "simulation": simulation, "checker": checker, "events": events}
+	var events: Array[RaceEvent] = []
+	return {"setup": race_setup, "simulation": simulation, "checker": checker,
+			"players": players, "events": events}
+
+
+## The races of several recorded scripts at one tick rate, each as `play` gives it, in the order
+## of the scripts. Every race is set up on the calling thread, one after the other; then the races
+## are stepped to their ends side by side (`run_side_by_side`).
+static func play_all(recordings: Array[RaceInputScript],
+		rate: int) -> Array[Dictionary]:
+	var races: Array[Dictionary] = []
+	for recording: RaceInputScript in recordings:
+		races.append(prepare(recording, rate))
+	run_side_by_side(_play_prepared.bind(races), races.size())
+	return races
+
+
+## Calls `job` once with each number from 0 to `count - 1`, side by side on the worker threads of
+## the engine (`WorkerThreadPool`), and returns when every call has returned (task
+## 03-segment-templates: the time of the default run). The calls share one process: a job reads
+## and writes the objects of its own number alone, such as one prepared race. The simulation
+## layer suits that: it holds no `static var`, a race keeps its whole state in its own objects,
+## and the data that several set-ups share is only read. No job calls a check of a suite, loads a
+## file or touches a node; the caller judges the results when all of them are there. A race that
+## is stepped beside others is the race that it is alone, tick for tick: the suites that use this
+## compare each one with its pinned hash.
+static func run_side_by_side(job: Callable, count: int) -> void:
+	if count <= 0:
+		return
+	var group: int = WorkerThreadPool.add_group_task(job, count)
+	WorkerThreadPool.wait_for_group_task_completion(group)
+
+
+## Steps the prepared race `races[index]` to its end and appends its events to its `events`.
+static func _play_prepared(index: int, races: Array[Dictionary]) -> void:
+	var race: Dictionary = races[index]
+	var players: Array[InputScriptPlayer] = race["players"]
+	var checkers: Array[CleanFinishChecker] = [race["checker"]]
+	var events: Array[RaceEvent] = race["events"]
+	events.append_array(run_race(race["simulation"], players, checkers))

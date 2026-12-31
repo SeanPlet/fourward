@@ -20824,8 +20824,8 @@
       "review_of": null,
       "root": "03-slipstream",
       "issues": [],
-      "status": "WAITING_USAGE",
-      "sessions": 5,
+      "status": "RUNNING",
+      "sessions": 6,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-31T03:05:00Z",
@@ -20895,6 +20895,12 @@
           "from": "RUNNING",
           "to": "WAITING_USAGE",
           "note": "usage limit (rate_limit_event.window); retry 2026-12-31T03:05:00Z"
+        },
+        {
+          "at": "2026-12-31T03:05:00Z",
+          "from": "WAITING_USAGE",
+          "to": "RUNNING",
+          "note": "session 6 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-03",

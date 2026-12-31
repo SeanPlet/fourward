@@ -237,15 +237,41 @@ TESTS_SUMMARY suites=3 tests=18 failed=0
 
 ### 6.1 Bite runs (rule 6 of docs/TESTING_GUIDE.md section 9.2)
 
-Each mutation is marked `MUTATION`, run with `tools/dev/run_tests -- --filter=tests/flow/test_slipstream` and
-reverted. ONE of the planned ten is done:
+Each mutation is marked `MUTATION`, run and reverted. The first (session 4) ran against the three suites
+(`tools/dev/run_tests -- --filter=tests/flow/test_slipstream`); the other nine (session 6) each against the one
+test named in its row, `tools/dev/run_tests -- --filter=<suite file>::<start of the test name>`, so that the output
+stays short. All ten are caught:
 
 | Mutation | Result |
 |---|---|
 | The delay one tick longer (`_delay_ticks = seconds_to_ticks(draft_delay_seconds) + 1` in `SlipstreamJudge._init`) | exit 1, `TESTS_SUMMARY suites=3 tests=18 failed=15` (rules `tests=7 failed=6`, snapshots `tests=5 failed=4`, the rest in the guards). Lines of it: `a new encounter starts, at 60 ticks per second: expected <["30 draft_started started 0"]> but got <["31 draft_started started 0"]>`; `and pays its first point, at 60 ticks per second: expected <[50]> but got <[]>`; `FLOW of the racer behind, stint 2, at 60 ticks per second: expected <3> (int) but got <2> (int)`; `the snapshot lies inside an encounter, at 60 ticks per second: expected <[57, 21, 1, 1]> but got <[57, 18, 1, 1]>` |
 
-After the revert: a search for `MUTATION` in `scripts/**/*.gd` and `tests/**/*.gd` finds nothing. The three suites
-were NOT run again after that revert (the reverted line is the line as it was in the green run above).
+| The cap 13 (`_cap = config.draft_encounter_cap_flow + 1` in `SlipstreamJudge._init`); filter `test_slipstream_rules.gd::test_d1_a_draft_pays` | exit 1, `tests=1 failed=1`: `the ticks of the twelve points, at 60 ticks per second: expected <[50, 70, 90, 110, 130, 150, 170, 190, 210, 230, 250, 270]> but got <[50, ..., 270, 290]>`; `exactly 12 FLOW, at 60 ticks per second: expected <12> (int) but got <13> (int)`; `expected <["30 draft_started started 0", "270 draft_ended capped 12"]> but got <["30 draft_started started 0", "290 draft_ended capped 13"]>`; the same at 120 (`540` / `580`) |
+| The renewal one tick early (`_renewal_ticks = seconds_to_ticks(draft_renewal_seconds) - 1`); filter `test_slipstream_guards.gd::test_d2_an_encounter` | exit 1, `tests=1 failed=1`: `one tick before the renewal, at 60 ticks per second: expected <[12, 119, 0]> but got <[0, 0, 0]>`; `no point of a new encounter, at 60 ticks per second: expected <[]> but got <[50]>`; `and no draft that starts: expected <[]> but got <["30 draft_started started 0"]>`; the same at 120 (`[12, 239, 0]`, `[100]`) |
+| The route test off (`if rival.route_id != motion.route_id:` -> `if false:` in `verdict_among`); filter `test_slipstream_guards.gd::test_d3_a_rival_on_another_route` | exit 1, `tests=1 failed=1`: `no point, at 60 ticks per second: expected <[]> but got <[50]>`; `no FLOW: expected <0> (int) but got <1> (int)`; `the verdict: expected <[0, 2]> but got <[50, 1]>`; `one record with the reason: expected <["draft/other_route"]> but got <["draft/started", "granted/paid"]>`; the same at 120 |
+| The level test off (`elif false:` for the height comparison); filter `test_slipstream_guards.gd::test_d3_a_rival_on_another_level` | exit 1, `tests=1 failed=1`: `no point, at 60 ticks per second: expected <[]> but got <[50]>`; `the verdict: expected <[0, 3]> but got <[50, 1]>`; `one record with the reason: expected <["draft/other_level"]> but got <["draft/started", "granted/paid"]>`; the same at 120 |
+| The wall test off (`elif false:` for `_wall_between`); filter `test_slipstream_guards.gd::test_d3_a_solid_proxy` | exit 1, `tests=1 failed=1`: `no point through the wall, at 60 ticks per second: expected <[]> but got <[50]>`; `the verdict: expected <[0, 4]> but got <[50, 1]>`; `one record with the reason: expected <["draft/wall"]> but got <["draft/started", "granted/paid"]>`; the same at 120 |
+| A draft point as a skill grant (`SkillEvent.passive(key, 1)` -> `SkillEvent.skill(key, 1, RewardGroup.Kind.HAZARD, 1)` in `SlipstreamJudge._draft`); filter `test_slipstream_rules.gd::test_d4_a_draft` | exit 1, `tests=1 failed=1`: `ticks in which combo, grace, position or speed differ, at 60 ticks per second: expected <0> (int) but got <61> (int)`; `the grace ran out on time: expected <89> (int) but got <110> (int)`; `the combo expired: expected <0> (int) but got <3> (int)`; the same at 120 (`121`, `179` / `220`). The same filter on the unchanged tree just before: exit 0, `tests=1 failed=0` |
+| The pre-check of `RaceSimulation._judge_drafts` with half the gap (`_draft_max_gap = flow_config.draft_max_gap_m * 0.5` in `setup`); filter `test_slipstream_rules.gd::test_d1_both_sides` | exit 1, `tests=1 failed=1`: `the first point, gap 8.0000000000 m, lateral 0.0000000000 m, 60 ticks/s: expected <[50]> but got <[]>`; `the first point, gap 5.0000000000 m, lateral -0.8000000000 m, 60 ticks/s: expected <[50]> but got <[]>`; the same at 120 |
+| A racer that finished in this tick kept as a source (the two `append` lines of `_draft_sources` and `_source_s` run for every racer that raced at the start of the tick); filter `test_slipstream_snapshots.gd::test_a_draft_ends` | exit 1, `tests=1 failed=1`: `the draft ends with the race of the rival, at 60 ticks per second: expected <["30 draft_started started 0", "52 draft_ended out_of_range 1"]> but got <["30 draft_started started 0"]>`; `and no draft: expected <[]> but got <["1 draft_ended out_of_range 1"]>`; the same at 120 (`102`) |
+| D5, the draft of each racer decided inside the loop of the racers, before the later racers have moved (the pass after the loop switched off); filter `test_slipstream_rules.gd::test_d5` | exit 1, `tests=1 failed=1`: `what each role got, roles in the slots [1, 0, 2] at 60 ticks per second: expected <["meter 0", "40 draft_started [&"started"] 0; 60 flow_granted [&"paid", &"draft"] 1; meter 1", ...> but got <["meter 0", "30 draft_started [&"started"] 0; 50 flow_granted [&"paid", &"draft"] 1; meter 1", ...>`; also for the slots `[2, 0, 1]` and `[2, 1, 0]`, and the same three at 120 (`80` / `60`): the three assignments in which the leader moves after its chaser |
+
+After the last revert (session 6): a search for `MUTATION` in `scripts/`, `tests/`, `scenes/` and `resources/`
+(`*.gd`, `*.tres`, `*.tscn`) finds nothing, and
+
+`tools/dev/run_tests -- --filter=tests/flow/test_slipstream` -> exit 0
+
+```
+TEST_SUITE res://tests/flow/test_slipstream_guards.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_guards.gd msec=409
+TEST_SUITE res://tests/flow/test_slipstream_rules.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_rules.gd msec=334
+TEST_SUITE res://tests/flow/test_slipstream_snapshots.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_snapshots.gd msec=222
+TESTS_LONG held_back=1 included=0
+TESTS_DURATION run_msec=8465 since_engine_start_msec=8681
+TESTS_INFO passed=18 skipped=0 engine_warnings=0 filter=tests/flow/test_slipstream
+TESTS_SUMMARY suites=3 tests=18 failed=0
+```
 
 NOT run in session 4: the whole default run, the long run, the other nine bite runs, the last `tools/dev/import`.
-No acceptance criterion is claimed.

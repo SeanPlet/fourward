@@ -9,7 +9,42 @@ races with rivals (docs/TESTING_GUIDE.md 9.3); solo races keep their hashes; doc
 ARCH sections 4 and 5, a TD entry, Phase 03 task log row); `run_msec` under 60 s.
 Evidence folder: development/autonomy/evidence/03-slipstream/ (COMMANDS.md is expected; NOT written yet).
 
-## SESSION 5 PROGRESS (newest; read this first; the numbered list of "SESSION 4 ENDED HERE" is the plan)
+## SESSION 6 PROGRESS (newest; read this first)
+- Tree at the start: as session 5 left it (`git status --short` equals the list of the task prompt; no
+  `scripts/core` change). The default run is green; its ONE open point is the time (60101 ms in session 5).
+- TIME, what was tried and measured (do NOT try again):
+  - A faster FNV loop in `SimHash` (evidence `hash_probe.gd` of session 5 and `time_probe.gd` of session 6, both
+    only probes, no suite): split at bit 40, one byte or two bytes per pass. Equal values on 2105 inputs, but NO
+    reliable gain (512 bytes: now 37.0 ms / 1000, single 42.4, paired 41.4; 2053 bytes: 207.9 / 189.2 / 207.4).
+    `scripts/core/sim_hash.gd` is UNCHANGED and stays so.
+  - Costs (`time_probe.gd`, 1000 rounds, 60 ticks/s): solo tick 16.2 us, solo snapshot 21.9 us, solo
+    `state_hash` 74.9 us; four racers: tick 81.7 us, snapshot 101.2 us, `state_hash` 296.7 us.
+  - `RaceSimulation.step`, `_judge_drafts`, `SlipstreamJudge.advance`, `CleanFinishChecker.observe` and
+    `RaceProgressTracker.rank` were read: no avoidable work of a size that matters (the pass costs 2 to 3 us of
+    an 82 us tick of four racers). The hygiene load test (3.3 s) is compile time, not avoidable.
+  - Where the +1.8 s over the baseline is (baseline suite times: `03-rail-grinding-fix1-1/COMMANDS.md` lines 165
+    to 174 and 240 to 249): the three new suites 934 ms; hygiene +50; suites of races with rivals about +0.5 s
+    in all (test_race_progress 2133 against 1925 to 1982, test_race_simulation 2190 against 2014 to 2130,
+    test_race_determinism 2023 against 1844 to 2011): 8.7 % more bytes per state of four racers and the pass.
+    That part is inherent. The baseline itself varies by 0.87 s between runs (57949 to 58820).
+  - DECISION: no code change for time. Take the final measurement; if it is 60000 or more, run once more; if
+    still over: TIME PLAN of session 3 (D5 at 120 with three assignments, D4 twin shorter; about 40 ms), then
+    rule 5 for the 60 s loop at 60 ticks/s (196 ms; the default run would keep the renewal test), and if the
+    run is still not under 60 s return `blocked` with `blocker.kind = "deferrable"` (KI-066 OPEN, the numbers
+    above) with everything else finished.
+- DONE (1): the nine bite runs, each caught (`tests=1 failed=1`) and reverted; rows in COMMANDS.md section 6.1.
+  After the last revert: Grep `MUTATION` in scripts/, tests/, scenes/, resources/ finds nothing;
+  `tools/dev/run_tests -- --filter=tests/flow/test_slipstream` -> exit 0, `suites=3 tests=18 failed=0` (guards
+  409 ms, rules 334 ms, snapshots 222 ms). NEXT: (2) the long run.
+- DONE (2): `tools/dev/run_tests -- --long` -> exit 0, `TESTS_SUMMARY suites=135 tests=1001 failed=0`,
+  `TESTS_LONG held_back=0 included=18`, `TESTS_HELD files=73 changed=0`, `TESTS_DURATION run_msec=102713`
+  (guards 765 ms with the long loop, rules 343, snapshots 231; no pin of a long test failed). NOT yet in
+  COMMANDS.md (write it as section 7). NEXT: (3) `tools/dev/import` and default run A.
+- ORDER OF WORK NOW: (1) the nine bite runs of step 3 below, (2) `tools/dev/run_tests -- --long`, (3)
+  `tools/dev/import` + default run A, (4) the documents of step 2 below with the numbers of run A, (5) the last
+  default run B, (6) COMMANDS.md sections 6.1 (rows), 7 and its head, this file.
+
+## SESSION 5 PROGRESS (the numbered list of "SESSION 4 ENDED HERE" is the plan)
 - `tools/dev/import` -> exit 0. `tools/dev/run_tests` (the FIRST whole default run since the re-pins) -> exit 0,
   `TESTS_SUMMARY suites=135 tests=983 failed=0`, `TESTS_LONG held_back=18 included=0`, `TESTS_HELD files=73
   changed=0`, BUT `TESTS_DURATION run_msec=60101` (limit 60000; baseline 58278): GREEN BUT TOO SLOW. In that

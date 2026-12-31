@@ -2316,6 +2316,12 @@ const RAIL_CLEARANCE_M: float = 1.0
 ## between them. Empty: a course without a rail.
 @export var rails: Array[GrindRail] = []
 @export var rail_transfers: Array[RailTransfer] = []
+## Added by repair `03-segment-templates-fix1-1` (TD-060): knots of the heading of route 0 seen from above,
+## in degrees to the right of the direction of the start, linear between the knots and constant beyond them
+## (`CourseRoute.plan_at`). Empty: a straight route. Presentation data that `centerline_transform` and
+## `plan_at` alone read (R4): no step of the simulation and no problem of the course depends on it.
+@export var centerline_s: PackedFloat64Array = PackedFloat64Array()
+@export var centerline_heading_deg: PackedFloat64Array = PackedFloat64Array()
 
 ## Metres from the centreline to the centre of the lane; positive is to the right.
 func lane_center(lane: int) -> float
@@ -2356,10 +2362,17 @@ func build_proxies() -> Array[CollisionProxy]
 
 ## Where the centreline of a route is in the world after `s` metres, and how it is turned: the basis points
 ## to the right (x), up (y) and against the direction of travel (z). The one place where track-local
-## coordinates become world coordinates. This course is straight and runs along the negative z axis, at the
-## height of its elevation profile; a branch is a straight placeholder line beside its parent from its fork
-## until task `03-route-visuals-camera` (task `03-route-graph`).
+## coordinates become world coordinates. Route 0 starts at the origin along the negative z axis and follows
+## the knots of its heading (`centerline_s`; straight without them), at the height of its elevation profile.
+## A branch starts at the point of its fork in the direction of the route that it leaves there, placed so
+## that every lane of the fork goes on where it was, and follows its own knots (`CourseRoute.centerline_s`;
+## straight on without them) (task `03-route-graph`; the knots: repair `03-segment-templates-fix1-1`).
 func centerline_transform(route_id: int, s: float) -> Transform3D
+
+## The centreline of `centerline_transform` seen from above, in full precision: the metres to the right of
+## the start of route 0, the metres along the direction of that start, and the heading in radians to the
+## right of it. Presentation data, like `centerline_transform` (R4); `RouteClearance` reads it.
+func plan_at(route_id: int, s: float) -> PackedFloat64Array
 
 ## The world position of a track-local position (TD-005), for the presentation only.
 func to_world(route_id: int, s: float, lateral: float, height: float) -> Vector3
@@ -4142,6 +4155,15 @@ extends Resource
 ## Hazard rows with the shape keys of the course.
 @export var row_s: PackedFloat64Array = PackedFloat64Array()
 @export var row_cells: PackedStringArray = PackedStringArray()
+## Added by repair `03-segment-templates-fix1-1` (TD-060): knots of the heading of the branch seen from
+## above, in degrees to the right of the direction in which the route that it forks from runs at the fork:
+## linear between the knots, constant beyond them (`plan_at`). Empty: straight on from the fork.
+## Presentation data (R4).
+@export var centerline_s: PackedFloat64Array = PackedFloat64Array()
+@export var centerline_heading_deg: PackedFloat64Array = PackedFloat64Array()
+
+## A stretch of a centreline whose heading changes by less than this, in radians, is a straight.
+const PLAN_STRAIGHT_RAD: float = 0.000000001
 
 static func create(new_length_m: float, new_lane_count: int, new_gate_stages: PackedInt32Array,
 		new_gate_s: PackedFloat64Array, new_elevation_s: PackedFloat64Array = PackedFloat64Array(),
@@ -4150,6 +4172,14 @@ static func create(new_length_m: float, new_lane_count: int, new_gate_stages: Pa
 ## A piecewise linear profile of knots: exact at a knot, level beyond the ends, 0.0 without knots.
 static func profile_at(knots_s: PackedFloat64Array, knots_v: PackedFloat64Array,
 		s: float) -> float
+
+## Where a line is after `s` metres that starts at the origin and whose heading follows a profile of knots
+## (degrees to the right of the direction "along", linear between the knots): the metres across, the metres
+## along and the heading there in radians. Each stretch between two knots is an arc, integrated exactly.
+## The one integration of a centreline: the world mapping of a course, the segment templates and
+## `RouteClearance` share it. Presentation data only (R4).
+static func plan_at(knots_s: PackedFloat64Array, knots_deg: PackedFloat64Array,
+		s: float) -> PackedFloat64Array
 ```
 
 ```gdscript
@@ -4828,13 +4858,24 @@ extends Resource
 const MAIN: StringName = &"main"
 ## The value of `gate_s` for a gate of the segment at which this track is not active.
 const NO_GATE: float = -1.0
+## The steepest peak heading of a swing, in radians.
+const SWING_LIMIT_RAD: float = 1.5
 
 ## The branch that this piece belongs to: `MAIN`, or the id of a branch (`&"elevated"`).
 @export var branch: StringName = MAIN
 @export var lane_count: int = 5
-## The lane of the lane grid of the main route that lane 0 of this track lies in: with `lane_count` it gives
-## the lane indices of the entrance and of the exit of the track.
+## The lane of the lane grid of the main route that lane 0 of this track lies in where the track starts:
+## with `lane_count` it gives the lane indices of the entrance of the track.
 @export var lane_offset: int = 0
+## Added by repair `03-segment-templates-fix1-1`: the lanes that the track moves across the lane grid
+## between its start and its end (positive: to the right); its exit lies at `lane_offset + lane_shift`. The
+## knots of its centreline must make that move (`TrackSegmentDefinition.problems`). 0 for the main route.
+@export var lane_shift: int = 0
+## Knots of the heading of a branch track seen from above, in degrees to the right of the entrance of the
+## segment (`CourseRoute.plan_at`). Empty: straight in the direction of the entrance. The main track leaves
+## them empty: its knots are those of the definition. Presentation data (R4).
+@export var centerline_s: PackedFloat64Array = PackedFloat64Array()
+@export var centerline_heading_deg: PackedFloat64Array = PackedFloat64Array()
 @export var length_m: float = 0.0
 ## True if the piece starts at the entrance of the segment; false if it starts at a fork inside.
 @export var enters: bool = true
@@ -4855,8 +4896,16 @@ func is_main() -> bool
 ## The height of the surface at `s`, in metres above the entrance of the main track.
 func height_at(s: float) -> float
 
-## The lanes of the main lane grid that the track lies in, in order.
+## The lanes of the main lane grid that the track lies in where it starts, in order.
 func lane_indices() -> PackedInt32Array
+
+## The peak heading, in radians, of a swing: two arcs of `half_length_m` metres each, the first turning out
+## to the peak and the second back, which together move a track `across_m` metres sideways. Positive to the
+## right. A swing needs `half_length_m` of at least 0.81 times the move.
+static func swing_heading_rad(across_m: float, half_length_m: float) -> float
+
+## The metres that a swing with the peak heading `heading_rad` travels forward: less than its length.
+static func swing_forward_m(heading_rad: float, half_length_m: float) -> float
 
 ## Reasons why no course can be assembled from this piece. Empty when one can. What a course checks itself
 ## (the cells of the rows, the clearances) is left to `RaceCourse.problems`.
@@ -4955,8 +5004,8 @@ const BOUNDS_HEADROOM_M: float = 3.0
 const BOUNDS_STEP_M: float = 2.0
 ## Positions of the presentation data that differ by less than this are equal, in metres.
 const SHAPE_TOLERANCE_M: float = 0.001
-## A stretch whose heading changes by less than this, in radians, is integrated as a straight.
-const STRAIGHT_TOLERANCE_RAD: float = 0.000000001
+## Headings of the presentation data that differ by less than this are equal, in radians.
+const HEADING_TOLERANCE_RAD: float = 0.000001
 
 ## The id of the template in 03 (`&"S01"`), unique in a registry.
 @export var id: StringName = &""
@@ -5033,6 +5082,13 @@ func local_ids() -> PackedInt32Array
 ## The frame of the centreline of the main track after `s` metres, in the local space.
 func centerline_transform(s: float) -> Transform3D
 
+## Where the centreline of track `index` is seen from above after `s` metres, for lanes of `lane_width_m`,
+## from an entrance at the origin (`CourseRoute.plan_at`): metres to the right of the centre of the entrance,
+## metres along its direction, and the heading in radians. The main track follows the knots of the
+## definition. A branch track starts on the entrance line in its lanes of the lane grid, or at its fork where
+## the lanes of the fork go on, and follows its own knots (repair `03-segment-templates-fix1-1`).
+func track_plan(index: int, s: float, lane_width_m: float) -> PackedFloat64Array
+
 ## The box in the local space that holds every track with its headroom, for lanes of `lane_width_m`: the lane
 ## grid along the centreline of the main track, from the lowest surface to `BOUNDS_HEADROOM_M` above the
 ## highest.
@@ -5105,6 +5161,10 @@ extends Resource
 ## (`RaceCourse.shape_keys`, `RaceCourse.shapes`).
 @export var shape_keys: PackedStringArray = PackedStringArray()
 @export var shapes: Array[CollisionProxy] = []
+## Added by repair `03-segment-templates-fix1-1`: the room that a route needs above its surface where
+## another route crosses over it, in metres (`RouteClearance`): the apex of a jump, the standing height of
+## a racer and a slab (plan value, TD-060).
+@export var headroom_m: float = 3.6
 
 ## Reasons why no course can be assembled with this layout. Empty when one can. The shapes and the times are
 ## checked by `RaceCourse.problems` of the assembled course.
@@ -5157,24 +5217,22 @@ class_name CourseAssembly
 extends RefCounted
 ## Implemented by task `03-segment-templates` (TD-060). What `TrackAssembler` makes of an ordered list of
 ## segments: the course of a race, or the reasons why there is none, with the place of every segment in it and
-## the presentation data that a `RaceCourse` does not hold (the branch previews and the knots of the
-## centreline). Equal inputs give equal `to_bytes`: Phase 04 puts the fingerprint into its manifest (03
-## "version/hash").
+## the presentation data that a `RaceCourse` does not hold (the branch previews). The knots of the centrelines
+## are data of the course itself (`RaceCourse.centerline_s`, `CourseRoute.centerline_s`): the course has one
+## world mapping (repair `03-segment-templates-fix1-1`). Equal inputs give equal `to_bytes`: Phase 04 puts
+## the fingerprint into its manifest (03 "version/hash").
 
 ## The course, or null if the segments could not be joined.
 var course: RaceCourse = null
-## Reasons why no race can run on the assembly: those of the layout, of the templates, of every pair of
-## neighbours, and `RaceCourse.problems` of the course. Empty when one can.
+## Reasons why no race can run on the assembly: those of the layout, of the registry, of the templates, of
+## every pair of neighbours, `RaceCourse.problems` of the course and, for a course without those,
+## `RouteClearance.problems` of it. Empty when one can.
 var problems: PackedStringArray = PackedStringArray()
 ## One entry per segment of the list, in its order.
 var placements: Array[SegmentPlacement] = []
 ## The previews of the forks in the coordinates of the course: `connector` is an index of
 ## `RaceCourse.connectors`, `marker_s` a position on the route that the fork leaves.
 var previews: Array[BranchPreview] = []
-## Knots of the heading of route 0 over the whole course, in degrees to the right of the start: the
-## centrelines of the segments, one after the other. Presentation data.
-var centerline_s: PackedFloat64Array = PackedFloat64Array()
-var centerline_heading_deg: PackedFloat64Array = PackedFloat64Array()
 
 ## True if a race can run on the assembly.
 func is_valid() -> bool
@@ -5188,11 +5246,46 @@ func preview_problems(speed_mps: float, lane_change_seconds: float) -> PackedStr
 
 ## Every value of the assembly in the canonical byte layout, in a fixed order: the problems, the course with
 ## everything it holds (each resource by the name and the value of each of its stored properties, in the order
-## of their declaration), the placements, the previews and the centreline.
+## of their declaration; the knots of its centrelines among it), the placements and the previews.
 func to_bytes() -> PackedByteArray
 
 ## The hash of `to_bytes` (`SimHash.hash_bytes`).
 func fingerprint() -> int
+```
+
+```gdscript
+class_name RouteClearance
+extends RefCounted
+## Implemented by task `03-segment-templates` (repair `03-segment-templates-fix1-1`, TD-060). The clearance
+## between the routes of a course, read from its one world mapping seen from above (`RaceCourse.plan_at`):
+## (1) where two routes cover the same ground, their surfaces are one surface or lie at least `headroom_m`
+## apart; (2) no hazard of one route stands on ground that another route covers, inside the room of that
+## route; (3) the lanes that a connector joins coincide in the world and run in one direction there. No node,
+## no clock, no random source; `TrackAssembler` asks it for every course that it builds.
+
+## The metres between two stations of a route, and the stations of a chunk.
+const STATION_M: float = 1.0
+const CHUNK_STATIONS: int = 8
+## Every this many stations the edges of a strip are looked up on the other strip.
+const SAMPLE_STATIONS: int = 1
+## A point nearer than this to the edge of a strip, in metres, is not on it.
+const EDGE_M: float = 0.01
+## Surfaces whose heights differ by less than this, in metres, are one surface.
+const LEVEL_M: float = 0.001
+## A chunk whose chord is shorter than its length by less than this, in metres, is straight.
+const STRAIGHT_M: float = 0.000000001
+## On a chunk that is not straight, a point nearer than this to the edge of the strip is looked up again in
+## the frame of the centreline at its own position.
+const REFINE_M: float = 0.1
+## The two sides of a connector lie within this of each other, in metres, and run in one direction within
+## this, in radians (0.01 degree).
+const CLOSURE_M: float = 0.01
+const CLOSURE_RAD: float = 0.00017453292519943296
+
+## Reasons why the routes of `course` do not keep their room from each other, for a room of `headroom_m`
+## above every surface: each starts with "route closure:", "surface clearance:" or "proxy clearance:". Empty
+## when they do, and for a course of one route. For a course without problems (`RaceCourse.problems`).
+static func problems(course: RaceCourse, headroom_m: float) -> PackedStringArray
 ```
 
 ```gdscript
@@ -5216,18 +5309,22 @@ const ALONE_PREFIX: String = "alone_"
 ## the template is entered by, and the marker of that fork (plan values, TD-060).
 const LEAD_IN_M: float = 80.0
 const LEAD_START_LANES: PackedInt32Array = [2, 1, 3, 0]
-const LEAD_FORK_S: float = 50.0
+const LEAD_FORK_S: float = 40.0
 const LEAD_MARKER_S: float = 8.0
 ## The generated finish: its length, its finish gate, and the merge of the first open branch.
 const FINISH_M: float = 60.0
 const FINISH_GATE_S: float = 45.0
-const FINISH_MERGE_S: float = 30.0
+const FINISH_MERGE_S: float = 40.0
 ## Each further branch of a generated segment forks or merges this much earlier.
 const WRAP_SPACING_M: float = 12.0
-## A generated branch piece climbs or descends between these shares of its length, and has an anchor this far
-## from its start.
-const WRAP_RAMP_FROM: float = 0.2
-const WRAP_RAMP_TO: float = 0.8
+## A generated branch piece lies in lanes of the main route where it forks or merges and beside the main
+## route where its height differs (`RouteClearance`): it swings between the two over two arcs of
+## `WRAP_SWING_HALF_M` each, on the level of the main route, and climbs or descends over `WRAP_RAMP_M`,
+## `WRAP_LEVEL_M` away from the swing, where it lies beside the main route. It has an anchor `WRAP_ANCHOR_S`
+## from its start (repair `03-segment-templates-fix1-1`).
+const WRAP_SWING_HALF_M: float = 13.0
+const WRAP_RAMP_M: float = 12.0
+const WRAP_LEVEL_M: float = 2.0
 const WRAP_ANCHOR_S: float = 3.0
 
 ## The id in a course of the local id `local_id` of the segment at `position` of its list:

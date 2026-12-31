@@ -73,9 +73,9 @@ func test_the_fork_of_u06_leads_through_a_technical_connector_on_to_the_elevated
 	var fork: RouteConnector = course().connectors[0]
 	check(fork.kind == RouteConnector.Kind.FORK and fork.technical,
 			"connector 0 is a fork and a technical connector")
-	check_eq([fork.from_route, fork.from_s, fork.to_route, fork.to_s], [0, 200.0, 1, 0.0],
-			"it leaves the main route 50 m into U06, on to the start of route 1")
-	check_eq(placement(&"U06").course_s(0, 50.0), fork.from_s, "the fork of U06 in the course")
+	check_eq([fork.from_route, fork.from_s, fork.to_route, fork.to_s], [0, 190.0, 1, 0.0],
+			"it leaves the main route 40 m into U06, on to the start of route 1")
+	check_eq(placement(&"U06").course_s(0, 40.0), fork.from_s, "the fork of U06 in the course")
 	check_eq([fork.from_lanes, fork.to_lanes], [PackedInt32Array([2, 3, 4]),
 			PackedInt32Array([0, 1, 2])], "the lanes 2 to 4 become the three lanes of the branch")
 	check_eq(fork.transition_id, TRANSITION, "the id of its perfect route transition")
@@ -84,21 +84,40 @@ func test_the_fork_of_u06_leads_through_a_technical_connector_on_to_the_elevated
 	# route, and a racer that crosses the fork on the ground is moved as well.
 	check(not fork.from_lanes.has(0) and not fork.from_lanes.has(1),
 			"the lanes 0 and 1 are the baseline alternative: they stay on the main route")
-	# The branch: three lanes, elevated over the main route from the fork to the merge.
+	# The branch: three lanes, elevated beside the main route from its ramp to the merge. It runs
+	# straight on where the main route swings away from it (U06) and back on to it (R04), so its
+	# first and its last piece are shorter than the main route beside them.
 	var graph: RouteGraph = RouteGraph.new(course())
+	var forward: float = Table.swing_forward_m()
+	var length: float = graph.length(1)
 	check_eq(course().lane_count_on(1), 3, "lanes of the elevated branch")
-	check_eq(graph.length(1), 240.0, "its length: 30 m of U06, R02, R03 and 30 m of R04")
+	check_near(length, 14.0 + 90.0 + 90.0 + 18.0 + 2.0 * forward, TOLERANCE,
+			"its length: U06 behind the fork, R02, R03 and R04 up to the merge, two swings")
 	check_eq([graph.elevation(1, 0.0), graph.elevation(0, fork.from_s)], [0.0, 0.0],
 			"it leaves the main route level")
-	for s: float in [24.0, 30.0, 120.0, 165.0, 210.0, 240.0]:
+	# It stays on the level of the main route while the two share ground (the 26 m of the swing
+	# travel `forward` metres), and climbs beside it.
+	check(forward < 26.0, "the swing of the main route ends %s m behind the fork" % forward)
+	for s: float in [12.0, forward, 26.0]:
+		check_eq(graph.elevation(1, s), 0.0, "the branch is level at %s m" % s)
+	check_near(graph.elevation(1, 32.0), 0.5 * Table.DECK_M, TOLERANCE, "half way up its ramp")
+	for s: float in [38.0, 120.0, 173.0, 210.0, length]:
 		check_eq(graph.elevation(1, s), Table.DECK_M, "the deck of the branch at %s m" % s)
 	for s: float in [230.0, 320.0, 410.0]:
-		check_eq(graph.elevation(0, s), 0.0, "the main route below it at %s m" % s)
-	check_eq([graph.mapped_progress(1, 0.0), graph.mapped_progress(1, 240.0)], [200.0, 440.0],
+		check_eq(graph.elevation(0, s), 0.0, "the main route beside it at %s m" % s)
+	check_eq([graph.mapped_progress(1, 0.0), graph.mapped_progress(1, length)], [190.0, 454.0],
 			"the progress of its two ends on the main route")
-	# The preview of the fork: the marker 40 m before it.
+	# Beside, not above: at the exit of U06 lane 0 of the branch is lane 5 of the lane grid, one
+	# lane to the right of lane 4 of the main route, 3.2 m higher.
+	var exit_s: float = placement(&"R02").start_s[1]
+	var beside: Vector3 = (course().to_world(1, exit_s, course().lane_center_on(1, 0), 0.0)
+			- course().to_world(0, 230.0, course().lane_center_on(0, 4), 0.0))
+	check_near(beside.x, course().lane_width_m, 0.001, "lane 0 of the branch beside lane 4")
+	check_near(beside.y, Table.DECK_M, 0.001, "on the deck")
+	check_near(beside.z, 0.0, 0.001, "on the entrance line of R02")
+	# The preview of the fork: the marker 32 m before it.
 	var preview: BranchPreview = Segments.course().previews[0]
-	check_eq([preview.connector, preview.marker_s], [0, 160.0], "the preview of the fork")
+	check_eq([preview.connector, preview.marker_s], [0, 158.0], "the preview of the fork")
 	check(preview.marker_s > placement(&"U06").start_s[0], "the marker stands inside U06")
 	# No hazard and no anchor stands on the fork, and the first hazard of the branch lies a
 	# second at the cap behind it.
@@ -114,11 +133,13 @@ func test_the_elevated_branch_holds_the_rail_entry_two_rails_and_one_transfer() 
 		check_eq(rail.route_id, 1, "the rail %d lies on the elevated branch" % rail.id)
 		check_eq(rail.height_at(rail.entry_s), Table.RAIL_HEIGHT_M, "the rail %d runs 0.8 m up"
 				% rail.id)
-		check_eq(rail.problems(3, 240.0), PackedStringArray(), "problems of the rail %d" % rail.id)
+		check_eq(rail.problems(3, course().routes[0].length_m), PackedStringArray(),
+				"problems of the rail %d" % rail.id)
 	# R02: the rail entry, a rail over the middle lane with a lane beside it on each side.
 	var entry: GrindRail = course().rail_of(RAIL_ENTRY)
 	var entry_start: float = placement(&"R02").start_s[1]
-	check_eq(entry_start, 30.0, "where the elevated piece of R02 starts on route 1")
+	check_near(entry_start, 14.0 + Table.swing_forward_m(), TOLERANCE,
+			"where the elevated piece of R02 starts on route 1: behind the piece of U06")
 	check_eq([entry.lane, entry.start_s, entry.end_s, entry.entry_s],
 			[1, entry_start + 20.0, entry_start + 70.0, entry_start + 22.0], "the rail of R02")
 	# R03: two rails in adjacent lanes and the one transfer between them (01 "Begin with two
@@ -126,7 +147,8 @@ func test_the_elevated_branch_holds_the_rail_entry_two_rails_and_one_transfer() 
 	var first: GrindRail = course().rail_of(RAIL_FIRST)
 	var second: GrindRail = course().rail_of(RAIL_SECOND)
 	var transfer_start: float = placement(&"R03").start_s[1]
-	check_eq(transfer_start, 120.0, "where the elevated piece of R03 starts on route 1")
+	check_eq(transfer_start, entry_start + 90.0,
+			"where the elevated piece of R03 starts on route 1: behind the 90 m of R02")
 	check_eq([first.lane, first.start_s, first.end_s], [0, transfer_start + 12.0,
 			transfer_start + 52.0], "the first rail of R03")
 	check_eq([second.lane, second.start_s, second.end_s], [1, transfer_start + 30.0,
@@ -161,15 +183,21 @@ func test_the_marked_drop_of_r04_has_its_landing_surface_behind_the_merge() -> v
 	# The merge: the elevated branch joins the main route level, on the terrace of R04.
 	var merge: RouteConnector = course().connectors[1]
 	check(merge.kind == RouteConnector.Kind.MERGE and not merge.technical, "connector 1 is a merge")
-	check_eq([merge.from_route, merge.from_s, merge.to_route, merge.to_s], [1, 240.0, 0, 440.0],
-			"the end of the branch joins the main route 30 m into R04")
+	check_eq([merge.from_route, merge.from_s, merge.to_route, merge.to_s],
+			[1, course().routes[0].length_m, 0, start + 44.0],
+			"the end of the branch joins the main route 44 m into R04")
 	check_eq([merge.from_lanes, merge.to_lanes], [PackedInt32Array([0, 1, 2]),
 			PackedInt32Array([2, 3, 4])], "its three lanes go on in the lanes 2 to 4")
 	var graph: RouteGraph = RouteGraph.new(course())
 	check_eq([graph.elevation(1, merge.from_s), graph.elevation(0, merge.to_s)],
 			[Table.DECK_M, Table.DECK_M], "both surfaces lie on the terrace, 3.2 m up")
-	check_eq([graph.elevation(0, start + 6.0), graph.elevation(0, start + 26.0)],
-			[0.0, Table.DECK_M], "the main route climbs to the terrace before the merge")
+	# The main route climbs beside the branch (4 to 16 m) and swings on to it on the level of
+	# the terrace (18 to 44 m): the two share ground on one level only.
+	check_eq([graph.elevation(0, start + 4.0), graph.elevation(0, start + 16.0),
+			graph.elevation(0, start + 18.0)], [0.0, Table.DECK_M, Table.DECK_M],
+			"the main route climbs to the terrace before it swings on to the branch")
+	check_near(graph.elevation(0, start + 10.0), 0.5 * Table.DECK_M, TOLERANCE,
+			"half way up its ramp")
 	# The marked drop: a deck in the lanes 1 to 3 that ends 3.2 m above the surface.
 	var launches: Array[LaunchOpportunity] = course().opportunity_set.launches
 	if not check_eq(launches.size(), 1, "marked launches of the course: the drop of R04"):
@@ -280,20 +308,27 @@ func test_the_shortcut_of_f01_has_two_lanes_is_shorter_and_riskier_and_rejoins()
 	check(float(shortcut.row_s.size()) / shortcut.length_m > float(main_rows) / detour,
 			"rows per metre: %d on %s m against %d on %s m" % [shortcut.row_s.size(),
 			shortcut.length_m, main_rows, detour])
-	# The preview of its fork, and the skyline: the shortcut crosses over the main route.
+	# The preview of its fork. The shortcut is the straight chord on the level of the main route,
+	# which swings out beside it and back: the two share ground at the fork and at the merge only.
 	var preview: BranchPreview = Segments.course().previews[1]
 	check_eq([preview.connector, preview.marker_s], [2, start + 2.0], "the preview of the fork")
 	var graph: RouteGraph = RouteGraph.new(course())
 	check_eq([graph.elevation(2, 0.0), graph.elevation(2, 32.0), graph.elevation(2, 64.0)],
-			[0.0, Table.DECK_M, 0.0], "it climbs to 3.2 m and comes down to the merge")
+			[0.0, 0.0, 0.0], "it stays on the level of the main route")
+	for s: float in [fork.from_s, fork.from_s + 38.0, merge.to_s]:
+		check_eq(graph.elevation(0, s), 0.0, "and so does the main route at %s m" % s)
+	var chord: Vector3 = course().to_world(2, 32.0, 0.0, 0.0)
+	var detour_middle: Vector3 = course().to_world(0, fork.from_s + 38.0, 0.0, 0.0)
+	check(detour_middle.x - chord.x > 0.5 * float(course().lane_count + 2) * course().lane_width_m,
+			"at its middle the main route lies %s m to the right of the shortcut: beside it"
+			% (detour_middle.x - chord.x))
 	check_eq([graph.mapped_progress(2, 0.0), graph.mapped_progress(2, 64.0)],
 			[fork.from_s, merge.to_s], "the progress of its two ends on the main route")
 
 
-func test_the_curve_of_u05_is_presentation_data_of_the_assembly() -> void:
-	var assembly: CourseAssembly = Segments.course()
-	var knots: PackedFloat64Array = assembly.centerline_s
-	var headings: PackedFloat64Array = assembly.centerline_heading_deg
+func test_the_curve_of_u05_is_presentation_data_of_the_course() -> void:
+	var knots: PackedFloat64Array = course().centerline_s
+	var headings: PackedFloat64Array = course().centerline_heading_deg
 	if not check(knots.size() == headings.size() and knots.size() >= 10,
 			"knots of the centreline of the course: %d" % knots.size()):
 		return
@@ -326,19 +361,58 @@ func test_the_curve_of_u05_is_presentation_data_of_the_assembly() -> void:
 	check_near(before.z - behind.z, 120.0 - (Table.DETOUR_M - Table.SHORTCUT_M), 0.001,
 			"F01 is 12 m shorter in the world than along its main route")
 	check_near(behind.x, before.x, 0.001, "and ends on the line on which it starts")
-	# Presentation data only: the course of the simulation holds no heading, and its one world
-	# mapping is the straight line of TD-057 until task 03-route-visuals-camera draws the curve.
-	for property: Dictionary in course().get_property_list():
-		check(not str(property["name"]).contains("heading"),
-				"RaceCourse.%s: the course holds no heading" % property["name"])
-	check(course().centerline_transform(0, 105.0).basis.is_equal_approx(Basis.IDENTITY),
-			"the world mapping of the course is not turned by the curve")
+	# The two swings that take the main route off the elevated branch and back on to it: three
+	# lanes to the left behind the fork of U06, three lanes to the right before the merge of R04.
+	var swing: float = Table.swing_heading_deg()
+	var split: float = course().connectors[0].from_s
+	var join: float = course().connectors[1].to_s
+	check(swing > 20.0 and swing < 40.0, "the peak heading of a swing: %s degrees" % swing)
+	check_eq([heading_at(split), heading_at(split + 13.0), heading_at(split + 26.0)],
+			[0.0, -swing, 0.0], "the swing of U06 behind its fork")
+	check_eq([heading_at(join - 26.0), heading_at(join - 13.0), heading_at(join)],
+			[0.0, swing, 0.0], "the swing of R04 before its merge")
+	var shift: float = 3.0 * course().lane_width_m
+	check_near(placement(&"R02").entrance.origin.x - after.origin.x, -shift, 0.001,
+			"U06 ends three lanes to the left of its entrance")
+	check_near(placement(&"F01").entrance.origin.x - placement(&"R04").entrance.origin.x, shift,
+			0.001, "R04 ends three lanes to the right of its entrance")
+	# The course has one world mapping, and the knots turn it: `centerline_transform`.
+	check(course().centerline_transform(0, 105.0).basis.is_equal_approx(
+			Basis(Vector3.UP, -deg_to_rad(24.0))),
+			"the world mapping looks 24 degrees to the right at the middle of the S-curve")
+	for entry: SegmentPlacement in Segments.course().placements:
+		check(course().centerline_transform(0, entry.start_s[0]).is_equal_approx(entry.entrance),
+				"the entrance of %s is the world mapping of the course at %s m"
+				% [entry.segment_id, entry.start_s[0]])
+	# Both sides of every connector are one place in the world: a branch starts where it leaves the
+	# main route and ends where it joins it, lane for lane.
+	for connector: RouteConnector in course().connectors:
+		for index: int in connector.from_lanes.size():
+			var from: Vector3 = course().to_world(connector.from_route, connector.from_s,
+					course().lane_center_on(connector.from_route, connector.from_lanes[index]), 0.0)
+			var to: Vector3 = course().to_world(connector.to_route, connector.to_s,
+					course().lane_center_on(connector.to_route, connector.to_lanes[index]), 0.0)
+			check(from.distance_to(to) < 0.001, ("the connector at %s m: lane %d of route %d and"
+					+ " lane %d of route %d lie %s m apart") % [connector.from_s,
+					connector.from_lanes[index], connector.from_route, connector.to_lanes[index],
+					connector.to_route, from.distance_to(to)])
+	# Presentation data only: a course without the knots is the same course to the simulation.
+	var straight: RaceCourse = course().duplicate() as RaceCourse
+	straight.centerline_s = PackedFloat64Array()
+	straight.centerline_heading_deg = PackedFloat64Array()
+	check_eq(straight.problems(), PackedStringArray(), "a copy without the knots has no problem")
+	var graph: RouteGraph = RouteGraph.new(course())
+	var plain: RouteGraph = RouteGraph.new(straight)
+	for route_id: int in course().route_count():
+		check_eq([plain.length(route_id), plain.gates_of(route_id),
+				plain.progress_knots_p(route_id)], [graph.length(route_id),
+				graph.gates_of(route_id), graph.progress_knots_p(route_id)],
+				"route %d: its length, its gates and its mapped progress without the knots" % route_id)
 
 
-## The heading of the centreline of the course at `s`, in degrees.
+## The heading of the centreline of the main route of the course at `s`, in degrees.
 func heading_at(s: float) -> float:
-	return CourseRoute.profile_at(Segments.course().centerline_s,
-			Segments.course().centerline_heading_deg, s)
+	return CourseRoute.profile_at(course().centerline_s, course().centerline_heading_deg, s)
 
 
 func test_every_active_route_has_a_gate_at_every_stage_boundary() -> void:
@@ -348,7 +422,11 @@ func test_every_active_route_has_a_gate_at_every_stage_boundary() -> void:
 	var none: float = RouteGraph.NO_GATE
 	check_eq(graph.gates_of(0), PackedFloat64Array([138.0, 365.0, 580.0, 680.0]),
 			"the gates of the main route: U05, R03, F01 and the finish gate of F02")
-	check_eq(graph.gates_of(1), PackedFloat64Array([none, 165.0, none, none]),
+	# The gate inside the elevated branch: gate 1, 45 m into the elevated piece of R03.
+	var inside: float = placement(&"R03").course_s(1, 45.0)
+	check_near(inside, 14.0 + Table.swing_forward_m() + 90.0 + 45.0, TOLERANCE,
+			"the gate of R03 on route 1: behind the piece of U06 and the 90 m of R02")
+	check_eq(graph.gates_of(1), PackedFloat64Array([none, inside, none, none]),
 			"the gate of the elevated branch: the one of R03")
 	check_eq(graph.gates_of(2), PackedFloat64Array([none, none, 24.0, none]),
 			"the gate of the shortcut: the one of F01")
@@ -371,12 +449,13 @@ func test_every_active_route_has_a_gate_at_every_stage_boundary() -> void:
 					"route %d, active from %s m to %s m, and the gate at %s m"
 					% [route_id, from, to, gate])
 	check_eq(active_gates, 2, "boundaries that lie on a branch")
-	# The gate inside the elevated branch: gate 1, 45 m into the elevated piece of R03.
-	check_eq(placement(&"R03").course_s(1, 45.0), graph.gate_on(1, 1), "the gate of R03 on route 1")
+	# That gate on both routes: one stage boundary, one mapped progress, although the branch is
+	# shorter than the main route beside it.
+	check_eq(inside, graph.gate_on(1, 1), "the gate of R03 on route 1")
 	check_eq(placement(&"R03").course_s(0, 45.0), graph.gate_on(0, 1), "and on the main route")
-	check_eq(graph.mapped_progress(1, 165.0), 365.0, "both have the same mapped progress")
-	check_eq([graph.entry_stage(1), graph.stage_at(1, 164.9), graph.stage_at(1, 165.0)], [1, 1, 2],
-			"the stage on the elevated branch before and behind its gate")
+	check_eq(graph.mapped_progress(1, inside), 365.0, "both have the same mapped progress")
+	check_eq([graph.entry_stage(1), graph.stage_at(1, inside - 0.1), graph.stage_at(1, inside)],
+			[1, 1, 2], "the stage on the elevated branch before and behind its gate")
 	check_eq([graph.entry_stage(2), graph.stage_at(2, 23.9), graph.stage_at(2, 24.0)], [2, 2, 3],
 			"the stage on the shortcut before and behind its gate")
 	# The finish gate spans the one route that reaches it: every branch has merged before it.
@@ -462,8 +541,10 @@ func test_the_standing_major_hazard_of_r04_is_a_major_hit_and_a_sideways_placeme
 	check_eq(major.tags, [CollisionProxy.TAG_BLOCKS, CollisionProxy.TAG_MAJOR] as Array[StringName],
 			"a full blocker whose hit is a major one")
 	check_null(major.schedule, "it has no schedule: it stands where it was authored (KI-050)")
-	check_eq([major.route_id, major.s_min, major.s_max], [0, 455.5, 456.5],
-			"it stands on the terrace of R04, 46 m into the segment")
+	check_eq([major.route_id, major.s_min, major.s_max], [0, 469.5, 470.5],
+			"it stands on the terrace of R04, 60 m into the segment, behind the merge")
+	check(major.s_min > course().connectors[1].to_s + 12.0,
+			"the approach of its dodge starts behind the merge at %s m" % course().connectors[1].to_s)
 	check_eq([major.lateral_min, major.lateral_max], [-1.0, 1.0], "in the middle lane")
 	check_eq(course().row_cells[placement(&"R04").first_rows[0]], "..M..",
 			"the lanes beside it are free")

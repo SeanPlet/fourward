@@ -11,6 +11,119 @@ Fix the three defects of the review `development/autonomy/evidence/REV-03-segmen
    list both in `delete_files` of the structured output). Nothing names them.
 Evidence folder: development/autonomy/evidence/03-segment-templates-fix1-1/ (COMMANDS.md holds session 1 only).
 
+## END OF SESSION 4 (returned `partial` on the supervisor's wrap-up at 77 % context; THIS IS THE TRUTH, it
+## supersedes every list below)
+DONE and RUN in session 4 (outputs in the evidence file COMMANDS.md section 4):
+- Step 3: the check is optimised (scripts/track_generation/route_clearance.gd, details in the next section).
+- Step 4: tests/track_generation/test_phase03_course.gd re-pinned: 12 tests, failed=0.
+- Step 5: NEW suite tests/track_generation/test_route_clearance.gd: 5 tests, failed=0 (the course and the
+  eight alone keep their room; `headroom_m` against the tunables; the layout of the review as a hand-made
+  fixture with pinned text "surface clearance: route 1 from 5.0 m to 95.0 m ... 0.27 m"; the threshold 3.6 /
+  3.59 m; the same fixture on a main route turned 30 degrees; hazards on shared ground; route closure; U06
+  with its climb at 14 m through `assemble` and `assemble_alone`).
+- Step 6: architecture lists (`KNOWN_SIMULATION_SCRIPTS`, `IMPLEMENTED`) and the ARCH blocks of `RaceCourse`,
+  `CourseRoute`, `SegmentTrack`, `TrackSegmentDefinition`, `SegmentCourseLayout`, `CourseAssembly`,
+  `TrackAssembler` and the new block of `RouteClearance` (docs/ARCHITECTURE.md section 4.29):
+  `tools/dev/run_tests -- --filter=architecture` -> `suites=3 tests=33 failed=0`.
+NOT DONE, in this order (the next session starts here):
+- A. Run `tools/dev/run_tests -- --filter=track_generation` once (all six suites together were not run after
+  the last edits; each was run alone and passed) and `tools/dev/import` (new file test_route_clearance.gd
+  needs its `.uid`).
+- B. Step 7, evidence: an after-probe script in the evidence folder (brute force through
+  `RaceCourse.to_world` on the assembled course: the runs of the reviewer's probe, PROBE_RAMP lane 1 -> 3
+  behind the fork and PROBE_CLIMB lane 3 before the merge, and for every tick whether a surface of another
+  route lies between feet and head; plus a list of the ground that two routes share with the height gap,
+  which must be 0 or >= 3.6 m; plus the text that the U06 fixture with the climb at 14 m gives). Write its
+  output beside it.
+- C. Step 8, documents (NONE written yet for defect 1): docs/TRACK_SEGMENT_GUIDE.md sections 2, 3
+  (`lane_shift`, branch knots, `headroom_m`), 4 (U06: fork 40 m, marker 8 m, the main route swings three
+  lanes left, the branch climbs 26 -> 38 m beside it; R04: main climbs 4 -> 16 m, swings right 18 -> 44 m,
+  merge 44 m, "M" at 60 m; F01: the shortcut is level; remove the false sentence "a 3.0 m blocker stands
+  under it"), 5 (a registry with a problem of its own yields no course), 6 (the assembler asks
+  `RouteClearance`; the wrap constants), 8 (positions: fork 190, merge 454, route 1 = 261.69 m, gate of
+  route 1 at 173.85 m, "M" 469.5 to 470.5, previews 158 / 512), 9 (NEW RULE: where two routes cover the same
+  ground their surfaces are one surface or at least `headroom_m` 3.6 m apart; no hazard of one route on
+  ground of another inside its room; both sides of a connector coincide; a drop connector needs the same
+  room); docs/TECHNICAL_PLAN.md TD-060 (registry problems refuse an assembly; the knots are data of the
+  course; `RouteClearance`, headroom 3.6 = 1.5 + 1.8 + 0.3; new fingerprint `619fb0472b439a79`, old
+  `093c39b7f605f596`); docs/KNOWN_ISSUES.md KI-074 (the world mapping is built now) and KI-077;
+  docs/DEVELOPMENT_STATUS.md row. Grep each document for "50 m", "200", "440", "240", "skyline", "under it",
+  "centerline" before editing.
+- D. Step 9: `tools/dev/import`; `tools/dev/run_tests -- --filter=hygiene`; the whole `tools/dev/run_tests`
+  (failed=0; record `run_msec`, it must stay under 60000; the reviewer's tree had 58961). If it is over:
+  `tools/dev/godot --headless -s res://tests/race/case_times.gd -- --suite=<suite>` shows where a suite
+  spends its time (test_route_clearance.gd was 138 ms alone, most of it the shared kit assemblies).
+- E. Structured output: `delete_files` tests/race/setup_cost.gd and tests/race/setup_cost.gd.uid (defect 3);
+  the probes check_cost.gd and the after-probe stay in the evidence folder.
+
+## SESSION 4 PROGRESS (older than the section above)
+- Step 3 DONE: `scripts/track_generation/route_clearance.gd` rewritten for speed, same rules and reason texts.
+  Stations come from a per-route knot table (`_at_knots`, `_frame_at`, `_stretch`: straight stretch by
+  arithmetic, a turning stretch by `CourseRoute.plan_at` on its two knots; a branch from `plan_at(route, 0)`),
+  chunk pairs are listed once (`_pair_up`, `_pairs`, `_partners`), a pair whose height ranges keep rule 1 by
+  themselves is skipped (`_note_heights`), proxies are looked up only on partner chunks, `SAMPLE_STATIONS` is
+  now 1 (every station), `_find` no longer mixes the station of one step with the offset of another.
+  Probe `development/autonomy/evidence/03-segment-templates-fix1-1/check_cost.gd` (run with
+  `tools/dev/godot --headless -s res://development/autonomy/evidence/03-segment-templates-fix1-1/check_cost.gd`):
+  `RouteClearance.problems` of the course 10526 us before, about 2600 us after (phases: closure 0.13, measure
+  0.8, pair_up 0.2, surface 0.6, proxy 1.0 ms of which `build_proxies` 0.55); the eight alone 18097 -> 5800 us.
+  `tools/dev/run_tests -- --filter=test_course_assembly`: 9 tests failed=0, suite 488 ms (607 before).
+- Step 4 DONE (66 % context checkpoint of session 4): tests/track_generation/test_phase03_course.gd is
+  re-pinned to the new layout and RUN: `tools/dev/run_tests -- --filter=test_phase03_course` -> `suites=1
+  tests=12 failed=0`, suite 348 ms. The curve test is renamed
+  `test_the_curve_of_u05_is_presentation_data_of_the_course` (reads `course().centerline_s`; the swings of U06
+  and R04; `centerline_transform` is turned 24 degrees at 105 m; every placement entrance equals
+  `centerline_transform(0, start)`; both sides of every connector within 1 mm through `to_world`; a copy
+  without knots has the same lengths, gates and progress knots). Last run of the whole filter before that:
+  test_course_assembly 9, test_segment_registry 9, test_segment_safe_options 5: all failed=0.
+- NEXT, IN THIS ORDER (nothing of it is started):
+  5. NEW SUITE tests/track_generation/test_route_clearance.gd (keep it under about 60 ms; direct calls of
+     `RouteClearance.problems(course, 3.6)`): (a) the course and the eight alone-courses: no finding; a
+     course of one route and `null`: empty; `Segments.layout().headroom_m` == `jump_apex_m` +
+     `standing_height_m` + 0.3 of `Kit.load_movement()` and `Table.DECK_M` < headroom. (b) hand-made
+     `RaceCourse` (5 lanes of 2.2 m, 200 m, `routes = [CourseRoute.create(100.0, 3, [], [], knots_s,
+     knots_m)]`, fork `RouteConnector.create(Kind.FORK, 0, 50.0, 1, 0.0, [2,3,4], [0,1,2])`, merge `(Kind.MERGE,
+     1, 100.0, 0, 150.0, [0,1,2], [2,3,4])`): the pattern of the review, branch straight over the lanes it
+     forked from with ramps 4 -> 16 m and 84 -> 96 m to 3.2 m: expect exactly ["surface clearance: route 1
+     from 5.0 m to 95.0 m lies on ground of route 0 with as little as 0.27 m between the two surfaces: they
+     must be one surface or at least 3.6 m apart"]; the whole branch level at 3.6 m: no surface finding, at
+     3.59 m: one ("from 0.0 m to 100.0 m ... 3.59 m"); the same ramp fixture on a main route that is turned
+     30 degrees before the fork (`course.centerline_s = [0, 40]`, `centerline_heading_deg = [0, 30]`): the
+     SAME text (proves the rotation of a branch by the heading of its fork); a branch 1 m too long (101 m):
+     "route closure: connector 1 joins lanes that lie 1.00 m apart in the world: route 1 at 101.0 m and route
+     0 at 150.0 m"; a branch with `centerline_s = [90, 100]`, `centerline_heading_deg = [0, 5]`: "route
+     closure: ... run 5.00 degrees apart there" (plus a lanes finding); proxies (the course needs `shape_keys`
+     / `shapes` of `Segments.layout()` and `row_s` / `row_cells`): a blocker row of the main route at 60 m in
+     lane 3 on the level apron (branch level) -> "proxy clearance: proxy <id> of route 0 stands on ground of
+     route 1, at 9.5 m of it, inside its room: from its surface to 3.6 m above it"; the same under a branch
+     that is level at 3.6 m -> none; a gap "G" likewise. (c) through the assembler: U06 with
+     `Segments.copy_with_track(registry.find(&"U06"), 1)` and `tracks[1].elevation_s = [14.0, 26.0]` (the climb
+     starts inside the shared ground): `TrackAssembler.assemble(...)` has a course, `course.problems()` is
+     empty, and its one problem starts with "course: surface clearance: route 1 from 15.0 m to" (run it, pin
+     the text). `SegmentCourseLayout` with `headroom_m = 0.0`: "headroom_m must be a positive, finite number".
+  6. ARCHITECTURE (NOT run since session 1; it will fail until done): add
+     `res://scripts/track_generation/route_clearance.gd` to `KNOWN_SIMULATION_SCRIPTS` in
+     tests/architecture/test_layer_rules.gd and `RouteClearance` to `IMPLEMENTED` in
+     tests/architecture/test_interface_document.gd; docs/ARCHITECTURE.md: a block for `RouteClearance` in 4.29
+     (public: constants `STATION_M`, `CHUNK_STATIONS`, `SAMPLE_STATIONS`, `EDGE_M`, `LEVEL_M`, `STRAIGHT_M`,
+     `REFINE_M`, `CLOSURE_M`, `CLOSURE_RAD`, static `problems(course, headroom_m)`), and the blocks of
+     `RaceCourse` / `CourseRoute` (`plan_at`, `centerline_s`, `centerline_heading_deg`, `PLAN_STRAIGHT_RAD`),
+     `SegmentTrack` (`lane_shift`, `centerline_*`, `SWING_LIMIT_RAD`, `swing_heading_rad`, `swing_forward_m`),
+     `TrackSegmentDefinition` (`track_plan`, `HEADING_TOLERANCE_RAD`), `SegmentCourseLayout` (`headroom_m`),
+     `CourseAssembly` (no `centerline_*` any more), `TrackAssembler` (`LEAD_FORK_S`, `FINISH_MERGE_S`,
+     `WRAP_SWING_HALF_M`, `WRAP_RAMP_M`, `WRAP_LEVEL_M`, `WRAP_ANCHOR_S`, `WRAP_SPACING_M`; `WRAP_RAMP_FROM` /
+     `WRAP_RAMP_TO` are gone). Then `tools/dev/run_tests -- --filter=architecture` and fix what it names.
+  7. EVIDENCE: an after-probe in the evidence folder (brute force through `RaceCourse.to_world`: for the runs
+     of the reviewer, is a surface of another route inside the body; list of shared ground with height gaps);
+     COMMANDS.md section 4 for session 4 (check cost before / after from the handover lines above, the suite
+     results, fingerprint `619fb0472b439a79`).
+  8. DOCUMENTS: guide sections 2, 3, 4 (false sentence "a 3.0 m blocker stands under it"), 5 (registry
+     problems refuse an assembly), 6, 8, 9 (new rule; a drop connector needs the same room); TD-060; KI-074;
+     KI-077; DEVELOPMENT_STATUS row.
+  9. `tools/dev/import`; `tools/dev/run_tests -- --filter=hygiene`; whole `tools/dev/run_tests` (failed=0,
+     record `run_msec`, must be under 60000). Structured output: `delete_files` tests/race/setup_cost.gd and
+     tests/race/setup_cost.gd.uid (defect 3; evidence probe check_cost.gd stays in the evidence folder).
+
 ## END OF SESSION 3 (returned `partial` on the supervisor's wrap-up at 77 % context; THIS IS THE TRUTH)
 Done and run after the checkpoint text below (outputs in the evidence file COMMANDS.md section 3):
 - `tools/dev/import` exit 0 (RouteClearance, CourseAssembly, TrackAssembler registered).

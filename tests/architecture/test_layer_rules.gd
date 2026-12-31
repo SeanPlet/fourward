@@ -76,6 +76,7 @@ const KNOWN_SIMULATION_SCRIPTS: PackedStringArray = [
 	"res://scripts/track_generation/segment_course_layout.gd",
 	"res://scripts/track_generation/segment_placement.gd",
 	"res://scripts/track_generation/course_assembly.gd",
+	"res://scripts/track_generation/route_clearance.gd",
 	"res://scripts/track_generation/track_assembler.gd",
 ]
 ## R12: the order of the simulation folders (ARCHITECTURE section 3.1); a folder refers only to

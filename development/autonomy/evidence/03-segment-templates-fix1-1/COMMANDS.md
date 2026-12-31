@@ -121,6 +121,77 @@ speed and rate, counted by the suite). `test_course_assembly.gd` took 379 ms bef
 ms now: the check is too slow for the room under 60 s and is not optimised yet.
 Not run in session 3: the architecture and hygiene filters, the whole `tools/dev/run_tests`.
 
+## 4. Session 4 (2026-12-31): the check made fast, the suites re-pinned, the new suite, the architecture
+
+Outputs are copied from the tool results. Not finished: the after-probe, the documents and the whole run.
+
+### 4.1 Cost of the clearance check (`tools/dev/godot --headless -s res://development/autonomy/evidence/03-segment-templates-fix1-1/check_cost.gd`, exit 0)
+Before (the check of session 3):
+```
+CHECK_COST what=assemble the course usec_each=16156.1
+CHECK_COST what=RouteClearance.problems of the course usec_each=10526.0
+CHECK_COST what=RaceCourse.problems of the course usec_each=2898.8
+CHECK_COST what=RaceCourse.build_proxies of the course usec_each=515.6
+CHECK_COST what=plan_at(0, 650 m) usec_each=17.8
+CHECK_COST what=plan_at(1, 100 m) usec_each=9.6
+CHECK_COST what=assemble the eight templates alone usec_each_set=31206
+CHECK_COST what=RouteClearance.problems of the eight usec_each_set=18097
+```
+After (knot table per route, pairs of chunks listed once, pairs whose heights keep rule 1 skipped, proxies
+looked up on partner chunks only; every station sampled instead of every second one):
+```
+CHECK_COST what=assemble the course usec_each=8706.2
+CHECK_COST what=RouteClearance.problems of the course usec_each=2557.0
+CHECK_COST what=RaceCourse.problems of the course usec_each=2582.7
+CHECK_COST what=RaceCourse.build_proxies of the course usec_each=578.2
+CHECK_COST what=plan_at(0, 650 m) usec_each=14.5
+CHECK_COST what=plan_at(1, 100 m) usec_each=11.3
+CHECK_COST phases of the course usec_each: closure=134 measure=814 pair_up=244 surface=714 proxy=1080 pairs=33
+CHECK_COST what=assemble the eight templates alone usec_each_set=18220
+CHECK_COST what=RouteClearance.problems of the eight usec_each_set=5793
+```
+A trial with chunks of 16 stations was slower (4053.4 us for the course) and was reverted.
+
+### 4.2 The suites, each run alone after its last edit (exit 0 each)
+`tools/dev/run_tests -- --filter=test_course_assembly`:
+```
+TEST_SUITE res://tests/track_generation/test_course_assembly.gd tests=9 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/track_generation/test_course_assembly.gd msec=488
+TESTS_SUMMARY suites=1 tests=9 failed=0
+```
+(607 ms with the check of session 3, 379 to 426 ms before any check.)
+`tools/dev/run_tests -- --filter=test_phase03_course` (re-pinned to the new layout):
+```
+TEST_SUITE res://tests/track_generation/test_phase03_course.gd tests=12 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/track_generation/test_phase03_course.gd msec=348
+TESTS_SUMMARY suites=1 tests=12 failed=0
+```
+`tools/dev/run_tests -- --filter=test_route_clearance` (the new suite, with the negative fixtures):
+```
+TEST_SUITE res://tests/track_generation/test_route_clearance.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/track_generation/test_route_clearance.gd msec=138
+TESTS_SUMMARY suites=1 tests=5 failed=0
+```
+The last run of the whole filter `track_generation` in session 4 (before the re-pin of test_phase03_course.gd
+was finished; exit 1 for a parse error of that suite, fixed afterwards): test_course_assembly 9 failed=0 (481
+ms), test_segment_registry 9 failed=0 (57 ms), test_segment_safe_options 5 failed=0 (754 ms).
+
+### 4.3 `tools/dev/run_tests -- --filter=architecture` -> exit 0
+```
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=15 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=12 failed=0 skipped=0
+TESTS_DURATION run_msec=9332 since_engine_start_msec=9539
+TESTS_INFO passed=33 skipped=0 engine_warnings=0 filter=architecture
+TESTS_SUMMARY suites=3 tests=33 failed=0
+```
+Before the blocks of docs/ARCHITECTURE.md were updated the same filter failed with 2 tests (every new public
+declaration named, and "RouteClearance has a block in section 4").
+
+### 4.4 Not run in session 4
+`tools/dev/import` after the new suite file, the filters `track_generation` (all suites together) and
+`hygiene`, and the whole `tools/dev/run_tests` (`run_msec` is not measured yet).
+
 ## 2. Open at the end of session 1
 - Defect 1 (`branch-deck-intersects-main-lanes`): not started in code. The layout and the check are decided and
   written down in `development/autonomy/handovers/03-segment-templates-fix1-1.md`.

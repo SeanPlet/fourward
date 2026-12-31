@@ -9,7 +9,16 @@ races with rivals (docs/TESTING_GUIDE.md 9.3); solo races keep their hashes; doc
 ARCH sections 4 and 5, a TD entry, Phase 03 task log row); `run_msec` under 60 s.
 Evidence folder: development/autonomy/evidence/03-slipstream/ (COMMANDS.md is expected; NOT written yet).
 
-## SESSION 4 PROGRESS (newest; read this first, then the numbered list of session 3 below for what is left)
+## SESSION 5 PROGRESS (newest; read this first; the numbered list of "SESSION 4 ENDED HERE" is the plan)
+- `tools/dev/import` -> exit 0. `tools/dev/run_tests` (the FIRST whole default run since the re-pins) -> exit 0,
+  `TESTS_SUMMARY suites=135 tests=983 failed=0`, `TESTS_LONG held_back=18 included=0`, `TESTS_HELD files=73
+  changed=0`, BUT `TESTS_DURATION run_msec=60101` (limit 60000; baseline 58278): GREEN BUT TOO SLOW. In that
+  run: guards 393 ms, rules 334 ms, snapshots 207 ms (934 ms), hygiene 3512 ms, test_recorded_scripts 5553,
+  test_no_tunnelling 4286, test_recovery 2311, test_race_simulation 2190, test_race_progress 2133,
+  test_race_determinism 2023. NEXT: make room (TIME PLAN of session 3 + compare each suite with the baseline
+  of COMMANDS.md section 1), then steps 2 to 5 of the plan below.
+
+## SESSION 4 PROGRESS (read the numbered list of session 3 below for what is left)
 - `tools/dev/import` -> exit 0 (start of session 4).
 - Step 1 of the list below is DONE: docs/ARCHITECTURE.md section 4.28 (`DraftState`, `SlipstreamJudge` blocks,
   the place in the step, the table of changed classes), both classes in `IMPLEMENTED` of

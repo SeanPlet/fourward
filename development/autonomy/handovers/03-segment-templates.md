@@ -224,7 +224,97 @@ scope, record before/after per suite in COMMANDS.md; never drop a proof, a rate 
 - Rails: three in all (R02 the grind entry of plan 4.6; R03 the two rails and the ONE transfer of 01 "Begin
   with two rails and one transition"); say so in the guide and in TD-060.
 
-## EXACT NEXT ACTION (session 4; step 1 and the first suite of step 2 are DONE)
+## SESSION 4 (this section is the truth; state at the 68 % context checkpoint)
+### Verified by commands in session 4
+- `tools/dev/import` -> exit 0 (at the start of the session, before the new test files).
+- `tools/dev/run_tests -- --filter=track_generation` -> exit 0, `suites=4 tests=34 failed=0`, suite times in
+  that filtered run: test_course_assembly 409 ms (8 tests), test_phase03_course 295 ms (12 tests),
+  test_segment_registry 62 ms (9), test_segment_safe_options 787 ms (5). **Step 2 is DONE: all four suites of
+  tests/track_generation exist and pass.**
+- `tools/dev/godot --headless -s res://tests/race/case_times.gd -- --suite=<suite path>` (new tool, see below)
+  on the two new suites: test_course_assembly `tests=8 failed=0 msec=193` (the repeat test 115 ms),
+  test_phase03_course `tests=12 failed=0 msec=270` before the tour was shortened.
+
+### Files of session 4
+- NEW tests/track_generation/test_course_assembly.gd: the course is assembled without a problem (placements,
+  starts, stages, routes); equal bytes and fingerprint on a repeat, pinned `093c39b7f605f596`, each template
+  alone too, other bytes for changed data; ids = (position + 1) * 1000 + local id (the course holds **40**
+  opportunity ids: 33 + 2 + 3 + 1 + 1; pins 3871, 4801, 5801, 5802, 5851, 6900, 6901, 6902, 1021, 2010; R02
+  alone 2801); neighbour refusals with their exact texts ("lane count mismatch", "lane index mismatch",
+  "height mismatch", "route mismatch", "neighbour not allowed"); `neighbour_problems` on pairs; lists that are
+  no course; rule I4 (previews 2.062 s and 1.618 s of 1.48 s needed, a marker at 40 m "the preview is too
+  short", floor 0.5 s); each template alone between LEAD_IN and FINISH.
+- NEW tests/track_generation/test_phase03_course.gd: every element of the description as data (main route
+  56.7 s; fork of U06 technical on to the 3-lane branch with preview; R02 rail, R03 two rails + one transfer;
+  R04 merge + marked drop + landing surface; F01 shortcut 2 lanes, 64 m against 76 m, rejoin; the curve in
+  `CourseAssembly.centerline_heading_deg`; gates [138, 365, 580, 680] / [-, 165, -, -] / [-, -, 24, -]; anchors
+  13 / 5 / 2; 33 skill opportunities = 12 slides + 21 dodges, per segment [2, 6, 4, 6, 3, 1, 6, 5]) and three
+  stepped checks on the assembled course at both rates: the crash into "M" of R04 (one `hit` [major, blocks],
+  the racer stands up in lane 1 at the place of the crash: KI-050), the drop with trick 6901 and perfect
+  landing 6902 (25 FLOW, at 12 and 18 m/s), and a run without input from 195 m through the fork, the gate of
+  the branch (checkpoint 2) and the merge to 445 m.
+- NEW tests/race/case_times.gd (a tool, no suite): prints `CASE_TIME msec= checks= failed= test=` per test of
+  one suite and `CASE_TIMES suite= tests= failed= msec=`. Made for the time work of step 4.
+- CHANGED tests/track_generation/segment_kit.gd: `registry()` and `layout()` hold what they loaded (static
+  vars): a filtered run and a tool no longer parse the files at every call.
+- tests/race/setup_cost.gd (session 3) is still there, unused by a suite: keep only if its numbers are used.
+
+### END OF SESSION 4 (returned `partial` on the supervisor's wrap-up at 75 % context)
+- The 18 lines over 100 columns of the two new suites were wrapped. Last commands of the session, both after
+  the last edit: `tools/dev/run_tests -- --filter=hygiene` -> exit 0, `suites=1 tests=7 failed=0`;
+  `tools/dev/run_tests -- --filter=track_generation` -> exit 0, `suites=4 tests=34 failed=0`
+  (test_course_assembly 411 ms, test_phase03_course 285 ms, test_segment_registry 63 ms,
+  test_segment_safe_options 764 ms).
+- **No whole default run in session 4.** The last whole run is the one of session 3 (60812 ms, failed=1, before
+  the hygiene fixes and with one of the four suites). **The rule of 60 s is not met and nothing was cut.**
+- **No architecture file, no document and no file of scripts/ was changed in session 4.** The architecture
+  suite still passes only because `track_generation` is not yet in `SIMULATION_ORDER`; ARCH 4.29, TD-060, the
+  guide, the KI entries, the status row and SEGMENTS.md do not exist yet. COMMANDS.md has sections 1 to 3.
+
+- `tools/dev/import` was not run after the three new scripts of session 4: test_course_assembly.gd,
+  test_phase03_course.gd and tests/race/case_times.gd have no `.uid` file yet. Run `tools/dev/import` first in
+  the next session and list the new `.uid` files with the changed files.
+
+### AFTER THE PARTIAL RETURN OF SESSION 4 (the supervisor sent a periodic checkpoint and "continue")
+- Work goes on in the same session with "EXACT NEXT ACTION" below: `tools/dev/import`, then step 2 (the
+  architecture changes). Each finished unit is recorded here under "Done after the partial return".
+
+### Done after the partial return
+- (nothing yet)
+
+### Facts for the architecture step (read in session 4; do not look up again)
+- tests/architecture/test_layer_rules.gd: line 74 `const SIMULATION_ORDER: PackedStringArray = ["core",
+  "movement", "flow", "race"]` (append `"track_generation"`); lines 41 to 71 `KNOWN_SIMULATION_SCRIPTS`, a list
+  of `"res://scripts/<folder>/<file>.gd"` (append the nine scripts of scripts/track_generation); the test
+  `test_no_simulation_folder_refers_to_a_later_one` (line 122) asks `Scan.order_findings(ROOT,
+  SIMULATION_ORDER)`; `test_no_simulation_script_breaks_r1_or_r2` (line 108) scans every S folder of `LAYERS`
+  already, so scripts/track_generation is under R1 and R2 today.
+- tests/architecture/test_architecture_scan.gd line 139,
+  `test_the_flow_layer_is_scanned_as_simulation_and_r12_finds_a_later_folder`: the pattern for the new fixture
+  test. Its tree is tests/architecture/fixtures/flow_layer/scripts/{core/core_type.gd, movement/
+  motion_thing.gd, flow/flow_thing.gd, race/race_thing.gd, ui/hud_panel.gd, networking/net_session.gd}; the
+  texts of a finding are `"scripts/core/core_type.gd:5 R12: names FlowThing, declared in
+  scripts/flow/flow_thing.gd"` and `"<path>:8 R12: names a path under scripts/race (after flow)"`. New: a tree
+  `fixtures/track_layer/scripts/{race/race_thing.gd, track_generation/track_thing.gd}` in which the race script
+  names `TrackThing` (one R12 finding) and the track script names `RaceThing` (none), with the order `["core",
+  "movement", "flow", "race", "track_generation"]`. Check first how the fixture folder is kept out of the
+  class cache (a `.gdignore`), and give the fixture classes names that no real script has.
+
+### EXACT NEXT ACTION
+1. DONE (hygiene and the four suites pass).
+2. Step 3 of the list below (architecture: `SIMULATION_ORDER`, `KNOWN_SIMULATION_SCRIPTS`, the R12 fixture in
+   test_architecture_scan.gd, `IMPLEMENTED` + ARCH 4.29 with one `gdscript` block per class). Run
+   `tools/dev/run_tests -- --filter=architecture`.
+3. Step 4 (time): one whole `tools/dev/run_tests` first to see `run_msec` and failed=0, then cut inside
+   tests/race and tests/flow with tests/race/case_times.gd (candidates in "TIME: the open problem" above).
+   The new suites cost about 1.5 s in a whole run (safe options 0.76 s, assembly about 0.2 s, course about
+   0.25 s, registry 0.06 s); if needed, cheapen them first: the alone repeat of the assembly suite (16
+   `to_bytes`), the tour and the four drop runs of the course suite.
+4. Steps 5 and 6 (documents, evidence COMMANDS.md section 3 for session 4 and SEGMENTS.md, final import and
+   whole run). Then return `complete`, or by rule 11 `blocked`/`deferrable` only if everything else is
+   finished, failed=0 and the 60 s target alone is missed after a genuine attempt.
+
+## OLDER NEXT-ACTION LIST (session 3; its step 1 and step 2 are DONE, steps 3 to 6 are open)
 1. DONE. `tools/dev/run_tests -- --filter=hygiene` (failed=0).
 2. Write the two missing suites (small, data only; test_segment_registry.gd is DONE):
    test_course_assembly.gd (equal bytes

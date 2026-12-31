@@ -29,16 +29,26 @@ const LIST_TYPES: PackedInt32Array = [
 	TYPE_PACKED_STRING_ARRAY,
 ]
 
+static var _registry: SegmentRegistry = null
+static var _layout: SegmentCourseLayout = null
 static var _course: CourseAssembly = null
 static var _alone: Dictionary[StringName, CourseAssembly] = {}
 
 
+## The registry of the data files. Read only. The kit holds what it loaded: a `load` of a file
+## that nothing holds parses the file again, which a filtered run and a tool would pay at every
+## call (a whole run holds every data file itself, docs/TESTING_GUIDE.md section 5).
 static func registry() -> SegmentRegistry:
-	return load(Table.REGISTRY_PATH) as SegmentRegistry
+	if _registry == null:
+		_registry = load(Table.REGISTRY_PATH) as SegmentRegistry
+	return _registry
 
 
+## The layout of the Phase 03 course of the data files. Read only.
 static func layout() -> SegmentCourseLayout:
-	return load(Table.LAYOUT_PATH) as SegmentCourseLayout
+	if _layout == null:
+		_layout = load(Table.LAYOUT_PATH) as SegmentCourseLayout
+	return _layout
 
 
 ## The assembled Phase 03 course. Read only: every suite of the run gets the same object.

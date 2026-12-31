@@ -166,6 +166,29 @@ func test_the_flow_layer_is_scanned_as_simulation_and_r12_finds_a_later_folder()
 			"R12 in the clean tree")
 
 
+func test_the_track_generation_layer_is_scanned_as_simulation_and_stands_after_race() -> void:
+	# Task 03-segment-templates (TD-060): scripts/track_generation is an S folder after race.
+	var root: String = FIXTURES.path_join("track_layer")
+	var layers: Dictionary[String, String] = {
+		"core": "S", "movement": "S", "flow": "S", "race": "S", "track_generation": "S",
+	}
+	var track: String = "scripts/track_generation/track_thing.gd"
+	var race: String = "scripts/race/race_thing.gd"
+	check_eq(sorted(Scan.simulation_findings(root, layers)), sorted(PackedStringArray([
+		"%s:7 R2: names Node" % track,
+		"%s:11 R2: names Time" % track,
+		"%s:11 R2: uses the global random function randi" % track,
+	])), "R2 in the track generation folder: no node, no clock, no unseeded random call")
+	var order: PackedStringArray = ["core", "movement", "flow", "race", "track_generation"]
+	check_eq(sorted(Scan.order_findings(root, order)), sorted(PackedStringArray([
+		"%s:5 R12: names TrackThing, declared in %s" % [race, track],
+		"%s:6 R12: names a path under scripts/track_generation (after race)" % race,
+	])), "R12: race names nothing of track_generation; track_generation may name race")
+	# With the order of Phase 02 the folder is outside the rule: nothing is found.
+	check_eq(Scan.order_findings(root, PackedStringArray(["core", "movement", "flow", "race"])),
+			PackedStringArray(), "a folder that is not in the order is not judged by R12")
+
+
 func test_a_networking_script_that_breaks_r5_is_found() -> void:
 	var root: String = FIXTURES.path_join("r5_network")
 	var file: String = "scripts/networking/bad_session.gd"

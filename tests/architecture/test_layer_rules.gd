@@ -68,10 +68,22 @@ const KNOWN_SIMULATION_SCRIPTS: PackedStringArray = [
 	"res://scripts/flow/skill_log.gd",
 	"res://scripts/flow/flow_change.gd",
 	"res://scripts/flow/flow_economy.gd",
+	"res://scripts/track_generation/segment_track.gd",
+	"res://scripts/track_generation/branch_preview.gd",
+	"res://scripts/track_generation/segment_port.gd",
+	"res://scripts/track_generation/track_segment_definition.gd",
+	"res://scripts/track_generation/segment_registry.gd",
+	"res://scripts/track_generation/segment_course_layout.gd",
+	"res://scripts/track_generation/segment_placement.gd",
+	"res://scripts/track_generation/course_assembly.gd",
+	"res://scripts/track_generation/track_assembler.gd",
 ]
 ## R12: the order of the simulation folders (ARCHITECTURE section 3.1); a folder refers only to
-## the folders before it.
-const SIMULATION_ORDER: PackedStringArray = ["core", "movement", "flow", "race"]
+## the folders before it. `track_generation` stands after `race` since task 03-segment-templates
+## (docs/TECHNICAL_PLAN.md TD-060): the assembler builds a `RaceCourse`.
+const SIMULATION_ORDER: PackedStringArray = [
+	"core", "movement", "flow", "race", "track_generation",
+]
 
 
 ## The scans read every simulation script character by character.

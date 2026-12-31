@@ -21179,7 +21179,7 @@
       "root": "03-segment-templates",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 3,
+      "sessions": 4,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-31T08:05:00Z",
@@ -21219,6 +21219,18 @@
           "from": "WAITING_USAGE",
           "to": "RUNNING",
           "note": "session 3 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-31T08:22:23Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 4, in this order (details and expected values in the handover): (1) write tests/track_generation/test_course_assembly.gd and test_phase03_course.gd and run `tools/dev/run_tests -- --filter=tra"
+        },
+        {
+          "at": "2026-12-31T08:22:23Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -21258,61 +21270,102 @@
         "scripts/track_generation/track_assembler.gd.uid",
         "scripts/track_generation/track_segment_definition.gd",
         "scripts/track_generation/track_segment_definition.gd.uid",
+        "tests/race/setup_cost.gd",
         "tests/track_generation/segment_kit.gd",
+        "tests/track_generation/segment_kit.gd.uid",
         "tests/track_generation/segment_table.gd",
+        "tests/track_generation/segment_table.gd.uid",
+        "tests/track_generation/test_segment_registry.gd",
         "tests/track_generation/test_segment_safe_options.gd",
-        "tests/track_generation/write_segments.gd"
+        "tests/track_generation/test_segment_safe_options.gd.uid",
+        "tests/track_generation/write_segments.gd",
+        "tests/track_generation/write_segments.gd.uid"
       ],
       "id": "03-segment-templates",
       "phase": "03",
       "lineage_started_at": "2026-12-31T05:07:42Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1 was reading and design only: no script, test, resource or document of the deliverable exists yet. Written: the handover (complete decided design, code facts, exact next action) and evidence COMMANDS.md section 1 (the baseline default run as printed).\n\nBaseline on the unchanged tree (HEAD dda06cf): `tools/dev/run_tests` exit 0, suites=135 tests=983 failed=0, run_msec=59474. The default run therefore has only about 0.5 s of room under the 60 s rule, so the next session must first cut time inside the write scope (tests/race, tests/flow, tests/data, tests/architecture, scripts/race) before adding suites; candidates and per-suite times are in the handover and COMMANDS.md.\n\nDesign decisions recorded in the handover (to go into TD-060):\n- Classes of scripts/track_generation: TrackSegmentDefinition, SegmentTrack, BranchPreview, SegmentRegistry, SegmentCourseLayout, TrackAssembler, CourseAssembly; segment content in local coordinates and local ids, reusing the existing Resource classes; global ids = (position + 1) * 1000 + local id; generated lead-in and finish for a template alone; neighbour check on branch, lane count, lane offset and height with named reasons.\n- min_reaction_seconds plan value 1.0 s (twice the plan floor of 0.5 s), with the I4 rule checked by problems().\n- R04's marked drop: the perfect landing is paid only by LaunchJudge (scripts/flow, read-only here), which opens a launch only from a LaunchRamp on route 0 (KI-073); a DROP connector opens none. So R04 holds a level MERGE of the elevated branch on a terrace that the main route climbs to, then a marked drop built from a LaunchRamp over a falling elevation profile, with trick window, perfect landing and landing penalty by the existing rules and no simulation change. The DROP connector kind stays unused by this course; that is a deliberate reading of 'marked drop back to the main route' and should be checked by the reviewer.\n- The course would hold three rails (one in R02, two in R03) and one transfer.\n\nFound after the checkpoint: tests/architecture/test_layer_rules.gd already lists track_generation as layer S; only the R12 order (track_generation after race) still has to be added. OPPORTUNITY_ID_BITS is 32, so the id scheme fits.",
+        "summary": "Session 3 stopped on the supervisor's wrap-up at 76 % context; the task is not finished. The work of session 2 was found on disk ahead of its handover (writer tool, data files, safe-option suite) and verified: import is clean, the writer tool rebuilds the eight templates and the Phase 03 course with no problem (700 m, finish gate at 680 m = 56.7 s at 12 m/s, 3 routes, 48 proxies, fingerprint 093c39b7f605f596), and each template alone assembles. Written this session: tests/track_generation/test_segment_registry.gd (9 tests: ids, names, districts and roles of plan 4.6, files against the authoring table, duplicate id, unknown neighbour, six broken templates), two helpers in segment_kit.gd, and the timing tool tests/race/setup_cost.gd. Two lines over 100 columns in scripts/track_generation were wrapped. At the end the hygiene suite and both track_generation suites pass in filtered runs (failed=0). NOT done: no whole default run after the fixes (the last one, before them, was failed=1 and run_msec=60812, over the 60 s rule; nothing has been cut yet); test_course_assembly.gd and test_phase03_course.gd; the architecture scan changes (SIMULATION_ORDER, known scripts, R12 fixture, interface blocks); every document (TRACK_SEGMENT_GUIDE.md, TD-060, ARCHITECTURE, KNOWN_ISSUES, DEVELOPMENT_STATUS); SEGMENTS.md. The handover holds the worked-out designs and expected values for the two missing suites and the candidates for the time work.",
         "tests": [
           {
-            "command": "tools/dev/run_tests",
+            "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Baseline on the unchanged tree: exit 0, TESTS_SUMMARY suites=135 tests=983 failed=0, TESTS_DURATION run_msec=59474, TESTS_HELD files=73 changed=0, TESTS_LONG held_back=19 included=0, engine_warnings=0 (development/autonomy/evidence/03-segment-templates/COMMANDS.md section 1.1)"
+            "evidence": "exit 0, no error line (run at the start of session 3, before the edits of the session; not repeated after them)"
           },
           {
-            "command": "tools/dev/import",
-            "result": "not_run",
-            "evidence": "No project file was changed in session 1"
+            "command": "tools/dev/godot --headless -s res://tests/track_generation/write_segments.gd",
+            "result": "pass",
+            "evidence": "exit 0, SEGMENTS_SUMMARY segments=8 failures=0; course metro_phase03 length_m=700.0 finish_s=680.0 routes=3 proxies=48 fingerprint=093c39b7f605f596"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "fail",
+            "evidence": "The only whole run of the session, made BEFORE the fixes: exit 1, TESTS_SUMMARY suites=136 tests=988 failed=1, run_msec=60812. The one failure was two 101-column lines in scripts/track_generation, since wrapped. Not repeated after the fixes, so failed=0 of the whole tree and its run_msec are unverified; the 60 s rule is not met."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=hygiene",
+            "result": "pass",
+            "evidence": "last run of the session: exit 0, TESTS_SUMMARY suites=1 tests=7 failed=0"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=track_generation",
+            "result": "pass",
+            "evidence": "last run of the session: exit 0, suites=2 tests=14 failed=0 (test_segment_registry.gd 9 tests 284 ms, test_segment_safe_options.gd 5 tests 965 ms)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/race/",
+            "result": "pass",
+            "evidence": "exit 0, suites=18 tests=148 failed=0, run_msec=24032 (run before the last edits, for suite times)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/flow/",
+            "result": "pass",
+            "evidence": "exit 0, suites=22 tests=110 failed=0, run_msec=17253 (run before the last edits, for suite times)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/race/setup_cost.gd",
+            "result": "pass",
+            "evidence": "exit 0; one set-up on the greybox course 4145 us median: course_problems 2187, build_proxies 929 (built twice per set-up), hazard_field 650"
+          },
+          {
+            "command": "tools/dev/run_tests -- --long",
+            "result": "not_run"
           }
         ],
         "self_check": [
           {
-            "criterion": "Eight TrackSegmentDefinition data files with the 03 ids and roles load; the registry refuses duplicate ids and unknown neighbours (tests)",
-            "status": "fail",
-            "evidence": "Not started: design only (handover sections B to D)"
+            "criterion": "Eight TrackSegmentDefinition data files with the 03 ids and the roles of plan section 4.6 load, and the registry refuses duplicate ids and unknown neighbours (tests)",
+            "status": "pass",
+            "evidence": "tests/track_generation/test_segment_registry.gd, 9 tests, failed=0 in the filtered run `tools/dev/run_tests -- --filter=track_generation`; not yet seen in a whole default run"
           },
           {
-            "criterion": "The assembler builds the Phase 03 course deterministically, the course validation reports no problem, and a neighbour mismatch is refused with a named reason",
-            "status": "fail",
-            "evidence": "Not started"
+            "criterion": "The assembler builds the Phase 03 course deterministically (equal bytes or hash on a repeat; stable ids), the course validation reports no problem, and a neighbour mismatch is refused with a named reason (negative fixture)",
+            "status": "unverified",
+            "evidence": "The writer tool assembles the course with no problem (fingerprint 093c39b7f605f596), but tests/track_generation/test_course_assembly.gd is not written: no test of the repeat, of the ids or of the negative fixtures exists yet"
           },
           {
-            "criterion": "Each template alone and the assembled course pass the safe-option check of every proxy on every route at 12 and 18 m/s and at 60 and 120 ticks/s",
-            "status": "fail",
-            "evidence": "Not started; the method is decided (per-route view course with the existing recording pilot)"
+            "criterion": "Each template alone (with lead-in and finish) and the assembled course pass the safe-option check of every proxy on every route at 12 and 18 m/s and at 60 and 120 ticks/s",
+            "status": "pass",
+            "evidence": "tests/track_generation/test_segment_safe_options.gd, 5 tests, failed=0 (48 proxies and 3 drop lanes per speed and rate, for the course and for the eight templates alone)"
           },
           {
-            "criterion": "A data test shows the course holds every element of the description",
+            "criterion": "A data test shows the course holds every element listed in the description",
             "status": "fail",
-            "evidence": "Not started; the course layout is decided (handover section C)"
+            "evidence": "tests/track_generation/test_phase03_course.gd is not written; its design and expected values are in the handover"
           },
           {
-            "criterion": "scripts/track_generation scanned by the architecture suite; docs/TRACK_SEGMENT_GUIDE.md; import and run_tests exit 0 with failed=0; run_msec under 60 s",
+            "criterion": "scripts/track_generation is scanned by the architecture suite; docs/TRACK_SEGMENT_GUIDE.md exists; tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
             "status": "fail",
-            "evidence": "Only the baseline exists: run_msec=59474 before the task, failed=0. The layer table of the scan already names track_generation as S; the R12 order, the guide and the final runs are open"
+            "evidence": "SIMULATION_ORDER and the known-scripts list are unchanged, no document is written, and the last whole run was failed=1 at run_msec=60812 before the fixes; no whole run after them. About 1.5 to 3 s must still be cut inside the write scope"
           }
         ],
-        "next_action": "Start a fresh session from development/autonomy/handovers/03-segment-templates.md: read only the three items of 'STILL TO READ' (R12 order constant of the architecture suites and ARCH sections 1.2/3; greybox course .tres format, obstacle shapes and KI-050; the data-suite and .tres writer-tool patterns). Then write scripts/track_generation (section B), run tools/dev/import, author the eight templates and the Phase 03 layout through a writer tool, add the four suites with filtered runs, cut at least 1.5 s from the default run inside the write scope, write TD-060, the guide, ARCH, KNOWN_ISSUES and DEVELOPMENT_STATUS, and finish with tools/dev/import and a whole tools/dev/run_tests under 60000 ms.",
-        "commit_message": "docs(track): record the design and the baseline run of the segment templates task",
+        "next_action": "Session 4, in this order (details and expected values in the handover): (1) write tests/track_generation/test_course_assembly.gd and test_phase03_course.gd and run `tools/dev/run_tests -- --filter=track_generation`; (2) architecture: append \"track_generation\" to SIMULATION_ORDER, the nine scripts to KNOWN_SIMULATION_SCRIPTS, an R12 fixture test, IMPLEMENTED plus the nine blocks of ARCHITECTURE 4.29; (3) time work inside the write scope to bring the whole run under 60 s (one proxy build per set-up, CleanFinishChecker.observe, per-tick copy_state_to in tests/race and tests/flow; a per-test timing probe first), then one whole `tools/dev/run_tests` and record run_msec; (4) documents: docs/TRACK_SEGMENT_GUIDE.md, TD-060, ARCHITECTURE, KNOWN_ISSUES (KI-050), DEVELOPMENT_STATUS, evidence SEGMENTS.md and COMMANDS.md; (5) final `tools/dev/import` and `tools/dev/run_tests`. Decide whether tests/race/setup_cost.gd stays (only if the set-up is made cheaper and its numbers are used) or goes into delete_files.",
+        "commit_message": "feat(track-generation): add segment registry suite and verify the Phase 03 templates (work in progress)",
         "evidence": [
-          "development/autonomy/evidence/03-segment-templates/COMMANDS.md (section 1: baseline run as printed, suite times inside the write scope)",
-          "development/autonomy/handovers/03-segment-templates.md (decided design, code facts, exact next action)"
+          "development/autonomy/evidence/03-segment-templates/COMMANDS.md (section 2: every command of session 3 with its printed output)",
+          "development/autonomy/handovers/03-segment-templates.md (sections SESSION 3, END OF SESSION 3, Facts for the two missing suites, EXACT NEXT ACTION)",
+          "development/autonomy/evidence/03-segment-templates/SEGMENTS.md is NOT written yet"
         ],
         "blocker": null,
         "verdict": null,

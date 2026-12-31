@@ -168,3 +168,98 @@ SETUP_COST part=make_setup usec_median=42 min=41 max=100 runs=200
 
 The default run stands at 60812 ms with one of the four new suites, against 59474 ms before the task: the rule
 of 60 s is **not met**. The candidates for the missing 1.5 to 3 s are listed in the handover; none is started.
+
+## 3. Session 4 (2026-12-31): the two missing suites, a timing tool; the task is NOT finished
+
+Session 4 wrote `tests/track_generation/test_course_assembly.gd` (8 tests),
+`tests/track_generation/test_phase03_course.gd` (12 tests) and the tool `tests/race/case_times.gd`, and made
+`tests/track_generation/segment_kit.gd` hold the registry and the layout that it loads. It ended on the
+supervisor's wrap-up. **Not done:** the architecture changes, every document, `SEGMENTS.md`, the time work, a
+whole default run. No file under `scripts/`, `resources/` or `docs/` was changed in this session.
+
+### 3.1 The state at the start
+
+`tools/dev/import` -> exit 0, no error line.
+
+`tools/dev/run_tests -- --filter=track_generation` -> exit 0, `TESTS_SUMMARY suites=2 tests=14 failed=0`
+(test_segment_registry 291 ms, test_segment_safe_options 956 ms).
+
+### 3.2 The first run of the assembly suite (three wrong expectations of the test, no defect of the assembler)
+
+`tools/dev/run_tests -- --filter=test_course_assembly` -> exit 1, `tests=8 failed=3`: the constant of the
+expected routes was a list of plain arrays (compared with a `PackedInt32Array`); the course holds 40
+opportunity ids, not the 41 that the test expected (33 hazard opportunities, the trick and the landing of the
+drop, three rails, one transfer, one route transition); and the blockers of the row that the fixture moves on
+to the fork of U06 are the proxies 70 and 74 (row 6 of route 0), not 60. The three expectations were corrected.
+
+### 3.3 The time of each test (the new tool)
+
+`tools/dev/godot --headless -s res://tests/race/case_times.gd -- --suite=res://tests/track_generation/test_course_assembly.gd`
+-> exit 0, after the kit held its data and the fingerprint was computed once per assembly:
+
+```
+CASE_TIME msec=40 checks=85 failed=0 test=test_the_phase03_course_is_assembled_without_a_problem
+CASE_TIME msec=115 checks=27 failed=0 test=test_a_repeat_gives_equal_bytes_and_the_pinned_fingerprint
+CASE_TIME msec=5 checks=98 failed=0 test=test_ids_come_from_the_segment_position_and_the_local_id
+CASE_TIME msec=14 checks=18 failed=0 test=test_a_neighbour_whose_entrance_does_not_match_the_exit_is_refused_by_name
+CASE_TIME msec=0 checks=18 failed=0 test=test_neighbour_problems_names_every_reason_for_a_pair_of_templates
+CASE_TIME msec=7 checks=23 failed=0 test=test_a_list_that_is_no_course_is_refused_by_name
+CASE_TIME msec=5 checks=53 failed=0 test=test_the_branch_previews_hold_rule_i4_at_the_speed_cap
+CASE_TIME msec=4 checks=167 failed=0 test=test_each_template_alone_is_wrapped_by_a_lead_in_and_a_finish
+CASE_TIMES suite=res://tests/track_generation/test_course_assembly.gd tests=8 failed=0 msec=193
+```
+
+(Before those two changes the same command printed `msec=982`, then `msec=271`.)
+
+The same command with `--suite=res://tests/track_generation/test_phase03_course.gd` -> exit 0, the first run
+of that suite, before its run through the elevated branch was shortened to end behind the merge:
+
+```
+CASE_TIME msec=23 checks=10 failed=0 test=test_the_main_route_takes_45_to_75_seconds_at_the_base_speed
+CASE_TIME msec=0 checks=23 failed=0 test=test_the_fork_of_u06_leads_through_a_technical_connector_on_to_the_elevated_branch
+CASE_TIME msec=0 checks=42 failed=0 test=test_the_elevated_branch_holds_the_rail_entry_two_rails_and_one_transfer
+CASE_TIME msec=0 checks=64 failed=0 test=test_the_marked_drop_of_r04_has_its_landing_surface_behind_the_merge
+CASE_TIME msec=77 checks=44 failed=0 test=test_a_racer_takes_the_marked_drop_with_its_trick_and_its_perfect_landing
+CASE_TIME msec=0 checks=17 failed=0 test=test_the_shortcut_of_f01_has_two_lanes_is_shorter_and_riskier_and_rejoins
+CASE_TIME msec=0 checks=59 failed=0 test=test_the_curve_of_u05_is_presentation_data_of_the_assembly
+CASE_TIME msec=0 checks=25 failed=0 test=test_every_active_route_has_a_gate_at_every_stage_boundary
+CASE_TIME msec=1 checks=27 failed=0 test=test_every_route_has_recovery_anchors
+CASE_TIME msec=37 checks=48 failed=0 test=test_the_standing_major_hazard_of_r04_is_a_major_hit_and_a_sideways_placement
+CASE_TIME msec=1 checks=269 failed=0 test=test_the_skill_opportunities_have_stable_ids
+CASE_TIME msec=126 checks=24 failed=0 test=test_a_racer_runs_the_elevated_branch_from_the_fork_to_the_merge
+CASE_TIMES suite=res://tests/track_generation/test_phase03_course.gd tests=12 failed=0 msec=270
+```
+
+### 3.4 The checks at the end of session 4
+
+`tools/dev/run_tests -- --filter=hygiene` -> exit 1 twice (17 lines over 100 columns in the two new suites,
+then one more), each wrapped; then exit 0:
+
+```
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TESTS_DURATION run_msec=9735 since_engine_start_msec=9942
+TESTS_SUMMARY suites=1 tests=7 failed=0
+```
+
+`tools/dev/run_tests -- --filter=track_generation` -> exit 0, after the last edit of the session:
+
+```
+TEST_SUITE res://tests/track_generation/test_course_assembly.gd tests=8 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/track_generation/test_course_assembly.gd msec=411
+TEST_SUITE res://tests/track_generation/test_phase03_course.gd tests=12 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/track_generation/test_phase03_course.gd msec=285
+TEST_SUITE res://tests/track_generation/test_segment_registry.gd tests=9 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/track_generation/test_segment_registry.gd msec=63
+TEST_SUITE res://tests/track_generation/test_segment_safe_options.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/track_generation/test_segment_safe_options.gd msec=764
+TESTS_DURATION run_msec=9204 since_engine_start_msec=9407
+TESTS_INFO passed=34 skipped=0 engine_warnings=0 filter=track_generation
+TESTS_SUMMARY suites=4 tests=34 failed=0
+```
+
+### 3.5 Not run in session 4
+
+**No whole default run** (`tools/dev/run_tests` without a filter): `failed=0` of the whole tree and its
+`run_msec` are not verified. The last whole run is the one of section 2.2 (60812 ms, `failed=1`), from before
+the hygiene fixes and with one of the four suites; with all four the run is expected over 60 s. No
+`tools/dev/import` after the new test files (they add no class name). No architecture filter, no long run.

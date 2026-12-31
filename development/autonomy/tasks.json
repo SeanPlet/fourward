@@ -21503,7 +21503,7 @@
       "root": "03-traversal-validation",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 9,
+      "sessions": 10,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -21615,6 +21615,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 9 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-31T21:51:16Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 10: (1) tools/dev/import, then a whole tools/dev/run_tests (want failed=0 and run_msec < 60000; last 59584 with one hygiene failure, since fixed; if it is over about 59.8 s, cut the route-tran"
+        },
+        {
+          "at": "2026-12-31T21:51:17Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 10 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -21631,8 +21643,17 @@
         "development/autonomy/evidence/03-traversal-validation/traversal_guards_sizing.jsonl",
         "development/autonomy/handovers/03-traversal-validation.md",
         "docs/ARCHITECTURE.md",
+        "docs/TECHNICAL_PLAN.md",
+        "docs/TESTING_GUIDE.md",
         "docs/TRACK_SEGMENT_GUIDE.md",
         "resources/maps/segments/f01_skyline_fork.tres",
+        "resources/maps/segments/f02_finish_straight.tres",
+        "resources/maps/segments/r02_rail_entry.tres",
+        "resources/maps/segments/r03_rail_transfer.tres",
+        "resources/maps/segments/r04_drop_and_roll.tres",
+        "resources/maps/segments/s01_start_platform.tres",
+        "resources/maps/segments/u05_s_curve.tres",
+        "resources/maps/segments/u06_viaduct_split.tres",
         "scripts/track_generation/traversal_checker.gd",
         "scripts/track_generation/traversal_checker.gd.uid",
         "scripts/track_generation/traversal_probe.gd",
@@ -21677,89 +21698,88 @@
       "lineage_started_at": "2026-12-31T18:22:41Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 8 (stopped at the supervisor's 75 % wrap-up). At the start the tree failed: the whole run gave failed=1 (a 101-column line in test_traversal_windows.gd, now fixed) and run_msec=60450, over the 60 s rule. I wrote a per-test timing tool (evidence only) and moved five sequential per-rate tests in tests/race to side-by-side jobs, keeping every check and running the checks after the jobs: test_race_progress (scripted ranking 1148->834 ms, staggered ranking 588->447 ms) and test_race_simulation (overlap 737->420, set-up change 389->220, hard limit 340->263 ms). The long overlap test also passes. The last whole run is green: suites=145 tests=1043 failed=0 run_msec=59324. The margin under 60 s is only about 0.7 s. Three experiments did not pay and were reverted, with numbers in COMMANDS 8.3: a high-priority worker group (slower), the replay split into more parts (no gain) and threaded script loading (10468 vs 10469 ms). Docs done: ARCHITECTURE section 4.30 with blocks for TraversalProbe, TraversalChecker and TraversalRules, plus the IMPLEMENTED entries (architecture filter 33/33). TRACK_SEGMENT_GUIDE sections 12 and 13 are updated. Still open: the injected tool run (started in the background, not finished, no result claimed), KI-078 (the guide already refers to it), TD-061, the TESTING_GUIDE tool section, the DEVELOPMENT_STATUS row, and a final import plus whole run.",
+        "summary": "Session 9 of 03-traversal-validation. Done this session: (1) I reran the injected guard tool from the start. `--inject=gate_skip_connector,impossible_row` exits 1 with the verdict fail, 203 lines, 198 passed and 5 failed. Each of the five names its defect: on the course, \"connector 3 leads into another stage\" plus the judge's \"connector 3 joins stage 3 to stage 2\"; on S01, \"I1: route 0 row 1 at 45.50 m is unsolvable with baseline movement\" at all four configurations. The 198 lines of the gate run pass again. Both tool runs are now recorded (gate run in COMMANDS 7.2: exit 0, verdict pass, 198/198, 2000 course sequences per rate, every route taken, 1676 paths replayed). (2) The open I3 question about route transitions is settled by reading the code and by a new test in `test_traversal_windows.gd`. A take-off in the crossing tick is paid, as `docs/FLOW_SYSTEM.md` 20.6 says. On the course and on U06 alone, from every lane of the fork: one tick early gives outside_window, the first and last tick give granted with 20 FLOW, a crossing on the ground gives not_airborne. (3) New test in `test_traversal_reachability.gd`: on open ground the pace of a baseline racer depends on neither its lane nor its mode (the argument the checker's reachable set rests on). (4) The templates' validation metadata version went from 1 to 2 (the rules of this task). The data was rewritten by `write_segments.gd` (failures=0) and every fingerprint is unchanged. (5) Docs: `docs/TECHNICAL_PLAN.md` TD-061 (whole entry); `docs/TESTING_GUIDE.md` section 17 (suites, tool, case_times, and the rules for `run_side_by_side`, closing KI-077 item 7); `docs/TRACK_SEGMENT_GUIDE.md` sections 2, 10.2, 12 and 13. Checks: `--filter=track_generation` passes 62/62. The whole run exited 1 with run_msec 59584: one hygiene failure, two 102-column lines in the new pace test. Those lines are fixed and the hygiene filter passes 7/7, but no whole run has been made after the fix. Left for session 10: a whole `tools/dev/run_tests` (failed=0, under 60 s; only about 0.4 s of room — if it goes over, cut the transition test to one lane per fork); KNOWN_ISSUES (KI-078 row, top note, KI-077 and KI-066 updates, section J row); the DEVELOPMENT_STATUS row; COMMANDS section 10.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0, no error line (COMMANDS 8.1)"
-          },
-          {
-            "command": "tools/dev/run_tests (start of session)",
-            "result": "fail",
-            "evidence": "exit 1, suites=145 tests=1043 failed=1 run_msec=60450; failure: test_traversal_windows.gd:68 has 101 columns (fixed)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=hygiene",
-            "result": "fail",
-            "evidence": "named the 101-column line before the fix; covered by the later whole run (failed=0)"
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-traversal-validation/case_times.gd -- res://tests/race/test_race_simulation.gd",
-            "result": "pass",
-            "evidence": "13 tests, failures=0 each; overlap 412, hard limit 263, set-up change 220 ms"
-          },
-          {
-            "command": "tools/dev/run_tests -- --long --filter=test_race_simulation.gd::test_four_racers",
-            "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=1 tests=2 failed=0, TESTS_LONG included=1"
-          },
-          {
-            "command": "tools/dev/run_tests",
-            "result": "pass",
-            "evidence": "exit 0, TESTS_SUMMARY suites=145 tests=1043 failed=0, TESTS_DURATION run_msec=59324 (COMMANDS 8.5)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=architecture",
-            "result": "pass",
-            "evidence": "exit 0, suites=3 tests=33 failed=0 after ARCHITECTURE 4.30 + IMPLEMENTED (COMMANDS 8.6)"
+            "evidence": "exit 0, no error line (start of session 9 and before the whole run)"
           },
           {
             "command": "tools/dev/godot --headless -s res://tests/track_generation/traversal_guards.gd -- --out=res://development/autonomy/evidence/03-traversal-validation/traversal_guards_injected.jsonl --inject=gate_skip_connector,impossible_row",
-            "result": "not_run",
-            "evidence": "started in the background, not finished when the session ended; no result claimed (COMMANDS 8.7)"
+            "result": "pass",
+            "evidence": "exit 1 as the criterion requires; summary verdict fail, lines 203, passed 198, failed 5 (c2_c5_course_data 1: 'connector 3 leads into another stage' + judge 'connector 3 joins stage 3 to stage 2'; i1_i2_reachability 4: 'I1: route 0 row 1 at 45.50 m is unsolvable with baseline movement'), msec 606833; COMMANDS.md 9.2"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/track_generation/traversal_guards.gd -- --out=res://development/autonomy/evidence/03-traversal-validation/traversal_guards.jsonl",
+            "result": "pass",
+            "evidence": "session 7 gate run: exit 0, verdict pass, 198/198 lines, 2000 course sequences per rate, every route taken, 1676 paths replayed (824 of the course); COMMANDS.md 7.2"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=test_traversal_windows",
+            "result": "pass",
+            "evidence": "exit 0, suites=1 tests=3 failed=0 (new route-transition test included)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/track_generation/write_segments.gd",
+            "result": "pass",
+            "evidence": "exit 0, SEGMENTS_SUMMARY segments=8 failures=0, course fingerprint 30639968b1b5ace7 unchanged"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=track_generation",
+            "result": "pass",
+            "evidence": "exit 0, suites=11 tests=62 failed=0"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "fail",
+            "evidence": "exit 1, suites=145 tests=1045 failed=1, run_msec=59584; the one failure was hygiene (test_traversal_reachability.gd:133 and :137 had 102 columns), fixed after the run; no whole run yet after the fix"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=hygiene",
+            "result": "pass",
+            "evidence": "exit 0, tests=7 failed=0 after the line fix"
           }
         ],
         "self_check": [
           {
-            "criterion": "Default-run suites for C1-C7 and I1-I7 pass at 60/120 ticks/s and 12/18 m/s on the eight templates alone and on the Phase 03 course",
+            "criterion": "Default-run suites for C1 to C7 and I1 to I7 pass at 60/120 ticks/s and 12/18 m/s on the eight templates alone and on the Phase 03 course",
             "status": "pass",
-            "evidence": "whole run 8.5 failed=0 incl. test_checkpoint_guards, test_traversal_reachability/_rules/_windows/_fixtures (36 configurations)"
+            "evidence": "--filter=track_generation exit 0, 62/62; in the whole run (59584 ms) every track_generation suite passed and the only failure was hygiene line length"
           },
           {
-            "criterion": "traversal_guards.gd --out exits 0 with verdict pass; --inject gate_skip_connector and impossible_row exits 1 naming the defect (both recorded)",
+            "criterion": "traversal_guards.gd -- --out exits 0 with verdict pass; with --inject for a gate-skipping connector and an impossible row it exits 1 naming the defect (both runs recorded)",
+            "status": "pass",
+            "evidence": "COMMANDS.md 7.2 (exit 0, 198/198 pass) and 9.2 (exit 1, five fail lines with the named reasons); both JSONL files in the evidence folder"
+          },
+          {
+            "criterion": "Each negative fixture of I7 and C2 is refused by the checker or the course validation with its named reason",
+            "status": "pass",
+            "evidence": "test_traversal_fixtures.gd 6/6 in the whole run and the filtered run; guide section 10.4 table"
+          },
+          {
+            "criterion": "C6 fuzz at least 2,000 seeded sequences per rate over every route: observer agrees every tick, no finish without every checkpoint, FLOW within the bound",
+            "status": "pass",
+            "evidence": "gate run 7.2: c6_course_sequences_per_rate 2000/2000, every route taken at both rates, every c6_fuzz line pass"
+          },
+          {
+            "criterion": "Every safe path the checker reports for the Phase 03 course is replayed in RaceSimulation without a hit (cross-check recorded)",
+            "status": "pass",
+            "evidence": "test_traversal_reachability replay test (824 course paths, replayed == paths) in the default run; tool replayed_paths all 1676, course 824"
+          },
+          {
+            "criterion": "Regression anchor holds; tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec under 60 s recorded",
             "status": "unverified",
-            "evidence": "pass run recorded in session 7 (COMMANDS 7.2, traversal_guards.jsonl); injected run not finished this session (COMMANDS 8.7)"
-          },
-          {
-            "criterion": "Each negative fixture of I7 and C2 refused with its named reason",
-            "status": "pass",
-            "evidence": "test_traversal_fixtures.gd 6/6 in the whole run 8.5"
-          },
-          {
-            "criterion": "C6 fuzz >= 2,000 seeded sequences per rate over every route, observer agrees every tick, no finish without every checkpoint, FLOW within bound",
-            "status": "pass",
-            "evidence": "COMMANDS 7.2 summary: 2000 course sequences per rate, every route taken, c6_fuzz 36/36 pass"
-          },
-          {
-            "criterion": "Every safe path the checker reports for the course is replayed in RaceSimulation without a hit (recorded)",
-            "status": "pass",
-            "evidence": "test_traversal_reachability replay (new check: replayed == number of course paths) in run 8.5; tool: 824 course paths replayed (COMMANDS 7.2)"
-          },
-          {
-            "criterion": "Regression anchor holds; import and run_tests exit 0 with failed=0; run_msec under 60 s recorded",
-            "status": "pass",
-            "evidence": "run 8.5: exit 0, failed=0, run_msec=59324; docs and the architecture test changed after it (architecture 33/33); final whole run still to do"
+            "evidence": "import exit 0; the last whole run had failed=1 (hygiene, now fixed, hygiene 7/7) at 59584 ms, with every other suite including the regression pins passing; a whole run after the fix is still to be made"
           }
         ],
-        "next_action": "Session 9: (1) rerun the injected tool run in the background (`tools/dev/godot --headless -s res://tests/track_generation/traversal_guards.gd -- --out=res://development/autonomy/evidence/03-traversal-validation/traversal_guards_injected.jsonl --inject=gate_skip_connector,impossible_row`, about 10 min); expect exit 1 naming \"connector 3 leads into another stage\" and \"I1: route 0 row 1 ... is unsolvable\"; record it. (2) While it runs, write KI-078 in KNOWN_ISSUES (checker limits, plus the unverified I3 route-transition question; the guide already cites it), add KI-078 to the intro of guide section 13, write TD-061 in TECHNICAL_PLAN, the TESTING_GUIDE tool section and the DEVELOPMENT_STATUS row. (3) Final `tools/dev/import` and whole `tools/dev/run_tests` (failed=0, run_msec < 60 s; last 59324). If it is over, next cut: the test_hazard_run recovery-bytes test (639 ms).",
-        "commit_message": "test(track): cut default-run time with per-rate side-by-side race tests and document the traversal classes",
+        "next_action": "Session 10: (1) tools/dev/import, then a whole tools/dev/run_tests (want failed=0 and run_msec < 60000; last 59584 with one hygiene failure, since fixed; if it is over about 59.8 s, cut the route-transition test of test_traversal_windows.gd to the middle lane of each fork, update its comment and guide 10.2/12, and rerun). (2) COMMANDS.md section 10 with that run. (3) docs/KNOWN_ISSUES.md: the KI-078 row at the end of section C, the top note, KI-077 items (3), (4) and (7), the KI-066 sentence and the section J row (details in the handover). (4) The docs/DEVELOPMENT_STATUS.md row after 03-segment-templates-fix1-1. (5) Return complete.",
+        "commit_message": "feat(track): add the reachability checker and the no-skip and no-impossible-input guards",
         "evidence": [
-          "development/autonomy/evidence/03-traversal-validation/COMMANDS.md sections 8.1-8.7",
-          "development/autonomy/evidence/03-traversal-validation/traversal_guards.jsonl (full gate run of session 7: exit 0, verdict pass, 198/198 lines, 2000 course sequences per rate, 1676 paths replayed)",
-          "development/autonomy/evidence/03-traversal-validation/case_times.gd (per-test timing tool)",
-          "development/autonomy/evidence/03-traversal-validation/load_probe.gd (sequential 10468 ms vs threaded 10469 ms)",
-          "development/autonomy/handovers/03-traversal-validation.md (SESSION 8 END STATE with exact next actions)"
+          "development/autonomy/evidence/03-traversal-validation/COMMANDS.md (sections 1-9)",
+          "development/autonomy/evidence/03-traversal-validation/traversal_guards.jsonl (gate run, verdict pass, 198 lines)",
+          "development/autonomy/evidence/03-traversal-validation/traversal_guards_injected.jsonl (injected run, verdict fail, 203 lines + summary)",
+          "development/autonomy/handovers/03-traversal-validation.md (SESSION 9 END STATE with the exact next actions)"
         ],
         "blocker": null,
         "verdict": null,

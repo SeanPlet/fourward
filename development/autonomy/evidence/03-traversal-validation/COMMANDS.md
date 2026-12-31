@@ -498,3 +498,59 @@ its fingerprint unchanged (F01 `6e3560d63d343195`); the eight `.tres` files read
   Suite times in the whole run: checkpoint_guards 1962, fixtures 805, reachability 824, rules 73, windows
   551 ms.
 - No whole run after the fix yet (next session).
+
+## 10. Session 10 (2027-01-01)
+
+### 10.1 Start (tree as left by session 9, after its line fix)
+- `tools/dev/import` -> exit 0, no error line.
+- `tools/dev/run_tests` -> exit 0: `TESTS_SUMMARY suites=145 tests=1045 failed=0`,
+  `TESTS_DURATION run_msec=60145` (OVER the 60 s rule; `TESTS_INFO passed=1045 skipped=0
+  engine_warnings=0`, `TESTS_HELD files=84 changed=0`, `TESTS_LONG held_back=19 included=0`). Every suite a
+  little slower than in 9.6 (hygiene 4747, checkpoint_guards 2062, fixtures 869, reachability 865, windows
+  560 ms): 0.4 s of room was not enough.
+
+### 10.2 Time of each test (measuring tool of 8.2)
+`tools/dev/godot --headless -s res://development/autonomy/evidence/03-traversal-validation/case_times.gd -- res://tests/movement/test_hazard_field.gd res://tests/movement/test_hazard_run.gd res://tests/track_generation/test_traversal_windows.gd res://tests/track_generation/test_checkpoint_guards.gd res://tests/flow/test_flow_speed.gd res://tests/flow/test_trick_landing.gd res://tests/movement/test_free_run.gd res://tests/race/test_route_progress.gd`
+-> exit 0, `CASE_TIMES_SUMMARY run_msec=10523 failed=0`. Slowest tests that still ran their rates one after
+the other: test_hazard_field queries 1096, test_route_progress race over every route 972 (four tours),
+test_hazard_run recovery bytes 609 and another script 340 ms. The route-transition test of
+test_traversal_windows takes 173 ms: the cut planned in session 9 (one lane per fork) would gain little and
+was not made (every fork lane stays checked).
+
+### 10.3 Cuts kept: runs side by side, prepared on the main thread (every check kept, made after the jobs)
+- tests/movement/test_hazard_field.gd `test_the_queries_give_the_answers_of_a_search_through_all_proxies`:
+  fixture, generator, proxies, both fields and the search lists of each rate made on the main thread (the
+  same draws), the 1500 queries per rate in a job (`_ask_queries`, `side_by_side`), the tallies checked
+  after. 1096 -> 621 ms.
+- tests/race/route_tour.gd: `run()` = `prepare()` (set-up, reads the tunables) + `step_to_end()` (the
+  steps and the judge, no file, no check); tests/race/test_route_progress.gd `tour_of` prepares the four
+  tours at its first use and steps them side by side (`Kit.run_side_by_side`). Race test 972 -> 509 ms.
+- tests/movement/test_hazard_run.gd: `run_once` = `prepare_run` + `step_run` (the same steps); the 8 runs
+  from the bytes inside each recovery and the 4 runs with a changed script or course step side by side,
+  each on a fixture and a course of its own (the changed course is now built per rate, so its check
+  "proxies of the course that were moved" is made per rate). 609 -> 318 ms and 340 -> 200 ms.
+- `tools/dev/godot --headless -s res://development/autonomy/evidence/03-traversal-validation/case_times.gd -- res://tests/movement/test_hazard_field.gd res://tests/race/test_route_progress.gd`
+  -> exit 0, `CASE_TIMES_SUMMARY run_msec=2058 failed=0`; the same for res://tests/movement/test_hazard_run.gd
+  -> exit 0, `failed=0` (pinned hashes of both rates unchanged).
+- `tools/dev/run_tests -- --long --filter=test_hazard_run` -> exit 0, `TESTS_SUMMARY suites=1 tests=8
+  failed=0`, `TESTS_LONG held_back=0 included=1` (the long second run uses `run_once`).
+- The tool that also uses the tour: `tools/dev/godot --headless -s res://tests/race/route_progress_report.gd -- --out=res://development/autonomy/evidence/03-traversal-validation/route_progress_report_session10.txt`
+  -> exit 0, `ROUTE_PROGRESS_SUMMARY routes=4 connectors=6 runs=4 changes=44 falls=8 merges=24 failed=0
+  verdict=pass`.
+
+### 10.4 Whole default run after 10.3
+`tools/dev/run_tests` -> exit 0: `TESTS_SUMMARY suites=145 tests=1045 failed=0`,
+`TESTS_DURATION run_msec=58209` (`TESTS_INFO passed=1045 skipped=0 engine_warnings=0`,
+`TESTS_HELD files=84 changed=0`, `TESTS_LONG held_back=19 included=0`). Suite times: hazard_field 741
+(1433 in 10.1), hazard_run 859 (1353), route_progress 641 (1084); checkpoint_guards 1909, fixtures 839,
+reachability 877, rules 85, windows 559 ms. Slowest: hygiene 4731, recorded_scripts 3102, no_tunnelling
+2187, checkpoint_guards 1909, recovery 1808 ms.
+
+### 10.5 Final checks (after docs/TECHNICAL_PLAN.md TD-061 item 10, the last file that a test reads)
+- `tools/dev/import` -> exit 0, no error line.
+- `tools/dev/run_tests` -> exit 0: `TESTS_SUMMARY suites=145 tests=1045 failed=0`,
+  `TESTS_DURATION run_msec=57865` (`TESTS_INFO passed=1045 skipped=0 engine_warnings=0`,
+  `TESTS_HELD files=84 changed=0`, `TESTS_LONG held_back=19 included=0`): 2.1 s under the rule of 60 s.
+  Suite times: checkpoint_guards 1913, fixtures 837, reachability 827, rules 77, windows 561, hazard_field
+  747, hazard_run 900, route_progress 635 ms. The edits after this run are in docs/KNOWN_ISSUES.md and
+  docs/DEVELOPMENT_STATUS.md, which no test reads (no `res://docs/` path of a test names them).

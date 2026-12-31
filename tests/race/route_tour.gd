@@ -65,6 +65,8 @@ var _progress: PackedFloat64Array = [0.0, 0.0, 0.0, 0.0]
 ## The ranking of the ticks before, and how many ticks it has held.
 var _ranking: PackedInt32Array = PackedInt32Array()
 var _ranking_ticks: int = 0
+## The race that `prepare` set up, or null.
+var _simulation: RaceSimulation = null
 
 
 func _init(new_rate: int, new_speed: float) -> void:
@@ -85,10 +87,24 @@ func violations() -> PackedStringArray:
 
 ## Runs the race to its end.
 func run() -> void:
-	var simulation: RaceSimulation = Kit.make_race(Routes.make_setup(rate, speed, SLOTS))
+	prepare()
+	step_to_end()
+
+
+## Sets the race up; `is_set_up` stays false if the set-up has a problem. The set-up reads the
+## tunables from their files, so it runs on the calling thread.
+func prepare() -> void:
+	_simulation = Kit.make_race(Routes.make_setup(rate, speed, SLOTS))
+	is_set_up = _simulation != null
+
+
+## Steps the race that `prepare` set up to its end and judges every tick. It loads no file and
+## calls no check, and the tour keeps its whole state in its own objects: several tours can be
+## stepped side by side (tests/race/test_route_progress.gd; task 03-traversal-validation).
+func step_to_end() -> void:
+	var simulation: RaceSimulation = _simulation
 	if simulation == null:
 		return
-	is_set_up = true
 	Kit.skip_countdown(simulation)
 	var before: RaceState = RaceState.new()
 	var after: RaceState = RaceState.new()

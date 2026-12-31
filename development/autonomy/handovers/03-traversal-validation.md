@@ -1,6 +1,54 @@
-# Handover: 03-traversal-validation (session 9 in progress; read "SESSION 9" first, then older blocks)
+# Handover: 03-traversal-validation (session 10 = LAST; read "SESSION 10" first, then older blocks)
 
-## SESSION 9 END STATE (newest; THE TRUTH; supersedes everything below where it differs)
+## SESSION 10 (newest; THE TRUTH)
+- 10.1 start: `tools/dev/import` exit 0; whole `tools/dev/run_tests` exit 0 `suites=145 tests=1045
+  failed=0 run_msec=60145` (OVER 60 s; every suite a bit slower, hygiene 4747).
+- 10.2 case_times (8 suites): hazard_field query test 1096, route_progress race test 972, hazard_run
+  recovery bytes 609 / another script 340, windows route transitions only 173 (cut there = no gain).
+- 10.3 TIME CUTS (same checks, side by side, prepared on the main thread):
+  tests/movement/test_hazard_field.gd query test -> `_ask_queries(run)` per rate + `side_by_side`
+  (1096 -> 621 ms); tests/race/route_tour.gd `run()` = `prepare()` + `step_to_end()`;
+  tests/race/test_route_progress.gd `tour_of` prepares all 4 tours and steps them side by side
+  (972 -> 509 ms); tests/movement/test_hazard_run.gd `run_once` = `prepare_run` + `step_run`,
+  recovery-bytes 8 resumed runs and another-script 4 runs side by side (609 -> 318, 340 -> 200 ms;
+  changed course now built per rate, its moved==1 check per rate). All PASS via case_times;
+  `tools/dev/run_tests -- --long --filter=test_hazard_run` exit 0 8/8 (long test included);
+  route_progress_report tool exit 0 verdict pass (evidence route_progress_report_session10.txt).
+- 10.4 WHOLE RUN after the cuts: `tools/dev/run_tests` exit 0 `suites=145 tests=1045 failed=0
+  run_msec=58209` (TESTS_HELD files=84 changed=0, held_back=19); hazard_field 1433->741, hazard_run
+  1353->859, route_progress 1084->641 ms; checkpoint_guards 1909, fixtures 839, reachability 877,
+  rules 85, windows 559. TREE GREEN, margin ~1.8 s.
+- AT 65 % CONTEXT (supervisor checkpoint), DONE: COMMANDS.md section 10 (10.1-10.4) WRITTEN;
+  docs/TECHNICAL_PLAN.md TD-061 item 10 now also names test_hazard_field/test_hazard_run/
+  test_route_progress (TECHNICAL_PLAN is read by data tests -> the final whole run must come after it).
+- LEFT (exact): (a) docs/KNOWN_ISSUES.md (no test reads it): top note after line 319 (the
+  03-segment-templates-fix1-1 note; same style, count 6 BLOCKED, 9 UNVERIFIED, 39 OPEN, 24 resolved: 78
+  entries); KI-078 row after the KI-077 row (line 411), before "## D." (columns: ID | Issue | Description |
+  Impact | Status | What unblocks it | Owning phase; OPEN; Phase 03); KI-077 row: items (3) rails/transfer/
+  technical fork now I5-checked + crossed by placed windows, (4) checker exists, pilot runs retired,
+  validation version 2, (7) TESTING_GUIDE section 17 describes run_side_by_side; KI-066 row line 402:
+  sentence before " The register of section I is the present one" (59296/58986 before its first suite;
+  suites ~4.2 s; eight earlier suites side by side incl. 10.3 numbers; 58979/59324/59584 sessions 7-9;
+  60145 start of session 10; 58209 after the cuts; final run) + impact column first sentence; section J
+  row after line 619 (6 columns: Task | Date | Opened | Closed | Changed | Evidence).
+  (b) docs/DEVELOPMENT_STATUS.md row after `03-segment-templates-fix1-1` (~line 533, 7 columns).
+  (c) DONE: final `tools/dev/import` exit 0; whole `tools/dev/run_tests` exit 0 `suites=145 tests=1045
+  failed=0 run_msec=57865` (after TD-061 edit); COMMANDS 10.5 WRITTEN. Only (a) and (b) are left (docs
+  no test reads), then return complete.
+- (a) DONE: KNOWN_ISSUES top note, KI-077 items (3)/(4)/(7) + unblock column, KI-078 row, KI-066 sentence
+  + impact column, section J row. (b) DONE: DEVELOPMENT_STATUS row `03-traversal-validation` (after the
+  fix1-1 row, before "## Where to look").
+- SESSION 10 END STATE: ALL WORK DONE. Every acceptance criterion is believed met (final whole run 57865 ms,
+  failed=0; tool gate run pass / injected run fail with named defects; fixtures; C6 2,000/rate; replay;
+  regression anchor pins pass in the default run). Returned `partial` ONLY because the supervisor's 79 %
+  wrap-up message asked for it. EXACT NEXT ACTION for a fresh session: `tools/dev/import`, whole
+  `tools/dev/run_tests` (expect failed=0, run_msec ~58 s), add the run to COMMANDS.md as 11.1, then return
+  `complete` (no code or doc work left). Files changed this session: tests/movement/test_hazard_field.gd,
+  tests/movement/test_hazard_run.gd, tests/race/route_tour.gd, tests/race/test_route_progress.gd,
+  docs/TECHNICAL_PLAN.md (TD-061 item 10), docs/KNOWN_ISSUES.md, docs/DEVELOPMENT_STATUS.md, COMMANDS.md,
+  evidence route_progress_report_session10.txt, this handover.
+
+## SESSION 9 END STATE (older; superseded by SESSION 10 where it differs)
 - WHOLE RUN after all session-9 code: `tools/dev/import` exit 0; `tools/dev/run_tests` exit 1,
   `suites=145 tests=1045 failed=1 run_msec=59584` (`TESTS_HELD files=84 changed=0`, held_back=19). The 1
   failure = hygiene: test_traversal_reachability.gd:133 and :137 had 102 columns -> FIXED (split lines, same

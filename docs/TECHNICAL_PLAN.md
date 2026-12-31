@@ -4131,9 +4131,10 @@ F01 fix of item 8, which changed the fingerprint of the Phase 03 course (a pin o
      of the crossing (`docs/FLOW_SYSTEM.md` section 20.6). Tested on the course and on U06 alone.
   10. **Test time.** The default run had about 1 s of room when the task began. The pilot runs of
       `test_segment_safe_options.gd` were retired (guide rule 18; the checker proves more), and the rates or
-      cases of `test_no_tunnelling.gd`, `test_recovery.gd`, `test_race_determinism.gd`, `test_race_progress.gd`
-      and `test_race_simulation.gd` run side by side on worker threads with every check made after the jobs
-      and every pin unchanged; the new suites share one checker run and one rules run per configuration
+      cases of `test_no_tunnelling.gd`, `test_recovery.gd`, `test_race_determinism.gd`, `test_race_progress.gd`,
+      `test_race_simulation.gd`, `test_hazard_field.gd`, `test_hazard_run.gd` and `test_route_progress.gd` run
+      side by side on worker threads, set up on the calling thread, with every check made after the jobs and
+      every pin unchanged; the new suites share one checker run and one rules run per configuration
       (`traversal_kit.gd`). Run times in KI-066.
 - **Alternatives.** Intervals of position and time per lane computed by formula: rejected, only the real
   integrator agrees with the race on sweeps, buffers, the queue and the sub-tick contacts, and the replay

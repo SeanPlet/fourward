@@ -271,35 +271,34 @@ func test_ten_quiet_seconds_after_every_hazard_and_recovery() -> void:
 		{"name": "blocker on a schedule", "path": Kit.SCHEDULED_BLOCKER, "major": true},
 		{"name": "gap", "path": Kit.GAP, "major": false},
 	]
+	# Every run of both rates is made here and stepped side by side (`watch_side_by_side`), then
+	# judged here in the order of the runs (task 03-traversal-validation: the time of the default
+	# run); a run is the run that it is alone.
+	var plain: Array[Dictionary] = []
+	var sides: Array[Dictionary] = []
+	var runs: Array[Dictionary] = []
 	for rate: int in Fixture.RATES:
 		for case: Dictionary in cases:
 			var fx: Fixture = Fixture.new(rate)
-			var note: String = "%s, %s" % [case["name"], fx.label()]
 			var shape: CollisionProxy = Kit.shape(case["path"])
 			shape.tags.erase(TAG_MAJOR)
 			if case["major"]:
 				shape.tags.append(TAG_MAJOR)
 			var proxy: CollisionProxy = placed_ahead(fx, shape, FIRST_ID)
-			check_eq(proxy.problems(), PackedStringArray(), "problems of the proxy, %s" % note)
 			var kind: int = MAJOR if case["major"] else MINOR
 			if proxy.is_gap():
 				kind = FALL
 				fx.anchors = [RecoveryAnchor.create(0, proxy.s_min - ANCHOR_BACK,
 						fx.params.middle_lane())]
-			var run: Dictionary = watch(fx, [proxy], {}, quiet_ticks(fx))
-			var found: Dictionary = check_recovery(fx, run, kind, note)
-			var ids: PackedInt32Array = run["ids"]
-			if int(found["hit_tick"]) >= 0:
-				check_eq(ids[found["hit_tick"]], FIRST_ID, "proxy of the hit, %s" % note)
-				check_eq(ids[found["recovery_end"]], FIRST_ID,
-						"proxy named when the recovery ends, %s" % note)
+			var run: Dictionary = {"fx": fx, "proxies": [proxy] as Array[CollisionProxy],
+					"presses": {}, "count": quiet_ticks(fx)}
+			runs.append(run)
+			plain.append({"fx": fx, "run": run, "proxy": proxy, "kind": kind,
+					"note": "%s, %s" % [case["name"], fx.label()]})
 		# A full blocker that is hit from the side, in a lane change, minor and major.
 		for major: bool in [false, true]:
 			for direction: int in [-1, 1]:
 				var fx: Fixture = Fixture.new(rate)
-				var note: String = "blocker beside the racer, %s, to the %s, %s" % [
-						"major" if major else "minor", "right" if direction > 0 else "left",
-						fx.label()]
 				var tags: Array[StringName] = [BLOCKS]
 				if major:
 					tags.append(TAG_MAJOR)
@@ -310,27 +309,55 @@ func test_ten_quiet_seconds_after_every_hazard_and_recovery() -> void:
 						maxf(near, far), 0.0, 3.0])
 				var press_tick: int = fx.ticks(APPROACH_SECONDS)
 				var press: int = InputFrame.LANE_RIGHT if direction > 0 else InputFrame.LANE_LEFT
-				var run: Dictionary = watch(fx, [wall], {press_tick: press}, quiet_ticks(fx))
-				var found: Dictionary = check_recovery(fx, run, MAJOR if major else MINOR, note)
-				var change: int = fx.ticks(fx.config.lane_change_seconds)
-				check_eq(found["hit_tick"], press_tick + floori(SIDE_SHARE * float(change)),
-						"tick of the hit: during the lane change, %s" % note)
-				if int(found["hit_tick"]) < 0:
-					continue
-				# The racer ends on its own side of the wall, to the left as to the right: a
-				# stumble turns the change back, and after a crash the racer lies between two
-				# lanes and stands up in the free lane on its side of the lane of the wall, not
-				# in the lane beyond the wall, which is free as well.
-				var places: PackedFloat64Array = run["s"]
-				var beyond: int = fx.params.middle_lane() + 2 * direction
-				var there: PackedFloat64Array = Kit.volume([places[found["hit_tick"]],
-						fx.lane_center(beyond), 0.0], fx.params, false)
-				check(fx.params.is_lane(beyond) and not Kit.boxes_overlap(there,
-						Kit.own_box(wall, fx.simulation, 0)),
-						"the lane beyond the wall exists and is free, %s" % note)
-				check_eq(fx.state.lane_from, fx.params.middle_lane(),
-						"lane at the end: the one that the racer came from, %s" % note)
-				check_eq(fx.state.lateral, lane_lateral(fx), "lateral at the end, %s" % note)
+				var run: Dictionary = {"fx": fx, "proxies": [wall] as Array[CollisionProxy],
+						"presses": {press_tick: press}, "count": quiet_ticks(fx)}
+				runs.append(run)
+				sides.append({"fx": fx, "run": run, "wall": wall, "major": major,
+						"direction": direction, "press_tick": press_tick,
+						"note": "blocker beside the racer, %s, to the %s, %s" % [
+						"major" if major else "minor", "right" if direction > 0 else "left",
+						fx.label()]})
+	watch_side_by_side(runs)
+	for entry: Dictionary in plain:
+		var fx: Fixture = entry["fx"]
+		var note: String = entry["note"]
+		var proxy: CollisionProxy = entry["proxy"]
+		check_eq(proxy.problems(), PackedStringArray(), "problems of the proxy, %s" % note)
+		var run: Dictionary = entry["run"]["result"]
+		var found: Dictionary = check_recovery(fx, run, entry["kind"], note)
+		var ids: PackedInt32Array = run["ids"]
+		if int(found["hit_tick"]) >= 0:
+			check_eq(ids[found["hit_tick"]], FIRST_ID, "proxy of the hit, %s" % note)
+			check_eq(ids[found["recovery_end"]], FIRST_ID,
+					"proxy named when the recovery ends, %s" % note)
+	for entry: Dictionary in sides:
+		var fx: Fixture = entry["fx"]
+		var note: String = entry["note"]
+		var wall: CollisionProxy = entry["wall"]
+		var major: bool = entry["major"]
+		var direction: int = entry["direction"]
+		var press_tick: int = entry["press_tick"]
+		var run: Dictionary = entry["run"]["result"]
+		var found: Dictionary = check_recovery(fx, run, MAJOR if major else MINOR, note)
+		var change: int = fx.ticks(fx.config.lane_change_seconds)
+		check_eq(found["hit_tick"], press_tick + floori(SIDE_SHARE * float(change)),
+				"tick of the hit: during the lane change, %s" % note)
+		if int(found["hit_tick"]) < 0:
+			continue
+		# The racer ends on its own side of the wall, to the left as to the right: a stumble
+		# turns the change back, and after a crash the racer lies between two lanes and stands
+		# up in the free lane on its side of the lane of the wall, not in the lane beyond the
+		# wall, which is free as well.
+		var places: PackedFloat64Array = run["s"]
+		var beyond: int = fx.params.middle_lane() + 2 * direction
+		var there: PackedFloat64Array = Kit.volume([places[found["hit_tick"]],
+				fx.lane_center(beyond), 0.0], fx.params, false)
+		check(fx.params.is_lane(beyond) and not Kit.boxes_overlap(there,
+				Kit.own_box(wall, fx.simulation, 0)),
+				"the lane beyond the wall exists and is free, %s" % note)
+		check_eq(fx.state.lane_from, fx.params.middle_lane(),
+				"lane at the end: the one that the racer came from, %s" % note)
+		check_eq(fx.state.lateral, lane_lateral(fx), "lateral at the end, %s" % note)
 
 
 func test_a_blocker_that_is_back_at_the_crash_place_sends_the_racer_to_a_free_lane() -> void:
@@ -387,10 +414,28 @@ func test_a_racer_that_crashed_head_on_stands_up_beside_the_blocker() -> void:
 	# two at the same distance, and in its own lane only if no lane is free.
 	check(HEAD_ON_AFTER_SECONDS > PACK_PROTECTION_SECONDS,
 			"a head-on case runs on for longer than the protection")
+	# Every case of both rates on a fixture of its own with its own proxies, made here (the shapes
+	# come from the files); the crashes then run side by side (`side_by_side`: a case keeps its
+	# whole state in its fixture and its result) and are judged here, rate by rate, when all of
+	# them are there (task 03-traversal-validation: the time of the default run). A case is the
+	# run that it is alone.
+	var fixtures: Array[Fixture] = []
+	var all_cases: Array[Dictionary] = []
+	var all_proxies: Array[Array] = []
+	var results: Array[Dictionary] = []
 	for rate: int in Fixture.RATES:
-		var probe: Fixture = Fixture.new(rate)
-		var note: String = probe.label()
-		var cases: Array[Dictionary] = head_on_cases(probe)
+		for case: Dictionary in head_on_cases(Fixture.new(rate)):
+			var fx: Fixture = Fixture.new(rate)
+			fixtures.append(fx)
+			all_cases.append(case)
+			all_proxies.append(head_on_proxies(fx, case))
+			results.append({"crashed": false, "ended": false})
+	side_by_side(func(index: int) -> void:
+			head_on_crash(fixtures[index], all_cases[index], all_proxies[index], results[index]),
+			fixtures.size())
+	for rate: int in Fixture.RATES:
+		var note: String = Fixture.new(rate).label()
+		var cases: Array[Dictionary] = []
 		var no_crash: int = 0
 		var off_the_face: int = 0
 		var wrong_lane: int = 0
@@ -399,9 +444,13 @@ func test_a_racer_that_crashed_head_on_stands_up_beside_the_blocker() -> void:
 		var harmed: int = 0
 		var not_clear: int = 0
 		var first_wrong: String = ""
-		for case: Dictionary in cases:
-			var fx: Fixture = Fixture.new(rate)
-			var result: Dictionary = head_on_crash(fx, case)
+		for index: int in fixtures.size():
+			var fx: Fixture = fixtures[index]
+			if fx.simulation.ticks_per_second != rate:
+				continue
+			var case: Dictionary = all_cases[index]
+			cases.append(case)
+			var result: Dictionary = results[index]
 			if not result["crashed"] or not result["ended"]:
 				no_crash += 1
 				continue
@@ -855,35 +904,48 @@ func head_on_cases(fx: Fixture) -> Array[Dictionary]:
 	return cases
 
 
-## Runs one head-on case on a new fixture: a full blocker that is a major impact in the lane of
-## the racer, and a full blocker of its own at the same place in each lane of `taken`. The
-## racer holds the speed of the case and reaches the blocker `arrival` ticks after the start.
-## The run ends `HEAD_ON_AFTER_SECONDS` after the recovery. Returns whether the crash came in
-## the tick of the formula, how far the front of the racer then rested from the face of the
-## blocker, where the racer stood when the recovery ended, and how the run went on.
-func head_on_crash(fx: Fixture, case: Dictionary) -> Dictionary:
-	var lane: int = case["lane"]
+## The proxies of one head-on case: a full blocker that is a major impact in the lane of the
+## racer, first, and a full blocker of its own at the same place in each lane of `taken`; the
+## racer that holds the speed of the case reaches them `arrival` ticks after the start.
+func head_on_proxies(fx: Fixture, case: Dictionary) -> Array[CollisionProxy]:
 	var speed: float = case["speed"]
 	var arrival: float = case["arrival"]
 	var taken: PackedInt32Array = case["taken"]
 	var half_length: float = 0.5 * fx.config.racer_length_m
 	var face: float = half_length + speed * fx.simulation.tick_seconds() * arrival
 	var shape: CollisionProxy = Kit.shape(Kit.FULL_BLOCKER)
-	var crash: CollisionProxy = shape.placed(FIRST_ID, face - shape.s_min, fx.lane_center(lane))
+	var crash: CollisionProxy = shape.placed(FIRST_ID, face - shape.s_min,
+			fx.lane_center(case["lane"]))
 	crash.tags.append(TAG_MAJOR)
 	var proxies: Array[CollisionProxy] = [crash]
 	for other: int in taken:
 		if fx.params.is_lane(other):
 			proxies.append(shape.placed(FIRST_ID + 1 + other, face - shape.s_min,
 					fx.lane_center(other)))
+	return proxies
+
+
+## Runs one head-on case on a new fixture with the proxies of `head_on_proxies`: the racer holds
+## the speed of the case and reaches the blocker `arrival` ticks after the start. The run ends
+## `HEAD_ON_AFTER_SECONDS` after the recovery. Writes into `result` whether the crash came in
+## the tick of the formula, how far the front of the racer then rested from the face of the
+## blocker, where the racer stood when the recovery ended, and how the run went on. Loads no
+## file and calls no check: the cases run side by side.
+func head_on_crash(fx: Fixture, case: Dictionary, proxies: Array[CollisionProxy],
+		result: Dictionary) -> void:
+	var lane: int = case["lane"]
+	var speed: float = case["speed"]
+	var arrival: float = case["arrival"]
+	var half_length: float = 0.5 * fx.config.racer_length_m
+	var face: float = half_length + speed * fx.simulation.tick_seconds() * arrival
+	var crash: CollisionProxy = proxies[0]
 	fx.place(lane, false)
 	fx.hold_speed(speed)
 	fx.set_proxies(proxies)
-	var result: Dictionary = {"crashed": false, "ended": false}
 	fx.run_to(floori(arrival))
 	fx.step()
 	if not fx.happened(MovementIntegrator.HIT_MAJOR) or fx.report.proxy_id != FIRST_ID:
-		return result
+		return
 	result["crashed"] = true
 	result["front_error"] = fx.state.s + half_length - face
 	fx.run(fx.ticks(PACK_SECONDS[MAJOR]) - 1)
@@ -896,7 +958,25 @@ func head_on_crash(fx: Fixture, case: Dictionary) -> Dictionary:
 	result["harms_after"] = fx.run(fx.ticks(HEAD_ON_AFTER_SECONDS)) & HARM
 	result["clear"] = (not fx.state.is_protected() and overlapped(fx, proxies) == 0
 			and fx.state.s - half_length > crash.s_max)
-	return result
+
+
+## `watch` for every run of `runs` (`fx`, `proxies`, `presses`, `count`, each run on a fixture of
+## its own), side by side; the result of each goes into its `result`.
+func watch_side_by_side(runs: Array[Dictionary]) -> void:
+	side_by_side(func(index: int) -> void:
+			var run: Dictionary = runs[index]
+			run["result"] = watch(run["fx"], run["proxies"], run["presses"], run["count"]),
+			runs.size())
+
+
+## Calls `job` once with each number from 0 to `count - 1`, side by side on the worker threads of
+## the engine, and returns when every call has returned (as in test_no_tunnelling.gd: a job reads
+## and writes the objects of its own number alone, loads no file and calls no check).
+func side_by_side(job: Callable, count: int) -> void:
+	if count <= 0:
+		return
+	var group: int = WorkerThreadPool.add_group_task(job, count)
+	WorkerThreadPool.wait_for_group_task_completion(group)
 
 
 ## The lane in which a racer that lies in the centre of `lane` must stand up after a crash when

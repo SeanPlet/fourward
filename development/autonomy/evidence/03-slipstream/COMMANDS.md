@@ -11,11 +11,16 @@ Every line below is a command that was run and what it printed, in the order of 
 - Section 9: the whole runs of session 7 on the final code, the long run, and in 9.5 the table of every whole
   default run. Section 10: session 8 (a fresh reading of the code, two more probes, a counting probe that was
   taken out again). Section 11: the acceptance criteria and where each is proved.
+- Section 12: sessions 9 and 10. One whole run counted by a probe (taken out again), two suites of earlier tasks
+  that now compare bytes where they compared hashes, a writer probe (not kept), and the final runs: the import,
+  three whole default runs one after the other, and the long run.
 
-**Final state: `tools/dev/import` exit 0; every whole default run of the final code exit 0 with
-`TESTS_SUMMARY suites=135 tests=983 failed=0` and `TESTS_HELD files=73 changed=0`; the long run exit 0 with
-`tests=1002 failed=0`. The acceptance criterion "run_msec recorded under 60 s" is NOT met: 60101, 60149, 60561
-and 60356 ms (section 9.5).**
+**Final state (section 12): `tools/dev/import` exit 0; the four whole default runs of the final tree exit 0 with
+`TESTS_SUMMARY suites=135 tests=983 failed=0` and `TESTS_HELD files=73 changed=0`, in `run_msec=59279`, `59247`,
+`59940` and `59950`; the long run exit 0 with `tests=1002 failed=0` in `run_msec=102931`. The acceptance criterion
+"run_msec recorded under 60 s" is met in each of the four runs, by 50 to 753 ms: there is no headroom, and runs of
+one tree differ by 0.5 to 0.9 s. The four whole runs of the tree of section 9 were over 60 s (60101, 60149, 60561 and
+60356 ms, section 9.5).**
 
 ## 1. Baseline before any edit (HEAD fc17aa1, session 2)
 
@@ -591,16 +596,24 @@ TESTS_SUMMARY suites=135 tests=983 failed=0
 | Session 5 | 60101 | 18 | 934 ms | 7.1 |
 | Session 6, run A | 60149 | 18 | 956 ms | 7.4 |
 | Session 7, after the loop of a minute at 60 ticks per second left for the long run | 60561 | 19 | 838 ms | 9.1 |
-| Session 7, the final run | 60356 | 19 | 804 ms | 9.4 |
+| Session 7, the last run of the tree of this section | 60356 | 19 | 804 ms | 9.4 |
+| Session 9, with the counting probe in four files (exit 1 for the probe's own lines) | 61651 | 19 | 868 ms | 12.1 |
+| **Session 9, the final tree: two suites of earlier tasks compare bytes in place of hashes** | **59279** | 19 | 827 ms | 12.3 |
+| **Session 10, the final tree, run 1** | **59247** | 19 | 815 ms | 12.5 |
+| **Session 10, the final tree, run 2** | **59940** | 19 | 834 ms | 12.5 |
+| **Session 10, the final tree, run 3** | **59950** | 19 | 818 ms | 12.5 |
 
-Every run of the final code is green (`suites=135 tests=983 failed=0`, `TESTS_HELD files=73 changed=0`) and **every
-one is over 60000 ms, by 101 to 561 ms: the acceptance point "run_msec recorded under 60 s" is NOT met.** The gap is
-recorded as OPEN in KI-066 (docs/KNOWN_ISSUES.md sections C and J) and in the time note of docs/TESTING_GUIDE.md
-section 1. What was tried: rule 5 for the loop of a minute at 60 ticks per second (section 8), the probes of
-sections 7.2 and 9.2, and the reading named in 9.2. The next concrete fix is a task of its own for the test time.
+Every run but the one with the probe is green (`suites=135 tests=983 failed=0`, `TESTS_HELD files=73 changed=0`).
+The four runs of the tree of this section (sessions 5 to 7) are over 60000 ms, by 101 to 561 ms. **The four runs of
+the final tree (sessions 9 and 10) are under 60000 ms, by 50 to 753 ms: the acceptance point "run_msec recorded
+under 60 s" is met in each of them.** Their mean is 59604 ms and they spread over 703 ms, so the point has no
+headroom: a further run of the same tree can pass 60 s. This is recorded in KI-066 (docs/KNOWN_ISSUES.md sections C
+and J, still OPEN) and in the time note of docs/TESTING_GUIDE.md section 1. What was done and tried: rule 5 for the
+loop of a minute at 60 ticks per second (section 8), the probes of sections 7.2, 9.2 and 10, the reading named in
+9.2, and section 12. A task of its own for the test time is proposed in the result of this task.
 
 Session 8 measured further (section 10) and wrote the row of the task in the Phase 03 task log of
-docs/DEVELOPMENT_STATUS.md.
+docs/DEVELOPMENT_STATUS.md; session 10 rewrote the result of that row.
 
 ## 10. Session 8: a fresh reading, two more probes, the set-ups counted
 
@@ -730,12 +743,13 @@ section 9.4 (60356 ms), on the scripts, tests and data that the tree holds again
 | D3: nothing across routes or levels, through a solid proxy, behind a hazard | met | `tests/flow/test_slipstream_guards.gd` (5, 9, 10.5); bite runs of the route, the level and the wall test (6.1) |
 | D4 and D5: the combo and its grace never change, a full meter gets nothing, every assignment of the slots gives the same FLOW | met | `tests/flow/test_slipstream_rules.gd` (5, 9, 10.5); bite runs of the skill grant and of the pass inside the loop of the racers (6.1) |
 | D6: a restore or a replay inside an encounter pays nothing twice; solo races keep their hashes; the regression anchor holds; every re-pinned hash with old and new value | met | `tests/flow/test_slipstream_snapshots.gd` (5, 9, 10.5); the solo pins passed unchanged in every whole run (2, 9) and in 10.4; the re-pins in section 3 and in `docs/TESTING_GUIDE.md` section 9.3 |
-| `tools/dev/import` and `tools/dev/run_tests` exit 0 with `failed=0` | met | 9.1, 9.3, 9.4 (whole runs); 10.5 (import and the areas touched by the probe) |
-| `run_msec` recorded under 60 s | **NOT met** | 9.5: 60101, 60149, 60561 and 60356 ms against 58278 before the task; what was tried in 7.2, 8, 9.2 and 10.2 to 10.4. Section 12 (session 9): ONE run of 59279 ms on a tree with two cheaper test comparisons; one run is not claimed as the point met |
+| `tools/dev/import` and `tools/dev/run_tests` exit 0 with `failed=0` | met | 12.5 and 12.6 (the import, three whole default runs and the long run of the final tree); 12.3; before the two comparisons 9.1, 9.3, 9.4 and 10.5 |
+| `run_msec` recorded under 60 s | met, without headroom | 12.3 and 12.5: 59279, 59247, 59940 and 59950 ms in the four whole default runs of the final tree (50 to 753 ms under; 58278 before the task). 9.5: the four runs of the tree before the two comparisons of 12.2 were 60101 to 60561 ms. Runs of one tree differ by 0.5 to 0.9 s, so a further run can pass 60 s; what was tried is in 7.2, 8, 9.2, 10.2 to 10.4 and 12.4 |
 
-## 12. Session 9: the whole run counted, two byte comparisons, the first run under 60 s (work in progress)
+## 12. Sessions 9 and 10: the whole run counted, two byte comparisons, a writer probe, the final runs
 
-Session 9 returned `partial`. The head of this file and sections 9.5 and 11 still describe the tree of section 9.4.
+Session 9 returned `partial` after section 12.3; session 10 wrote sections 12.4 to 12.7 and the head of this file,
+the table of 9.5 and section 11 as they stand.
 
 ### 12.1 One whole default run with a counting probe (taken out again)
 

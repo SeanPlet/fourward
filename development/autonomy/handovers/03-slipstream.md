@@ -10,6 +10,43 @@ COMMANDS.md whole, and never read `test_times_session5.txt` (58k tokens) or `who
 runs of the tree of session 8: 60101, 60149, 60561, 60356 ms; before the task 58278). The documents and
 COMMANDS.md (head, 9.5, 10, 11) already say "NOT met" with those four values (KI-066 OPEN).
 
+## SESSION 10 (the last one): what was done, in order
+- `git status --short` and the Grep for the probe: the tree is the one of the end of session 9 (clean).
+- Lever 1 (write cursor in `scripts/core/canonical_writer.gd`) TRIED AND NOT KEPT: `writer_probe.gd` (new, in
+  the evidence folder), best of nine of 1000 rounds of 330 values / 2100 bytes: cursor 97891 us, resizing
+  (the writer of HEAD) 102197 us = 4 % of the writer loop, at most 0.05 s of a whole run; equal bytes. The file
+  was written back to its HEAD text: `git status --short scripts/core tests/harness` prints nothing.
+  Snapshot with the HEAD writer... (the probe timed it with the cursor writer: solo 20672 us, four 82369 us
+  per 1000). Levers 2 and 3 NOT tried (expected 0.1 to 0.3 s each, files of other tasks, context).
+- `tools/dev/import` -> exit 0.
+- Whole default run 1 of session 10: `tools/dev/run_tests` -> exit 0, `suites=135 tests=983 failed=0`,
+  `TESTS_HELD files=73 changed=0`, `TESTS_LONG held_back=19 included=0`, `passed=983 skipped=0
+  engine_warnings=0`, `run_msec=59247 since_engine_start_msec=59469`; slowest: recorded scripts 5635,
+  no tunnelling 4274, hygiene 3448; slipstream suites 268, 336, 211 ms; guard repeat 931, determinism 1752.
+- Whole default run 2 of session 10: exit 0, `suites=135 tests=983 failed=0`, `TESTS_HELD files=73
+  changed=0`, `TESTS_LONG held_back=19 included=0`, `passed=983 skipped=0 engine_warnings=0`,
+  `run_msec=59940 since_engine_start_msec=60163` (60 ms under); slowest: recorded scripts 5700, no tunnelling
+  4327, hygiene 3481; slipstream suites 266, 339, 229 ms; guard repeat 885, determinism 1816.
+- Whole default run 3 of session 10: exit 0, `suites=135 tests=983 failed=0`, `TESTS_HELD files=73
+  changed=0`, `TESTS_LONG held_back=19 included=0`, `passed=983 skipped=0 engine_warnings=0`,
+  `run_msec=59950 since_engine_start_msec=60171` (50 ms under); slowest: recorded scripts 5860, no tunnelling
+  4213, hygiene 3479; slipstream suites 269, 326, 223 ms; guard repeat 894, determinism 1786.
+- **RESULT: the four whole default runs of the final tree are 59279 (session 9), 59247, 59940, 59950 ms: all
+  under 60000 ms, by 50 to 753 ms. The point "run_msec recorded under 60 s" is MET, with a thin margin (say
+  so everywhere; KI-066 stays OPEN for the target of 50 s and the missing headroom; propose ONE task for the
+  test time in the result).**
+- `writer_probe.gd` rewritten so that it holds both writers (`CursorWriter`, `ResizingWriter`) and times the
+  snapshot with the writer of the tree; second run: cursor 91161 us, resizing 102265 us; snapshot solo 21052
+  us, four racers 99461 us per 1000 (first run, cursor in the tree: 20672 and 82369). Not kept: at most 0.1
+  to 0.3 s of a run, and three more whole runs would have been needed.
+- Long run of session 10: `tools/dev/run_tests -- --long` -> exit 0, `suites=135 tests=1002 failed=0`,
+  `TESTS_HELD files=73 changed=0`, `TESTS_LONG held_back=0 included=19`, `passed=1002 skipped=0
+  engine_warnings=0`, `run_msec=102931 since_engine_start_msec=103151`; slowest: flow speed 14269, skilled vs
+  safe 10114, recorded scripts 9071; slipstream guards 8 tests 818 ms, rules 349, snapshots 234; guard repeat
+  904, determinism 6 tests 2962.
+- NEXT: the documents (list in the plan below, "If all three are under 60000 ms"), COMMANDS.md sections
+  12.4 to 12.6 with the head, 9.5 and 11, then the structured result `complete`.
+
 ## STATE OF THE TREE AT THE SUPERVISOR CHECKPOINT OF SESSION 9 (65 % context)
 **UPDATE (later in session 9): the probe and the two mutations are REMOVED.** Grep
 `MUTATION|_probed_|probe\[|_probe_line|probe_before|SimHash\.probe` in scripts/, tests/, scenes/, resources/

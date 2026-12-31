@@ -598,6 +598,10 @@ var launch: LaunchState = LaunchState.new()
 ## Added by task `03-rail-grinding` (TD-058, section 4.27): the rail that the racer grinds on, its transfer,
 ## and what the judge of the rail rewards has not decided yet. Written after `launch` in the bytes.
 var grind: GrindState = GrindState.new()
+## Added by task `03-slipstream` (TD-059, section 4.28): the slipstream of the racer. `copy_from` copies it;
+## the racer does not write it: `RaceState` writes the slipstream of each racer after the ranking, for a race
+## with more than one racer, so the 451 bytes of a racer are the ones of TD-058.
+var draft: DraftState = DraftState.new()
 
 func copy_from(other: RacerState) -> void
 
@@ -683,8 +687,14 @@ func place_of(slot: int) -> int
 
 func copy_from(other: RaceState) -> void
 
+## Added by task `03-slipstream` (TD-059): true if the canonical bytes of a race of this many racers hold the
+## slipstream of each racer: a race with rivals. A race of one racer has no rival to draft, and its bytes are
+## the ones that they were before the slipstream.
+static func writes_drafts(racer_count: int) -> bool
+
 ## Appends the state in the canonical byte layout: the fields in the order above; the racers and the ranking
-## each after their count.
+## each after their count; then, for a race with more than one racer (`writes_drafts`), the `DraftState` of
+## each racer in the order of the racers.
 func write_to(writer: CanonicalWriter) -> void
 
 ## Takes every field from the reader. Returns false if the bytes end early or hold a value that a field
@@ -845,8 +855,16 @@ extends RefCounted
 ## The first value of the bytes of `snapshot()`. It changes with the byte layout: 2 since the FLOW state is part
 ## of `RacerState` (TD-047), 3 since the skill attempts are (TD-048), 4 since the Powerstep state and the
 ## Powerstep flag of an attempt are (TD-049), 5 since the launch of a racer is (TD-050), 6 since its mapped
-## progress across routes is (TD-057), 7 since its grind is (TD-058).
-const SNAPSHOT_VERSION: int = 7
+## progress across routes is (TD-057), 7 since its grind is (TD-058), 8 since the bytes of a race with more
+## than one racer end with the slipstream of each racer (TD-059). It is the version of a race with rivals.
+const SNAPSHOT_VERSION: int = 8
+## Added by task `03-slipstream` (TD-059): the version of a race of one racer, whose layout is the one of
+## version 7: it has no rival, holds no slipstream, and keeps its bytes and its hashes.
+const SOLO_SNAPSHOT_VERSION: int = 7
+
+## The first value of the bytes of a snapshot of a race of this many racers: `SNAPSHOT_VERSION` with rivals,
+## `SOLO_SNAPSHOT_VERSION` for one racer (TD-059). `restore` refuses every other version.
+static func snapshot_version_of(racer_count: int) -> int
 
 ## Builds the race. Returns `ERR_INVALID_PARAMETER` and stays unusable if the set-up has a problem
 ## (`get_setup_problems`).
@@ -2157,22 +2175,29 @@ const LANDING_PENALTY: StringName = &"landing_penalty"
 const TRANSFER_STARTED: StringName = &"transfer_started"
 const GRIND_ENDED: StringName = &"grind_ended"
 const GRIND_STARTED: StringName = &"grind_started"
+## Added by task `03-slipstream` (TD-059, section 4.28): a draft has lasted the delay and earns from the next
+## tick on (tag `started`); a draft that had started ended (tag `capped`, `out_of_range`, `other_route`,
+## `other_level`, `wall` or `finished`). `magnitude` of both is the FLOW of the open encounter. A draft point
+## is a `flow_granted` event with the second tag `draft`. Both are decided after the loop of the racers.
+const DRAFT_STARTED: StringName = &"draft_started"
+const DRAFT_ENDED: StringName = &"draft_ended"
 ## Every type, in the order in which the events of one tick are published: the seven of Phase 01, the sixteen
-## of Phase 02, then the three of the rails. Inside one type the events follow the racer slot, and the events
-## of one racer the order in which they happened; `finished` follows the finish order.
+## of Phase 02, the three of the rails, then the two of the slipstream. Inside one type the events follow the
+## racer slot, and the events of one racer the order in which they happened; `finished` follows the finish
+## order.
 const ORDER: Array[StringName] = [
 	RACE_STARTED, CHECKPOINT_PASSED, HIT, FELL, RECOVERED, FINISHED, RACE_ENDED,
 	FLOW_GRANTED, COMBO_CHANGED, COMBO_EXPIRED, BOOST_STARTED, BOOST_ENDED, OVERDRIVE_STARTED,
 	OVERDRIVE_ENDED, FLOW_LOST, PERFECT_ACTION, SKID_STARTED, POWERSTEP_QUALIFIED,
 	POWERSTEP_CASHOUT, CHAIN_EXPIRED, MINI_TURBO_ENDED, SKILL_MISSED, LANDING_PENALTY,
-	TRANSFER_STARTED, GRIND_ENDED, GRIND_STARTED,
+	TRANSFER_STARTED, GRIND_ENDED, GRIND_STARTED, DRAFT_STARTED, DRAFT_ENDED,
 ]
 ## The type of each `FlowChange.Kind`, in the order of that enum.
 const FLOW_TYPES: Array[StringName] = [
 	FLOW_GRANTED, COMBO_CHANGED, COMBO_EXPIRED, BOOST_STARTED, BOOST_ENDED, OVERDRIVE_STARTED,
 	OVERDRIVE_ENDED, FLOW_LOST, PERFECT_ACTION, SKID_STARTED, POWERSTEP_QUALIFIED,
 	POWERSTEP_CASHOUT, CHAIN_EXPIRED, MINI_TURBO_ENDED, SKILL_MISSED, LANDING_PENALTY,
-	TRANSFER_STARTED, GRIND_ENDED, GRIND_STARTED,
+	TRANSFER_STARTED, GRIND_ENDED, GRIND_STARTED, DRAFT_STARTED, DRAFT_ENDED,
 ]
 
 const TAG_MINOR: StringName = &"minor"
@@ -2777,6 +2802,22 @@ const CASHOUT_VARIANT_COUNT: int = 2
 @export var rail_grind_flow: int = 10
 @export var route_transition_flow: int = 20
 
+@export_group("Pack values (01 Slipstream / overtaking)")
+## Added by task `03-slipstream` (TD-059, section 4.28). The eligible range of a draft: the rival is ahead on
+## the same route by a forward gap of `draft_min_gap_m` to `draft_max_gap_m`, both included, and the lateral
+## offset between the two is at most `draft_lateral_tolerance_m`.
+@export var draft_min_gap_m: float = 2.0
+@export var draft_max_gap_m: float = 8.0
+@export var draft_lateral_tolerance_m: float = 0.8
+## A draft earns this much FLOW per second of race time once it has lasted `draft_delay_seconds` without a
+## break.
+@export var draft_flow_per_second: int = 3
+@export var draft_delay_seconds: float = 0.5
+## The most FLOW of one continuous encounter. An encounter is over, and a new one may begin, when the racer
+## has been outside the eligible range for `draft_renewal_seconds` without a break.
+@export var draft_encounter_cap_flow: int = 12
+@export var draft_renewal_seconds: float = 2.0
+
 @export_group("Pack values (01 Powerstep; the Powerstep row of Perfect actions)")
 ## Base FLOW of each unique qualified transition.
 @export var powerstep_flow: int = 10
@@ -2810,6 +2851,10 @@ const CASHOUT_VARIANT_COUNT: int = 2
 ## The small landing penalty of a marked drop (01 "Perfect actions"): a racer that lands on the eligible landing
 ## surface of a launch without a perfect landing keeps this share of its forward speed.
 @export var landing_penalty_speed_factor: float = 0.85
+## Added by task `03-slipstream` (TD-059): two racers whose heights differ by more than this are on different
+## levels, and the one behind does not draft the other (01 "Slipstream / overtaking": no reward "around
+## incompatible branch levels"). The standing height of the racer volume.
+@export var draft_level_tolerance_m: float = 1.8
 
 ## Reasons why these values cannot run a race. Empty when they can. A duration that is not a finite number is
 ## reported alone.
@@ -3029,6 +3074,10 @@ const OUTCOME_COMBO_EXPIRED: StringName = &"combo_expired"
 const OUTCOME_CASHOUT: StringName = &"powerstep_cashout"
 ## A Powerstep chain and its charge were discarded without a cashout.
 const OUTCOME_CHAIN_EXPIRED: StringName = &"chain_expired"
+## Added by task `03-slipstream` (TD-059, section 4.28): a change of the slipstream of a racer. Its reason is
+## `started`, the cause of an end (`capped`, `finished` or one of the four below), or the reason for which a
+## rival inside the gap and the lateral tolerance pays nothing.
+const OUTCOME_DRAFT: StringName = &"draft"
 
 ## Reasons of a grant: paid in full; less because the group had paid part of it already; less because of a
 ## group cap; less or nothing because the meter was full.
@@ -3069,6 +3118,14 @@ const REASON_LOCKOUT: StringName = &"lockout"
 ## Reason of the expiry of a chain whose last qualified transition is more than the chain gap old (a crash and
 ## a finish give their own reasons).
 const REASON_GAP: StringName = &"gap"
+## Added by task `03-slipstream` (TD-059): reasons of a `draft` record. The draft has lasted the delay; no
+## rival is inside the gap and the lateral tolerance any more; the rival there is on another route, on another
+## level, or behind a solid proxy.
+const REASON_STARTED: StringName = &"started"
+const REASON_OUT_OF_RANGE: StringName = &"out_of_range"
+const REASON_OTHER_ROUTE: StringName = &"other_route"
+const REASON_OTHER_LEVEL: StringName = &"other_level"
+const REASON_WALL: StringName = &"wall"
 
 ## A capacity below 1 counts as 1.
 func _init(capacity: int) -> void
@@ -3111,7 +3168,7 @@ enum Kind {
 	GRANTED, COMBO_CHANGED, COMBO_EXPIRED, BOOST_STARTED, BOOST_ENDED, OVERDRIVE_STARTED,
 	OVERDRIVE_ENDED, FLOW_LOST, PERFECT_ACTION, SKID_STARTED, POWERSTEP_QUALIFIED,
 	POWERSTEP_CASHOUT, CHAIN_EXPIRED, MINI_TURBO_ENDED, SKILL_MISSED, LANDING_PENALTY,
-	TRANSFER_STARTED, GRIND_ENDED, GRIND_STARTED,
+	TRANSFER_STARTED, GRIND_ENDED, GRIND_STARTED, DRAFT_STARTED, DRAFT_ENDED,
 }
 
 var kind: Kind = Kind.GRANTED

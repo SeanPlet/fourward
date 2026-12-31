@@ -78,6 +78,12 @@ var _slipstream: SlipstreamJudge = null
 ## The motions of the racers that still race at the end of the tick being stepped: the sources
 ## of a draft. Filled by the loop of the racers of a race with a slipstream.
 var _draft_sources: Array[MotionState] = []
+## The position along its route of each source, after its movement of the tick, and the two
+## bounds of the forward gap of the tunables: `_judge_drafts` asks the judge only for a racer
+## with a source inside that gap.
+var _source_s: PackedFloat64Array = PackedFloat64Array()
+var _draft_min_gap: float = 0.0
+var _draft_max_gap: float = 0.0
 ## The first value of the bytes of this race: `snapshot_version_of` its number of racers.
 var _version: int = SNAPSHOT_VERSION
 ## The place in `RaceEvents.ORDER` of the type of each `FlowChange.Kind`.
@@ -142,6 +148,9 @@ func setup(race_setup: RaceSetup) -> Error:
 		_slipstream = SlipstreamJudge.new(_flow, race_setup.config, race_setup.race_id, proxies,
 				_hazards)
 	_draft_sources.clear()
+	_source_s.clear()
+	_draft_min_gap = flow_config.draft_min_gap_m
+	_draft_max_gap = flow_config.draft_max_gap_m
 	_flow_order = PackedInt32Array()
 	for type: StringName in RaceEvents.FLOW_TYPES:
 		_flow_order.append(RaceEvents.order_of(type))
@@ -254,6 +263,7 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 	var drafting: bool = _slipstream != null
 	if drafting:
 		_draft_sources.clear()
+		_source_s.clear()
 	for index: int in _state.racers.size():
 		var racer: RacerState = _state.racers[index]
 		var motion: MotionState = racer.motion
@@ -352,6 +362,7 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 				unfinished += 1
 				if drafting:
 					_draft_sources.append(motion)
+					_source_s.append(motion.s)
 		var flow_changes: Array[FlowChange] = _flow.changes()
 		if not flow_changes.is_empty():
 			_add_flow_events(pending, tick, racer.slot, flow_changes)
@@ -595,9 +606,11 @@ func _add_flow_events(pending: Array[Array], tick: int, slot: int,
 
 ## The slipstream of every racer in this tick (TD-059), decided after all of them have moved:
 ## `end_tick` is the race time at the end of the tick. A racer that still races is judged
-## against the racers that still race; one that finished in this tick ends its draft. A racer
-## with no rival inside the gap and the lateral tolerance and with nothing open costs one
-## question and changes nothing.
+## against the racers that still race; one that finished in this tick ends its draft. The judge
+## is asked only for a racer with a source inside the forward gap, by the same comparison that
+## `SlipstreamJudge.verdict_among` starts with: for every other racer its answer is `NONE`, and
+## most racers in most ticks have no rival there. A racer with that answer and with nothing open
+## changes nothing.
 func _judge_drafts(pending: Array[Array], tick: int, end_tick: int) -> void:
 	for racer: RacerState in _state.racers:
 		var draft: DraftState = racer.draft
@@ -606,8 +619,13 @@ func _judge_drafts(pending: Array[Array], tick: int, end_tick: int) -> void:
 				_slipstream.finish(tick, racer.slot, draft, racer.flow)
 				_add_draft_events(pending, tick, racer.slot, _slipstream.changes())
 			continue
-		var verdict: DraftState.Verdict = _slipstream.verdict_among(racer.motion, _draft_sources,
-				end_tick)
+		var verdict: DraftState.Verdict = DraftState.Verdict.NONE
+		var s: float = racer.motion.s
+		for source_s: float in _source_s:
+			var gap: float = source_s - s
+			if not (gap < _draft_min_gap or gap > _draft_max_gap):
+				verdict = _slipstream.verdict_among(racer.motion, _draft_sources, end_tick)
+				break
 		if (verdict == DraftState.Verdict.NONE and draft.verdict == DraftState.Verdict.NONE
 				and draft.encounter_flow == 0):
 			continue

@@ -96,3 +96,99 @@ Passed in that run: `test_d1_a_draft_pays_nothing_for_half_a_second_then_three_p
 `test_d4_a_draft_changes_neither_the_combo_nor_its_grace_nor_the_speed`, `test_d4_a_full_meter_gets_nothing`,
 `test_two_drafts_and_a_grant_of_one_tick_are_published_in_the_order_of_the_slots`. The two failures are
 problems of the tests, not yet fixed (see the handover).
+
+## 5. Session 3: the re-pins run, the three suites written (work in progress; session 3 returned `partial`)
+
+`tools/dev/run_tests -- --filter=tests/race/` -> exit 0 (the re-pin edits of section 3, first run)
+
+```
+TESTS_LONG held_back=4 included=0
+TESTS_DURATION run_msec=24058 since_engine_start_msec=24261
+TESTS_INFO passed=148 skipped=0 engine_warnings=0 filter=tests/race/
+TESTS_SUMMARY suites=18 tests=148 failed=0
+```
+
+Cause of the two failures of section 4, found by two debug runs (the debug lines are removed again):
+
+```
+DEBUG slot 0 s 257.71 speed 12.6 lateral 0.0 route 0 height 0.0 verdict 0 ticks 0 fin false
+DEBUG slot 1 s 0.02538127108938 speed 1.49792017148463 lateral -2.2 route 0 height 0.0 verdict 0 ticks 0 fin false
+DEBUG slot 2 s 0.02538127108938 speed 1.49792017148463 lateral 2.2 route 0 height 0.0 verdict 0 ticks 0 fin false
+SCRIPT ERROR: Parse Error: Invalid operands "PackedInt32Array" and "Array" for "==" operator.
+DEBUG typeof 28 values 0 0 0
+DEBUG usec: 10 pairs 9137, 1000 idle pair ticks 41708, 1000 draft pair ticks 46266, 100 read+write 29987, 1000 solo ticks 19188
+```
+
+The D5 test had put every role into slot 0: the lists inside its constant `Array[PackedInt32Array]` are plain
+arrays (`typeof` 28), and an index through a variable typed `PackedInt32Array` gave 0. The bound test had
+literals of 17 digits, which GDScript reads as the bound itself. Both were faults of the tests; the rule was
+not changed for them.
+
+`tools/dev/run_tests -- --filter=test_slipstream_guards --long` -> exit 0 (first run of the guard suite, with
+its long test)
+
+```
+TEST_SUITE res://tests/flow/test_slipstream_guards.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_guards.gd msec=814
+TESTS_LONG held_back=0 included=1
+TESTS_SUMMARY suites=1 tests=7 failed=0
+```
+
+`tools/dev/run_tests -- --filter=test_slipstream_snapshots` -> exit 1 in its first run: the test had pinned
+the size of a pair after one paid point (`expected <1053> (int) but got <1069> (int)`; a paid key adds 16
+bytes) and cut the bytes at a constant; the test was corrected (1053 before any point, 1069 after one), then
+exit 0, `tests=5 failed=0`.
+
+`tools/dev/run_tests -- --filter=tests/flow/` -> exit 0 (all three suites trimmed, before the speed-up of
+`_judge_drafts`)
+
+```
+TEST_SUITE_TIME res://tests/flow/test_slipstream_guards.gd msec=405
+TEST_SUITE_TIME res://tests/flow/test_slipstream_rules.gd msec=337
+TEST_SUITE_TIME res://tests/flow/test_slipstream_snapshots.gd msec=209
+TESTS_LONG held_back=10 included=0
+TESTS_DURATION run_msec=17345 since_engine_start_msec=17557
+TESTS_INFO passed=110 skipped=0 engine_warnings=0 filter=tests/flow/
+TESTS_SUMMARY suites=22 tests=110 failed=0
+```
+
+After the speed-up of `RaceSimulation._judge_drafts` (the judge is asked only for a racer with a source inside
+the forward gap; no change of behaviour):
+
+`tools/dev/run_tests -- --filter=tests/flow/test_slipstream` -> exit 0
+
+```
+TEST_SUITE res://tests/flow/test_slipstream_guards.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_guards.gd msec=404
+TEST_SUITE res://tests/flow/test_slipstream_rules.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_rules.gd msec=328
+TEST_SUITE res://tests/flow/test_slipstream_snapshots.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_snapshots.gd msec=227
+TESTS_LONG held_back=1 included=0
+TESTS_SUMMARY suites=3 tests=18 failed=0
+```
+
+`tools/dev/run_tests -- --filter=tests/race/test_race_determinism` -> exit 0 (the re-pinned hashes hold)
+
+```
+TEST_SUITE res://tests/race/test_race_determinism.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_race_determinism.gd msec=2123
+TESTS_SUMMARY suites=1 tests=5 failed=0
+```
+
+`tools/dev/run_tests -- --filter=tests/data/test_flow_defaults` -> exit 0 (with TD-059 written and the eight
+draft cases of the "cannot run a race" test)
+
+```
+TEST_SUITE res://tests/data/test_flow_defaults.gd tests=11 failed=0 skipped=0
+TESTS_SUMMARY suites=1 tests=11 failed=0
+```
+
+`tools/dev/run_tests -- --filter=test_interface_document` -> exit 1, `tests=6 failed=1`: 28 differences, all of
+them declarations of this task that docs/ARCHITECTURE.md section 4 does not hold yet (`RacerState.draft`,
+`RaceState.writes_drafts`, `RaceSimulation.SNAPSHOT_VERSION` 8, `SOLO_SNAPSHOT_VERSION`,
+`snapshot_version_of`, the two `RaceEvents` constants with `ORDER` and `FLOW_TYPES`, the eight `FlowConfig`
+exports, six `SkillLog` constants, `FlowChange.Kind`). NOT fixed yet.
+
+NOT run in session 3: `tools/dev/import`, the whole default run, the long run, the mutation runs. No acceptance
+criterion is claimed.

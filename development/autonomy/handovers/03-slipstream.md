@@ -9,7 +9,78 @@ races with rivals (docs/TESTING_GUIDE.md 9.3); solo races keep their hashes; doc
 ARCH sections 4 and 5, a TD entry, Phase 03 task log row); `run_msec` under 60 s.
 Evidence folder: development/autonomy/evidence/03-slipstream/ (COMMANDS.md is expected; NOT written yet).
 
-## SESSION 3 PROGRESS - READ THIS FIRST (newer than every block below)
+## SESSION 3 ENDED HERE (supervisor wrap-up at 75 % context; returned status partial) - READ THIS FIRST
+**State of the tree: imports (no new `class_name` since the last `tools/dev/import`; run it once at the start
+of session 4 anyway). The default run is still RED for ONE known reason: tests/architecture/
+test_interface_document.gd (ARCH section 4 lacks the declarations of this task). Everything else that was run
+is green. The whole default run, the long run and the mutation runs were NOT made in session 3.**
+Evidence so far (real outputs): development/autonomy/evidence/03-slipstream/COMMANDS.md sections 1 to 5.
+
+### Done and verified in session 3 (do not redo)
+- Re-pins: `-- --filter=tests/race/` -> `suites=18 tests=148 failed=0`.
+- The three suites exist and pass: `-- --filter=tests/flow/test_slipstream` -> `suites=3 tests=18 failed=0`
+  (guards 404 ms, rules 328 ms, snapshots 227 ms; `TESTS_LONG held_back=1`); `-- --filter=tests/flow/` ->
+  `suites=22 tests=110 failed=0`.
+- Speed-up of `RaceSimulation._judge_drafts` (private `_source_s`, `_draft_min_gap`, `_draft_max_gap`): the 18
+  tests pass with it and `-- --filter=tests/race/test_race_determinism` -> `tests=5 failed=0` (hashes hold;
+  the suite took 2123 ms, as before: the pass was not a visible cost there).
+- docs/TECHNICAL_PLAN.md **TD-059 is WRITTEN** (after TD-058, before "## 3."), with the row
+  `| \`draft_level_tolerance_m\` | 1.8 |`; `-- --filter=tests/data/test_flow_defaults` -> `tests=11 failed=0`
+  (the suite has eight draft cases in its "cannot run a race" test and a corrected head comment).
+
+### UPDATE after the supervisor asked to continue (same session, after the partial return)
+- docs/ARCHITECTURE.md section 4: the 28 differences are WRITTEN (blocks of `RacerState`, `RaceState`,
+  `RaceSimulation`, `RaceEvents`, `FlowConfig`, `SkillLog`, `FlowChange`);
+  `tools/dev/run_tests -- --filter=test_interface_document` -> exit 0, `tests=6 failed=0`. So the one known
+  red suite is green. STILL OPEN in step 1 below: the new section 4.28 (`DraftState`, `SlipstreamJudge`) with
+  both classes added to `IMPLEMENTED` of tests/architecture/test_interface_document.gd, and section 5.
+  Steps 2 to 6 below are untouched. The whole default run is still NOT run (hygiene on the new files unknown).
+
+### EXACT NEXT ACTION (session 4), in this order
+1. **docs/ARCHITECTURE.md section 4** (the suite printed these 28 differences; anchors by line number, verify
+   with one Grep each): line 600 `var grind: GrindState = GrindState.new()` -> add
+   `var draft: DraftState = DraftState.new()` after it; near line 679 (`RaceState` block) add
+   `static func writes_drafts(racer_count: int) -> bool`; line 849 `const SNAPSHOT_VERSION: int = 7` -> 8, add
+   `const SOLO_SNAPSHOT_VERSION: int = 7` and `static func snapshot_version_of(racer_count: int) -> int`;
+   line 2159 after `const GRIND_STARTED...` add `const DRAFT_STARTED: StringName = &"draft_started"` and
+   `const DRAFT_ENDED: StringName = &"draft_ended"`, and append `, DRAFT_STARTED, DRAFT_ENDED` to `ORDER` and
+   `FLOW_TYPES`; `FlowConfig` block (exports from line 2730): add the eight exports in the order of the
+   script (`draft_min_gap_m: float = 2.0`, `draft_max_gap_m: float = 8.0`,
+   `draft_lateral_tolerance_m: float = 0.8`, `draft_flow_per_second: int = 3`,
+   `draft_delay_seconds: float = 0.5`, `draft_encounter_cap_flow: int = 12`,
+   `draft_renewal_seconds: float = 2.0`, and with the plan values `draft_level_tolerance_m: float = 1.8`);
+   `SkillLog` block (lines 3031 and 3071): `const OUTCOME_DRAFT: StringName = &"draft"`,
+   `REASON_STARTED` `&"started"`, `REASON_OUT_OF_RANGE` `&"out_of_range"`, `REASON_OTHER_ROUTE`
+   `&"other_route"`, `REASON_OTHER_LEVEL` `&"other_level"`, `REASON_WALL` `&"wall"`; `FlowChange.Kind`:
+   append `, DRAFT_STARTED, DRAFT_ENDED`. Then a new **section 4.28** (after 4.27, which starts at line 4150,
+   before "## 5." at line 4534) with `gdscript` blocks of the public declarations of `DraftState` and
+   `SlipstreamJudge` (copy them from scripts/flow/draft_state.gd and slipstream_judge.gd: enum `Verdict`,
+   consts, vars, funcs; look at how 4.27 writes a block), and add both classes to `IMPLEMENTED` of
+   tests/architecture/test_interface_document.gd. Run `tools/dev/run_tests -- --filter=test_interface_document`
+   until `failed=0`. Then **section 5** (line 4534 on): the row of the module that holds the slipstream.
+2. docs/FLOW_SYSTEM.md **section 21** (from TD-059, which holds every rule; + the head note and one line each
+   in sections 0, 1, 2, 8, 9, 10, 12, 13 where passive gains, events, reasons, state and tunables are listed).
+3. docs/TESTING_GUIDE.md: 9.1 (the three suites and draft_kit), 9.3 (the re-pin table = COMMANDS.md section 3
+   with old and new values and the reason; also the adapted suites), rule 5 of section 5 (one more long test:
+   `test_d2_leaders_who_swap_for_a_minute_earn_twelve_per_separated_encounter_at_120` of
+   tests/flow/test_slipstream_guards.gd, `TESTS_LONG held_back=18`), section 1 time note (after the final run).
+4. docs/KNOWN_ISSUES.md: KI-066 (run times), new KI-076 (verify the number with one Grep): feel of the draft
+   unverified (KI-007), no indicator (`03-traversal-feedback`) and no cue (`03-traversal-audio-cues`) yet, a
+   racer in a recovery drafts, a low or overhead proxy between two racers counts as a wall, `finished` not
+   reachable with the data values. docs/DEVELOPMENT_STATUS.md: one row at the end of "## Phase 03 task log".
+5. Bite runs (mark `MUTATION`, revert, Grep that none is left), each with
+   `tools/dev/run_tests -- --filter=tests/flow/test_slipstream`: delay off by one (`_delay_ticks + 1`), cap 13,
+   renewal R - 1, the route test removed, the level test removed, the wall test removed, a finished rival kept
+   as a source, the pass moved into the racer loop (D5), `SkillEvent.passive` -> a skill grant; and the
+   pre-check of `_judge_drafts` with `_draft_max_gap` halved (must fail a bound test). Record each in
+   COMMANDS.md section 6.
+6. Final: `tools/dev/import`; `tools/dev/run_tests` (failed=0; `run_msec` under 60000, baseline 58278; expect
+   about +1.0 s; if it is not clearly under 60 s apply the TIME PLAN of the block below);
+   `tools/dev/run_tests -- --long`; COMMANDS.md sections 7 on; hygiene (100 columns, a tab counts 4: the
+   suite names any line; tests/flow/test_slipstream_guards.gd has long lines that were not checked yet);
+   this file.
+
+## SESSION 3 PROGRESS (older notes of session 3; the block above is newer)
 - `tools/dev/run_tests -- --filter=tests/race/` -> exit 0, `suites=18 tests=148 failed=0` (the re-pins hold).
 - tests/flow/test_slipstream_rules.gd FIXED and trimmed: `-- --filter=test_slipstream_rules` -> `tests=7
   failed=0`, `msec=404` alone. Causes of the two old failures, both in the tests: (1) a float literal with 17
@@ -25,8 +96,71 @@ Evidence folder: development/autonomy/evidence/03-slipstream/ (COMMANDS.md is ex
 - Facts found: `draft_ended` [`finished`] cannot be reached in play with the data values (a rival 2 m or more
   ahead on the same route crosses the finish first, and a finished rival is no source, so the draft ends
   `out_of_range`); it is reachable with a smaller `draft_min_gap_m` or a restored state. Say so in section 21.
-- NEXT: tests/flow/test_slipstream_guards.gd, tests/flow/test_slipstream_snapshots.gd, bite runs, documents,
-  final runs (steps 2 to 6 of the list below).
+- tests/flow/test_slipstream_guards.gd WRITTEN and green (supervisor checkpoint):
+  `tools/dev/run_tests -- --filter=test_slipstream_guards --long` -> exit 0, `tests=7 failed=0`, `msec=814`
+  with the long test (`TESTS_LONG held_back=0 included=1`). Its tests: D2 renewal to the tick (R - 1 ticks
+  outside: record `draft`/`capped` at the delay, no point; R ticks: `draft_started` 0 and point 13), the 60 s
+  loop of leaders at 60 (default run) and at 120 (`LONG_TESTS`, 7200 pair ticks = 330 ms; pull it back into
+  the default run ONLY if the final default run leaves about 1 s of margin), D3 other route (route fixture:
+  racer on route 0 at 30 m lateral 1.1, rival on route 1 lane 1 at 35 m; control on one route), other level
+  (rival AIRBORNE at 30 m; control on the ground), wall + beside the wall + behind a hazard
+  (`Draft.walled_race`), and 19 direct `verdict_among` cases (kinds of proxy, routes, edges, corners, a moving
+  blocker at two ticks). Loop table: stints of 5 s / 1.5 s / 5 s / 2.5 s pay 12 / 3 / 0 / 6, last 4 s pay 10;
+  totals 58 and 36 FLOW; started 5 and 8; ended 4 x `capped 12`, 4 x `out_of_range 3`, 4 x `out_of_range 6`.
+- tests/flow/test_slipstream_snapshots.gd WRITTEN and green (5 tests: `DraftState` bytes and `read_from`
+  refusals; versions 8 / 7, sizes 1053 (pair, no paid key; + 16 per paid key) / 512 (solo), labels refused,
+  old layout refused; 16 `restore` cases per rate (`belongs`); D6 restore into the same race, into another
+  race, replay from the start: equal bytes and events in every tick, 3 points not 5; a slipstream rolled back
+  alone gets 2 `refused`/`duplicate`; the finish: the rival finishes first -> `draft_ended out_of_range 1`, a
+  finished rival is no source, finished racers idle, a finished racer with an open encounter refused, and
+  `draft_ended finished 0` + record `draft`/`finished` from a restored state).
+- ALL THREE SUITES TRIMMED. `tools/dev/run_tests -- --filter=tests/flow/` -> exit 0, `suites=22 tests=110
+  failed=0`, `TESTS_LONG held_back=10`; in that run guards 405 ms, rules 337 ms, snapshots 209 ms = 951 ms
+  (the D2 renewal test starts from a restored draft one point before its cap; D5 runs to the first point of
+  the chaser; D6 middle = `DELAY + POINT + 7`, rest = `2 * POINT`).
+- SUPERVISOR CHECKPOINT AT 67 % CONTEXT. LAST EDIT, NOT YET RUN: scripts/race/race_simulation.gd got a speed-up
+  of `_judge_drafts` with no change of behaviour: new private `_source_s: PackedFloat64Array` (the `s` of
+  each source, appended beside `_draft_sources` in the racer loop, cleared with it), `_draft_min_gap` /
+  `_draft_max_gap` (set in `setup` from the flow config); `_judge_drafts` calls
+  `_slipstream.verdict_among` only for a racer with a source whose gap passes
+  `not (gap < _draft_min_gap or gap > _draft_max_gap)` (the first comparison of `verdict_among`), else the
+  verdict is `NONE`. Reason: the pass cost about 4 us per pair tick and more for four racers in every
+  multi-racer suite, and the default run has 1.18 to 2.05 s of margin (baseline 58278 ms).
+  FIRST THING TO RUN: `tools/dev/run_tests -- --filter=tests/flow/test_slipstream` (18 tests, failed=0
+  expected) and `tools/dev/run_tests -- --filter=tests/race/test_race_determinism` (re-pinned hashes must
+  hold). If either fails, revert that edit (the old body: `var verdict = _slipstream.verdict_among(
+  racer.motion, _draft_sources, end_tick)` for every unfinished racer).
+- TIME PLAN: the three suites cost about 0.95 s of the default run; the hygiene suite will cost a little more
+  for 6 new files. If the final default run is not clearly under 60000 ms: (1) D5 at 120 ticks/s with the
+  three cyclic assignments only, (2) the D4 twin to `DELAY + 2 * POINT` ticks with a grace of
+  `DELAY + POINT + POINT / 2`, (3) only then move the 60 s loop at 60 ticks/s to `LONG_TESTS` too.
+- NEXT (in this order; nothing of it is started):
+  1. The two runs above.
+  2. Documents needed for a green run: docs/TECHNICAL_PLAN.md TD-059 with the table row
+     `| \`draft_level_tolerance_m\` | 1.8 |` (tests/data/test_flow_defaults.gd cites it; also add
+     `_draft_problems` cases to that suite's "cannot run a race" test and fix its head comment);
+     docs/ARCHITECTURE.md section 4 (run `tools/dev/run_tests -- --filter=test_interface_document`, it prints
+     each difference; add `DraftState` + `SlipstreamJudge` as 4.28 and to `IMPLEMENTED` of
+     tests/architecture/test_interface_document.gd) and section 5.
+  3. docs/FLOW_SYSTEM.md section 21 (+ the short notes in the other sections), docs/TESTING_GUIDE.md (9.1 the
+     three suites, 9.3 the re-pin table of COMMANDS.md section 3, section 1 time note, rule 5 list of long
+     tests: +1 = `test_d2_leaders_who_swap_for_a_minute_earn_twelve_per_separated_encounter_at_120`, so
+     `TESTS_LONG held_back=18`), docs/KNOWN_ISSUES.md (KI-066 run times, new KI-076), docs/
+     DEVELOPMENT_STATUS.md (one row at the end of "## Phase 03 task log").
+  4. Bite runs (mark `MUTATION`, revert, Grep that none is left): delay off by one, cap 13, renewal R - 1,
+     route test removed, level test removed, wall test removed, a finished rival as a source, the pass decided
+     inside the racer loop (D5), `SkillEvent.passive` -> a combo step.
+  5. Final: `tools/dev/import`, `tools/dev/run_tests` (failed=0, `run_msec` under 60000),
+     `tools/dev/run_tests -- --long`; COMMANDS.md sections 5 on; this file.
+- FOR THE DOCUMENTS (decisions of session 3, not yet written anywhere else):
+  - `draft_ended` [`finished`] is not reachable in play with the data values (the rival is 2 m or more ahead
+    and finishes first; a finished rival is no source, so the draft ends `out_of_range`); a smaller
+    `draft_min_gap_m` or a restored state reaches it; the test uses a restored state.
+  - A snapshot of a pair is 1053 bytes without a paid key; each paid key adds 16 (key and group).
+  - The loop of the leaders is one loop with stints of 5 s, 1.5 s, 5 s, 2.5 s: both the encounter that is not
+    renewed after 1.5 s and the ones that are renewed after 2.5 s and 5 s; at 120 ticks/s it is a long test.
+  - The far side of a bound in the unit test is the next double (2 - 2^-52, 8 + 2^-49, 0.8 + 2^-53,
+    1.8 + 2^-52); in the race test it is 2^-30 m.
 
 ## SESSION 2 ENDED HERE (supervisor wrap-up at 77 % context; returned status partial)
 The tree imports (`tools/dev/import` exit 0 after the last new `class_name`). **The default run is RED on

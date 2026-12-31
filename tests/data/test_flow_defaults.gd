@@ -4,10 +4,11 @@ extends "res://tests/harness/suite.gd"
 ## the value of the data file resources/flow/flow_config.tres are both compared, and every
 ## `fragment` must stand in its `file`, so a citation cannot go stale unnoticed.
 ##
-## Pack values come from 01 "FLOW economy", "Boost and Overdrive", "Perfect actions" and
-## "Powerstep" and are not changed without the owner. A plan value is one that the simulation
-## needs and the pack does not give; it is recorded in TD-044 or TD-049 and may be tuned by a
-## later task, which then changes this table and that entry together.
+## Pack values come from 01 "FLOW economy", "Boost and Overdrive", "Perfect actions",
+## "Powerstep" and "Slipstream / overtaking" and are not changed without the owner. A plan value
+## is one that the simulation needs and the pack does not give; it is recorded in TD-044, TD-049
+## or TD-059 and may be tuned by a later task, which then changes this table and that entry
+## together.
 
 const DefaultTable := preload("res://tests/data/default_table.gd")
 
@@ -304,6 +305,14 @@ func test_values_that_cannot_run_a_race_are_reported() -> void:
 		"powerstep_commitment_factor": "powerstep_commitment_factor must be above 0",
 		"powerstep_commitment_seconds": "powerstep_commitment_seconds must be positive",
 		"powerstep_cashout_variant": "powerstep_cashout_variant does not exist",
+		"draft_min_gap_m": "draft_min_gap_m must be positive and at most draft_max_gap_m",
+		"draft_max_gap_m": "draft_min_gap_m must be positive and at most draft_max_gap_m",
+		"draft_lateral_tolerance_m": "draft_level_tolerance_m must not be negative",
+		"draft_level_tolerance_m": "draft_level_tolerance_m must not be negative",
+		"draft_flow_per_second": "draft_encounter_cap_flow must not be negative",
+		"draft_encounter_cap_flow": "draft_encounter_cap_flow must not be negative",
+		"draft_delay_seconds": "draft_renewal_seconds must be positive",
+		"draft_renewal_seconds": "draft_renewal_seconds must be positive",
 	}
 	for property: String in cases:
 		var config: FlowConfig = FlowConfig.new()
@@ -352,6 +361,22 @@ func test_values_that_cannot_run_a_race_are_reported() -> void:
 				config.powerstep_commitment_seconds = 0.0
 			"powerstep_cashout_variant":
 				config.set("powerstep_cashout_variant", FlowConfig.CASHOUT_VARIANT_COUNT)
+			"draft_min_gap_m":
+				config.draft_min_gap_m = 0.0
+			"draft_max_gap_m":
+				config.draft_max_gap_m = 1.9
+			"draft_lateral_tolerance_m":
+				config.draft_lateral_tolerance_m = -0.1
+			"draft_level_tolerance_m":
+				config.draft_level_tolerance_m = -0.1
+			"draft_flow_per_second":
+				config.draft_flow_per_second = -1
+			"draft_encounter_cap_flow":
+				config.draft_encounter_cap_flow = -1
+			"draft_delay_seconds":
+				config.draft_delay_seconds = 0.0
+			"draft_renewal_seconds":
+				config.draft_renewal_seconds = 0.0
 		check_contains("; ".join(config.problems()), cases[property], "%s is checked" % property)
 	# Both cashout variants are valid data (01; 06 experiment 2).
 	var flow_only: FlowConfig = FlowConfig.new()

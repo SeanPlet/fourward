@@ -216,27 +216,26 @@ func test_d4_a_full_meter_gets_nothing() -> void:
 		check_eq(FlowKit.records(simulation, SkillLog.OUTCOME_GRANTED,
 				SkillLog.REASON_METER_FULL).size(), 3, "each with the reason meter_full, %s" % note)
 		check_eq(racer.flow.combo_count, 0, "no combo, %s" % note)
-	# A meter that fills during the encounter: 5 FLOW are paid, the other seven points are lost,
-	# and the encounter is over at twelve all the same.
+	# A meter that fills during the encounter: 2 FLOW are paid, and the points after them are
+	# lost; they count in the encounter all the same.
 	var filling: RaceSimulation = Draft.pair(60, 5.0)
-	check_eq(FlowKit.set_flow(filling, 0, 95, 0), OK, "a meter of 95")
-	var capped_tick: int = Draft.DELAY[60] + Draft.CAP * Draft.POINT[60]
-	var got: Dictionary[String, Variant] = Draft.run(filling, 0, capped_tick + Draft.POINT[60])
+	check_eq(FlowKit.set_flow(filling, 0, 98, 0), OK, "a meter of 98")
+	var got: Dictionary[String, Variant] = Draft.run(filling, 0,
+			Draft.DELAY[60] + 4 * Draft.POINT[60])
 	var filled: RacerState = FlowKit.racer(filling, 0)
-	check_eq(got["paid"], 5, "a meter of 95 takes 5 FLOW")
+	check_eq(got["paid"], 2, "a meter of 98 takes 2 FLOW")
 	check_eq(filled.flow.meter, 100, "and is full")
-	check_eq(got["points"], Draft.point_ticks(60, Draft.CAP), "twelve points were decided")
-	check_eq(got["marks"], PackedStringArray(["%d draft_started started 0" % Draft.DELAY[60],
-			"%d draft_ended capped 12" % capped_tick]), "the encounter ends at its cap")
+	check_eq(got["points"], Draft.point_ticks(60, 4), "four points were decided")
+	check_eq(filled.draft.encounter_flow, 4, "and belong to the encounter")
 	check_eq(FlowKit.records(filling, SkillLog.OUTCOME_GRANTED,
-			SkillLog.REASON_METER_FULL).size(), 7, "seven points with the reason meter_full")
+			SkillLog.REASON_METER_FULL).size(), 2, "two points with the reason meter_full")
 
 
 func test_d5_every_assignment_of_the_roles_to_the_slots_gives_each_role_the_same_flow() -> void:
 	for rate: int in Draft.RATES:
 		# The chaser is in range from the tick after a sixth of a second on.
 		var chaser_start: int = rate / 6 + Draft.DELAY[rate]
-		var ticks: int = Draft.DELAY[rate] + 2 * Draft.POINT[rate] + rate / 12
+		var ticks: int = chaser_start + Draft.POINT[rate] + 2
 		var reference: PackedStringArray = PackedStringArray()
 		for case: int in ASSIGNMENTS.size() / 3:
 			var slots: PackedInt32Array = ASSIGNMENTS.slice(3 * case, 3 * case + 3)
@@ -265,9 +264,8 @@ func test_d5_every_assignment_of_the_roles_to_the_slots_gives_each_role_the_same
 			check_eq(told[0], "meter 0", "the leader, %s" % note)
 			check_eq(told[1], "%d %s%d %smeter 1" % [chaser_start, STARTED_TEXT,
 					chaser_start + Draft.POINT[rate], POINT_TEXT], "the chaser, %s" % note)
-			check_eq(told[2], "%d %s%d %s%d %smeter 2" % [Draft.DELAY[rate], STARTED_TEXT,
-					Draft.DELAY[rate] + Draft.POINT[rate], POINT_TEXT,
-					Draft.DELAY[rate] + 2 * Draft.POINT[rate], POINT_TEXT], "the third, %s" % note)
+			check_eq(told[2], "%d %s%d %smeter 1" % [Draft.DELAY[rate], STARTED_TEXT,
+					Draft.DELAY[rate] + Draft.POINT[rate], POINT_TEXT], "the third, %s" % note)
 
 
 func test_two_drafts_and_a_grant_of_one_tick_are_published_in_the_order_of_the_slots() -> void:

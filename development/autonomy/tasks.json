@@ -20824,11 +20824,11 @@
       "review_of": null,
       "root": "03-slipstream",
       "issues": [],
-      "status": "RUNNING",
+      "status": "WAITING_USAGE",
       "sessions": 5,
       "failures": 0,
       "fingerprints": {},
-      "wait_until": null,
+      "wait_until": "2026-12-31T03:05:00Z",
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
@@ -20889,6 +20889,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 5 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-31T00:31:12Z",
+          "from": "RUNNING",
+          "to": "WAITING_USAGE",
+          "note": "usage limit (rate_limit_event.window); retry 2026-12-31T03:05:00Z"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -20898,6 +20904,8 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/03-slipstream/COMMANDS.md",
+        "development/autonomy/evidence/03-slipstream/hash_probe.gd",
+        "development/autonomy/evidence/03-slipstream/test_times_session5.txt",
         "development/autonomy/handovers/03-slipstream.md",
         "docs/ARCHITECTURE.md",
         "docs/FLOW_SYSTEM.md",

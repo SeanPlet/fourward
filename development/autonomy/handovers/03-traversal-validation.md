@@ -1,6 +1,35 @@
 # Handover: 03-traversal-validation (session 7 in progress; read "SESSION 7" first, then older blocks)
 
-## SESSION 7 (newest; THE TRUTH)
+## SESSION 7 END STATE (newest; THE TRUTH; supersedes the session-7 lines below it)
+- Files this session: NEW tests/track_generation/traversal_guards.gd (tool), gate_fuzz.gd (whole-race
+  C6), test_traversal_windows.gd (I3 perfect windows, 2 tests, PASS filtered, strict free_from check holds);
+  EDITED gate_windows.gd (comment: E hold), tests/architecture/test_layer_rules.gd (+3 traversal scripts
+  in KNOWN_SIMULATION_SCRIPTS; architecture 33/33 pass), docs/TRACK_SEGMENT_GUIDE.md (NEW section 10
+  Validation 10.1-10.6; old 10-12 renumbered 11-13; rules 10 and 18 texts updated). COMMANDS 7.1-7.3.
+- GATE RUN DONE (finished just after the report): the full tool run exited 0, summary verdict pass,
+  198/198 lines, 2,000 course sequences per rate, every route taken, 1676 paths replayed, 597 s
+  (COMMANDS 7.2; evidence traversal_guards.jsonl). Step (2) below is DONE: do not rerun it.
+  NOT VERIFIED: no whole default run since the windows suite was added (risk: run_msec near 60 s;
+  last 58979 ms without it).
+- EXACT NEXT ACTIONS (session 8):
+  (1) `tools/dev/import`; whole `tools/dev/run_tests` (record run_msec; if >= ~59.5 s, free time: e.g.
+      test_race_simulation/test_race_progress side by side, or cut the window suite's race sample);
+  (2) full tool run in the background (`tools/dev/godot --headless -s res://tests/track_generation/
+      traversal_guards.gd -- --out=res://development/autonomy/evidence/03-traversal-validation/
+      traversal_guards.jsonl`; est. 10-15 min) -> expect exit 0, summary verdict pass; record 7.4/8.x;
+  (3) injected run: same with `--out=.../traversal_guards_injected.jsonl
+      --inject=gate_skip_connector,impossible_row` -> expect exit 1 naming "connector 3 leads into
+      another stage" / "joins stage 3 to stage 2" and "I1: route 0 row 1 ... is unsolvable"; optionally
+      each injection alone into its own file; record;
+  (4) route-transition I3 question (item (3) below) by a probe;
+  (5) docs left: guide section 12 tests table (rows for test_traversal_reachability/_rules/_fixtures/
+      _windows, test_checkpoint_guards; fix the test_segment_safe_options row: rule 10 only) and section
+      13 bullets (checker done); ARCH 4.30 blocks TraversalProbe/TraversalChecker/TraversalRules + add to
+      IMPLEMENTED in tests/architecture/test_interface_document.gd (every public declaration, single-line
+      signatures, "Implemented by task `03-traversal-validation`"); TESTING_GUIDE tool section;
+      TECHNICAL_PLAN TD-061; KNOWN_ISSUES KI-078 if anything stays open; DEVELOPMENT_STATUS row.
+
+## SESSION 7 (older lines of this session)
 - Start: import exit 0; whole run exit 0 `suites=144 tests=1041 failed=0 run_msec=58979` (COMMANDS 7.1).
 - DONE: tool tests/track_generation/traversal_guards.gd (+ tests/track_generation/gate_fuzz.gd: whole
   races, 4 random racers, judge every tick). Options --out, --inject=gate_skip_connector,impossible_row
@@ -18,7 +47,12 @@
       another stage" + judge "joins stage 3 to stage 2"; 4 `i1_i2_reachability` S01+impossible_row
       lines "I1: route 0 row 1 ... is unsolvable"); record 7.4. If time allows also each injection
       alone (files ..._injected_gate_skip_connector.jsonl / ..._injected_impossible_row.jsonl).
-  (2) write tests/track_generation/test_traversal_windows.gd (I3 perfect windows; NOT written yet):
+  (2) WRITTEN, NOT YET RUN: tests/track_generation/test_traversal_windows.gd (2 tests: every window of
+      36 configs side by side; race sample dodge+slide x 4 configs). OPEN READING: "opens in a state
+      of the reachable set" checked strictly (open_s >= free_from) may fail e.g. F01 shortcut row 31 at
+      18 m/s (window opens ~25.1 m, free_from ~26.65 m); if so, check open_s >= free_s - lateral room
+      (beyond the line of the row before: some reachable state stands there) and document the reading.
+      Design notes kept below:
       per config (36) validator = SkillActionValidator.new(course.opportunity_set,
       HazardField.new(course.build_proxies(), config), PerfectKit.params_of(rate),
       FlowKit.economy(rate), config, Kit.RACE_ID) built on the main thread; in side-by-side jobs per

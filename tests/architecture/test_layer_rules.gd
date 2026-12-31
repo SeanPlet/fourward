@@ -78,6 +78,9 @@ const KNOWN_SIMULATION_SCRIPTS: PackedStringArray = [
 	"res://scripts/track_generation/course_assembly.gd",
 	"res://scripts/track_generation/route_clearance.gd",
 	"res://scripts/track_generation/track_assembler.gd",
+	"res://scripts/track_generation/traversal_probe.gd",
+	"res://scripts/track_generation/traversal_checker.gd",
+	"res://scripts/track_generation/traversal_rules.gd",
 ]
 ## R12: the order of the simulation folders (ARCHITECTURE section 3.1); a folder refers only to
 ## the folders before it. `track_generation` stands after `race` since task 03-segment-templates

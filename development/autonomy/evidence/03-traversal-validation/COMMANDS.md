@@ -369,3 +369,22 @@ sequences per rate add a failing `c6_count` line):
   on route 0); `msec` 25621, fuzz 20561. The 4 sequences added per configuration took the shortcut in
   3 of the 4 configurations that had missed it: chance, not a defect; the default per template is
   now 64 sequences per configuration.
+- The full gate run, default counts (it finished just after the session-7 report was returned):
+  `tools/dev/godot --headless -s res://tests/track_generation/traversal_guards.gd -- --out=res://development/autonomy/evidence/03-traversal-validation/traversal_guards.jsonl`
+  -> exit 0, no `TRAVERSAL_GUARDS_FAIL` line:
+```
+TRAVERSAL_GUARDS_SUMMARY {"by_check":{"c1_c7_windows":36,"c2_c5_course_data":9,"c6_fuzz":36,"i1_i2_reachability":36,"i1_replay":36,"i3_i5_i6_rules":36,"i4_preview":9},"c6_course_sequences_per_rate":{"120":2000,"60":2000},"c6_routes_taken":{"120 route 0":2000,"120 route 1":1260,"120 route 2":756,"60 route 0":2000,"60 route 1":1260,"60 route 2":759},"c6_sequences_per_rate":{"120":3024,"60":3024},"configurations":36,"failed":0,"failed_checks":{},"inject":[],"lines":198,"msec":596952,"msec_by_part":{"fuzz":592137,"reachability":1205,"replay":1565,"rules_previews_data":56,"windows":1989},"passed":198,"processors":12,"replayed_paths":{"all":1676,"course":824},"seed":20270103,"summary":"traversal_guards","verdict":"pass","window_placements":1584}
+```
+  198 lines, all pass; 2,000 C6 sequences per rate on the course (3,024 per rate with the templates
+  alone), every route of the course taken at both rates; 1676 safe paths replayed (824 of the course);
+  about 10 minutes (fuzz 592 s on 12 processors).
+
+### 7.3 I3 perfect windows and the layer scan (filtered, session 7)
+- New suite tests/track_generation/test_traversal_windows.gd: `tools/dev/run_tests --
+  --filter=test_traversal_windows` -> exit 0, `TESTS_SUMMARY suites=1 tests=2 failed=0`, suite 1805 ms
+  (including the 36 shared checker runs that a whole run makes once; measured while the tool ran in the
+  background). Every window of every configuration opens at or after `TraversalChecker.free_from`.
+- tests/architecture/test_layer_rules.gd `KNOWN_SIMULATION_SCRIPTS` + traversal_probe.gd,
+  traversal_checker.gd, traversal_rules.gd: `tools/dev/run_tests -- --filter=architecture` -> exit 0,
+  `TESTS_SUMMARY suites=3 tests=33 failed=0`.
+- No whole default run after these additions yet (last whole run: 7.1, 58979 ms, before the windows suite).

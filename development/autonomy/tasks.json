@@ -22674,8 +22674,8 @@
       "review_of": "03-segment-templates",
       "root": "03-segment-templates",
       "issues": [],
-      "status": "CHECKPOINTED",
-      "sessions": 1,
+      "status": "RUNNING",
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -22697,6 +22697,12 @@
           "from": "RUNNING",
           "to": "CHECKPOINTED",
           "note": "partial: Start a fresh reviewer session from development/autonomy/handovers/REV-03-segment-templates.md, section 'EXACT NEXT ACTION'. Do not accept or repair the task on this return. The fresh session reads th"
+        },
+        {
+          "at": "2026-12-31T09:33:31Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
         }
       ],
       "created_by": "supervisor:03-segment-templates",
@@ -22709,7 +22715,7 @@
       ],
       "id": "REV-03-segment-templates",
       "phase": "03",
-      "under_review_sha": "234fd4e44df9ebdbd4446dafc3cf60a457560143",
+      "under_review_sha": "de24a3e5a3a9225d75166956e3d802f5c8f9274f",
       "under_review_tree": "9c5f555af265c1904f39837c549851514a423b32",
       "last_result": {
         "status": "partial",

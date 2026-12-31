@@ -1,0 +1,1814 @@
+diff --git a/tests/architecture/test_interface_document.gd b/tests/architecture/test_interface_document.gd
+index e54d272..1dc54f8 100644
+--- a/tests/architecture/test_interface_document.gd
++++ b/tests/architecture/test_interface_document.gd
+@@ -29,6 +29,7 @@ const IMPLEMENTED: PackedStringArray = [
+ 	"DraftState", "SlipstreamJudge",
+ 	"SegmentTrack", "BranchPreview", "SegmentPort", "TrackSegmentDefinition", "SegmentRegistry",
+ 	"SegmentCourseLayout", "SegmentPlacement", "CourseAssembly", "RouteClearance", "TrackAssembler",
++	"TraversalProbe", "TraversalChecker", "TraversalRules",
+ ]
+ ## How the document marks the block of a class that exists, and of one that does not yet.
+ const IMPLEMENTED_MARK: String = "Implemented by task"
+diff --git a/tests/architecture/test_layer_rules.gd b/tests/architecture/test_layer_rules.gd
+index 2d21142..d280099 100644
+--- a/tests/architecture/test_layer_rules.gd
++++ b/tests/architecture/test_layer_rules.gd
+@@ -78,6 +78,9 @@ const KNOWN_SIMULATION_SCRIPTS: PackedStringArray = [
+ 	"res://scripts/track_generation/course_assembly.gd",
+ 	"res://scripts/track_generation/route_clearance.gd",
+ 	"res://scripts/track_generation/track_assembler.gd",
++	"res://scripts/track_generation/traversal_probe.gd",
++	"res://scripts/track_generation/traversal_checker.gd",
++	"res://scripts/track_generation/traversal_rules.gd",
+ ]
+ ## R12: the order of the simulation folders (ARCHITECTURE section 3.1); a folder refers only to
+ ## the folders before it. `track_generation` stands after `race` since task 03-segment-templates
+diff --git a/tests/movement/test_hazard_field.gd b/tests/movement/test_hazard_field.gd
+index be1e88e..e5627a7 100644
+--- a/tests/movement/test_hazard_field.gd
++++ b/tests/movement/test_hazard_field.gd
+@@ -297,6 +297,11 @@ func test_a_resting_volume_overlaps_solid_boxes_by_volume_and_gaps_by_its_point(
+ 
+ 
+ func test_the_queries_give_the_answers_of_a_search_through_all_proxies() -> void:
++	# The fields of both rates are made here, their queries are asked side by side
++	# (`side_by_side`; task 03-traversal-validation: the time of the default run) and judged
++	# after that. Each rate keeps its own generator, proxies, fields and search, so its draws and
++	# its answers are the ones of a run alone.
++	var runs: Array[Dictionary] = []
+ 	for rate: int in Fixture.RATES:
+ 		var fx: Fixture = Fixture.new(rate)
+ 		var generator: RandomNumberGenerator = RandomNumberGenerator.new()
+@@ -307,9 +312,8 @@ func test_the_queries_give_the_answers_of_a_search_through_all_proxies() -> void
+ 		# The same proxies in another order: the answers name the same proxies.
+ 		var turned: Array[CollisionProxy] = proxies.duplicate()
+ 		turned.reverse()
+-		var turned_field: HazardField = HazardField.new(turned, fx.simulation)
+-		# The search below visits every proxy of the route of a query, in the order of the list.
+-		# The proxies of each route and the boxes of those without a schedule are listed once.
++		# The search visits every proxy of the route of a query, in the order of the list. The
++		# proxies of each route and the boxes of those without a schedule are listed once.
+ 		var search: Dictionary = _search_lists(proxies, fx.simulation)
+ 		var visited: int = 0
+ 		for route: int in 2:
+@@ -320,60 +324,98 @@ func test_the_queries_give_the_answers_of_a_search_through_all_proxies() -> void
+ 					"solid proxies and gaps of route %d" % route)
+ 			visited += route_proxies.size()
+ 		check_eq(visited, proxies.size(), "proxies that the search visits")
+-		var wrong_hits: int = 0
+-		var wrong_gaps: int = 0
+-		var wrong_overlaps: int = 0
+-		var wrong_order: int = 0
+-		var hits: int = 0
+-		var gaps: int = 0
+-		var overlaps: int = 0
+-		# The boxes of a route at a tick, made at the first query of that route and tick.
+-		var boxes_by_tick: Dictionary[int, PackedFloat64Array] = {}
+-		for query: int in 1500:
+-			var tick: int = generator.randi_range(0, fx.ticks(6.0))
+-			var route: int = generator.randi_range(0, 1)
+-			var from: PackedFloat64Array = [generator.randf_range(-5.0, 305.0),
+-					generator.randf_range(-5.0, 5.0), generator.randf_range(-0.2, 1.6)]
+-			var to: PackedFloat64Array = [from[0] + generator.randf_range(-0.2, 0.9),
+-					from[1] + generator.randf_range(-0.3, 0.3),
+-					from[2] + generator.randf_range(-0.2, 0.2)]
+-			var tall: float = TALL if generator.randi_range(0, 3) > 0 else LOW
+-			var skip: int = generator.randi_range(-1, 60)
+-			var hit: int = field.first_solid_hit(route, tick, from[0], from[1], from[2], to[0],
+-					to[1], to[2], HALF, HALF, tall, skip)
+-			if hit != _searched_hit(field, search, route, tick, from, to, tall, skip):
+-				wrong_hits += 1
+-			hits += 1 if hit != HazardField.NONE else 0
+-			var key: int = 2 * tick + route
+-			if not boxes_by_tick.has(key):
+-				boxes_by_tick[key] = _boxes_at(proxies, search, fx.simulation, route, tick)
+-			var boxes: PackedFloat64Array = boxes_by_tick[key]
+-			var gap: int = field.gap_at(route, tick, to[0], to[1], skip)
+-			if gap != _searched_gap(search, boxes, route, to, skip):
+-				wrong_gaps += 1
+-			gaps += 1 if gap != HazardField.NONE else 0
+-			var overlap: int = field.overlap_at(route, tick, to[0], to[1], to[2], HALF, HALF,
+-					tall)
+-			if overlap != _searched_overlap(search, boxes, route, to, tall):
+-				wrong_overlaps += 1
+-			overlaps += 1 if overlap != HazardField.NONE else 0
+-			# In the turned list the volume is met at the same moment. (Which of two boxes
+-			# that are met at one moment is named depends on the order, by the rule.)
+-			var turned_hit: int = turned_field.first_solid_hit(route, tick, from[0], from[1],
+-					from[2], to[0], to[1], to[2], HALF, HALF, tall, skip)
+-			if _moment(field, hit, tick, from, to, tall) != _moment(turned_field, turned_hit,
+-					tick, from, to, tall):
+-				wrong_order += 1
+-		var note: String = fx.label()
+-		check_eq(wrong_hits, 0, "first hits that differ from the search, %s" % note)
+-		check_eq(wrong_gaps, 0, "gaps that differ from the search, %s" % note)
+-		check_eq(wrong_overlaps, 0, "overlaps that differ from the search, %s" % note)
+-		check_eq(wrong_order, 0, "first hits whose moment depends on the order of the list, %s"
+-				% note)
+-		check(hits >= 100, "queries that met a solid box: %d, %s" % [hits, note])
+-		check(gaps >= 30, "queries whose point lay in a gap: %d, %s" % [gaps, note])
+-		check(overlaps >= 100, "queries whose resting volume overlapped: %d, %s"
+-				% [overlaps, note])
++		runs.append({"fx": fx, "generator": generator, "proxies": proxies, "field": field,
++				"turned_field": HazardField.new(turned, fx.simulation), "search": search,
++				"counts": {}})
++	side_by_side(func(index: int) -> void: _ask_queries(runs[index]), runs.size())
++	for run: Dictionary in runs:
++		var counts: Dictionary = run["counts"]
++		var note: String = (run["fx"] as Fixture).label()
++		check_eq(counts["wrong_hits"], 0, "first hits that differ from the search, %s" % note)
++		check_eq(counts["wrong_gaps"], 0, "gaps that differ from the search, %s" % note)
++		check_eq(counts["wrong_overlaps"], 0, "overlaps that differ from the search, %s" % note)
++		check_eq(counts["wrong_order"], 0,
++				"first hits whose moment depends on the order of the list, %s" % note)
++		check(counts["hits"] >= 100, "queries that met a solid box: %d, %s"
++				% [counts["hits"], note])
++		check(counts["gaps"] >= 30, "queries whose point lay in a gap: %d, %s"
++				% [counts["gaps"], note])
++		check(counts["overlaps"] >= 100, "queries whose resting volume overlapped: %d, %s"
++				% [counts["overlaps"], note])
++
++
++## The 1500 random queries of one rate of the test above (`fx`, `generator`, `proxies`,
++## `field`, `turned_field` and `search` of `run`), each compared with the search through all
++## proxies; the tallies go into `run["counts"]`. It calls no check and loads no file, so that
++## the rates can be asked side by side.
++func _ask_queries(run: Dictionary) -> void:
++	var fx: Fixture = run["fx"]
++	var generator: RandomNumberGenerator = run["generator"]
++	var proxies: Array[CollisionProxy] = run["proxies"]
++	var field: HazardField = run["field"]
++	var turned_field: HazardField = run["turned_field"]
++	var search: Dictionary = run["search"]
++	var wrong_hits: int = 0
++	var wrong_gaps: int = 0
++	var wrong_overlaps: int = 0
++	var wrong_order: int = 0
++	var hits: int = 0
++	var gaps: int = 0
++	var overlaps: int = 0
++	# The boxes of a route at a tick, made at the first query of that route and tick.
++	var boxes_by_tick: Dictionary[int, PackedFloat64Array] = {}
++	for query: int in 1500:
++		var tick: int = generator.randi_range(0, fx.ticks(6.0))
++		var route: int = generator.randi_range(0, 1)
++		var from: PackedFloat64Array = [generator.randf_range(-5.0, 305.0),
++				generator.randf_range(-5.0, 5.0), generator.randf_range(-0.2, 1.6)]
++		var to: PackedFloat64Array = [from[0] + generator.randf_range(-0.2, 0.9),
++				from[1] + generator.randf_range(-0.3, 0.3),
++				from[2] + generator.randf_range(-0.2, 0.2)]
++		var tall: float = TALL if generator.randi_range(0, 3) > 0 else LOW
++		var skip: int = generator.randi_range(-1, 60)
++		var hit: int = field.first_solid_hit(route, tick, from[0], from[1], from[2], to[0],
++				to[1], to[2], HALF, HALF, tall, skip)
++		if hit != _searched_hit(field, search, route, tick, from, to, tall, skip):
++			wrong_hits += 1
++		hits += 1 if hit != HazardField.NONE else 0
++		var key: int = 2 * tick + route
++		if not boxes_by_tick.has(key):
++			boxes_by_tick[key] = _boxes_at(proxies, search, fx.simulation, route, tick)
++		var boxes: PackedFloat64Array = boxes_by_tick[key]
++		var gap: int = field.gap_at(route, tick, to[0], to[1], skip)
++		if gap != _searched_gap(search, boxes, route, to, skip):
++			wrong_gaps += 1
++		gaps += 1 if gap != HazardField.NONE else 0
++		var overlap: int = field.overlap_at(route, tick, to[0], to[1], to[2], HALF, HALF, tall)
++		if overlap != _searched_overlap(search, boxes, route, to, tall):
++			wrong_overlaps += 1
++		overlaps += 1 if overlap != HazardField.NONE else 0
++		# In the turned list the volume is met at the same moment. (Which of two boxes that are
++		# met at one moment is named depends on the order, by the rule.)
++		var turned_hit: int = turned_field.first_solid_hit(route, tick, from[0], from[1],
++				from[2], to[0], to[1], to[2], HALF, HALF, tall, skip)
++		if _moment(field, hit, tick, from, to, tall) != _moment(turned_field, turned_hit, tick,
++				from, to, tall):
++			wrong_order += 1
++	var counts: Dictionary = run["counts"]
++	counts["wrong_hits"] = wrong_hits
++	counts["wrong_gaps"] = wrong_gaps
++	counts["wrong_overlaps"] = wrong_overlaps
++	counts["wrong_order"] = wrong_order
++	counts["hits"] = hits
++	counts["gaps"] = gaps
++	counts["overlaps"] = overlaps
++
++
++## Calls `job` once with each number from 0 to `count - 1`, side by side on the worker threads of
++## the engine, and returns when every call has returned (as in tests/movement/test_recovery.gd:
++## a job reads and writes the objects of its own number alone, loads no file and calls no check).
++func side_by_side(job: Callable, count: int) -> void:
++	if count <= 0:
++		return
++	var group: int = WorkerThreadPool.add_group_task(job, count)
++	WorkerThreadPool.wait_for_group_task_completion(group)
+ 
+ 
+ func _field_of(proxies: Array) -> HazardField:
+diff --git a/tests/movement/test_hazard_run.gd b/tests/movement/test_hazard_run.gd
+index 3558eb9..a9fcb0b 100644
+--- a/tests/movement/test_hazard_run.gd
++++ b/tests/movement/test_hazard_run.gd
+@@ -195,6 +195,22 @@ func test_a_second_run_on_the_course_gives_the_same_hashes_and_trace() -> void:
+ 
+ func test_the_bytes_of_a_state_inside_each_recovery_carry_the_run_on() -> void:
+ 	var script: Array[Dictionary] = build_script()
++	# The runs from the bytes of each state are made here, each with a fixture and a course of
++	# its own, stepped side by side (`side_by_side`; task 03-traversal-validation: the time of
++	# the default run) and judged below, one by one.
++	var resumed_runs: Dictionary[String, Dictionary] = {}
++	var jobs: Array[Dictionary] = []
++	for rate: int in Fixture.RATES:
++		var found: Dictionary = plain_run(rate)["snapshots"]
++		for label: String in INSIDE:
++			if found.has(label):
++				var job: Dictionary = {"prepared": prepare_run(rate, script, build_course(),
++						found[label]), "result": {}}
++				jobs.append(job)
++				resumed_runs["%d %s" % [rate, label]] = job
++	side_by_side(func(index: int) -> void:
++			var job: Dictionary = jobs[index]
++			job["result"] = step_run(job["prepared"]), jobs.size())
+ 	for rate: int in Fixture.RATES:
+ 		var whole: Dictionary = plain_run(rate)
+ 		var whole_trace: PackedByteArray = whole["trace_bytes"]
+@@ -228,7 +244,7 @@ func test_the_bytes_of_a_state_inside_each_recovery_carry_the_run_on() -> void:
+ 			check(restored.spent_proxy_id >= FIRST_ID, "the spent proxy is kept: %d, state %s"
+ 					% [restored.spent_proxy_id, note])
+ 			# A run that starts from these bytes goes on exactly as the first one did.
+-			var resumed: Dictionary = run_once(rate, script, build_course(), snapshot)
++			var resumed: Dictionary = resumed_runs["%d %s" % [rate, label]]["result"]
+ 			var resumed_trace: PackedByteArray = resumed["trace_bytes"]
+ 			var tail: PackedByteArray = whole_trace.slice(int(snapshot["trace_size"]))
+ 			check(tail.size() > 0 and int(snapshot["tick"]) < int(whole["ticks"]),
+@@ -255,23 +271,37 @@ func test_another_script_or_another_course_gives_another_trace() -> void:
+ 	check_eq(changed_entries, 1, "presses of the script that were changed")
+ 	# The first wall across the whole track stands half a metre further on: no input avoids it.
+ 	# (Only the traces are compared: two runs that differ for a while can meet again, because
+-	# a fall puts the racer at an anchor at rest, whatever happened before it.)
+-	var changed_course: Dictionary = build_course()
+-	var changed_labels: Dictionary = changed_course["labels"]
+-	var changed_proxies: Array[CollisionProxy] = changed_course["proxies"]
+-	var moved: int = 0
+-	for proxy: CollisionProxy in changed_proxies:
+-		if changed_labels[proxy.id] == "wall":
+-			proxy.s_min += MOVED_BY
+-			proxy.s_max += MOVED_BY
+-			moved += 1
+-			break
+-	check_eq(moved, 1, "proxies of the course that were moved")
++	# a fall puts the racer at an anchor at rest, whatever happened before it.) The runs of both
++	# rates are made here, each on a course of its own (the changed course is built for each
++	# rate), stepped side by side (`side_by_side`; task 03-traversal-validation: the time of the
++	# default run) and judged after that.
++	var runs: Array[Dictionary] = []
+ 	for rate: int in Fixture.RATES:
++		var changed_course: Dictionary = build_course()
++		var changed_labels: Dictionary = changed_course["labels"]
++		var changed_proxies: Array[CollisionProxy] = changed_course["proxies"]
++		var moved: int = 0
++		for proxy: CollisionProxy in changed_proxies:
++			if changed_labels[proxy.id] == "wall":
++				proxy.s_min += MOVED_BY
++				proxy.s_max += MOVED_BY
++				moved += 1
++				break
++		check_eq(moved, 1, "proxies of the course that were moved, at %d ticks per second"
++				% rate)
++		runs.append({"prepared": prepare_run(rate, changed_script, build_course()),
++				"result": {}})
++		runs.append({"prepared": prepare_run(rate, build_script(), changed_course),
++				"result": {}})
++	side_by_side(func(index: int) -> void:
++			var run: Dictionary = runs[index]
++			run["result"] = step_run(run["prepared"]), runs.size())
++	for rate_index: int in Fixture.RATES.size():
++		var rate: int = Fixture.RATES[rate_index]
+ 		var plain: Dictionary = plain_run(rate)
+ 		var plain_trace: PackedByteArray = plain["trace_bytes"]
+-		var other_script: Dictionary = run_once(rate, changed_script, build_course())
+-		var other_course: Dictionary = run_once(rate, build_script(), changed_course)
++		var other_script: Dictionary = runs[2 * rate_index]["result"]
++		var other_course: Dictionary = runs[2 * rate_index + 1]["result"]
+ 		var script_trace: PackedByteArray = other_script["trace_bytes"]
+ 		var course_trace: PackedByteArray = other_course["trace_bytes"]
+ 		check_eq(script_trace.size(), plain_trace.size(), "bytes of the traces")
+@@ -474,6 +504,16 @@ func course_text(course: Dictionary) -> PackedStringArray:
+ ## metres covered.
+ func run_once(rate: int, script: Array[Dictionary], course: Dictionary,
+ 		from: Dictionary = {}) -> Dictionary:
++	return step_run(prepare_run(rate, script, course, from))
++
++
++## What `step_run` needs for the run of `run_once`, made on the calling thread (the fixture reads
++## the tunables from their files): the fixture, placed and with the course or the state of
++## `from`, the presses and multipliers by tick, the proxies by id and the labels of the course.
++## Empty if the bytes of `from` cannot be read. Task 03-traversal-validation split `run_once`
++## into this and `step_run`, with the same steps, so that runs can be stepped side by side.
++func prepare_run(rate: int, script: Array[Dictionary], course: Dictionary,
++		from: Dictionary = {}) -> Dictionary:
+ 	var fx: Fixture = Fixture.new(rate)
+ 	fx.place(fx.params.middle_lane(), false)
+ 	var proxies: Array[CollisionProxy] = course["proxies"]
+@@ -499,6 +539,21 @@ func run_once(rate: int, script: Array[Dictionary], course: Dictionary,
+ 			return {}
+ 		fx.tick = from["tick"]
+ 		fx.multiplier = from["multiplier"]
++	return {"fx": fx, "presses": presses, "multipliers": multipliers, "by_id": by_id,
++			"labels": labels}
++
++
++## Steps a run that `prepare_run` made to the end of `RUN_SECONDS` and returns what `run_once`
++## returns (empty for an empty `prepared`). It loads no file and calls no check: each run keeps
++## its whole state in its own fixture.
++func step_run(prepared: Dictionary) -> Dictionary:
++	if prepared.is_empty():
++		return {}
++	var fx: Fixture = prepared["fx"]
++	var presses: Dictionary[int, int] = prepared["presses"]
++	var multipliers: Dictionary[int, float] = prepared["multipliers"]
++	var by_id: Dictionary[int, CollisionProxy] = prepared["by_id"]
++	var labels: Dictionary = prepared["labels"]
+ 	# Written out by task 03-test-time-budget, with the same values: the events of each bit are
+ 	# counted in a list and put into `counts` after the run, every tick writes its trace into one
+ 	# writer for the whole run (the bytes of the trace are the same as when each tick wrote its
+@@ -566,6 +621,16 @@ func run_once(rate: int, script: Array[Dictionary], course: Dictionary,
+ 	}
+ 
+ 
++## Calls `job` once with each number from 0 to `count - 1`, side by side on the worker threads of
++## the engine, and returns when every call has returned (as in tests/movement/test_recovery.gd:
++## a job reads and writes the objects of its own number alone, loads no file and calls no check).
++func side_by_side(job: Callable, count: int) -> void:
++	if count <= 0:
++		return
++	var group: int = WorkerThreadPool.add_group_task(job, count)
++	WorkerThreadPool.wait_for_group_task_completion(group)
++
++
+ ## True if the racer is in the second half of the recovery `label`, or of a protection.
+ func is_halfway_inside(fx: Fixture, label: String) -> bool:
+ 	var state: MotionState = fx.state
+diff --git a/tests/movement/test_no_tunnelling.gd b/tests/movement/test_no_tunnelling.gd
+index e9638d4..6eec836 100644
+--- a/tests/movement/test_no_tunnelling.gd
++++ b/tests/movement/test_no_tunnelling.gd
+@@ -18,6 +18,8 @@ const Kit := preload("res://tests/movement/hazard_kit.gd")
+ 
+ const SEED: int = 20261223
+ const CASES: int = 10000
++## The parts of the cases of a rate that are stepped side by side (`random_case_tally`).
++const PARTS: int = 12
+ ## The least number of cases that the task asks for per tick rate.
+ const REQUIRED_CASES: int = 10000
+ const WINDOW_SECONDS: float = 0.05
+@@ -48,6 +50,9 @@ const TALLY_KEYS: PackedStringArray = [
+ 	"major_hits", "later_tick_hits", "asked",
+ ]
+ 
++## The counts of the random cases by rate, made once per run (`tally_of`). No test writes them.
++static var _tallies: Dictionary[int, Dictionary] = {}
++
+ 
+ ## 10,000 cases take a few seconds per rate.
+ func get_timeout_msec() -> int:
+@@ -114,58 +119,24 @@ func test_a_thin_plate_at_the_highest_closing_speed_is_hit_in_the_tick_of_the_fo
+ 	# The racer runs at the speed cap, a plate of 0.05 m comes towards it at 30 m/s. With the
+ 	# front of the racer `free` metres from the plate at tick 0 and the two closing
+ 	# c = (cap + 30) * tick length per tick, they meet after free / c ticks: in tick
+-	# floor(free / c), after the share frac(free / c) of it.
++	# floor(free / c), after the share frac(free / c) of it. The two rates run side by side, each
++	# with its own fixture and generator (task 03-traversal-validation: the time of the run).
++	var fixtures: Array[Fixture] = []
++	var counted: Array[Array] = []
+ 	for rate: int in Fixture.RATES:
+-		var fx: Fixture = Fixture.new(rate)
+-		var generator: RandomNumberGenerator = RandomNumberGenerator.new()
+-		generator.seed = SEED + 7 * rate
+-		var cap: float = fx.config.speed_cap_mps
+-		var racer_step: float = cap * fx.simulation.tick_seconds()
+-		var closing: float = (cap + FASTEST) * fx.simulation.tick_seconds()
+-		var half_length: float = 0.5 * fx.config.racer_length_m
+-		var travel_seconds: float = 2.0
+-		var wrong_tick: int = 0
+-		var wrong_moment: int = 0
+-		var more_hits: int = 0
+-		var passed_inside_a_tick: int = 0
+-		for case_index: int in FORMULA_CASES:
+-			var free: float = 0.0
+-			var moment: float = 0.0
+-			while true:
+-				free = generator.randf_range(1.0, 40.0)
+-				moment = free / closing
+-				if absf(moment - roundf(moment)) >= WHOLE_TICK_MARGIN:
+-					break
+-			var plate: CollisionProxy = Kit.box(PROXY_ID, [BLOCKS], [half_length + free,
+-					half_length + free + THINNEST, -1.0, 1.0, 0.0, 3.0])
+-			plate.schedule = Kit.schedule(0.0, travel_seconds,
+-					[-FASTEST * travel_seconds, 0.0, 0.0], false)
+-			fx.place(fx.params.middle_lane(), false)
+-			fx.hold_speed(cap)
+-			fx.tick = 0
+-			fx.set_proxies([plate])
+-			var hit_tick: int = floori(moment)
+-			var hits: int = 0
+-			for tick: int in hit_tick + fx.ticks(WINDOW_SECONDS):
+-				if (fx.step() & HIT) == 0:
+-					continue
+-				hits += 1
+-				if hits > 1:
+-					continue
+-				if fx.report.tick != hit_tick or fx.report.proxy_id != PROXY_ID:
+-					wrong_tick += 1
+-				if (absf(fx.report.contact_fraction - (moment - float(hit_tick))) > EPSILON
+-						or absf(fx.report.contact_s - racer_step * moment) > EPSILON):
+-					wrong_moment += 1
+-			if hits == 0:
+-				wrong_tick += 1
+-			elif hits > 1:
+-				more_hits += 1
+-			# After the contact the two close on by the rest of the tick. If that is more than
+-			# the racer and the plate are long, the plate is behind the racer when the tick ends.
+-			var rest: float = (float(hit_tick + 1) - moment) * closing
+-			if rest > fx.config.racer_length_m + THINNEST:
+-				passed_inside_a_tick += 1
++		fixtures.append(Fixture.new(rate))
++		counted.append([])
++	var group: int = WorkerThreadPool.add_group_task(func(index: int) -> void:
++			counted[index].append(_formula_counts(fixtures[index])), fixtures.size())
++	WorkerThreadPool.wait_for_group_task_completion(group)
++	for index: int in fixtures.size():
++		var fx: Fixture = fixtures[index]
++		var counts: Dictionary = counted[index][0]
++		var wrong_tick: int = counts["wrong_tick"]
++		var wrong_moment: int = counts["wrong_moment"]
++		var more_hits: int = counts["more_hits"]
++		var passed_inside_a_tick: int = counts["passed_inside_a_tick"]
++		var closing: float = (fx.config.speed_cap_mps + FASTEST) * fx.simulation.tick_seconds()
+ 		var note: String = fx.label()
+ 		check_eq(wrong_tick, 0, "cases without a hit in the tick of the formula, %s" % note)
+ 		check_eq(wrong_moment, 0, "hits at another moment or place than the formula gives, %s"
+@@ -182,39 +153,167 @@ func test_a_thin_plate_at_the_highest_closing_speed_is_hit_in_the_tick_of_the_fo
+ 					"plates that passed the racer inside one tick, %s" % note)
+ 
+ 
++## The `FORMULA_CASES` plates of the rate of `fx`, counted: hits in another tick or none, at
++## another moment or place than the formula, second hits, and plates that passed the racer inside
++## one tick. Runs on a worker thread: it writes only its fixture and its own generator.
++func _formula_counts(fx: Fixture) -> Dictionary:
++	var generator: RandomNumberGenerator = RandomNumberGenerator.new()
++	generator.seed = SEED + 7 * fx.simulation.ticks_per_second
++	var cap: float = fx.config.speed_cap_mps
++	var racer_step: float = cap * fx.simulation.tick_seconds()
++	var closing: float = (cap + FASTEST) * fx.simulation.tick_seconds()
++	var half_length: float = 0.5 * fx.config.racer_length_m
++	var travel_seconds: float = 2.0
++	var counts: Dictionary = {"wrong_tick": 0, "wrong_moment": 0, "more_hits": 0,
++			"passed_inside_a_tick": 0}
++	for case_index: int in FORMULA_CASES:
++		var free: float = 0.0
++		var moment: float = 0.0
++		while true:
++			free = generator.randf_range(1.0, 40.0)
++			moment = free / closing
++			if absf(moment - roundf(moment)) >= WHOLE_TICK_MARGIN:
++				break
++		var plate: CollisionProxy = Kit.box(PROXY_ID, [BLOCKS], [half_length + free,
++				half_length + free + THINNEST, -1.0, 1.0, 0.0, 3.0])
++		plate.schedule = Kit.schedule(0.0, travel_seconds,
++				[-FASTEST * travel_seconds, 0.0, 0.0], false)
++		fx.place(fx.params.middle_lane(), false)
++		fx.hold_speed(cap)
++		fx.tick = 0
++		fx.set_proxies([plate])
++		var hit_tick: int = floori(moment)
++		var hits: int = 0
++		for tick: int in hit_tick + fx.ticks(WINDOW_SECONDS):
++			if (fx.step() & HIT) == 0:
++				continue
++			hits += 1
++			if hits > 1:
++				continue
++			if fx.report.tick != hit_tick or fx.report.proxy_id != PROXY_ID:
++				counts["wrong_tick"] += 1
++			if (absf(fx.report.contact_fraction - (moment - float(hit_tick))) > EPSILON
++					or absf(fx.report.contact_s - racer_step * moment) > EPSILON):
++				counts["wrong_moment"] += 1
++		if hits == 0:
++			counts["wrong_tick"] += 1
++		elif hits > 1:
++			counts["more_hits"] += 1
++		# After the contact the two close on by the rest of the tick. If that is more than the
++		# racer and the plate are long, the plate is behind the racer when the tick ends.
++		var rest: float = (float(hit_tick + 1) - moment) * closing
++		if rest > fx.config.racer_length_m + THINNEST:
++			counts["passed_inside_a_tick"] += 1
++	return counts
++
++
+ func check_random_cases(rate: int) -> void:
+ 	var course: Fixture = Fixture.new(rate)
+-	var tally: Dictionary[String, int] = random_case_tally(rate)
++	var tally: Dictionary[String, int] = tally_of(rate)
+ 	_check_tally(course, tally)
+ 
+ 
+ ## The `CASES` random cases of one rate, counted by `TALLY_KEYS`. Also run by the evidence probe
+ ## development/autonomy/evidence/03-test-time-budget/tunnel_tally_probe.gd, which prints the
+ ## counts: equal counts before and after a change of this loop or of hazard_kit.gd show that the
+-## change left every case as it was (task 03-test-time-budget).
++## change left every case as it was (task 03-test-time-budget). The cases are drawn in their
++## order first and then stepped in `PARTS` parts side by side on the worker threads of the
++## engine, each part with fixtures of its own; the counts of the parts are added (task
++## 03-traversal-validation: the time of the default run; the probe gave the same counts before
++## and after, development/autonomy/evidence/03-traversal-validation/COMMANDS.md).
+ func random_case_tally(rate: int) -> Dictionary[String, int]:
+-	var course: Fixture = Fixture.new(rate)
+-	var free: Fixture = Fixture.new(rate)
++	return random_case_tallies(PackedInt32Array([rate]))[0]
++
++
++## The counts of `random_case_tally` for each of `rates`: the cases of the rates are drawn side by
++## side (each rate has its own generator) and stepped side by side.
++func random_case_tallies(rates: PackedInt32Array) -> Array[Dictionary]:
++	var drawn: Array[Array] = []
++	var draw_fixtures: Array[Fixture] = []
++	for rate: int in rates:
++		drawn.append([])
++		draw_fixtures.append(Fixture.new(rate))
++	var draws: int = WorkerThreadPool.add_group_task(func(index: int) -> void:
++			drawn[index].append(draw_random_cases(draw_fixtures[index])), rates.size())
++	WorkerThreadPool.wait_for_group_task_completion(draws)
++	var counted: Array[Array] = []
++	var fixtures: Array[Array] = []
++	for job: int in rates.size() * PARTS:
++		counted.append([])
++		var rate: int = rates[job / PARTS]
++		fixtures.append([Fixture.new(rate), Fixture.new(rate)])
++	var steps: int = WorkerThreadPool.add_group_task(func(job: int) -> void:
++			var part: int = job % PARTS
++			counted[job].append(_tally_cases(drawn[job / PARTS][0], part * CASES / PARTS,
++					(part + 1) * CASES / PARTS, fixtures[job][0], fixtures[job][1])),
++			rates.size() * PARTS)
++	WorkerThreadPool.wait_for_group_task_completion(steps)
++	var tallies: Array[Dictionary] = []
++	for index: int in rates.size():
++		var tally: Dictionary[String, int] = {}
++		for key: String in TALLY_KEYS:
++			tally[key] = 0
++			for part: int in PARTS:
++				tally[key] += int((counted[index * PARTS + part][0] as Dictionary)[key])
++		tallies.append(tally)
++	return tallies
++
++
++## The counts of the random cases of `rate`, made for both rates of the suites at the first call
++## of the run (`random_case_tallies`): the two tests of the rates read them.
++func tally_of(rate: int) -> Dictionary[String, int]:
++	if _tallies.is_empty():
++		var tallies: Array[Dictionary] = random_case_tallies(Fixture.RATES)
++		for index: int in Fixture.RATES.size():
++			_tallies[Fixture.RATES[index]] = tallies[index]
++	return _tallies[rate]
++
++
++## The `CASES` random cases of the rate of `course` in their order, each with its start, its first
++## tick and its proxy. The start of each case is drawn into the motion of the case before it, as
++## the cases have always been drawn, and kept as a copy. Runs on a worker thread: it reads the
++## fixture and writes only the cases that it makes.
++func draw_random_cases(course: Fixture) -> Array[Dictionary]:
++	var rate: int = course.simulation.ticks_per_second
+ 	var generator: RandomNumberGenerator = RandomNumberGenerator.new()
+ 	generator.seed = SEED + rate
+ 	var window: int = course.ticks(WINDOW_SECONDS)
++	var start: MotionState = MotionState.new()
++	var cases: Array[Dictionary] = []
++	for case_index: int in CASES:
++		# One case in ten has the three limits at once for its whole window: the racer at the
++		# speed cap, the thinnest proxy, and that proxy at its highest speed against the racer.
++		var at_limits: bool = generator.randi_range(0, 9) == 0
++		var case: Dictionary = random_start(course, generator, start, at_limits)
++		var first_tick: int = generator.randi_range(0, course.ticks(LIMIT_TRAVEL_SECONDS) - window)
++		case["proxy"] = random_proxy(course, generator, start, first_tick, case)
++		case["first_tick"] = first_tick
++		var kept: MotionState = MotionState.new()
++		kept.copy_from(start)
++		case["start"] = kept
++		cases.append(case)
++	return cases
++
++
++## The counts of the cases `from` to `to` (exclusive) of `cases`, stepped with the two fixtures.
++## Runs on a worker thread: it reads the cases and writes only its fixtures and its own counts.
++func _tally_cases(cases: Array[Dictionary], from: int, to: int, course: Fixture,
++		free: Fixture) -> Dictionary[String, int]:
++	var window: int = course.ticks(WINDOW_SECONDS)
+ 	var tally: Dictionary[String, int] = {}
+ 	for key: String in TALLY_KEYS:
+ 		tally[key] = 0
+-	var start: MotionState = MotionState.new()
+ 	# The values of `Kit.volume` for the racer of this rate, taken once: the volume of a tick is
+ 	# written out below with the same sums (task 03-test-time-budget).
+ 	var half_length: float = 0.5 * free.params.racer_length
+ 	var half_width: float = 0.5 * free.params.racer_width
+ 	var standing_height: float = free.params.body_height(false)
+ 	var low_height: float = free.params.body_height(true)
+-	for case_index: int in CASES:
+-		# One case in ten has the three limits at once for its whole window: the racer at the
+-		# speed cap, the thinnest proxy, and that proxy at its highest speed against the racer.
+-		var at_limits: bool = generator.randi_range(0, 9) == 0
+-		var case: Dictionary = random_start(course, generator, start, at_limits)
+-		var first_tick: int = generator.randi_range(0, course.ticks(LIMIT_TRAVEL_SECONDS) - window)
+-		var proxy: CollisionProxy = random_proxy(course, generator, start, first_tick, case)
++	for case_index: int in range(from, to):
++		var case: Dictionary = cases[case_index]
++		var start: MotionState = case["start"]
++		var first_tick: int = case["first_tick"]
++		var proxy: CollisionProxy = case["proxy"]
+ 		for key: String in ["lane_changes", "jumps", "slides", "at_cap", "thin", "fastest",
+ 				"all_limits", "scheduled"]:
+ 			if case[key]:
+diff --git a/tests/movement/test_recovery.gd b/tests/movement/test_recovery.gd
+index 41fd515..ac63830 100644
+--- a/tests/movement/test_recovery.gd
++++ b/tests/movement/test_recovery.gd
+@@ -271,35 +271,34 @@ func test_ten_quiet_seconds_after_every_hazard_and_recovery() -> void:
+ 		{"name": "blocker on a schedule", "path": Kit.SCHEDULED_BLOCKER, "major": true},
+ 		{"name": "gap", "path": Kit.GAP, "major": false},
+ 	]
++	# Every run of both rates is made here and stepped side by side (`watch_side_by_side`), then
++	# judged here in the order of the runs (task 03-traversal-validation: the time of the default
++	# run); a run is the run that it is alone.
++	var plain: Array[Dictionary] = []
++	var sides: Array[Dictionary] = []
++	var runs: Array[Dictionary] = []
+ 	for rate: int in Fixture.RATES:
+ 		for case: Dictionary in cases:
+ 			var fx: Fixture = Fixture.new(rate)
+-			var note: String = "%s, %s" % [case["name"], fx.label()]
+ 			var shape: CollisionProxy = Kit.shape(case["path"])
+ 			shape.tags.erase(TAG_MAJOR)
+ 			if case["major"]:
+ 				shape.tags.append(TAG_MAJOR)
+ 			var proxy: CollisionProxy = placed_ahead(fx, shape, FIRST_ID)
+-			check_eq(proxy.problems(), PackedStringArray(), "problems of the proxy, %s" % note)
+ 			var kind: int = MAJOR if case["major"] else MINOR
+ 			if proxy.is_gap():
+ 				kind = FALL
+ 				fx.anchors = [RecoveryAnchor.create(0, proxy.s_min - ANCHOR_BACK,
+ 						fx.params.middle_lane())]
+-			var run: Dictionary = watch(fx, [proxy], {}, quiet_ticks(fx))
+-			var found: Dictionary = check_recovery(fx, run, kind, note)
+-			var ids: PackedInt32Array = run["ids"]
+-			if int(found["hit_tick"]) >= 0:
+-				check_eq(ids[found["hit_tick"]], FIRST_ID, "proxy of the hit, %s" % note)
+-				check_eq(ids[found["recovery_end"]], FIRST_ID,
+-						"proxy named when the recovery ends, %s" % note)
++			var run: Dictionary = {"fx": fx, "proxies": [proxy] as Array[CollisionProxy],
++					"presses": {}, "count": quiet_ticks(fx)}
++			runs.append(run)
++			plain.append({"fx": fx, "run": run, "proxy": proxy, "kind": kind,
++					"note": "%s, %s" % [case["name"], fx.label()]})
+ 		# A full blocker that is hit from the side, in a lane change, minor and major.
+ 		for major: bool in [false, true]:
+ 			for direction: int in [-1, 1]:
+ 				var fx: Fixture = Fixture.new(rate)
+-				var note: String = "blocker beside the racer, %s, to the %s, %s" % [
+-						"major" if major else "minor", "right" if direction > 0 else "left",
+-						fx.label()]
+ 				var tags: Array[StringName] = [BLOCKS]
+ 				if major:
+ 					tags.append(TAG_MAJOR)
+@@ -310,27 +309,55 @@ func test_ten_quiet_seconds_after_every_hazard_and_recovery() -> void:
+ 						maxf(near, far), 0.0, 3.0])
+ 				var press_tick: int = fx.ticks(APPROACH_SECONDS)
+ 				var press: int = InputFrame.LANE_RIGHT if direction > 0 else InputFrame.LANE_LEFT
+-				var run: Dictionary = watch(fx, [wall], {press_tick: press}, quiet_ticks(fx))
+-				var found: Dictionary = check_recovery(fx, run, MAJOR if major else MINOR, note)
+-				var change: int = fx.ticks(fx.config.lane_change_seconds)
+-				check_eq(found["hit_tick"], press_tick + floori(SIDE_SHARE * float(change)),
+-						"tick of the hit: during the lane change, %s" % note)
+-				if int(found["hit_tick"]) < 0:
+-					continue
+-				# The racer ends on its own side of the wall, to the left as to the right: a
+-				# stumble turns the change back, and after a crash the racer lies between two
+-				# lanes and stands up in the free lane on its side of the lane of the wall, not
+-				# in the lane beyond the wall, which is free as well.
+-				var places: PackedFloat64Array = run["s"]
+-				var beyond: int = fx.params.middle_lane() + 2 * direction
+-				var there: PackedFloat64Array = Kit.volume([places[found["hit_tick"]],
+-						fx.lane_center(beyond), 0.0], fx.params, false)
+-				check(fx.params.is_lane(beyond) and not Kit.boxes_overlap(there,
+-						Kit.own_box(wall, fx.simulation, 0)),
+-						"the lane beyond the wall exists and is free, %s" % note)
+-				check_eq(fx.state.lane_from, fx.params.middle_lane(),
+-						"lane at the end: the one that the racer came from, %s" % note)
+-				check_eq(fx.state.lateral, lane_lateral(fx), "lateral at the end, %s" % note)
++				var run: Dictionary = {"fx": fx, "proxies": [wall] as Array[CollisionProxy],
++						"presses": {press_tick: press}, "count": quiet_ticks(fx)}
++				runs.append(run)
++				sides.append({"fx": fx, "run": run, "wall": wall, "major": major,
++						"direction": direction, "press_tick": press_tick,
++						"note": "blocker beside the racer, %s, to the %s, %s" % [
++						"major" if major else "minor", "right" if direction > 0 else "left",
++						fx.label()]})
++	watch_side_by_side(runs)
++	for entry: Dictionary in plain:
++		var fx: Fixture = entry["fx"]
++		var note: String = entry["note"]
++		var proxy: CollisionProxy = entry["proxy"]
++		check_eq(proxy.problems(), PackedStringArray(), "problems of the proxy, %s" % note)
++		var run: Dictionary = entry["run"]["result"]
++		var found: Dictionary = check_recovery(fx, run, entry["kind"], note)
++		var ids: PackedInt32Array = run["ids"]
++		if int(found["hit_tick"]) >= 0:
++			check_eq(ids[found["hit_tick"]], FIRST_ID, "proxy of the hit, %s" % note)
++			check_eq(ids[found["recovery_end"]], FIRST_ID,
++					"proxy named when the recovery ends, %s" % note)
++	for entry: Dictionary in sides:
++		var fx: Fixture = entry["fx"]
++		var note: String = entry["note"]
++		var wall: CollisionProxy = entry["wall"]
++		var major: bool = entry["major"]
++		var direction: int = entry["direction"]
++		var press_tick: int = entry["press_tick"]
++		var run: Dictionary = entry["run"]["result"]
++		var found: Dictionary = check_recovery(fx, run, MAJOR if major else MINOR, note)
++		var change: int = fx.ticks(fx.config.lane_change_seconds)
++		check_eq(found["hit_tick"], press_tick + floori(SIDE_SHARE * float(change)),
++				"tick of the hit: during the lane change, %s" % note)
++		if int(found["hit_tick"]) < 0:
++			continue
++		# The racer ends on its own side of the wall, to the left as to the right: a stumble
++		# turns the change back, and after a crash the racer lies between two lanes and stands
++		# up in the free lane on its side of the lane of the wall, not in the lane beyond the
++		# wall, which is free as well.
++		var places: PackedFloat64Array = run["s"]
++		var beyond: int = fx.params.middle_lane() + 2 * direction
++		var there: PackedFloat64Array = Kit.volume([places[found["hit_tick"]],
++				fx.lane_center(beyond), 0.0], fx.params, false)
++		check(fx.params.is_lane(beyond) and not Kit.boxes_overlap(there,
++				Kit.own_box(wall, fx.simulation, 0)),
++				"the lane beyond the wall exists and is free, %s" % note)
++		check_eq(fx.state.lane_from, fx.params.middle_lane(),
++				"lane at the end: the one that the racer came from, %s" % note)
++		check_eq(fx.state.lateral, lane_lateral(fx), "lateral at the end, %s" % note)
+ 
+ 
+ func test_a_blocker_that_is_back_at_the_crash_place_sends_the_racer_to_a_free_lane() -> void:
+@@ -387,10 +414,28 @@ func test_a_racer_that_crashed_head_on_stands_up_beside_the_blocker() -> void:
+ 	# two at the same distance, and in its own lane only if no lane is free.
+ 	check(HEAD_ON_AFTER_SECONDS > PACK_PROTECTION_SECONDS,
+ 			"a head-on case runs on for longer than the protection")
++	# Every case of both rates on a fixture of its own with its own proxies, made here (the shapes
++	# come from the files); the crashes then run side by side (`side_by_side`: a case keeps its
++	# whole state in its fixture and its result) and are judged here, rate by rate, when all of
++	# them are there (task 03-traversal-validation: the time of the default run). A case is the
++	# run that it is alone.
++	var fixtures: Array[Fixture] = []
++	var all_cases: Array[Dictionary] = []
++	var all_proxies: Array[Array] = []
++	var results: Array[Dictionary] = []
+ 	for rate: int in Fixture.RATES:
+-		var probe: Fixture = Fixture.new(rate)
+-		var note: String = probe.label()
+-		var cases: Array[Dictionary] = head_on_cases(probe)
++		for case: Dictionary in head_on_cases(Fixture.new(rate)):
++			var fx: Fixture = Fixture.new(rate)
++			fixtures.append(fx)
++			all_cases.append(case)
++			all_proxies.append(head_on_proxies(fx, case))
++			results.append({"crashed": false, "ended": false})
++	side_by_side(func(index: int) -> void:
++			head_on_crash(fixtures[index], all_cases[index], all_proxies[index], results[index]),
++			fixtures.size())
++	for rate: int in Fixture.RATES:
++		var note: String = Fixture.new(rate).label()
++		var cases: Array[Dictionary] = []
+ 		var no_crash: int = 0
+ 		var off_the_face: int = 0
+ 		var wrong_lane: int = 0
+@@ -399,9 +444,13 @@ func test_a_racer_that_crashed_head_on_stands_up_beside_the_blocker() -> void:
+ 		var harmed: int = 0
+ 		var not_clear: int = 0
+ 		var first_wrong: String = ""
+-		for case: Dictionary in cases:
+-			var fx: Fixture = Fixture.new(rate)
+-			var result: Dictionary = head_on_crash(fx, case)
++		for index: int in fixtures.size():
++			var fx: Fixture = fixtures[index]
++			if fx.simulation.ticks_per_second != rate:
++				continue
++			var case: Dictionary = all_cases[index]
++			cases.append(case)
++			var result: Dictionary = results[index]
+ 			if not result["crashed"] or not result["ended"]:
+ 				no_crash += 1
+ 				continue
+@@ -855,35 +904,48 @@ func head_on_cases(fx: Fixture) -> Array[Dictionary]:
+ 	return cases
+ 
+ 
+-## Runs one head-on case on a new fixture: a full blocker that is a major impact in the lane of
+-## the racer, and a full blocker of its own at the same place in each lane of `taken`. The
+-## racer holds the speed of the case and reaches the blocker `arrival` ticks after the start.
+-## The run ends `HEAD_ON_AFTER_SECONDS` after the recovery. Returns whether the crash came in
+-## the tick of the formula, how far the front of the racer then rested from the face of the
+-## blocker, where the racer stood when the recovery ended, and how the run went on.
+-func head_on_crash(fx: Fixture, case: Dictionary) -> Dictionary:
+-	var lane: int = case["lane"]
++## The proxies of one head-on case: a full blocker that is a major impact in the lane of the
++## racer, first, and a full blocker of its own at the same place in each lane of `taken`; the
++## racer that holds the speed of the case reaches them `arrival` ticks after the start.
++func head_on_proxies(fx: Fixture, case: Dictionary) -> Array[CollisionProxy]:
+ 	var speed: float = case["speed"]
+ 	var arrival: float = case["arrival"]
+ 	var taken: PackedInt32Array = case["taken"]
+ 	var half_length: float = 0.5 * fx.config.racer_length_m
+ 	var face: float = half_length + speed * fx.simulation.tick_seconds() * arrival
+ 	var shape: CollisionProxy = Kit.shape(Kit.FULL_BLOCKER)
+-	var crash: CollisionProxy = shape.placed(FIRST_ID, face - shape.s_min, fx.lane_center(lane))
++	var crash: CollisionProxy = shape.placed(FIRST_ID, face - shape.s_min,
++			fx.lane_center(case["lane"]))
+ 	crash.tags.append(TAG_MAJOR)
+ 	var proxies: Array[CollisionProxy] = [crash]
+ 	for other: int in taken:
+ 		if fx.params.is_lane(other):
+ 			proxies.append(shape.placed(FIRST_ID + 1 + other, face - shape.s_min,
+ 					fx.lane_center(other)))
++	return proxies
++
++
++## Runs one head-on case on a new fixture with the proxies of `head_on_proxies`: the racer holds
++## the speed of the case and reaches the blocker `arrival` ticks after the start. The run ends
++## `HEAD_ON_AFTER_SECONDS` after the recovery. Writes into `result` whether the crash came in
++## the tick of the formula, how far the front of the racer then rested from the face of the
++## blocker, where the racer stood when the recovery ended, and how the run went on. Loads no
++## file and calls no check: the cases run side by side.
++func head_on_crash(fx: Fixture, case: Dictionary, proxies: Array[CollisionProxy],
++		result: Dictionary) -> void:
++	var lane: int = case["lane"]
++	var speed: float = case["speed"]
++	var arrival: float = case["arrival"]
++	var half_length: float = 0.5 * fx.config.racer_length_m
++	var face: float = half_length + speed * fx.simulation.tick_seconds() * arrival
++	var crash: CollisionProxy = proxies[0]
+ 	fx.place(lane, false)
+ 	fx.hold_speed(speed)
+ 	fx.set_proxies(proxies)
+-	var result: Dictionary = {"crashed": false, "ended": false}
+ 	fx.run_to(floori(arrival))
+ 	fx.step()
+ 	if not fx.happened(MovementIntegrator.HIT_MAJOR) or fx.report.proxy_id != FIRST_ID:
+-		return result
++		return
+ 	result["crashed"] = true
+ 	result["front_error"] = fx.state.s + half_length - face
+ 	fx.run(fx.ticks(PACK_SECONDS[MAJOR]) - 1)
+@@ -896,7 +958,25 @@ func head_on_crash(fx: Fixture, case: Dictionary) -> Dictionary:
+ 	result["harms_after"] = fx.run(fx.ticks(HEAD_ON_AFTER_SECONDS)) & HARM
+ 	result["clear"] = (not fx.state.is_protected() and overlapped(fx, proxies) == 0
+ 			and fx.state.s - half_length > crash.s_max)
+-	return result
++
++
++## `watch` for every run of `runs` (`fx`, `proxies`, `presses`, `count`, each run on a fixture of
++## its own), side by side; the result of each goes into its `result`.
++func watch_side_by_side(runs: Array[Dictionary]) -> void:
++	side_by_side(func(index: int) -> void:
++			var run: Dictionary = runs[index]
++			run["result"] = watch(run["fx"], run["proxies"], run["presses"], run["count"]),
++			runs.size())
++
++
++## Calls `job` once with each number from 0 to `count - 1`, side by side on the worker threads of
++## the engine, and returns when every call has returned (as in test_no_tunnelling.gd: a job reads
++## and writes the objects of its own number alone, loads no file and calls no check).
++func side_by_side(job: Callable, count: int) -> void:
++	if count <= 0:
++		return
++	var group: int = WorkerThreadPool.add_group_task(job, count)
++	WorkerThreadPool.wait_for_group_task_completion(group)
+ 
+ 
+ ## The lane in which a racer that lies in the centre of `lane` must stand up after a crash when
+diff --git a/tests/race/route_tour.gd b/tests/race/route_tour.gd
+index 2ff55d2..436c8f9 100644
+--- a/tests/race/route_tour.gd
++++ b/tests/race/route_tour.gd
+@@ -65,6 +65,8 @@ var _progress: PackedFloat64Array = [0.0, 0.0, 0.0, 0.0]
+ ## The ranking of the ticks before, and how many ticks it has held.
+ var _ranking: PackedInt32Array = PackedInt32Array()
+ var _ranking_ticks: int = 0
++## The race that `prepare` set up, or null.
++var _simulation: RaceSimulation = null
+ 
+ 
+ func _init(new_rate: int, new_speed: float) -> void:
+@@ -85,10 +87,24 @@ func violations() -> PackedStringArray:
+ 
+ ## Runs the race to its end.
+ func run() -> void:
+-	var simulation: RaceSimulation = Kit.make_race(Routes.make_setup(rate, speed, SLOTS))
++	prepare()
++	step_to_end()
++
++
++## Sets the race up; `is_set_up` stays false if the set-up has a problem. The set-up reads the
++## tunables from their files, so it runs on the calling thread.
++func prepare() -> void:
++	_simulation = Kit.make_race(Routes.make_setup(rate, speed, SLOTS))
++	is_set_up = _simulation != null
++
++
++## Steps the race that `prepare` set up to its end and judges every tick. It loads no file and
++## calls no check, and the tour keeps its whole state in its own objects: several tours can be
++## stepped side by side (tests/race/test_route_progress.gd; task 03-traversal-validation).
++func step_to_end() -> void:
++	var simulation: RaceSimulation = _simulation
+ 	if simulation == null:
+ 		return
+-	is_set_up = true
+ 	Kit.skip_countdown(simulation)
+ 	var before: RaceState = RaceState.new()
+ 	var after: RaceState = RaceState.new()
+diff --git a/tests/race/test_race_determinism.gd b/tests/race/test_race_determinism.gd
+index e38ff55..6896ccc 100644
+--- a/tests/race/test_race_determinism.gd
++++ b/tests/race/test_race_determinism.gd
+@@ -207,8 +207,19 @@ func check_run(rate: int) -> void:
+ 
+ 
+ ## The run of a rate, made once: it keeps the snapshots and the bytes of the states that the replay
+-## test needs, in windows planned for the pinned end tick (`END_TICKS`).
++## test needs, in windows planned for the pinned end tick (`END_TICKS`). At the first call the runs
++## of both rates are made side by side (task 03-traversal-validation: the time of the default run):
++## each race is set up on the calling thread and keeps its whole state in its own objects, and a
++## race stepped beside another is the race that it is alone, tick for tick (its pins say so).
+ func run_of(rate: int) -> Dictionary:
++	if _runs.is_empty():
++		var prepared: Array[Dictionary] = []
++		for each: int in Kit.RATES:
++			prepared.append(prepare_race(each, END_TICKS.get(each, -1)))
++		Kit.run_side_by_side(func(index: int) -> void:
++				prepared[index]["result"] = step_race(prepared[index]), prepared.size())
++		for index: int in Kit.RATES.size():
++			_runs[Kit.RATES[index]] = prepared[index]["result"]
+ 	if not _runs.has(rate):
+ 		_runs[rate] = run_race(rate, END_TICKS.get(rate, -1))
+ 	return _runs[rate]
+@@ -245,13 +256,30 @@ func players_for(race_setup: RaceSetup, start_tick: int) -> Array[InputScriptPla
+ ## `windows_of` for that end tick the snapshot before that tick, with the bytes of the state after
+ ## each of the `max_replay_ticks` ticks from it on and the events of that tick.
+ func run_race(rate: int, planned_end: int) -> Dictionary:
++	return step_race(prepare_race(rate, planned_end))
++
++
++## The race of `run_race`, set up and not yet stepped: `setup`, `simulation`, `start_tick`,
++## `windows` (the ticks before which it keeps a snapshot) and `players` (of the four scripts).
++func prepare_race(rate: int, planned_end: int) -> Dictionary:
+ 	var race_setup: RaceSetup = Kit.make_setup(rate, SLOTS)
+ 	var simulation: RaceSimulation = Kit.make_race(race_setup)
+ 	var start_tick: int = simulation.get_start_tick()
+ 	var windows: PackedInt32Array = PackedInt32Array()
+ 	if planned_end >= 0:
+ 		windows = windows_of(race_setup, start_tick, planned_end)
+-	var players: Array[InputScriptPlayer] = players_for(race_setup, start_tick)
++	return {"setup": race_setup, "simulation": simulation, "start_tick": start_tick,
++			"windows": windows, "players": players_for(race_setup, start_tick)}
++
++
++## Steps a race of `prepare_race` to its end and returns what `run_race` describes. It loads no
++## file and calls no check, so it may run beside another.
++func step_race(prepared: Dictionary) -> Dictionary:
++	var race_setup: RaceSetup = prepared["setup"]
++	var simulation: RaceSimulation = prepared["simulation"]
++	var start_tick: int = prepared["start_tick"]
++	var windows: PackedInt32Array = prepared["windows"]
++	var players: Array[InputScriptPlayer] = prepared["players"]
+ 	var replay_ticks: int = race_setup.config.max_replay_ticks
+ 	var samples: PackedInt64Array = PackedInt64Array()
+ 	var snapshots: Dictionary[int, PackedByteArray] = {}
+diff --git a/tests/race/test_race_progress.gd b/tests/race/test_race_progress.gd
+index 21ad43f..46f1d0c 100644
+--- a/tests/race/test_race_progress.gd
++++ b/tests/race/test_race_progress.gd
+@@ -270,6 +270,9 @@ func test_the_fraction_is_the_share_of_the_way_of_the_tick_while_the_speed_chang
+ 
+ 
+ func test_the_ranking_is_the_order_by_stage_and_progress_at_every_tick() -> void:
++	# The races of the two rates are set up here, stepped side by side (`Kit.run_side_by_side`;
++	# task 03-traversal-validation: the time of the default run) and judged after both have run.
++	var races: Array[Dictionary] = []
+ 	for rate: int in Kit.RATES:
+ 		var note: String = "at %d ticks per second" % rate
+ 		var race_setup: RaceSetup = open_setup(rate, PackedInt32Array([0, 1, 2, 3]))
+@@ -277,62 +280,28 @@ func test_the_ranking_is_the_order_by_stage_and_progress_at_every_tick() -> void
+ 		var simulation: RaceSimulation = Kit.make_race(race_setup)
+ 		if not check_not_null(simulation, "the race is set up, %s" % note):
+ 			continue
+-		var course: RaceCourse = race_setup.course
+-		var tracker: RaceProgressTracker = RaceProgressTracker.new(course)
+-		# Through the countdown nobody moves: four racers with the same progress, in slot order.
+-		var mismatches: PackedStringArray = PackedStringArray()
+-		# One state that every tick is copied into (`copy_state_to` copies all of it).
+-		var view: RaceState = RaceState.new()
+-		var no_inputs: Array[InputFrame] = []
+-		for index: int in simulation.get_start_tick():
+-			simulation.step(no_inputs)
+-			simulation.copy_state_to(view)
+-			if view.ranking != PackedInt32Array([0, 1, 2, 3]):
+-				mismatches.append("countdown tick %d: %s" % [index, view.ranking])
+-		# The slowest racer starts 45 m ahead, the fastest at the start line.
+-		var state: RaceState = Kit.read_state(simulation)
+-		for index: int in state.racers.size():
+-			state.racers[index].motion.s = STAGGER_M[index]
+-		check_eq(Kit.write_state(simulation, state), OK, "the state is taken, %s" % note)
+-		var seen: Dictionary[String, int] = {}
+-		var finish_slots: PackedInt32Array = PackedInt32Array()
+-		var finish_places: PackedInt32Array = PackedInt32Array()
+-		var stage_leads: int = 0
+-		var ended: bool = false
+-		var last_tick: int = simulation.get_start_tick() + simulation.get_limit_ticks()
+-		while not ended and simulation.get_tick() < last_tick:
+-			var tick: int = simulation.get_tick()
+-			var events: Array[RaceEvent] = simulation.step(no_inputs)
+-			simulation.copy_state_to(view)
+-			state = view
+-			var expected: PackedInt32Array = Kit.expected_ranking(state, course)
+-			if state.ranking != expected:
+-				mismatches.append("tick %d: %s, expected %s" % [tick, state.ranking, expected])
+-			var ranking_text: String = str(state.ranking)
+-			seen[ranking_text] = int(seen.get(ranking_text, 0)) + 1
+-			for racer: RacerState in state.racers:
+-				if racer.finished:
+-					continue
+-				var mapped: float = tracker.stage_progress(racer.stage_index, racer.motion.s)
+-				if racer.stage_progress != mapped:
+-					mismatches.append("tick %d: progress of slot %d" % [tick, racer.slot])
+-			# A racer in a later stage ranks before one that is further along its own stage.
+-			var leader: RacerState = state.racer_of_slot(state.ranking[0])
+-			var second: RacerState = state.racer_of_slot(state.ranking[1])
+-			if (not leader.finished and leader.stage_index > second.stage_index
+-					and leader.stage_progress < second.stage_progress):
+-				stage_leads += 1
+-			for event: RaceEvent in events:
+-				if event.type == RaceEvents.FINISHED:
+-					finish_slots.append(event.actor_slot)
+-					finish_places.append(event.place_after)
+-					check_eq(state.racer_of_slot(event.actor_slot).finish_tick, tick,
+-							"finish tick of slot %d, %s" % [event.actor_slot, note])
+-				ended = ended or event.type == RaceEvents.RACE_ENDED
++		races.append({"note": note, "simulation": simulation, "course": race_setup.course,
++				"tracker": RaceProgressTracker.new(race_setup.course)})
++	Kit.run_side_by_side(func(index: int) -> void:
++			_run_staggered_race(races[index]), races.size())
++	for race: Dictionary in races:
++		var note: String = race["note"]
++		var state: RaceState = race["state"]
++		var mismatches: PackedStringArray = race["mismatches"]
++		var seen: Dictionary = race["seen"]
++		var finish_slots: PackedInt32Array = race["finish_slots"]
++		var finish_places: PackedInt32Array = race["finish_places"]
++		var finish_ticks: PackedInt64Array = race["finish_ticks"]
++		var event_ticks: PackedInt64Array = race["event_ticks"]
++		var stage_leads: int = race["stage_leads"]
++		check_eq(race["written"], OK, "the state is taken, %s" % note)
++		for index: int in finish_slots.size():
++			check_eq(finish_ticks[index], event_ticks[index],
++					"finish tick of slot %d, %s" % [finish_slots[index], note])
+ 		for mismatch: String in mismatches.slice(0, 5):
+ 			fail("%s, %s" % [mismatch, note])
+ 		check_eq(mismatches.size(), 0, "ticks whose ranking is not the expected order, %s" % note)
+-		check(ended, "the race ended before its limit, %s" % note)
++		check(race["ended"], "the race ended before its limit, %s" % note)
+ 		check(seen.size() >= 5, "different rankings in the race: %d (%s), %s"
+ 				% [seen.size(), str(seen.keys()), note])
+ 		check(stage_leads > 0, "ticks in which the stage decided against the progress: %d, %s"
+@@ -354,7 +323,81 @@ func test_the_ranking_is_the_order_by_stage_and_progress_at_every_tick() -> void
+ 				"the winner has run out, %s" % note)
+ 
+ 
++## Steps one race of the staggered ranking test through its countdown, puts its racers at their
++## staggered places and steps it to its end or its limit, keeping in `race` what the checks read.
++## No check here: it runs beside the race of the other rate.
++static func _run_staggered_race(race: Dictionary) -> void:
++	var simulation: RaceSimulation = race["simulation"]
++	var course: RaceCourse = race["course"]
++	var tracker: RaceProgressTracker = race["tracker"]
++	# Through the countdown nobody moves: four racers with the same progress, in slot order.
++	var mismatches: PackedStringArray = PackedStringArray()
++	# One state that every tick is copied into (`copy_state_to` copies all of it).
++	var view: RaceState = RaceState.new()
++	var no_inputs: Array[InputFrame] = []
++	for index: int in simulation.get_start_tick():
++		simulation.step(no_inputs)
++		simulation.copy_state_to(view)
++		if view.ranking != PackedInt32Array([0, 1, 2, 3]):
++			mismatches.append("countdown tick %d: %s" % [index, view.ranking])
++	# The slowest racer starts 45 m ahead, the fastest at the start line.
++	var state: RaceState = Kit.read_state(simulation)
++	for index: int in state.racers.size():
++		state.racers[index].motion.s = STAGGER_M[index]
++	race["written"] = Kit.write_state(simulation, state)
++	var seen: Dictionary[String, int] = {}
++	var finish_slots: PackedInt32Array = PackedInt32Array()
++	var finish_places: PackedInt32Array = PackedInt32Array()
++	# Per finish: the finish tick of the state of that tick, and the tick of the event.
++	var finish_ticks: PackedInt64Array = PackedInt64Array()
++	var event_ticks: PackedInt64Array = PackedInt64Array()
++	var stage_leads: int = 0
++	var ended: bool = false
++	var last_tick: int = simulation.get_start_tick() + simulation.get_limit_ticks()
++	while not ended and simulation.get_tick() < last_tick:
++		var tick: int = simulation.get_tick()
++		var events: Array[RaceEvent] = simulation.step(no_inputs)
++		simulation.copy_state_to(view)
++		state = view
++		var expected: PackedInt32Array = Kit.expected_ranking(state, course)
++		if state.ranking != expected:
++			mismatches.append("tick %d: %s, expected %s" % [tick, state.ranking, expected])
++		var ranking_text: String = str(state.ranking)
++		seen[ranking_text] = int(seen.get(ranking_text, 0)) + 1
++		for racer: RacerState in state.racers:
++			if racer.finished:
++				continue
++			var mapped: float = tracker.stage_progress(racer.stage_index, racer.motion.s)
++			if racer.stage_progress != mapped:
++				mismatches.append("tick %d: progress of slot %d" % [tick, racer.slot])
++		# A racer in a later stage ranks before one that is further along its own stage.
++		var leader: RacerState = state.racer_of_slot(state.ranking[0])
++		var second: RacerState = state.racer_of_slot(state.ranking[1])
++		if (not leader.finished and leader.stage_index > second.stage_index
++				and leader.stage_progress < second.stage_progress):
++			stage_leads += 1
++		for event: RaceEvent in events:
++			if event.type == RaceEvents.FINISHED:
++				finish_slots.append(event.actor_slot)
++				finish_places.append(event.place_after)
++				finish_ticks.append(state.racer_of_slot(event.actor_slot).finish_tick)
++				event_ticks.append(tick)
++			ended = ended or event.type == RaceEvents.RACE_ENDED
++	race["state"] = state
++	race["mismatches"] = mismatches
++	race["seen"] = seen
++	race["finish_slots"] = finish_slots
++	race["finish_places"] = finish_places
++	race["finish_ticks"] = finish_ticks
++	race["event_ticks"] = event_ticks
++	race["stage_leads"] = stage_leads
++	race["ended"] = ended
++
++
+ func test_the_ranking_follows_scripted_racers_through_hits_and_a_fall_on_the_course() -> void:
++	# The races of the two rates are set up here, stepped side by side (`Kit.run_side_by_side`;
++	# task 03-traversal-validation: the time of the default run) and judged after both have run.
++	var races: Array[Dictionary] = []
+ 	for rate: int in Kit.RATES:
+ 		var note: String = "at %d ticks per second" % rate
+ 		var race_setup: RaceSetup = Kit.make_setup(rate, PackedInt32Array([0, 1, 2, 3]))
+@@ -362,8 +405,6 @@ func test_the_ranking_follows_scripted_racers_through_hits_and_a_fall_on_the_cou
+ 		var simulation: RaceSimulation = Kit.make_race(race_setup)
+ 		if not check_not_null(simulation, "the race is set up, %s" % note):
+ 			continue
+-		var course: RaceCourse = race_setup.course
+-		var tracker: RaceProgressTracker = RaceProgressTracker.new(course)
+ 		var players: Array[InputScriptPlayer] = []
+ 		for script_name: String in COURSE_SCRIPTS:
+ 			players.append(InputScriptPlayer.new(Kit.load_recording(script_name),
+@@ -372,69 +413,38 @@ func test_the_ranking_follows_scripted_racers_through_hits_and_a_fall_on_the_cou
+ 		for player: InputScriptPlayer in players:
+ 			driven.append(player.get_slot())
+ 		check_eq(driven, PackedInt32Array([1, 2, 3]), "the slots that a script drives, %s" % note)
+-		var inputs: Array[InputFrame] = []
+-		var view: RaceState = RaceState.new()
+-		var mismatches: PackedStringArray = PackedStringArray()
+-		var seen: Dictionary[String, int] = {}
+-		var harmed: Dictionary[int, bool] = {}
+-		var fallen: Dictionary[int, bool] = {}
+-		var presses: int = 0
+-		var hits: int = 0
+-		var falls: int = 0
+-		var put_back: int = 0
+-		var place_before_fall: int = 0
+-		var worst_place_after_fall: int = 0
+-		var previous_s: PackedFloat64Array = PackedFloat64Array([0.0, 0.0, 0.0, 0.0])
+-		var last_tick: int = (simulation.get_start_tick()
+-				+ race_setup.config.seconds_to_ticks(COURSE_SECONDS))
+-		while simulation.get_tick() < last_tick:
+-			var tick: int = simulation.get_tick()
+-			for player: InputScriptPlayer in players:
+-				player.write_frame(tick, inputs)
+-				presses += 1 if player.pressed_at(tick) != 0 else 0
+-			var place_before: int = view.place_of(0)
+-			var events: Array[RaceEvent] = simulation.step(inputs)
+-			simulation.copy_state_to(view)
+-			var expected: PackedInt32Array = Kit.expected_ranking(view, course)
+-			if view.ranking != expected:
+-				mismatches.append("tick %d: %s, expected %s" % [tick, view.ranking, expected])
+-			var ranking_text: String = str(view.ranking)
+-			seen[ranking_text] = int(seen.get(ranking_text, 0)) + 1
+-			for index: int in view.racers.size():
+-				var racer: RacerState = view.racers[index]
+-				var mapped: float = tracker.stage_progress(racer.stage_index, racer.motion.s)
+-				if racer.stage_progress != mapped:
+-					mismatches.append("tick %d: progress of slot %d" % [tick, racer.slot])
+-				# Only a fall puts a racer back: its place is the one of where it stands now.
+-				put_back += 1 if racer.motion.s < previous_s[index] else 0
+-				previous_s[index] = racer.motion.s
+-			for event: RaceEvent in events:
+-				if event.type == RaceEvents.HIT:
+-					hits += 1
+-					harmed[event.actor_slot] = true
+-				elif event.type == RaceEvents.FELL:
+-					falls += 1
+-					harmed[event.actor_slot] = true
+-					fallen[event.actor_slot] = true
+-					if event.actor_slot == 0:
+-						place_before_fall = place_before
+-			if fallen.has(0):
+-				worst_place_after_fall = maxi(worst_place_after_fall, view.place_of(0))
++		races.append({"note": note, "simulation": simulation, "course": race_setup.course,
++				"tracker": RaceProgressTracker.new(race_setup.course), "players": players,
++				"last_tick": simulation.get_start_tick()
++				+ race_setup.config.seconds_to_ticks(COURSE_SECONDS)})
++	Kit.run_side_by_side(func(index: int) -> void:
++			_run_scripted_course_race(races[index]), races.size())
++	for race: Dictionary in races:
++		var note: String = race["note"]
++		var view: RaceState = race["view"]
++		var mismatches: PackedStringArray = race["mismatches"]
++		var seen: Dictionary = race["seen"]
++		var harmed: Dictionary = race["harmed"]
++		var fallen: Dictionary = race["fallen"]
++		var falls: int = race["falls"]
++		var place_before_fall: int = race["place_before_fall"]
++		var worst_place_after_fall: int = race["worst_place_after_fall"]
+ 		for mismatch: String in mismatches.slice(0, 5):
+ 			fail("%s, %s" % [mismatch, note])
+ 		check_eq(mismatches.size(), 0, "ticks whose ranking is not the expected order, %s" % note)
+ 		check_eq(view.phase, RaceState.Phase.RACING, "the race is still on, %s" % note)
+-		check(presses >= 20, "presses of the three scripts: %d, %s" % [presses, note])
++		check(int(race["presses"]) >= 20, "presses of the three scripts: %d, %s"
++				% [race["presses"], note])
+ 		# The race was one in which the order had something to follow.
+-		check(hits >= 4 and harmed.size() >= 3, "hits: %d, racers hit or fallen: %d, %s"
+-				% [hits, harmed.size(), note])
++		check(int(race["hits"]) >= 4 and harmed.size() >= 3,
++				"hits: %d, racers hit or fallen: %d, %s" % [race["hits"], harmed.size(), note])
+ 		check(not harmed.has(2), "the racer at the speed of its script ran clean, %s" % note)
+ 		# The racer without input falls into the gap of its lane; so may one whose script
+ 		# presses at the wrong places. Nothing but a fall moves a racer back.
+ 		check(falls >= 1 and fallen.has(0), "falls into the gap: %d, by the slots %s, %s"
+ 				% [falls, str(fallen.keys()), note])
+-		check_eq(put_back, falls, "ticks that put a racer back are the ticks of the falls, %s"
+-				% note)
++		check_eq(race["put_back"], falls,
++				"ticks that put a racer back are the ticks of the falls, %s" % note)
+ 		check(worst_place_after_fall > place_before_fall and place_before_fall >= 1,
+ 				"the fall cost slot 0 places: from place %d to place %d, %s"
+ 				% [place_before_fall, worst_place_after_fall, note])
+@@ -442,6 +452,73 @@ func test_the_ranking_follows_scripted_racers_through_hits_and_a_fall_on_the_cou
+ 				% [seen.size(), str(seen.keys()), note])
+ 
+ 
++## Steps one race of the scripted ranking test to its last tick and keeps in `race` what the
++## checks read. No check here: it runs beside the race of the other rate.
++static func _run_scripted_course_race(race: Dictionary) -> void:
++	var simulation: RaceSimulation = race["simulation"]
++	var course: RaceCourse = race["course"]
++	var tracker: RaceProgressTracker = race["tracker"]
++	var players: Array[InputScriptPlayer] = race["players"]
++	var last_tick: int = race["last_tick"]
++	var inputs: Array[InputFrame] = []
++	var view: RaceState = RaceState.new()
++	var mismatches: PackedStringArray = PackedStringArray()
++	var seen: Dictionary[String, int] = {}
++	var harmed: Dictionary[int, bool] = {}
++	var fallen: Dictionary[int, bool] = {}
++	var presses: int = 0
++	var hits: int = 0
++	var falls: int = 0
++	var put_back: int = 0
++	var place_before_fall: int = 0
++	var worst_place_after_fall: int = 0
++	var previous_s: PackedFloat64Array = PackedFloat64Array([0.0, 0.0, 0.0, 0.0])
++	while simulation.get_tick() < last_tick:
++		var tick: int = simulation.get_tick()
++		for player: InputScriptPlayer in players:
++			player.write_frame(tick, inputs)
++			presses += 1 if player.pressed_at(tick) != 0 else 0
++		var place_before: int = view.place_of(0)
++		var events: Array[RaceEvent] = simulation.step(inputs)
++		simulation.copy_state_to(view)
++		var expected: PackedInt32Array = Kit.expected_ranking(view, course)
++		if view.ranking != expected:
++			mismatches.append("tick %d: %s, expected %s" % [tick, view.ranking, expected])
++		var ranking_text: String = str(view.ranking)
++		seen[ranking_text] = int(seen.get(ranking_text, 0)) + 1
++		for index: int in view.racers.size():
++			var racer: RacerState = view.racers[index]
++			var mapped: float = tracker.stage_progress(racer.stage_index, racer.motion.s)
++			if racer.stage_progress != mapped:
++				mismatches.append("tick %d: progress of slot %d" % [tick, racer.slot])
++			# Only a fall puts a racer back: its place is the one of where it stands now.
++			put_back += 1 if racer.motion.s < previous_s[index] else 0
++			previous_s[index] = racer.motion.s
++		for event: RaceEvent in events:
++			if event.type == RaceEvents.HIT:
++				hits += 1
++				harmed[event.actor_slot] = true
++			elif event.type == RaceEvents.FELL:
++				falls += 1
++				harmed[event.actor_slot] = true
++				fallen[event.actor_slot] = true
++				if event.actor_slot == 0:
++					place_before_fall = place_before
++		if fallen.has(0):
++			worst_place_after_fall = maxi(worst_place_after_fall, view.place_of(0))
++	race["view"] = view
++	race["mismatches"] = mismatches
++	race["seen"] = seen
++	race["harmed"] = harmed
++	race["fallen"] = fallen
++	race["presses"] = presses
++	race["hits"] = hits
++	race["falls"] = falls
++	race["put_back"] = put_back
++	race["place_before_fall"] = place_before_fall
++	race["worst_place_after_fall"] = worst_place_after_fall
++
++
+ func test_ties_resolve_by_the_tick_of_entering_the_stage_and_then_by_the_slot() -> void:
+ 	# Stage before progress.
+ 	check_eq(order([moving(0, 1, 0.9, 50), moving(3, 2, 0.1, 80)]), PackedInt32Array([3, 0]),
+diff --git a/tests/race/test_race_simulation.gd b/tests/race/test_race_simulation.gd
+index f169593..ca644cb 100644
+--- a/tests/race/test_race_simulation.gd
++++ b/tests/race/test_race_simulation.gd
+@@ -281,49 +281,90 @@ func test_the_state_handed_to_a_caller_is_a_copy() -> void:
+ 
+ 
+ func test_a_change_of_the_set_up_after_the_set_up_does_not_reach_the_race() -> void:
++	# The race and its control of both rates are stepped side by side (`Kit.run_side_by_side`;
++	# task 03-traversal-validation: the time of the default run), each keeping its events and its
++	# snapshot after every tick; they are compared tick by tick after all four have run.
++	var runs: Array[Dictionary] = []
+ 	for rate: int in Kit.RATES:
+-		var note: String = "at %d ticks per second" % rate
+ 		var slots: PackedInt32Array = PackedInt32Array([0, 1])
+ 		var race_setup: RaceSetup = Kit.make_setup(rate, slots)
+ 		var simulation: RaceSimulation = Kit.make_race(race_setup)
+ 		var control: RaceSimulation = Kit.make_race(Kit.make_setup(rate, slots))
+ 		var ticks: int = (simulation.get_start_tick()
+ 				+ race_setup.config.seconds_to_ticks(SHORT_LIMIT_SECONDS))
+-		# Everything that the race was built from is changed.
+-		race_setup.movement.base_speed_mps = 3.0
+-		race_setup.movement.jump_apex_m = 0.2
+-		race_setup.movement.minor_recovery_seconds = 3.0
+-		race_setup.config.ticks_per_second = 30
+-		race_setup.course.countdown_seconds = 9.0
+-		race_setup.course.time_limit_seconds = 1.0
+-		race_setup.course.finish_s = 20.0
+-		race_setup.course.checkpoints = PackedFloat64Array([5.0, 10.0])
+-		race_setup.course.row_s = PackedFloat64Array()
+-		race_setup.course.row_cells = PackedStringArray()
+-		race_setup.course.opportunity_set = null
+-		race_setup.course.anchors.clear()
+-		race_setup.course.start_lanes = PackedInt32Array([4, 4, 4, 4])
+-		race_setup.racer_slots = PackedInt32Array([3])
+-		race_setup.speed_scales = PackedFloat64Array([0.0])
+-		race_setup.first_event_id = 900
+-		race_setup.match_id = 9
++		change_everything(race_setup)
++		runs.append({"race": simulation, "ticks": ticks})
++		runs.append({"race": control, "ticks": ticks})
++	Kit.run_side_by_side(func(index: int) -> void: _step_with_rare_jumps(runs[index]),
++			runs.size())
++	for rate_index: int in Kit.RATES.size():
++		var note: String = "at %d ticks per second" % Kit.RATES[rate_index]
++		var changed: Dictionary = runs[2 * rate_index]
++		var untouched: Dictionary = runs[2 * rate_index + 1]
++		var ticks: int = changed["ticks"]
++		var counts: PackedInt32Array = changed["counts"]
++		var firsts: PackedInt64Array = changed["first_ids"]
++		var snapshots: Array[PackedByteArray] = changed["snapshots"]
++		var control_counts: PackedInt32Array = untouched["counts"]
++		var control_firsts: PackedInt64Array = untouched["first_ids"]
++		var control_snapshots: Array[PackedByteArray] = untouched["snapshots"]
+ 		var differing: int = 0
+ 		var events: int = 0
+ 		for index: int in ticks:
+-			var tick: int = simulation.get_tick()
+-			var bits: int = InputFrame.JUMP if index % 97 == 0 else 0
+-			var inputs: Array[InputFrame] = [InputFrame.create(tick, bits), null]
+-			var of_tick: Array[RaceEvent] = simulation.step(inputs)
+-			var of_control: Array[RaceEvent] = control.step(inputs)
+-			events += of_tick.size()
+-			if of_tick.size() != of_control.size() or (not of_tick.is_empty()
+-					and of_tick[0].event_id != of_control[0].event_id):
++			if index >= counts.size() or index >= control_counts.size():
++				differing += 1
++				continue
++			events += counts[index]
++			if counts[index] != control_counts[index] or firsts[index] != control_firsts[index]:
+ 				differing += 1
+-			if simulation.snapshot() != control.snapshot():
++			if snapshots[index] != control_snapshots[index]:
+ 				differing += 1
+ 		check_eq(differing, 0, "ticks that differ from a race with an untouched set-up, %s" % note)
+ 		check(events >= 3, "the race had events: %d, %s" % [events, note])
+-		check_eq(simulation.get_tick(), ticks, "the race ran its %d ticks, %s" % [ticks, note])
++		check_eq((changed["race"] as RaceSimulation).get_tick(), ticks,
++				"the race ran its %d ticks, %s" % [ticks, note])
++
++
++## Steps the race of `run` for its ticks with a JUMP of slot 0 in every 97th tick and keeps per
++## tick the number of its events, the id of the first one (-1 if none) and its snapshot. No check
++## here: it runs beside the other races of the test.
++static func _step_with_rare_jumps(run: Dictionary) -> void:
++	var simulation: RaceSimulation = run["race"]
++	var counts: PackedInt32Array = PackedInt32Array()
++	var first_ids: PackedInt64Array = PackedInt64Array()
++	var snapshots: Array[PackedByteArray] = []
++	for index: int in int(run["ticks"]):
++		var tick: int = simulation.get_tick()
++		var bits: int = InputFrame.JUMP if index % 97 == 0 else 0
++		var inputs: Array[InputFrame] = [InputFrame.create(tick, bits), null]
++		var of_tick: Array[RaceEvent] = simulation.step(inputs)
++		counts.append(of_tick.size())
++		first_ids.append(of_tick[0].event_id if not of_tick.is_empty() else -1)
++		snapshots.append(simulation.snapshot())
++	run["counts"] = counts
++	run["first_ids"] = first_ids
++	run["snapshots"] = snapshots
++
++
++## Changes everything that a race was built from (the set-up of the test above).
++static func change_everything(race_setup: RaceSetup) -> void:
++	race_setup.movement.base_speed_mps = 3.0
++	race_setup.movement.jump_apex_m = 0.2
++	race_setup.movement.minor_recovery_seconds = 3.0
++	race_setup.config.ticks_per_second = 30
++	race_setup.course.countdown_seconds = 9.0
++	race_setup.course.time_limit_seconds = 1.0
++	race_setup.course.finish_s = 20.0
++	race_setup.course.checkpoints = PackedFloat64Array([5.0, 10.0])
++	race_setup.course.row_s = PackedFloat64Array()
++	race_setup.course.row_cells = PackedStringArray()
++	race_setup.course.opportunity_set = null
++	race_setup.course.anchors.clear()
++	race_setup.course.start_lanes = PackedInt32Array([4, 4, 4, 4])
++	race_setup.racer_slots = PackedInt32Array([3])
++	race_setup.speed_scales = PackedFloat64Array([0.0])
++	race_setup.first_event_id = 900
++	race_setup.match_id = 9
+ 
+ 
+ func test_an_input_for_another_tick_or_for_a_slot_without_a_racer_is_no_input() -> void:
+@@ -386,6 +427,9 @@ func test_an_input_for_another_tick_or_for_a_slot_without_a_racer_is_no_input()
+ 
+ 
+ func test_a_race_without_input_ends_at_the_hard_limit_ranked_and_not_finished() -> void:
++	# The races of the two rates run to their limit side by side (`Kit.run_side_by_side`; task
++	# 03-traversal-validation: the time of the default run); the checks come after both.
++	var runs: Array[Dictionary] = []
+ 	for rate: int in Kit.RATES:
+ 		var note: String = "at %d ticks per second" % rate
+ 		var race_setup: RaceSetup = Kit.make_setup(rate, PackedInt32Array([0, 1, 2, 3]))
+@@ -393,28 +437,24 @@ func test_a_race_without_input_ends_at_the_hard_limit_ranked_and_not_finished()
+ 		var simulation: RaceSimulation = Kit.make_race(race_setup)
+ 		if not check_not_null(simulation, "the race is set up, %s" % note):
+ 			continue
+-		var course: RaceCourse = race_setup.course
+ 		var limit: int = race_setup.config.seconds_to_ticks(SHORT_LIMIT_SECONDS)
+ 		var start_tick: int = simulation.get_start_tick()
+ 		check_eq(simulation.get_limit_ticks(), limit, "the limit in ticks, %s" % note)
+-		var last_tick: int = start_tick + limit - 1
+-		var ended_at: int = -1
+-		var last_events: Array[RaceEvent] = []
+-		var wrong_rankings: int = 0
+-		var early_marks: int = 0
+-		var state: RaceState = Kit.read_state(simulation)
+-		while simulation.get_tick() <= last_tick + 5:
+-			var tick: int = simulation.get_tick()
+-			last_events = Kit.step_idle(simulation, 1)
+-			state = Kit.read_state(simulation)
+-			if state.ranking != Kit.expected_ranking(state, course):
+-				wrong_rankings += 1
+-			if not Kit.events_of(last_events, RaceEvents.RACE_ENDED).is_empty():
+-				ended_at = tick
+-				break
+-			for racer: RacerState in state.racers:
+-				if racer.did_not_finish or state.phase == RaceState.Phase.ENDED:
+-					early_marks += 1
++		runs.append({"note": note, "race": simulation, "course": race_setup.course,
++				"limit": limit, "start_tick": start_tick, "last_tick": start_tick + limit - 1})
++	Kit.run_side_by_side(func(index: int) -> void: _run_to_the_limit(runs[index]), runs.size())
++	for run: Dictionary in runs:
++		var note: String = run["note"]
++		var simulation: RaceSimulation = run["race"]
++		var course: RaceCourse = run["course"]
++		var limit: int = run["limit"]
++		var start_tick: int = run["start_tick"]
++		var last_tick: int = run["last_tick"]
++		var ended_at: int = run["ended_at"]
++		var last_events: Array[RaceEvent] = run["last_events"]
++		var wrong_rankings: int = run["wrong_rankings"]
++		var early_marks: int = run["early_marks"]
++		var state: RaceState = run["state"]
+ 		check_eq(ended_at, last_tick, "the race ends in the last tick of the limit, %s" % note)
+ 		check_eq(early_marks, 0, "racers marked before the end, %s" % note)
+ 		check_eq(wrong_rankings, 0, "ticks whose ranking is not the order of progress, %s" % note)
+@@ -458,6 +498,38 @@ func test_a_race_without_input_ends_at_the_hard_limit_ranked_and_not_finished()
+ 		check_eq(simulation.state_hash(), hash_at_end, "the state stays, %s" % note)
+ 
+ 
++## Steps the race of `run` without input until it ends (at most five ticks past the last tick of
++## its limit) and keeps what the checks read: the tick of the end, the events of the last tick,
++## the ticks with a ranking other than the order of progress, the marks before the end and the
++## last state. No check here: it runs beside the race of the other rate.
++static func _run_to_the_limit(run: Dictionary) -> void:
++	var simulation: RaceSimulation = run["race"]
++	var course: RaceCourse = run["course"]
++	var last_tick: int = run["last_tick"]
++	var ended_at: int = -1
++	var last_events: Array[RaceEvent] = []
++	var wrong_rankings: int = 0
++	var early_marks: int = 0
++	var state: RaceState = Kit.read_state(simulation)
++	while simulation.get_tick() <= last_tick + 5:
++		var tick: int = simulation.get_tick()
++		last_events = Kit.step_idle(simulation, 1)
++		state = Kit.read_state(simulation)
++		if state.ranking != Kit.expected_ranking(state, course):
++			wrong_rankings += 1
++		if not Kit.events_of(last_events, RaceEvents.RACE_ENDED).is_empty():
++			ended_at = tick
++			break
++		for racer: RacerState in state.racers:
++			if racer.did_not_finish or state.phase == RaceState.Phase.ENDED:
++				early_marks += 1
++	run["ended_at"] = ended_at
++	run["last_events"] = last_events
++	run["wrong_rankings"] = wrong_rankings
++	run["early_marks"] = early_marks
++	run["state"] = state
++
++
+ func test_slow_racers_without_input_meet_the_limit_of_the_data_file() -> void:
+ 	# The course of the data file with its own limit (04: 110 s). At the base speed a race
+ 	# without input finishes on it, because a minor hit does not stop a racer (the step-cost
+@@ -554,89 +626,143 @@ func test_the_countdown_and_the_limit_follow_the_data_of_the_course() -> void:
+ 
+ 
+ func test_four_racers_whose_bodies_overlap_each_run_as_they_do_alone() -> void:
+-	for rate: int in Kit.RATES:
+-		var end: RaceState = check_shared_race(rate, SHARED_SECONDS)["end"]
++	var results: Array[Dictionary] = check_shared_races(SHARED_SECONDS)
++	check_eq(results.size(), Kit.RATES.size(), "races of four in one place, one per rate")
++	for result: Dictionary in results:
++		var end: RaceState = result["end"]
+ 		# The shorter run holds the hit of all four, their recovery and their protection.
+ 		for racer: RacerState in end.racers:
+ 			check(racer.motion.recovery == MotionState.Recovery.NONE
+ 					and not racer.motion.is_protected(),
+ 					"slot %d is neither recovering nor protected at the end, at %d ticks per second"
+-					% [racer.slot, rate])
++					% [racer.slot, result["rate"]])
+ 
+ 
+ ## The long run (`LONG_TESTS`): the same race for `LONG_SHARED_SECONDS`, through two hits.
+ func test_four_racers_in_one_place_run_as_they_do_alone_through_two_hits() -> void:
+-	for rate: int in Kit.RATES:
+-		var hit_ticks: Array[PackedInt32Array] = check_shared_race(rate,
+-				LONG_SHARED_SECONDS)["hit_ticks"]
++	var results: Array[Dictionary] = check_shared_races(LONG_SHARED_SECONDS)
++	check_eq(results.size(), Kit.RATES.size(), "races of four in one place, one per rate")
++	for result: Dictionary in results:
++		var hit_ticks: Array[PackedInt32Array] = result["hit_ticks"]
+ 		check(hit_ticks.size() >= 2, "ticks with a hit: %d, at %d ticks per second"
+-				% [hit_ticks.size(), rate])
++				% [hit_ticks.size(), result["rate"]])
+ 
+ 
+-## Four racers in one place for `seconds` of race time at one rate, each compared after every
+-## tick with a race of its own. Returns the last state (`end`) and the slots of each tick with a
+-## hit (`hit_ticks`).
+-func check_shared_race(rate: int, seconds: float) -> Dictionary:
+-	var note: String = "at %d ticks per second" % rate
++## Four racers in one place for `seconds` of race time at each rate, each compared after every
++## tick with a race of its own. The race of four and the four races alone of both rates are
++## stepped side by side (`Kit.run_side_by_side`; task 03-traversal-validation: the time of the
++## default run), each keeping the bytes of its racers after every tick; the comparisons and the
++## checks come after. Returns per rate, in the order of `Kit.RATES`, the rate (`rate`), the last
++## state (`end`) and the slots of each tick with a hit (`hit_ticks`).
++func check_shared_races(seconds: float) -> Array[Dictionary]:
+ 	var slots: PackedInt32Array = PackedInt32Array([0, 1, 2, 3])
+-	var race_setup: RaceSetup = Kit.make_setup(rate, slots)
+-	var joint: RaceSimulation = Kit.make_race(race_setup)
+-	var solos: Array[RaceSimulation] = []
+-	for slot: int in slots:
+-		solos.append(Kit.make_race(Kit.make_setup(rate, PackedInt32Array([slot]))))
+-	var start_tick: int = joint.get_start_tick()
+-	var racing_ticks: int = race_setup.config.seconds_to_ticks(seconds)
+-	var differences: PackedStringArray = PackedStringArray()
+-	var shared_ticks: int = 0
++	var setups: Array[RaceSetup] = []
++	var parts: Array[Dictionary] = []
++	for rate: int in Kit.RATES:
++		var race_setup: RaceSetup = Kit.make_setup(rate, slots)
++		var joint: RaceSimulation = Kit.make_race(race_setup)
++		var start_tick: int = joint.get_start_tick()
++		var ticks: int = start_tick + race_setup.config.seconds_to_ticks(seconds)
++		setups.append(race_setup)
++		parts.append({"race": joint, "joint": true, "slots": slots, "start_tick": start_tick,
++				"ticks": ticks})
++		for slot: int in slots:
++			parts.append({"race": Kit.make_race(Kit.make_setup(rate, PackedInt32Array([slot]))),
++					"joint": false, "slots": slots, "start_tick": start_tick, "ticks": ticks})
++	Kit.run_side_by_side(func(index: int) -> void: _step_shared_part(parts[index]), parts.size())
++	var results: Array[Dictionary] = []
++	var per_rate: int = 1 + slots.size()
++	for rate_index: int in Kit.RATES.size():
++		var rate: int = Kit.RATES[rate_index]
++		var note: String = "at %d ticks per second" % rate
++		var joint: Dictionary = parts[rate_index * per_rate]
++		var start_tick: int = joint["start_tick"]
++		var racing_ticks: int = int(joint["ticks"]) - start_tick
++		var joint_bytes: Array = joint["bytes"]
++		var joint_ticks: PackedInt64Array = joint["seen_ticks"]
++		var same_places: PackedByteArray = joint["same_place"]
++		var differences: PackedStringArray = PackedStringArray()
++		var shared_ticks: int = 0
++		for index: int in joint_bytes.size():
++			var tick: int = joint_ticks[index]
++			for place: int in slots.size():
++				var alone: Dictionary = parts[rate_index * per_rate + 1 + place]
++				var alone_ticks: PackedInt64Array = alone["seen_ticks"]
++				var alone_bytes: Array = alone["bytes"]
++				if (index >= alone_bytes.size() or alone_ticks[index] != tick
++						or joint_bytes[index][place] != alone_bytes[index][0]):
++					differences.append("tick %d, slot %d" % [tick, slots[place]])
++			if tick >= start_tick and same_places[index] == 1:
++				shared_ticks += 1
++		var hit_ticks: Array[PackedInt32Array] = joint["hit_ticks"]
++		for difference: String in differences.slice(0, 5):
++			fail("a racer differs from its race alone: %s, %s" % [difference, note])
++		check_eq(differences.size(), 0, "racer states that differ from the race alone, %s" % note)
++		check(shared_ticks * 10 > racing_ticks * 9,
++				"ticks in which the four racers share one place: %d of %d, %s"
++				% [shared_ticks, racing_ticks, note])
++		# The first row of the course hits all four of them in one tick, and stops nobody.
++		check(hit_ticks.size() >= 1, "ticks with a hit: %d, %s" % [hit_ticks.size(), note])
++		if hit_ticks.size() >= 1:
++			check_eq(hit_ticks[0], slots, "the racers that the first row hit, %s" % note)
++		var end: RaceState = joint["end"]
++		var metres: float = end.racers[0].motion.s
++		check(metres > setups[rate_index].course.row_s[0], "they ran on: %s m, %s"
++				% [metres, note])
++		check_eq(end.ranking, slots, "equal progress: ranked in slot order, %s" % note)
++		results.append({"rate": rate, "end": end, "hit_ticks": hit_ticks})
++	return results
++
++
++## Steps one race of the overlap test (the race of four, or one racer alone, which reads the
++## frame of its own slot from the same list) for its ticks with the presses of `gathering_press`.
++## Keeps the tick and the bytes of each racer after every tick; the race of four also the slots
++## hit in each tick, whether all four share one place, and its last state. No check here.
++static func _step_shared_part(part: Dictionary) -> void:
++	var race: RaceSimulation = part["race"]
++	var slots: PackedInt32Array = part["slots"]
++	var start_tick: int = part["start_tick"]
++	var joint: bool = part["joint"]
++	var bytes: Array[Array] = []
++	var seen_ticks: PackedInt64Array = PackedInt64Array()
++	var same_place: PackedByteArray = PackedByteArray()
+ 	var hit_ticks: Array[PackedInt32Array] = []
+-	# One state for the joint race and one for each race alone, which every tick is copied into
+-	# (`copy_state_to` copies the whole state; task 03-test-time-budget).
++	# One state which every tick is copied into (`copy_state_to` copies the whole state; task
++	# 03-test-time-budget).
+ 	var state: RaceState = RaceState.new()
+-	var solo_states: Array[RaceState] = []
+-	for slot: int in slots:
+-		solo_states.append(RaceState.new())
+-	for index: int in start_tick + racing_ticks:
+-		var tick: int = joint.get_tick()
++	for index: int in int(part["ticks"]):
++		var tick: int = race.get_tick()
+ 		# In the first two racing ticks the racers of the slots 1, 2 and 3 are sent into the
+ 		# middle lane, where the racer of slot 0 runs: four bodies in one place.
+ 		var inputs: Array[InputFrame] = []
+ 		for slot: int in slots:
+ 			inputs.append(InputFrame.create(tick, gathering_press(slot, tick - start_tick)))
+-		var hits: Array[RaceEvent] = Kit.events_of(joint.step(inputs), RaceEvents.HIT)
++		var events: Array[RaceEvent] = race.step(inputs)
++		race.copy_state_to(state)
++		seen_ticks.append(tick)
++		var of_tick: Array[PackedByteArray] = []
++		for racer: RacerState in state.racers:
++			of_tick.append(racer_bytes(racer))
++		bytes.append(of_tick)
++		if not joint:
++			continue
++		var hits: Array[RaceEvent] = Kit.events_of(events, RaceEvents.HIT)
+ 		if not hits.is_empty():
+ 			var hit_slots: PackedInt32Array = PackedInt32Array()
+ 			for hit: RaceEvent in hits:
+ 				hit_slots.append(hit.actor_slot)
+ 			hit_ticks.append(hit_slots)
+-		joint.copy_state_to(state)
+-		var same_place: bool = true
+-		for place: int in slots.size():
+-			# A race of one racer reads the frame of its own slot from the same list.
+-			solos[place].step(inputs)
+-			solos[place].copy_state_to(solo_states[place])
+-			var alone: RacerState = solo_states[place].racers[0]
+-			if racer_bytes(state.racers[place]) != racer_bytes(alone):
+-				differences.append("tick %d, slot %d" % [tick, slots[place]])
+-			var here: MotionState = state.racers[place].motion
++		var same: bool = true
++		for racer: RacerState in state.racers:
+ 			var there: MotionState = state.racers[0].motion
+-			same_place = same_place and here.s == there.s and here.lateral == there.lateral
+-		if tick >= start_tick and same_place:
+-			shared_ticks += 1
+-	for difference: String in differences.slice(0, 5):
+-		fail("a racer differs from its race alone: %s, %s" % [difference, note])
+-	check_eq(differences.size(), 0, "racer states that differ from the race alone, %s" % note)
+-	check(shared_ticks * 10 > racing_ticks * 9,
+-			"ticks in which the four racers share one place: %d of %d, %s"
+-			% [shared_ticks, racing_ticks, note])
+-	# The first row of the course hits all four of them in one tick, and stops nobody.
+-	check(hit_ticks.size() >= 1, "ticks with a hit: %d, %s" % [hit_ticks.size(), note])
+-	if hit_ticks.size() >= 1:
+-		check_eq(hit_ticks[0], slots, "the racers that the first row hit, %s" % note)
+-	var end: RaceState = Kit.read_state(joint)
+-	var metres: float = end.racers[0].motion.s
+-	check(metres > race_setup.course.row_s[0], "they ran on: %s m, %s" % [metres, note])
+-	check_eq(end.ranking, slots, "equal progress: ranked in slot order, %s" % note)
+-	return {"end": end, "hit_ticks": hit_ticks}
++			same = same and racer.motion.s == there.s and racer.motion.lateral == there.lateral
++		same_place.append(1 if same else 0)
++	part["bytes"] = bytes
++	part["seen_ticks"] = seen_ticks
++	part["same_place"] = same_place
++	part["hit_ticks"] = hit_ticks
++	if joint:
++		part["end"] = Kit.read_state(race)
+ 
+ 
+ func test_every_racer_has_its_own_speed() -> void:
+@@ -835,7 +961,7 @@ func racers_bytes(simulation: RaceSimulation) -> PackedByteArray:
+ 	return writer.to_bytes()
+ 
+ 
+-func racer_bytes(racer: RacerState) -> PackedByteArray:
++static func racer_bytes(racer: RacerState) -> PackedByteArray:
+ 	var writer: CanonicalWriter = CanonicalWriter.new()
+ 	racer.write_to(writer)
+ 	return writer.to_bytes()
+@@ -843,7 +969,7 @@ func racer_bytes(racer: RacerState) -> PackedByteArray:
+ 
+ ## What a racer presses to reach the middle lane, where the racer of slot 0 starts: the start
+ ## lanes of the slots 0 to 3 are 2, 1, 3 and 0. The second press of slot 3 is queued.
+-func gathering_press(slot: int, racing_tick: int) -> int:
++static func gathering_press(slot: int, racing_tick: int) -> int:
+ 	if racing_tick == 0:
+ 		match slot:
+ 			1, 3:
+diff --git a/tests/race/test_route_progress.gd b/tests/race/test_route_progress.gd
+index 702089b..ced4c75 100644
+--- a/tests/race/test_route_progress.gd
++++ b/tests/race/test_route_progress.gd
+@@ -333,14 +333,22 @@ func test_two_racers_that_reach_a_merge_in_one_tick_rank_by_their_progress() ->
+ 							"the lead changed inside the tick, %s" % note)
+ 
+ 
+-## The tour of one tick rate and speed, run at its first use.
++## The tour of one tick rate and speed. At the first use of any of them the tours of every rate
++## and speed are set up here and their races stepped side by side (`Kit.run_side_by_side`; task
++## 03-traversal-validation: the time of the default run): a tour keeps its whole state in its
++## own objects, so each race is the one that it is alone, and the tests judge them after that.
+ func tour_of(rate: int, speed: float) -> Tour:
+-	var key: String = "%d/%s" % [rate, speed]
+-	if not _tours.has(key):
+-		var tour: Tour = Tour.new(rate, speed)
+-		tour.run()
+-		_tours[key] = tour
+-	return _tours[key]
++	if _tours.is_empty():
++		var tours: Array[Tour] = []
++		for each_rate: int in Kit.RATES:
++			for each_speed: float in Routes.SPEEDS:
++				var tour: Tour = Tour.new(each_rate, each_speed)
++				tour.prepare()
++				tours.append(tour)
++		Kit.run_side_by_side(func(index: int) -> void: tours[index].step_to_end(), tours.size())
++		for tour: Tour in tours:
++			_tours["%d/%s" % [tour.rate, tour.speed]] = tour
++	return _tours["%d/%s" % [rate, speed]]
+ 
+ 
+ ## Fails for the first three findings of a list and checks that it is empty.

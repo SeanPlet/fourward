@@ -2482,3 +2482,6 @@
 {"at": "2026-12-31T10:27:43Z", "event": "usage_wait", "task": "03-segment-templates-fix1-1", "until": "2026-12-31T13:05:00Z", "source": "rate_limit_event.window", "reset_known": true}
 {"at": "2026-12-31T10:27:44Z", "event": "wip_commit", "sha": "4e7d492868eabb44faea1a482da7c2a14e97d0eb", "reason": "usage wait during 03-segment-templates-fix1-1", "files": 77}
 {"at": "2026-12-31T10:27:48Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "4e7d492868eabb44faea1a482da7c2a14e97d0eb"}
+{"at": "2026-12-31T10:27:49Z", "event": "wip_commit", "sha": "ec9828e4cda4f5f17f1f10a2e394ab7b1a794e39", "reason": "before waiting", "files": 77}
+{"at": "2026-12-31T10:27:52Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "ec9828e4cda4f5f17f1f10a2e394ab7b1a794e39"}
+{"at": "2026-12-31T10:27:52Z", "event": "wait", "until": "2026-12-31T13:05:00Z", "reason": "usage reset"}

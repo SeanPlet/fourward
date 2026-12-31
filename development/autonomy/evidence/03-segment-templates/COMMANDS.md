@@ -397,3 +397,177 @@ TESTS_SUMMARY suites=1 tests=7 failed=0
 **No whole default run after the cuts**: `run_msec` after them is not measured (about 58.7 s is expected from
 the numbers above, and is not a result). Not run after the cuts: `tools/dev/import`, the filters `tests/race/`
 and `tests/flow/` (a flow kit calls `Kit.play`), the long run.
+
+## 5. Session 6 (2026-12-31): the checks after the cuts, the documents, the final runs
+
+Session 6 changed no file under `scripts/` or `resources/` and no test but
+`tests/architecture/test_interface_document.gd` (the nine classes in `IMPLEMENTED`). It wrote
+`docs/ARCHITECTURE.md` section 4.29 and its rows, TD-060, `docs/TRACK_SEGMENT_GUIDE.md`, the entries of
+`docs/KNOWN_ISSUES.md`, the row of `docs/DEVELOPMENT_STATUS.md` and `SEGMENTS.md`.
+
+### 5.1 The checks that session 5 had left open (the tree with both cuts)
+
+`tools/dev/import` -> exit 0, no error line.
+
+`tools/dev/run_tests -- --filter=tests/race/` -> exit 0:
+
+```
+TEST_SUITE_TIME res://tests/race/test_course_safe_options.gd msec=984
+TEST_SUITE_TIME res://tests/race/test_recorded_scripts.gd msec=3242
+TESTS_LONG held_back=4 included=0
+TESTS_DURATION run_msec=21641 since_engine_start_msec=21839
+TESTS_INFO passed=148 skipped=0 engine_warnings=0 filter=tests/race/
+TESTS_SUMMARY suites=18 tests=148 failed=0
+```
+
+(24032 ms and `test_recorded_scripts.gd` 5712 ms in the same filter before the cuts, section 2.4.)
+
+`tools/dev/run_tests -- --filter=tests/flow/` -> exit 0:
+
+```
+TESTS_LONG held_back=11 included=0
+TESTS_DURATION run_msec=17253 since_engine_start_msec=17453
+TESTS_INFO passed=110 skipped=0 engine_warnings=0 filter=tests/flow/
+TESTS_SUMMARY suites=22 tests=110 failed=0
+```
+
+`tools/dev/run_tests -- --long --filter=test_skilled_vs_safe` -> exit 0 (its long test plays the recording
+pilot against the committed scripts: the proof that cut 1 changed no decision of the pilot):
+
+```
+TEST_SUITE res://tests/flow/test_skilled_vs_safe.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_skilled_vs_safe.gd msec=10385
+TESTS_LONG held_back=0 included=2
+TESTS_DURATION run_msec=18478 since_engine_start_msec=18674
+TESTS_SUMMARY suites=1 tests=7 failed=0
+```
+
+### 5.2 Whole default run 1 after the cuts (`run_msec` after)
+
+`tools/dev/run_tests` -> exit 0. Last lines as printed:
+
+```
+TEST_SUITE_TIME res://tests/track_generation/test_course_assembly.gd msec=160
+TEST_SUITE_TIME res://tests/track_generation/test_phase03_course.gd msec=225
+TEST_SUITE_TIME res://tests/track_generation/test_segment_registry.gd msec=16
+TEST_SUITE_TIME res://tests/track_generation/test_segment_safe_options.gd msec=767
+TESTS_HELD files=84 changed=0
+TESTS_SLOWEST rank=1 msec=4356 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=2 msec=3957 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=3 msec=3285 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=4 msec=2333 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=5 msec=2224 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=6 msec=2210 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=7 msec=1753 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=8 msec=1365 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=9 msec=1341 suite=res://tests/capture/test_camera_capture.gd
+TESTS_SLOWEST rank=10 msec=1328 suite=res://tests/capture/test_race_capture.gd
+TESTS_LONG held_back=19 included=0
+TESTS_DURATION run_msec=58911 since_engine_start_msec=59131
+TESTS_INFO passed=1018 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=139 tests=1018 failed=0
+```
+
+`test_recorded_scripts.gd` 3285 ms against 5690 ms before the cuts, `test_course_safe_options.gd` 920 against
+about 1090 ms. The whole run: 61430 ms before the cuts (section 4.2), 59474 ms before the task (section 1.1).
+
+### 5.3 The architecture document and the writer tool
+
+After section 4.29 of `docs/ARCHITECTURE.md` and the nine classes in `IMPLEMENTED`:
+`tools/dev/run_tests -- --filter=architecture` -> exit 0:
+
+```
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=15 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=12 failed=0 skipped=0
+TESTS_DURATION run_msec=9143 since_engine_start_msec=9344
+TESTS_SUMMARY suites=3 tests=33 failed=0
+```
+
+`tools/dev/godot --headless -s res://tests/track_generation/write_segments.gd` -> exit 0; its 18 lines are in
+`SEGMENTS.md` section 1 and equal those of section 2.1 (course fingerprint `093c39b7f605f596`,
+`SEGMENTS_SUMMARY segments=8 failures=0`).
+
+`tools/dev/run_tests -- --filter=track_generation` -> exit 0, after the tool had written the files again (the
+filter also takes the one test of the architecture scan whose name holds "track_generation"):
+
+```
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=1 failed=0 skipped=0
+TEST_SUITE res://tests/track_generation/test_course_assembly.gd tests=8 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/track_generation/test_course_assembly.gd msec=414
+TEST_SUITE res://tests/track_generation/test_phase03_course.gd tests=12 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/track_generation/test_phase03_course.gd msec=297
+TEST_SUITE res://tests/track_generation/test_segment_registry.gd tests=9 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/track_generation/test_segment_registry.gd msec=64
+TEST_SUITE res://tests/track_generation/test_segment_safe_options.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/track_generation/test_segment_safe_options.gd msec=773
+TESTS_DURATION run_msec=9239 since_engine_start_msec=9441
+TESTS_INFO passed=35 skipped=0 engine_warnings=0 filter=track_generation
+TESTS_SUMMARY suites=5 tests=35 failed=0
+```
+
+### 5.4 Whole default run 2 (after the architecture document, TD-060, the guide and `SEGMENTS.md`)
+
+`tools/dev/run_tests` -> exit 0. Last lines as printed:
+
+```
+TEST_SUITE_TIME res://tests/track_generation/test_course_assembly.gd msec=187
+TEST_SUITE_TIME res://tests/track_generation/test_phase03_course.gd msec=224
+TEST_SUITE_TIME res://tests/track_generation/test_segment_registry.gd msec=20
+TEST_SUITE_TIME res://tests/track_generation/test_segment_safe_options.gd msec=751
+TESTS_HELD files=84 changed=0
+TESTS_SLOWEST rank=1 msec=4252 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=2 msec=3913 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=3 msec=3236 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=4 msec=2364 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=5 msec=2198 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=6 msec=2141 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=7 msec=1777 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=8 msec=1435 suite=res://tests/capture/test_camera_capture.gd
+TESTS_SLOWEST rank=9 msec=1363 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=10 msec=1296 suite=res://tests/capture/test_race_capture.gd
+TESTS_LONG held_back=19 included=0
+TESTS_DURATION run_msec=58614 since_engine_start_msec=58830
+TESTS_INFO passed=1018 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=139 tests=1018 failed=0
+```
+
+### 5.5 The long tests of the race suites (the helpers of `tests/race/race_kit.gd` changed)
+
+`tools/dev/run_tests -- --long --filter=tests/race/` -> exit 0:
+
+```
+TEST_SUITE res://tests/race/test_race_determinism.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_race_simulation.gd tests=15 failed=0 skipped=0
+TEST_SUITE res://tests/race/test_recorded_scripts.gd tests=11 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/race/test_recorded_scripts.gd msec=6584
+TESTS_LONG held_back=0 included=4
+TESTS_DURATION run_msec=28767 since_engine_start_msec=28971
+TESTS_INFO passed=152 skipped=0 engine_warnings=0 filter=tests/race/
+TESTS_SUMMARY suites=18 tests=152 failed=0
+```
+
+**Not run by this task:** the long run of the whole tree (`tools/dev/run_tests -- --long`).
+
+### 5.6 `run_msec` of the default run, before and after
+
+| Tree | `run_msec` | Suites, tests | Result |
+|---|---:|---|---|
+| Before the task, HEAD dda06cf (section 1.1) | 59474 | 135, 983 | failed=0 |
+| With the first new suite (section 2.2) | 60812 | 136, 988 | failed=1 (two lines over 100 columns, since wrapped) |
+| With the four suites and the architecture changes, nothing saved (section 4.2) | 61430 | 139, 1018 | failed=0, over 60 s |
+| After the two savings, run 1 (section 5.2) | 58911 | 139, 1018 | failed=0 |
+| After the two savings, run 2, with the documents (section 5.4) | 58614 | 139, 1018 | failed=0 |
+| After the last document edit (section 5.7) | see 5.7 | 139, 1018 | see 5.7 |
+
+### 5.7 The final commands (session 6 ended on the supervisor's wrap-up before they were all run)
+
+After the last edit of `docs/KNOWN_ISSUES.md` and `docs/DEVELOPMENT_STATUS.md`:
+
+`tools/dev/import` -> exit 0, no error line.
+
+**Not run after the last document edits, in session 6:** `tools/dev/run_tests -- --filter=hygiene` and the whole
+`tools/dev/run_tests`. The last whole run of the session is the one of section 5.4 (58614 ms, `failed=0`); the
+files changed after it are `docs/KNOWN_ISSUES.md`, `docs/DEVELOPMENT_STATUS.md`, this file, `SEGMENTS.md` and the
+handover, none of them a script, a test or a data file. The next session runs the two commands and writes their
+results below this line.

@@ -438,6 +438,127 @@ Three test files were changed for the time, nothing else (no file of scripts/, r
    section 4.
 5. Final `tools/dev/import`, `tools/dev/run_tests -- --filter=hygiene`, whole `tools/dev/run_tests`.
 
+## SESSION 6 (this section is the truth; it is newer than everything above)
+### Verified by commands at the start of session 6 (step 1 of the list above is DONE)
+- `tools/dev/import` -> exit 0, no error line.
+- `tools/dev/run_tests -- --filter=tests/race/` -> exit 0, `suites=18 tests=148 failed=0`, `run_msec=21641`
+  (test_recorded_scripts 3242 ms, was 5712; test_course_safe_options 984 ms, was 1088).
+- `tools/dev/run_tests -- --filter=tests/flow/` -> exit 0, `suites=22 tests=110 failed=0`, `run_msec=17253`.
+- `tools/dev/run_tests -- --long --filter=test_skilled_vs_safe` -> exit 0, `suites=1 tests=7 failed=0`,
+  `TESTS_LONG held_back=0 included=2` (the pilot plays the committed scripts: cut 1 is exact).
+- Whole default run 1 after the cuts: `tools/dev/run_tests` -> exit 0, `suites=139 tests=1018 failed=0`,
+  **`run_msec=58911`** (61430 before the cuts; 59474 at HEAD). Slowest: no_tunnelling 4356, hygiene 3957,
+  recorded_scripts 3285, recovery 2333, race_progress 2224, race_simulation 2210, determinism 1753.
+### Log of session 6 (newest last)
+- DONE architecture step: `IMPLEMENTED` of tests/architecture/test_interface_document.gd holds the nine classes;
+  docs/ARCHITECTURE.md has section 4.29 (nine `gdscript` blocks), the rows of 1.2 (`scripts/track_generation`,
+  `resources/maps`), 2.2 (TrackGenerator / Registry), R12 (order ... `race`, then `track_generation`), 3.3 (the
+  R4 paragraph + "The order inside S"), the paragraph and the row "Track generation" of section 5.
+  `tools/dev/run_tests -- --filter=architecture` -> exit 0, `suites=3 tests=33 failed=0`.
+- DONE TD-060 in docs/TECHNICAL_PLAN.md (after TD-059, before "## 3."): twelve items (layer order after race,
+  tracks, registry, ids, neighbours, the drop as a launch deck, rule I4 with `min_reaction_seconds` 1.0 s and
+  its reason, assembly, alone, the major blocker, the table and writer, the worker threads of the race kit).
+- DONE docs/TRACK_SEGMENT_GUIDE.md (twelve sections: 1 overview, 2 fields, 3 tracks/connectors/previews, 4 the
+  eight templates, 5 registry, 6 list to course, 7 ids, 8 the Phase 03 course, 9 authoring rules, 10 changing a
+  template, 11 tests, 12 open). Its rules 10 to 15 say which check enforces each and mark conventions.
+- DONE evidence SEGMENTS.md (writer output of session 6, the eight templates, the course, criteria and proof).
+- Commands of session 6 after the documents (all exit 0):
+  `tools/dev/godot --headless -s res://tests/track_generation/write_segments.gd` -> the same 18 lines as in
+  session 3, course fingerprint `093c39b7f605f596`, `SEGMENTS_SUMMARY segments=8 failures=0`;
+  `tools/dev/run_tests -- --filter=track_generation` -> `suites=5 tests=35 failed=0` (the filter now also takes
+  one test of test_architecture_scan.gd whose name holds "track_generation"; assembly 414 ms, course 297,
+  registry 64, safe options 773).
+
+### END OF SESSION 6 (returned `partial` on the supervisor's wrap-up at 76 % context; THIS IS THE TRUTH)
+- **Every deliverable is written and every check that was run is green.** Nothing under scripts/, resources/ or
+  tests/ is open. The last commands of the session: `tools/dev/import` after the last document edit -> exit 0,
+  no error line; before it the whole default runs 58911 and 58614 ms (`suites=139 tests=1018 failed=0`), the
+  architecture filter (`suites=3 tests=33 failed=0`), the filter `track_generation` (`suites=5 tests=35
+  failed=0`) and the long filter of tests/race (`suites=18 tests=152 failed=0`).
+- **NOT run after the last document edits** (docs/KNOWN_ISSUES.md, docs/DEVELOPMENT_STATUS.md, COMMANDS.md,
+  SEGMENTS.md, this file; no script, test or data file among them): the hygiene filter and a whole default run.
+- **EXACT NEXT ACTION (session 7; about three commands and one small edit, no reading needed beyond this
+  section):**
+  1. `tools/dev/import` (expect exit 0).
+  2. `tools/dev/run_tests -- --filter=hygiene` (expect `suites=1 tests=7 failed=0`).
+  3. `tools/dev/run_tests` (expect `suites=139 tests=1018 failed=0`, `run_msec` about 58600 to 59000; its
+     output is about 330 lines: only the last 16 lines matter).
+  4. Append the three results below the last line of section 5.7 of
+     development/autonomy/evidence/03-segment-templates/COMMANDS.md (the table of its section 5.6 points there).
+     If `run_msec` of step 3 is under 60000 and `failed=0`: return `complete`. Optional one-line touch: TD-060
+     item 12 says "about 58.9 s" and KI-066 / the status row give "58911 and 58614": they stay true.
+     If step 3 is at or over 60000 ms: run it once more (runs of one tree differ by 0.5 to 0.9 s); if it stays
+     over, use the reserve of "END OF SESSION 5" (tests/race/test_race_determinism.gd side by side) and measure
+     again.
+  5. Structured output at completion: `delete_files` = tests/race/setup_cost.gd and tests/race/setup_cost.gd.uid
+     (a probe that no suite uses; its numbers are in COMMANDS.md section 2.4); keep tests/race/case_times.gd.
+     `proposed_tasks`: one small S task "describe `run_side_by_side` of tests/race/race_kit.gd in
+     docs/TESTING_GUIDE.md section 9" (KI-077 item 7; that file is outside this task's scope).
+     Commit header: `feat(track): add segment templates, registry, assembler and the Phase 03 course`.
+- Changed or new files of the whole task (for `changed_files`): scripts/track_generation/ (nine scripts and
+  their `.uid`), resources/maps/segments/ (eight templates + registry.tres), resources/maps/shapes/
+  major_blocker.tres, resources/maps/phase03_course.tres, tests/track_generation/ (segment_table.gd,
+  segment_kit.gd, write_segments.gd, four suites, their `.uid`), tests/architecture/ (test_layer_rules.gd,
+  test_architecture_scan.gd, test_interface_document.gd, fixtures/track_layer/), tests/race/ (race_kit.gd,
+  recording_pilot.gd, test_recorded_scripts.gd, case_times.gd + `.uid`, setup_cost.gd + `.uid`),
+  docs/ARCHITECTURE.md, docs/TECHNICAL_PLAN.md, docs/TRACK_SEGMENT_GUIDE.md, docs/KNOWN_ISSUES.md,
+  docs/DEVELOPMENT_STATUS.md, the evidence folder (COMMANDS.md, SEGMENTS.md) and this handover.
+
+### STATE BEFORE THE FINAL COMMANDS OF SESSION 6 (older than the section above)
+- DONE since the 66 % note: docs/KNOWN_ISSUES.md (top note, KI-050, KI-066, new KI-077, section J row),
+  docs/DEVELOPMENT_STATUS.md (row of the task in the Phase 03 task log), COMMANDS.md section 5 (5.1 to 5.6).
+  `tools/dev/run_tests -- --long --filter=tests/race/` -> exit 0, `suites=18 tests=152 failed=0`,
+  `TESTS_LONG held_back=0 included=4` (the long tests of the race suites with the changed kit).
+- **Every deliverable is written.** Left: `tools/dev/import`, `tools/dev/run_tests -- --filter=hygiene`, one whole
+  `tools/dev/run_tests`; write their results as section 5.7 at the end of COMMANDS.md (the table of 5.6 points
+  to it) and return `complete` (or, if that whole run fails or passes 60000 ms: fix or measure again first; the
+  two runs before it were 58911 and 58614 ms, `failed=0`).
+- Structured output: `delete_files` tests/race/setup_cost.gd and tests/race/setup_cost.gd.uid; proposed task:
+  describe `run_side_by_side` in docs/TESTING_GUIDE.md section 9 (KI-077 item 7).
+
+### STATE AT 66 % CONTEXT OF SESSION 6
+- Whole default run 2 after the cuts, on the tree with ARCH 4.29, TD-060, the guide and SEGMENTS.md:
+  `tools/dev/run_tests` -> exit 0, `suites=139 tests=1018 failed=0`, **`run_msec=58614`** (run 1: 58911).
+  Slowest: no_tunnelling 4252, hygiene 3913, recorded_scripts 3236, recovery 2364, race_simulation 2198,
+  race_progress 2141, determinism 1777. New suites: assembly 187, course 224, registry 20, safe options 751 ms.
+- All code, data, tests, ARCH, TD-060, the guide and SEGMENTS.md are DONE. No file under scripts/, resources/ or
+  tests/ is to be changed any more.
+- **Left, documents only (the list of "STATE AT THE SUPERVISOR CHECKPOINT" below, steps 1 to 4):**
+  docs/KNOWN_ISSUES.md (top note; KI-050; KI-066: insert before " The register of section I is the present one |"
+  in its row of section C; new row KI-077 after the row of KI-076; row in section J), docs/DEVELOPMENT_STATUS.md
+  (Phase 03 task log row), COMMANDS.md section 5, then `tools/dev/import`, `tools/dev/run_tests -- --filter=hygiene`
+  and one last whole `tools/dev/run_tests` (its output is long: read only its last lines), then return
+  `complete` with `delete_files` = tests/race/setup_cost.gd and its `.uid`.
+- If a session ends before the documents are written: the next session writes exactly those documents and runs
+  the three final commands; nothing else is open.
+
+### STATE AT THE SUPERVISOR CHECKPOINT OF SESSION 6 (everything above it in this section is done)
+- Code, data and tests are finished and green; the time rule is met in the one whole run so far (58911 ms).
+- **Still to write (documents only), in this order:**
+  1. docs/KNOWN_ISSUES.md: (a) a top note "_Updated by task `03-segment-templates` ..._" before "## Status
+     values" (pattern: the note of `03-slipstream` above it; count becomes 6 BLOCKED, 9 UNVERIFIED, 38 OPEN, 24
+     resolved: 77 entries); (b) KI-050 row of section C (line about 364): one sentence in the description (the
+     Phase 03 course holds the standing major blocker "M" of R04; hit and sideways placement shown by
+     `tests/track_generation/test_phase03_course.gd`; still OPEN for the recovery script and the capture) and
+     the same in "What unblocks it"; (c) KI-066 row of section C (line about 373; its text is long: find its end
+     with a Read of that one line): the run times of this task (59474 before; 60812 and 61430 on the way;
+     58911 + the final runs after the cuts; 139 suites, 1018 tests); (d) a new row KI-077 after the row of
+     KI-076 (section C, OPEN, Phase 03): what the segment task leaves open (not drawn, not played, no recorded
+     script, no grind on the course, safe-option check is not the reachability checker, plan values unplayed,
+     `DROP` unused, `run_side_by_side` not in docs/TESTING_GUIDE.md); (e) a row in section J after the row of
+     `03-slipstream`.
+  2. docs/DEVELOPMENT_STATUS.md: the row of this task in the Phase 03 task log (read the row of `03-slipstream`
+     there for the pattern).
+  3. Final commands: `tools/dev/import`, `tools/dev/run_tests -- --filter=hygiene`, `tools/dev/run_tests` twice
+     more (three whole runs after the cuts in all), then COMMANDS.md section 5 (the commands of session 6: the
+     start checks, the three whole runs, the architecture filter, the writer tool, the filter of the suites) and
+     the run times into KI-066, TD-060 item 12 ("about 58.9 s": correct it if the final runs differ) and
+     SEGMENTS.md section 4.
+  4. Return `complete` if the final whole runs are green and under 60000 ms. `delete_files`:
+     tests/race/setup_cost.gd and tests/race/setup_cost.gd.uid (a probe that no suite uses; its numbers are in
+     COMMANDS.md section 2.4). Keep tests/race/case_times.gd (the per-test timing tool, used in sections 3 and 4).
+     Propose a follow-up task: describe `run_side_by_side` in docs/TESTING_GUIDE.md section 9.
+
 ## OLDER NEXT-ACTION LIST (session 3; its step 1 and step 2 are DONE, steps 3 to 6 are open)
 1. DONE. `tools/dev/run_tests -- --filter=hygiene` (failed=0).
 2. Write the two missing suites (small, data only; test_segment_registry.gd is DONE):

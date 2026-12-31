@@ -3744,6 +3744,154 @@ keeps its bytes and its version 7. Changes no other entry and no setting of the 
   `docs/FLOW_SYSTEM.md` section 21; `docs/ARCHITECTURE.md` section 4.28; `docs/TESTING_GUIDE.md` sections 9.1 and
   9.3; KI-066, KI-076; `tests/flow/draft_kit.gd`.
 
+### TD-060 Segment templates: `scripts/track_generation` after `scripts/race`, tracks and ports, ids from position and local id, the branch preview and its reaction time
+
+_Appended by task `03-segment-templates` on 2026-12-31 (docs/plans/PHASE_03.md sections 4.3 rule I4, 4.5 and 4.6,
+and task 5 of its section 5). It refines rule R12 of `docs/ARCHITECTURE.md` (the place of `scripts/track_generation`
+in the order of the simulation folders) and records the plan value `min_reaction_seconds`. It adds classes and data
+only: no class of an earlier entry, no state byte, no snapshot version, no pinned hash and no setting of the
+project file changed._
+
+- **Context.** 03 "Segment data and assembly": "Each TrackSegmentDefinition includes ID, district, scene,
+  entrance/exit transforms and lane indices, length, logical stage range, branch IDs, branch exit/rejoin
+  compatibility, checkpoint gates, collision bounds, allowed neighbours, difficulty, traversal time estimate,
+  hazard slots, pickup slots, skill opportunity IDs and timings, recovery anchors, max supported speed and
+  validation metadata", "Manifest includes ordered segment IDs, transforms, [...] stable IDs, [...] branch mapping
+  and version/hash", "Every template independently playable", "Branch preview arrows [...] provide enough reaction
+  time at maximum speed". The plan (section 4.6) picks eight of the 28 templates, keeps the scene field empty
+  ("the greybox is drawn from data") and leaves the generator, the manifest and the seed sweep to Phase 04; its
+  rule I4 asks task 5 to record the plan value of `min_reaction_seconds`, "at least 0.5 s", with its reason. The
+  course model that a template must feed is the route graph of TD-057 with the rails of TD-058.
+- **Decision.**
+  1. **The folder and its place.** `scripts/track_generation` is layer S (no node, no clock, no random call, no
+     file access). In the order of R12 it stands **after `scripts/race`**: `core`, `movement`, `flow`, `race`,
+     `track_generation`. A template holds `RouteConnector`, `GrindRail`, `RailTransfer`, `RecoveryAnchor` and
+     `CollisionProxy` of `scripts/movement` and `SkillOpportunity` and `LaunchOpportunity` of `scripts/flow`, and
+     its assembler builds a `RaceCourse` with its `CourseRoute`s (`scripts/race`): a segment names the race, and
+     the race never names a segment. `docs/ARCHITECTURE.md` said that the data types of `track_generation` "sit
+     below `race`" and that phase plans may refine the order; this is that refinement. The architecture suite
+     holds it: `SIMULATION_ORDER` of `tests/architecture/test_layer_rules.gd` ends with `track_generation`, the
+     nine scripts are in its list of known simulation scripts, R1 and R2 scan them like every S folder, and the
+     fixture tree `tests/architecture/fixtures/track_layer` proves that a script of `scripts/race` which names a
+     class of `scripts/track_generation` is a finding and that the other direction is none.
+  2. **A template is tracks, connectors and content, all local.** `TrackSegmentDefinition` holds one
+     `SegmentTrack` per piece of a route: track 0 is the piece of the main route (five lanes, the lane grid),
+     every other track the piece of a branch with its branch id, lane count, `lane_offset` in the lane grid of
+     the main route, length, elevation knots, hazard rows and one gate position per gate of the segment. A branch
+     piece either `enters` the segment or starts at a fork of it, and either `leaves` it or ends at a merge or
+     a drop of it; the connectors of the template say where. Positions are metres along a track, heights metres
+     above the entrance of the main track, `route_id` of an anchor, a rail, a connector or an opportunity is the
+     index of its track. The fields of 03 map as `docs/TRACK_SEGMENT_GUIDE.md` section 2 lists them; three are
+     worth a line here. **Scene:** `scene_path`, a `String` that stays empty in Phase 03, because layer S may not
+     name `PackedScene` (R2) and only the presentation loads a scene. **Pickup slots:** none, pickups are Phase 06
+     (the field is added by the task that builds them). **Transforms and bounds:** `entrance_transform`,
+     `exit_transform`, the knots of the centreline (heading of the main track in degrees to the right, linear
+     between knots) and `collision_bounds` are presentation data (R4); `problems()` checks that the exit transform
+     is the end of the centreline and that the bounds enclose `derived_bounds`, and no step reads them. A curve
+     (U05, the detour of F01) therefore changes nothing in a race, as plan section 4.5 says.
+  3. **The registry is data.** `SegmentRegistry` is a `Resource` with the list of the templates
+     (`resources/maps/segments/registry.tres`); the caller loads it, since no simulation script loads a file. It
+     refuses a second template with an id that it holds ("duplicate id") and names a neighbour in `allowed_next`
+     that it does not hold ("unknown neighbour").
+  4. **Ids.** Inside a template, ids are local, 1 to 999, in one name space for skill opportunities, the trick and
+     the landing of a launch, rails, rail transfers, route transitions and reward groups. In a course the id is
+     `TrackAssembler.course_id_of(position, local_id) = (position + 1) * 1000 + local_id`, where `position` is
+     the index of the segment in the ordered list: the id depends on the segment position and the local id
+     alone, so editing one segment moves no id of another, and two copies of one template in a list (Phase 04) get
+     different ids. Proxy ids stay those of `RaceCourse` (route, row of the route, lane); a skill opportunity
+     names its proxies by local row and the assembler rewrites them. The authored data uses the local proxy id
+     of the hazard for a hazard opportunity (below 800), 801 and 802 for rails, 851 for the transfer, 871 for a
+     route transition and 900 to 902 for the drop; that is a convention of the authoring table, not a rule of the
+     class.
+  5. **Neighbours.** `SegmentPort` is one route at the entrance or the exit of a template: branch id, lane count,
+     lane offset, and height relative to the main route on the same side. `B` may follow `A` only if `A` allows
+     it (`allowed_next`) and every exit port of `A` has an entrance port of `B` with the same branch and no
+     difference. Each refusal has a named reason: "neighbour not allowed", "route mismatch", "lane count
+     mismatch", "lane index mismatch", "height mismatch"; a segment with start lanes can follow nothing and
+     nothing can follow the finish gate. The main route may climb inside a segment (R04): heights are relative to
+     the entrance, and the assembler carries the base height from segment to segment.
+  6. **The marked drop is a launch from a level deck.** In R04 the surface of the main route falls by the deck
+     height (3.2 m) over 16 m while a `LaunchRamp` over the three middle lanes rises by the same height, with a
+     launch speed of 1.0 m/s: a level deck that ends 3.2 m above the surface, with the trick window in the air and
+     the landing surface below, which is what 03 calls "Drop and roll" and what the plan asks ("marked drop back
+     to the main route with its perfect landing"). The two outer lanes follow the slope: the baseline path. The
+     `DROP` kind of `RouteConnector` is **not** used by a template, for two reasons that are facts of the code of
+     earlier tasks: `LaunchJudge` opens a trick and a landing only for a take-off from the lip of a ramp, and
+     skill opportunities and launches exist on route 0 only (KI-073), while a `DROP` connector ends a branch
+     above the main route. So the elevated branch joins the main route level, by a `MERGE` on a terrace at the
+     deck height, and the drop follows on route 0. The `DROP` connector stays tested by the fixture courses of
+     task `03-route-graph`.
+  7. **Branch preview, rule I4.** `BranchPreview` holds the marker position of a fork and `min_reaction_seconds`.
+     The commit point of a fork is `fork position - speed x lane change time` (the last start of a lane change
+     that still selects a route; 2.88 m before the fork at 18 m/s). The rule, checked at the speed cap:
+     `(commit - marker) / speed >= min_reaction_seconds + lane changes needed x lane_change_seconds`, where the
+     lane changes needed are the most that a racer in any lane needs to reach the lane range of either route.
+
+     | Value | Plan value | Reason |
+     |---|---:|---|
+     | `BranchPreview.min_reaction_seconds` | 1.0 s | The floor of the plan is 0.5 s (`REACTION_FLOOR_SECONDS`; `problems()` refuses less), about the time in which a person makes a prepared choice between two options. A racer meets the marker while it reads hazard rows, so the plan value is twice the floor: one floor to see the marker and one to decide. At 18 m/s it is 18 m, the spacing of the hazard rows of the Powerstep sequence of U05, so a marker always has at least one row spacing to itself. Both forks of the Phase 03 course hold it with room: U06 gives 2.062 s and F01 1.618 s where 1.48 s are needed (1.0 s and three lane changes of 0.16 s). It is data per preview and a tuning value (TD-007); no person has judged it yet (KI-007, KI-077). |
+
+  8. **Assembly.** `TrackAssembler.assemble(layout, registry)` walks the ordered ids of a `SegmentCourseLayout`.
+     The main tracks follow each other on route 0. A branch track that starts at a fork opens a new route of the
+     course; the tracks of the same branch in the following segments go on on that route until a merge or a drop
+     ends it. Gates: gate g of a segment ends the stage `first_stage + g`, on every track that gives a position
+     for it; the last gate of the last segment is the finish gate. The result is a `CourseAssembly`: the
+     `RaceCourse`, the reasons why no race can run on it (those of the layout, the templates, each pair of
+     neighbours, and `RaceCourse.problems`), one `SegmentPlacement` per segment, and the previews and the
+     centreline in the coordinates of the course. It is deterministic: `CourseAssembly.to_bytes()` writes every
+     stored value in a fixed order and `fingerprint()` is its `SimHash`; a repeat gives equal bytes. **No
+     generator, no manifest and no seed sweep are built:** Phase 04 replaces the fixed list of the layout by the
+     list of a seeded manifest and puts the fingerprint into it.
+  9. **A template alone.** `TrackAssembler.assemble_alone(id, ...)` wraps a template with a generated lead-in
+     (80 m, the start lanes, and for every branch that the template is entered by a plain fork at 50 m with its
+     marker at 8 m on to a piece that climbs to the height of the entrance) and a generated finish (60 m, the
+     finish gate at 45 m, and for every branch that leaves the template a piece that descends and merges at
+     30 m). A template with the start lanes gets no lead-in, one with the finish gate no finish. The numbers are
+     plan values of the assembler (`LEAD_*`, `FINISH_*`, `WRAP_*`).
+  10. **The standing major hazard (KI-050).** The key "M" of the layout is a copy of the full blocker with the
+      tags `blocks` and `major`, no schedule and an id of its own, in `resources/maps/shapes/major_blocker.tres`
+      (the task may not write `resources/obstacles`). It stands in lane 2 of the terrace of R04: a racer that
+      runs into it takes a major hit and stands up in the lane beside it.
+  11. **The data is written from one table.** `tests/track_generation/segment_table.gd` states the eight
+      templates and the layout; `tests/track_generation/write_segments.gd` writes the `.tres` files from it, and
+      `tests/track_generation/test_segment_registry.gd` compares the files with the table in every run. The
+      table derives the exit transform, the bounds, the traversal time and the skill opportunities (a slide under
+      every overhead sign, a dodge of every blocker with a free lane beside it, by the rules of
+      `tests/flow/opportunity_author.gd`). The validation metadata of a template (version 1, 12 and 18 m/s, 60
+      and 120 ticks per second) names what its safe-option check ran with; the reachability checker of task
+      `03-traversal-validation` replaces that check.
+  12. **Test time: races stepped side by side.** The four suites of this task and the larger hygiene scan took
+      the default run from 59474 to 61430 ms. `tests/race/race_kit.gd` gained `prepare`, `play_all` and
+      `run_side_by_side`, which step independent races on the worker threads of the engine
+      (`WorkerThreadPool.add_group_task`); every race is set up and judged on the calling thread and owns its
+      objects, and the simulation folders hold no `static var`. `tests/race/test_recorded_scripts.gd` plays the
+      ten clean scripts of a rate and the six races of its recovery scripts that way, with every check and every
+      pinned hash kept, and the default run takes about 58.9 s (KI-066). `docs/TESTING_GUIDE.md` is outside the
+      scope of this task and does not describe the helper yet (KI-077).
+- **Alternatives.** `track_generation` below `race`, with the race reading segments: rejected, the step would
+  depend on authoring data, and the route graph of TD-057 already is the model that a race needs. One route per
+  template instead of tracks: rejected, the elevated branch crosses four templates and a gate inside it must be a
+  gate of one route. Global ids authored by hand: rejected, 03 asks for stable ids of generated courses and a
+  template can stand twice in a list. Ids from a running counter of the assembly: rejected, a change in one
+  segment would renumber every later one and break recorded scripts and ledgers. The scene as a `PackedScene`
+  field: rejected by R2. The drop as a `DROP` connector with a landing on the branch: not possible without
+  changing `LaunchJudge` and KI-073, which belong to no task of this phase before the gate. A reaction time of
+  0.5 s: allowed by the plan, not taken, it leaves no time to read the marker between two rows at the cap. Worker
+  threads for all suites: not taken, only the loops of whole races gain, and a kit that shares objects between
+  races must not use it.
+- **Consequences.** A race on an assembled course is a race on a `RaceCourse` like any other; nothing in the
+  step knows segments. The course of Phase 03 exists as data and in tests only: the application still plays the
+  greybox course until task `03-route-visuals-camera` draws routes, rails, curves and previews. Phase 04 adds the
+  manifest and the generator on top of the assembler and the registry without changing a template. Skill
+  opportunities and launches of a template lie on track 0 (KI-073), which `problems()` enforces.
+- **Status.** Decided; implemented by task `03-segment-templates`. Tested by `tests/track_generation/`
+  (`test_segment_registry.gd`, `test_course_assembly.gd`, `test_segment_safe_options.gd`,
+  `test_phase03_course.gd`) and by the architecture suite. Evidence:
+  `development/autonomy/evidence/03-segment-templates/COMMANDS.md` and `SEGMENTS.md`.
+- **Links.** TD-005, TD-007, TD-057, TD-058; `docs/plans/PHASE_03.md` sections 4.3, 4.5 and 4.6;
+  `docs/TRACK_SEGMENT_GUIDE.md`; `docs/ARCHITECTURE.md` sections 3.1 (R12), 3.3 and 4.29; KI-050, KI-066, KI-073,
+  KI-077.
+
 ## 3. Technical approach per phase, mapped to the gates of 05
 
 The gate text is quoted from `05_IMPLEMENTATION_PHASES.md`. Every phase also carries the performance regression

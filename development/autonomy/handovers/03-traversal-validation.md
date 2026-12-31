@@ -1,6 +1,68 @@
 # Handover: 03-traversal-validation (session 4 in progress; read "SESSION 4" first, then older blocks)
 
-## SESSION 4 (newest; THE TRUTH; overrides everything below)
+## END OF SESSION 4 (newest; THE TRUTH)
+- Tree is GREEN: `tools/dev/run_tests` exit 0 `suites=142 tests=1030 failed=0 run_msec=58561`; hygiene 7/7
+  (COMMANDS.md 4.7). Room left in the default run: ~1.4 s. The remaining suites need more: free time next
+  with side by side in tests/race/test_race_determinism.gd (1.76 s), tests/movement/test_recovery.gd (2.3 s),
+  tests/race/test_race_simulation.gd (2.2 s), tests/race/test_race_progress.gd (2.1 s) (never drop a proof
+  or a pin: compare hashes/tallies before/after), or cut the checker cost (course 120 Hz is the critical job).
+- Done this session: reachability suite (I1/I2/replay), rules suite (I3 widths, I4, I5, I6 placement,
+  launch lanes), TraversalRules, no_tunnelling side by side, safe-option pilot runs retired.
+- STILL OPEN (in this order): (1) I3 perfect windows test (PerfectKit `_check_pair` pattern + window opens
+  at s >= checker.free_from(0, open_s)) and I3 semantics of trick/landing/transfer/transition windows
+  (inside succeeds, outside no bonus, late collides) where not yet covered; (2) test_traversal_fixtures.gd
+  (I7 list + C2 + exercise GRID and SLIDING starts; see the 66 % block for reasons); (3) C1-C5, C7 by placed
+  windows + small C6 (observer from gate data only); (4) tool tests/track_generation/traversal_guards.gd
+  (--out JSONL + summary verdict, --inject=gate_skip_connector|impossible_row -> exit 1, full C6 >= 2,000
+  per rate, replay of every course path); evidence traversal_guards.jsonl + traversal_guards_injected.jsonl;
+  (5) docs: guide section on validation rules (+ rule 18 text), ARCH 4.x for TraversalChecker/Probe/Rules
+  + KNOWN_SIMULATION_SCRIPTS (tests/architecture/test_layer_rules.gd) + IMPLEMENTED
+  (test_interface_document.gd), TESTING_GUIDE, KNOWN_ISSUES, DEVELOPMENT_STATUS row, TD entry.
+
+## SESSION 4 LATEST (older; superseded by the block above)
+- DONE and PASSING filtered: test_traversal_reachability.gd (5), test_traversal_rules.gd (4: rules per
+  config, course facts, I4 previews course+alone, launch lanes); traversal_rules.gd compiled (rail-entry
+  rule fixed: racer starts a jump + 1 m before the entry volume, falling crossing first; COMMANDS.md 4.4);
+  pilot runs of test_segment_safe_options retired (rule-10 test kept; COMMANDS.md 4.5).
+- Whole run: `suites=142 tests=1030 failed=1 run_msec=58098`; the 1 failure = two 101-column lines, BOTH
+  FIXED after the run (traversal_rules.gd:252, test_traversal_reachability.gd:108 renamed test
+  `..._or_contradictory_actions`). Not rerun yet.
+- EXACT NEXT ACTION: (1) `tools/dev/run_tests -- --filter=hygiene` (expect 7/7); (2) I3 perfect windows test
+  in test_traversal_rules.gd (PerfectKit pattern, see 66 % block); (3) fixtures suite
+  test_traversal_fixtures.gd (I7: unsolvable row "BBBBB"-like via checker I1; I2 rows too close; zero-tick
+  window: transfer window_seconds 0.01 at 60 Hz -> "I3: the window of transfer %d is zero ticks wide";
+  rail entry out of jump reach: rail height ~2.5 m -> "I5: the entry of rail ... out of the reach"; transfer
+  needing faster lane change: rail B end just after the window -> "I5: transfer %d needs a lane change
+  faster"; anchor beyond a gate -> RaceCourse "an anchor beyond a gate" / I6; preview too short ->
+  "the preview is too short"; neighbour mismatch -> TrackAssembler "lane count mismatch"; C2 connector ->
+  RouteGraph "connector %d leads into another stage"; + GRID and SLIDING start kinds exercised);
+  (4) C suites (placed windows), small C6; (5) tool traversal_guards.gd; (6) docs + ARCH 4.x +
+  KNOWN_SIMULATION_SCRIPTS/IMPLEMENTED for TraversalChecker/Probe/Rules.
+
+## SESSION 4 AT 66 % CONTEXT (older)
+- Files changed this session (all NOT yet in a whole run): tests/track_generation/test_traversal_reachability.gd
+  (new, 5 tests; passed filtered except the start-kind expectation, since fixed, not rerun);
+  tests/track_generation/traversal_kit.gd (checkers built in jobs; replay sorted by length);
+  tests/movement/test_no_tunnelling.gd (side by side, passes, tallies identical);
+  scripts/track_generation/traversal_probe.gd (+ public `rail_racer(index, s)`);
+  scripts/track_generation/traversal_checker.gd (`_rail_racer` removed -> `_probe.rail_racer`; + public
+  `free_from(route, contact)`); scripts/track_generation/traversal_rules.gd (NEW `TraversalRules`, written,
+  NEVER compiled or run: check(checker) -> problems/facts: I3 seconds windows (>0), metre windows (rail entry,
+  transfer stretch via `stretch_ticks`), I5 rail entries (`_snaps`, ideal trigger first via `_rise_ticks`),
+  transfers (`_transfer_outcome`: first/last tick inside -> "transferred", one before/after -> "missed"),
+  exits, clearances, technical connectors, I6 gaps served + anchors usable in their stage).
+- EXACT NEXT ACTION: (1) `tools/dev/import` (fix parse errors in traversal_rules.gd); (2) write
+  tests/track_generation/test_traversal_rules.gd: per config (36) `TraversalRules.new(course, Kit.load_movement(
+  speed), Kit.load_simulation(rate)).check(Traversal.checked()[key])` -> problems == []; facts: rails reached,
+  transfer outcomes [transferred, transferred, missed, missed]; I4 `assembly.preview_problems(18.0, 0.16)` ==
+  [] for the course and every template alone; I3 perfect windows like tests/flow/test_perfect_windows.gd
+  `_check_pair` (validator built on main thread; PerfectKit.sweep; window opens at s >= checker.free_from(0,
+  open_s)); drop-deck lanes: each lane of every launch ramp takes off with no press (LAUNCHED) and lands
+  without harm (probe), trick window (LaunchJudge trick_offset_ticks + trick_ticks) ends before the contact;
+  (3) run it filtered; (4) whole run; record COMMANDS.md 4.4+; (5) then retire the pilot runs of
+  test_segment_safe_options (keep rule-10 test); fixtures suite; C suites; tool; docs.
+
+## SESSION 4 (older part; superseded where the block above differs)
 - Start: import exit 0; whole run `suites=140 tests=1025 failed=0 run_msec=58986` (COMMANDS.md 4.1).
 - DONE: tests/track_generation/test_traversal_reachability.gd (5 tests: I1 per config (problems 0, rows,
   paths == classes), start kinds (GRID/SLIDING occur nowhere on the data -> fixtures must exercise them),
@@ -10,8 +72,31 @@
 - DONE: test_no_tunnelling side by side (draws per rate on a worker, 12 parts per rate, formula test rates
   side by side): tallies identical (COMMANDS.md 4.3), suite 4192 -> 2274 ms.
 - NEXT: rerun reachability suite filtered (after the start-kind fix), then retire pilot runs of
-  test_segment_safe_options (guide rule 18), then whole run; then rules suite (I3-I6), fixtures, C suites,
-  small C6, tool, docs.
+  test_segment_safe_options (guide rule 18 allows it; KEEP the rule-10 test; move its drop-deck-lanes
+  check (every deck lane takes off with no press and lands without harm) into the rules suite FIRST),
+  then whole run; then rules suite (I3-I6), fixtures, C suites, small C6, tool, docs.
+- DESIGN DECIDED (session 4) for `TraversalRules` (scripts/track_generation/traversal_rules.gd, layer S,
+  named reasons for I7): I3 widths (seconds windows: data > 0 and seconds_to_ticks >= 1 (already by
+  SimulationConfig.seconds_to_ticks = max(1, round)); metre windows: transfer window_length(from cap) /
+  (cap x dt) floored (+1e-9) >= max(1, round(window_seconds x rate)), rail entry 2 x entry_s_tolerance /
+  (speed cap x dt) >= 1 -> "I3: ... zero ticks"); I5 rail entry reach (probe: free racer in the rail lane
+  at base speed, JUMP at candidate ticks -> GRIND_STARTED without harm, else "I5: the entry of rail %d is out
+  of the reach of a baseline jump"); I5 transfers (probe on rail A, lane press toward B at the first and
+  last tick inside the window -> GRIND_TRANSFERRED before B's end, no harm; one tick before/after ->
+  TRANSFER_MISSED; else "I5: transfer %d needs a lane change faster than 0.16 s"); I5 exits (no-press rail
+  end probe lands without a hit; FELL allowed (I6 anchors)); I5 technical connector: from route continues
+  past from_s to a non-technical merge or the finish; I6 placement: every row/gap of route r in stage k has
+  an anchor of r at or behind it usable in stage k (RouteGraph.anchor_usable). Perfect windows (I3) in the
+  suite with PerfectKit like tests/flow/test_perfect_windows.gd `_check_pair` (validator last safe ==
+  formula; window opens after the approach AND at/after the checker's free start of its row (add public
+  `TraversalChecker.free_from(route, contact)`); sweeps first/last clear, one late hits) on course + alone.
+  I4 = CourseAssembly.preview_problems(18, 0.16) on the course and every template alone.
+- C SUITES PLAN: generic per-tick judge (like tests/race/route_tour.gd but gates/connectors from course data:
+  route 0 checkpoints+finish, branch gate_stages/gate_s) over PLACED WINDOWS (Kit.write_state before every
+  gate, connector, rail entry/transfer/exit, one blocker hit and one gap fall per route), 4 racers per race,
+  one RaceSimulation per config reused via restore; small C6 = random presses (E, Shift, JUMP_CONTEXT incl.)
+  in such windows; full C6 (>= 2,000 per rate, whole races) in the tool. Full races in the default run are
+  too slow (~0.3-0.6 s per course race at 120 Hz).
 
 ## END OF SESSION 3 (older; superseded where SESSION 4 differs)
 - Files of this task on disk: scripts/track_generation/traversal_checker.gd (v3, final cuts),

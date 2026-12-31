@@ -271,6 +271,23 @@ func starts_for(row: Dictionary) -> Array[Dictionary]:
 	return starts
 
 
+## Where the reachable set before a contact at `contact` on `route` is free, as the free starts of
+## `starts_for` stand for it: the lateral bound beyond the last line of every path that reaches
+## the contact. INF if no line lies before it (only the racers of the start grid) or a path has
+## less room than the lateral bound. Rule I3 asks an authored window to open there or later.
+func free_from(route: int, contact: float) -> float:
+	var before: Array[Dictionary] = _lines_before(route, contact, 0)
+	if before.is_empty():
+		return INF
+	var lateral_room: float = float(_lateral_bound) * _probe.travel()
+	var start_s: float = -INF
+	for entry: Dictionary in before:
+		if float(entry["room"]) < lateral_room:
+			return INF
+		start_s = maxf(start_s, contact - float(entry["room"]) + lateral_room)
+	return _clamp_to_route(route, start_s, contact)
+
+
 ## The racers of the start grid at rest, one per start lane, and the anchors before the row.
 func _grid_starts(row: Dictionary) -> Array[Dictionary]:
 	var starts: Array[Dictionary] = []
@@ -539,7 +556,7 @@ func _grind_starts(route: int, start_s: float) -> Array[Dictionary]:
 				or start_s >= rails.end_s_at(index)):
 			continue
 		found.append({"kind": Start.GRIND, "lane": rails.lane_at(index),
-				"racer": _rail_racer(rails, index, start_s), "phases": PHASES})
+				"racer": _probe.rail_racer(index, start_s), "phases": PHASES})
 	return found
 
 
@@ -604,8 +621,8 @@ func _collect_lines() -> Array[Dictionary]:
 					"the end of rail %d" % rails.id_at(index))
 			var from_s: float = maxf(rails.start_s_at(index),
 					end_s - float(_vertical_bound + 2) * _probe.travel())
-			_follow(line, _rail_racer(rails, index, from_s), 0, 0.0, 0.0)
-			_follow(line, _rail_racer(rails, index, from_s), InputFrame.JUMP,
+			_follow(line, _probe.rail_racer(index, from_s), 0, 0.0, 0.0)
+			_follow(line, _probe.rail_racer(index, from_s), InputFrame.JUMP,
 					end_s - float(_params.jump_buffer_ticks + 1) * _probe.travel(),
 					float(line["s"]))
 			found.append(line)
@@ -690,19 +707,6 @@ func _follow(line: Dictionary, racer: TraversalProbe.Racer, bits: int, press_fro
 			return
 	line["settle_s"] = INF
 	(line["probes"] as Array).append(states)
-
-
-## A racer on the rail at `index` of `rails` at `s`, as a snap leaves it, at the base speed.
-func _rail_racer(rails: RailField, index: int, s: float) -> TraversalProbe.Racer:
-	var racer: TraversalProbe.Racer = _probe.free_racer(rails.route_at(index),
-			rails.lane_at(index), s, minf(_params.base_speed, rails.speed_cap_at(index)))
-	racer.motion.lateral = rails.lateral_at(index)
-	racer.motion.mode = MotionState.Mode.GRINDING
-	racer.motion.height = rails.height_at(index, s)
-	racer.grind.rail_id = rails.id_at(index)
-	racer.grind.entry_tick = 0
-	racer.tick = 1
-	return racer
 
 
 ## The states of a racer on open ground in the ticks after a press of `bits`; with `again` the

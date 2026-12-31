@@ -105,7 +105,7 @@ func test_the_bounds_of_actions_started_before_a_line_are_those_of_the_movement(
 					"ticks of a buffered slide after the press, %s: %d" % [key, reslide])
 
 
-func test_no_safe_path_presses_anything_but_baseline_movement_or_two_contradictory_actions() -> void:
+func test_no_safe_path_presses_anything_but_baseline_movement_or_contradictory_actions() -> void:
 	var checked: Dictionary[String, TraversalChecker] = Traversal.checked()
 	for key: String in checked:
 		var other: int = 0

@@ -210,3 +210,39 @@ TUNNEL_TALLY rate=120 msec=1114 { "hits": 3225, "misses": 6775, "missed": 0, "fa
 ```
 `tools/dev/run_tests -- --filter=test_no_tunnelling` -> exit 0, `tests=5 failed=0`, suite 2274 ms (4192 ms in
 the whole run of 4.1).
+
+### 4.4 `TraversalRules` and tests/track_generation/test_traversal_rules.gd
+- `tools/dev/import` -> exit 0 (`TraversalRules` registered, no error line).
+- `tools/dev/run_tests -- --filter=test_traversal_` (first run) -> exit 1: reachability 5/5 pass (2198 ms);
+  rules 2 of 4 pass (I4 previews of the course and every template alone; every lane of every launch takes off
+  without a press and lands without a hit, trick window inside the flight). The rules named one problem in 8
+  configurations: `I5: the entry of rail 5802 at 160.85 m is out of the reach of a baseline jump at 12.0 m/s
+  from a free racer in lane 1` (course, both rates and speeds; `rail 2802 at 73.15 m` for R03 alone). Reading:
+  a gap of the rule, not of the template. A snap needs a racer that is not rising (`RailField.entry`), so the
+  jump starts about a jump length before the entry volume; the rule had only allowed triggers after the free
+  start that the row at 24 m of the deck (`..L`, lane 2 only) sets for every lane, too late for lane 1. Fixed:
+  the racer starts free in the lane of the rail one jump and 1 m before the entry volume (later only if the
+  reachable set is free only later there) and meets whatever stands in its own lane; the first trigger tried is
+  the falling crossing of the rail height. Rerun: `tools/dev/run_tests -- --filter=test_traversal_rules` ->
+  exit 0, `tests=4 failed=0` (1335 ms, most of it the 36 checker runs that it shares with the reachability
+  suite in a whole run).
+
+### 4.5 Pilot runs of test_segment_safe_options retired (guide rule 18)
+Kept: the rule-10 test (free lane, room between rows). The proxy runs of the pilot are replaced by I1 of the
+checker (every row, every state of the reachable set, both rates and speeds, replayed in `RaceSimulation` for
+the course); the run over every lane of the drop deck by the launch test of test_traversal_rules.gd.
+
+### 4.6 Whole default run after 4.2 to 4.5
+`tools/dev/run_tests` -> exit 1: `TESTS_SUMMARY suites=142 tests=1030 failed=1`,
+`TESTS_DURATION run_msec=58098` (58986 before the session's work). The failure:
+`hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns` --
+traversal_rules.gd:252 and test_traversal_reachability.gd:108 have 101 columns (both fixed after the run).
+Suite times: test_traversal_reachability 1959 ms, test_traversal_rules 115 ms, test_no_tunnelling 2155 ms,
+test_segment_safe_options 2 ms (was 734).
+
+### 4.7 After the two line fixes
+- `tools/dev/run_tests -- --filter=hygiene` -> exit 0, `TESTS_SUMMARY suites=1 tests=7 failed=0`.
+- `tools/dev/run_tests` -> exit 0: `TESTS_SUMMARY suites=142 tests=1030 failed=0`,
+  `TESTS_DURATION run_msec=58561` (`TESTS_INFO passed=1030 skipped=0 engine_warnings=0`). Slowest: hygiene
+  4319, recorded_scripts 3256, recovery 2299, no_tunnelling 2241, race_simulation 2220, race_progress 2102,
+  test_traversal_reachability 2076, race_determinism 1755 ms; test_traversal_rules 103 ms.

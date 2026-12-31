@@ -99,6 +99,22 @@ func free_racer(route: int, lane: int, s: float, speed: float) -> Racer:
 	return racer
 
 
+## A racer on the rail at `index` of the rail field of the movement at `s`, as a snap leaves it:
+## on the rail line at its height, at the base speed (at most the speed cap of the rail), entered
+## in the tick before its next one.
+func rail_racer(index: int, s: float) -> Racer:
+	var rails: RailField = integrator.get_rails()
+	var racer: Racer = free_racer(rails.route_at(index), rails.lane_at(index), s,
+			minf(params.base_speed, rails.speed_cap_at(index)))
+	racer.motion.lateral = rails.lateral_at(index)
+	racer.motion.mode = MotionState.Mode.GRINDING
+	racer.motion.height = rails.height_at(index, s)
+	racer.grind.rail_id = rails.id_at(index)
+	racer.grind.entry_tick = 0
+	racer.tick = 1
+	return racer
+
+
 ## One tick of `racer` with the pressed bits `bits`, as the race steps it. Returns the events of
 ## the movement.
 func step(racer: Racer, bits: int) -> int:

@@ -1,6 +1,36 @@
 # Handover: 03-traversal-validation (session 9 in progress; read "SESSION 9" first, then older blocks)
 
-## SESSION 9 AT 65 % CONTEXT (newest; THE TRUTH; supersedes everything below where it differs)
+## SESSION 9 END STATE (newest; THE TRUTH; supersedes everything below where it differs)
+- WHOLE RUN after all session-9 code: `tools/dev/import` exit 0; `tools/dev/run_tests` exit 1,
+  `suites=145 tests=1045 failed=1 run_msec=59584` (`TESTS_HELD files=84 changed=0`, held_back=19). The 1
+  failure = hygiene: test_traversal_reachability.gd:133 and :137 had 102 columns -> FIXED (split lines, same
+  checks); `tools/dev/run_tests -- --filter=hygiene` -> exit 0, 7/7. Suite times in that run: checkpoint_guards
+  1962, fixtures 805, reachability 824 (6 tests), rules 73, windows 551 (3 tests) ms. The earlier filtered
+  `--filter=track_generation` run: exit 0, 11 suites, 62 tests, failed 0 (pace test + version-2 registry).
+- ROOM: 59584 ms is only 0.4 s under 60 s. If the next whole run is >= ~59.8 s, cut the route-transition test
+  to one lane per fork (the middle of `connector.from_lanes`; keep all 4 cases; update its header comment +
+  guide 10.2 bullet "from every lane" + section 12 row) before anything else.
+- EXACT NEXT ACTIONS (session 10): (1) `tools/dev/import`; whole `tools/dev/run_tests` (want failed=0,
+  run_msec < 60000; if over -> the cut above, rerun). (2) COMMANDS.md: sections 9.1-9.6 WRITTEN; add section
+  10 (session 10) with the final whole run. (3) docs/KNOWN_ISSUES.md: top note (after
+  the 03-segment-templates-fix1-1 note ~line 319: KI-078 new, KI-077 items (3)/(4)/(7) updated, KI-066 times,
+  count 6 BLOCKED, 9 UNVERIFIED, 39 OPEN, 24 resolved: 78 entries), KI-078 row at the end of section C (after
+  KI-077, before "## D."): limits = two base speeds + 3 sub-tick phases; reachable set by bounds (argument
+  tested on open ground only, not on ramps/rails, which the probe steps); C6 random not exhaustive, whole fuzz
+  only in the tool (~10 min, not in the default run; default run = placed windows + 4 random placements per
+  config); no person played (KI-007); default-run room ~0.4 s (KI-066). KI-077: item (3) rails/transfer/
+  technical fork now I5-checked + C3 windows; item (4) checker exists, pilot runs retired, validation version
+  2; item (7) TESTING_GUIDE section 17 now describes run_side_by_side. KI-066: sentence with this task's runs
+  (58979 start of session 7 / 59324 session 8 / 59584 session 9 / final). Section J row. (4)
+  docs/DEVELOPMENT_STATUS.md: a row after `03-segment-templates-fix1-1` (line ~533) in the same 7-column
+  format (task, date, what exists, commands, result with run_msec before 58986 (COMMANDS 4.1) and after, evidence,
+  unverified). (5) Return complete if all criteria hold.
+- DOCS DONE in session 9: guide sections 2 (validation_version row: 2), 10.2 (I3 route transitions), 12
+  (windows + reachability rows), 13 (KI-078 in the intro, no "not yet probed"); TECHNICAL_PLAN TD-061 (whole
+  entry incl. injected run, version 2, pace test); TESTING_GUIDE section 17 (suites, tool, case_times,
+  run_side_by_side rules, KI-078).
+
+## SESSION 9 AT 65 % CONTEXT (older lines of this session)
 - DONE + RECORDED ON DISK (not yet in COMMANDS.md -> write section 9):
   9.1 start `tools/dev/import` exit 0.
   9.2 INJECTED RUN FINISHED: exit 1; summary verdict fail, lines 203, passed 198, failed 5,

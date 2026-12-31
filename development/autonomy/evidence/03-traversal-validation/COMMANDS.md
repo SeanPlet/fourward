@@ -450,3 +450,51 @@ scripts). Measured while the injected tool run of 8.7 ran in the background (tim
 `tools/dev/godot --headless -s res://tests/track_generation/traversal_guards.gd -- --out=res://development/autonomy/evidence/03-traversal-validation/traversal_guards_injected.jsonl --inject=gate_skip_connector,impossible_row`
 was started in the background; when session 8 ended its file held no summary line yet. No result is
 claimed; it is to be run again (session 9).
+
+## 9. Session 9 (2026-12-31)
+
+### 9.1 Start
+- `tools/dev/import` -> exit 0, no error line.
+
+### 9.2 Injected tool run (rerun from the start; it overwrote the file)
+`tools/dev/godot --headless -s res://tests/track_generation/traversal_guards.gd -- --out=res://development/autonomy/evidence/03-traversal-validation/traversal_guards_injected.jsonl --inject=gate_skip_connector,impossible_row`
+-> exit 1 (as required). The file has 203 check lines and the summary (204 lines). Output, the five fail lines
+shortened to their named reasons:
+```
+TRAVERSAL_GUARDS_FAIL {"check":"c2_c5_course_data","course":"course+gate_skip_connector","problem_count":6,"problems":["course: the mapped progress of route 2 must rise along it: its gates and ends must lie in the order of their progress","course: connector 3 leads into another stage: stage 3 at the end of route 2, stage 2 where it joins route 0","route graph: the mapped progress of route 2 must rise along it: ...","route graph: connector 3 leads into another stage: stage 3 at the end of route 2, stage 2 where it joins route 0","gate judge: connector 3 joins stage 3 to stage 2","race: the race refuses the course"], ...}
+TRAVERSAL_GUARDS_FAIL {"check":"i1_i2_reachability","course":"S01+impossible_row","rate":60,"speed":12.0,"problems":["I1: route 0 row 1 at 45.50 m is unsolvable with baseline movement: no lane change, jump or slide clears it from a free racer in any lane","6 safe paths for 7 start classes"], ...}
+(the same line for S01+impossible_row at 60/18, 120/12 and 120/18)
+TRAVERSAL_GUARDS_SUMMARY {"by_check":{"c1_c7_windows":36,"c2_c5_course_data":10,"c6_fuzz":36,"i1_i2_reachability":40,"i1_replay":36,"i3_i5_i6_rules":36,"i4_preview":9},"c6_course_sequences_per_rate":{"120":2000,"60":2000},"c6_routes_taken":{"120 route 0":2000,"120 route 1":1260,"120 route 2":756,"60 route 0":2000,"60 route 1":1260,"60 route 2":759},"c6_sequences_per_rate":{"120":3024,"60":3024},"configurations":36,"failed":5,"failed_checks":{"c2_c5_course_data":1,"i1_i2_reachability":4},"inject":["gate_skip_connector","impossible_row"],"lines":203,"msec":606833,"msec_by_part":{"fuzz":601875,"reachability":1271,"replay":1553,"rules_previews_data":53,"windows":2038},"passed":198,"processors":12,"replayed_paths":{"all":1676,"course":824},"seed":20270103,"summary":"traversal_guards","verdict":"fail","window_placements":1584}
+```
+Every line of the gate run (7.2) passes again (198); only the five added lines fail, each naming its defect.
+
+### 9.3 I3 for the route transitions: the question of session 7 settled by a test
+Reading: `MovementIntegrator` takes `was_airborne` at (D), after the jump of (C) of the same tick, and
+`GrindJudge.after_movement` sets `jump_tick` before `_judge_crossing`, so a take-off in the tick of the crossing
+is inside the window (`docs/FLOW_SYSTEM.md` 20.6). New test
+`tests/track_generation/test_traversal_windows.gd::test_every_route_transition_pays_inside_its_window_and_nothing_outside_it`
+(course and U06 alone, 4 configurations each, every lane of the fork: a take-off one tick before the window ->
+`outside_window`, its first tick and its last (the crossing tick) -> `granted` with 20 FLOW, a crossing on the
+ground -> `not_airborne`; each lands on the branch without a hit). `tools/dev/run_tests --
+--filter=test_traversal_windows` -> exit 0, `tests=3 failed=0` (measured while 9.2 ran; time not comparable).
+
+### 9.4 The argument of the reachable set, tested
+New test `tests/track_generation/test_traversal_reachability.gd::test_the_pace_of_a_baseline_racer_depends_on_neither_its_lane_nor_its_mode`
+(eight baseline plans at the four configurations: position and speed equal to a free racer of the middle lane
+in every tick, exact).
+
+### 9.5 Validation metadata version 2
+`tests/track_generation/segment_table.gd` `VALIDATION_VERSION` 1 -> 2 (the rules of this task).
+`tools/dev/godot --headless -s res://tests/track_generation/write_segments.gd` -> exit 0,
+`SEGMENTS_SUMMARY segments=8 failures=0`, course `fingerprint=30639968b1b5ace7` and every template alone with
+its fingerprint unchanged (F01 `6e3560d63d343195`); the eight `.tres` files read `validation_version = 2`.
+
+### 9.6 Runs after 9.3 to 9.5
+- `tools/dev/run_tests -- --filter=track_generation` -> exit 0, `TESTS_SUMMARY suites=11 tests=62 failed=0`.
+- `tools/dev/import` -> exit 0. `tools/dev/run_tests` -> exit 1: `TESTS_SUMMARY suites=145 tests=1045
+  failed=1`, `TESTS_DURATION run_msec=59584`, `TESTS_HELD files=84 changed=0`, `TESTS_LONG held_back=19`.
+  The failure: hygiene, `test_traversal_reachability.gd:133` and `:137` have 102 columns (fixed: the lines
+  split, the checks the same). `tools/dev/run_tests -- --filter=hygiene` -> exit 0, `tests=7 failed=0`.
+  Suite times in the whole run: checkpoint_guards 1962, fixtures 805, reachability 824, rules 73, windows
+  551 ms.
+- No whole run after the fix yet (next session).

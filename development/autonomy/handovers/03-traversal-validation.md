@@ -109,6 +109,18 @@ documented model of the landing penalty, verified by the RaceSimulation replay.
   (tests/architecture/test_layer_rules.gd) nor in `IMPLEMENTED` (test_interface_document.gd) + ARCH 4.x:
   add both when its public interface is final. Returned `partial` on the supervisor's wrap-up at 76 %.
 
+## SESSION 2 PROGRESS (newest first; THE TRUTH)
+- Baseline whole run at session-2 start (before any session-2 edit except F01): `suites=140 tests=1025
+  failed=0 run_msec=59296`. Slowest: no_tunnelling 4335, hygiene 4143, recorded_scripts 3300.
+- F01 FIXED: tests/track_generation/segment_table.gd shortcut rows [20, 31, 42] (was 29); data files rewritten
+  by `tools/dev/godot --headless -s res://tests/track_generation/write_segments.gd` (exit 0, failures=0, new
+  fingerprint 30639968b1b5ace7, old 619fb0472b439a79; re-pinned in test_course_assembly.gd COURSE_FINGERPRINT).
+  Cost tool after the fix: problems=0 in all 36 runs, total 3990 ms.
+- DECIDED: the checker must step exactly like RaceSimulation: integrator WITH course.build_rail_field() and a
+  GrindState per probe when the course has rails or technical connectors (else probes diverge near R02/R03
+  rails); events that leave a racer non-free besides rows (rail ends, launch lips + landing penalty, drops)
+  get settle lines computed by stepping the real code.
+
 ## EXACT NEXT ACTION (session 2, replaces the old list below where they differ)
 1. Fix F01: in tests/track_generation/segment_table.gd move the shortcut row 29 `.B` to 31 m (check: gate 24,
    anchors 4/34 lane 0 clear by 1 m, gap 42 served by anchor 34 with no proxy between); run

@@ -133,7 +133,7 @@ enters = false
 leaves = false
 elevation_s = PackedFloat64Array()
 elevation_m = PackedFloat64Array()
-row_s = PackedFloat64Array(20, 29, 42)
+row_s = PackedFloat64Array(20, 31, 42)
 row_cells = PackedStringArray("B.", ".B", "G.")
 gate_s = PackedFloat64Array(24)
 

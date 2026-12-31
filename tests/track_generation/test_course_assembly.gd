@@ -15,7 +15,9 @@ const Table := Segments.Table
 ## prints it (`SEGMENTS_COURSE ... fingerprint=`). It changes with every value of the templates, of
 ## the layout and of what the assembler makes of them: a new value goes into
 ## development/autonomy/evidence/<task>/ with the old one and the reason.
-const COURSE_FINGERPRINT: String = "619fb0472b439a79"
+## 03-traversal-validation: 619fb0472b439a79 -> 30639968b1b5ace7 (the second blocker of the F01
+## shortcut moved from 29 m to 31 m, a finding of the reachability checker).
+const COURSE_FINGERPRINT: String = "30639968b1b5ace7"
 ## The segments of the course in order, and where each starts on the main route.
 const ORDER: Array[StringName] = [&"S01", &"U05", &"U06", &"R02", &"R03", &"R04", &"F01", &"F02"]
 const STARTS: PackedFloat64Array = [0.0, 60.0, 150.0, 230.0, 320.0, 410.0, 510.0, 630.0]

@@ -388,3 +388,65 @@ TRAVERSAL_GUARDS_SUMMARY {"by_check":{"c1_c7_windows":36,"c2_c5_course_data":9,"
   traversal_checker.gd, traversal_rules.gd: `tools/dev/run_tests -- --filter=architecture` -> exit 0,
   `TESTS_SUMMARY suites=3 tests=33 failed=0`.
 - No whole default run after these additions yet (last whole run: 7.1, 58979 ms, before the windows suite).
+
+## 8. Session 8 (2026-12-31)
+
+### 8.1 Start
+- `tools/dev/import` -> exit 0, no error line (the `.uid` of test_traversal_windows.gd was made).
+- `tools/dev/run_tests` -> exit 1: `TESTS_SUMMARY suites=145 tests=1043 failed=1`,
+  `TESTS_DURATION run_msec=60450` (over the 60 s rule). `tools/dev/run_tests -- --filter=hygiene` named
+  the failure: `test_traversal_windows.gd:68 has 101 columns` (a message text; shortened).
+
+### 8.2 Time of each test (measuring tool, evidence only)
+New tool `development/autonomy/evidence/03-traversal-validation/case_times.gd` runs suites with the real
+runner, quietly, and prints `CASE_TIME msec=<n>` per test. The slowest tests that still stepped their two
+rates one after the other:
+`tools/dev/godot --headless -s res://development/autonomy/evidence/03-traversal-validation/case_times.gd -- res://tests/race/test_race_simulation.gd res://tests/race/test_race_progress.gd res://tests/movement/test_hazard_run.gd`
+-> exit 0: test_race_progress scripted ranking 1148, test_race_simulation overlap 737, test_hazard_run
+recovery bytes 639, test_race_progress staggered ranking 588, set-up change 397, hard limit 356 ms.
+The traversal suites (same tool): test_checkpoint_guards first test 2005 ms (the shared 36 checker and
+rules runs and the placed windows), the replay 793 ms, fixtures 361 / 339 / 120 ms, windows 306 ms.
+
+### 8.3 Experiments that did not pay, reverted
+- `Kit.run_side_by_side` (tests/race/race_kit.gd) with a group of high priority
+  (`add_group_task(job, count, -1, true)`, all 12 threads instead of the low-priority share 0.3 x 12 = 3):
+  checker test 1322 -> 1753 ms, replay 970 -> 1204 ms (slower: the jobs contend). With 6 tasks:
+  1406 / 818 ms. Reverted: the default group (3 threads) is the fastest on this machine.
+- The replay of the course in 2 or 4 races per configuration (8 or 16 jobs, also with a course copy
+  per race): 791, 953, 970 ms against 793 ms. Reverted (kept: a new check that the number replayed
+  equals the number of safe paths of the course).
+- Threaded loading of the scripts that the hygiene suite loads
+  (`development/autonomy/evidence/03-traversal-validation/load_probe.gd`, fresh process each):
+  `-- sequential` -> `LOAD_PROBE mode=sequential scripts=408 missing=0 msec=10468`; `-- threaded` ->
+  `LOAD_PROBE mode=threaded scripts=408 missing=0 msec=10469`. The compile is serialized: no change made.
+
+### 8.4 Cuts kept: the rates of five tests side by side (every check kept, made after the jobs)
+- tests/race/test_race_progress.gd: the scripted ranking test and the staggered ranking test set up
+  their race per rate on the main thread, step it in a job (`_run_scripted_course_race`,
+  `_run_staggered_race`, no check inside) and check after; the in-loop finish-tick check is kept by
+  recording the finish tick of the state of each FINISHED tick next to that tick. 1148 -> 834 ms and
+  588 -> 447 ms (case_times, all pass).
+- tests/race/test_race_simulation.gd: the overlap test (`check_shared_races`: the race of four and the
+  four races alone of both rates, 10 jobs, each keeping its racers' bytes after every tick, compared
+  after) 737 -> 420 ms; the set-up change test (4 jobs keeping events and snapshot per tick)
+  389 -> 220 ms; the hard-limit test (a job per rate) 340 -> 263 ms. `case_times` on the suite -> exit 0,
+  13 tests, every one passed. Long run of the overlap test:
+  `tools/dev/run_tests -- --long --filter=test_race_simulation.gd::test_four_racers` -> exit 0,
+  `TESTS_SUMMARY suites=1 tests=2 failed=0`, `TESTS_LONG held_back=0 included=1`.
+
+### 8.5 Whole default run after 8.1 to 8.4
+`tools/dev/run_tests` -> exit 0: `TESTS_SUMMARY suites=145 tests=1043 failed=0`,
+`TESTS_DURATION run_msec=59324` (`TESTS_INFO passed=1043 skipped=0 engine_warnings=0`,
+`TESTS_LONG held_back=19 included=0`). Suite times: race_progress 1693 (2150 in 8.1), race_simulation
+1613 (2218), checkpoint_guards 2022, fixtures 835, reachability 849, rules 80, windows 381 ms. Slowest:
+hygiene 4727, recorded_scripts 3244, no_tunnelling 2274, checkpoint_guards 2022, recovery 1892 ms.
+
+### 8.6 Interface document (after docs/ARCHITECTURE.md section 4.30 and the `IMPLEMENTED` entries)
+`tools/dev/run_tests -- --filter=architecture` -> exit 0, `TESTS_SUMMARY suites=3 tests=33 failed=0`
+(interface document 6/6: the blocks of `TraversalProbe`, `TraversalChecker` and `TraversalRules` equal their
+scripts). Measured while the injected tool run of 8.7 ran in the background (times not comparable).
+
+### 8.7 Injected tool run: started, not finished in session 8
+`tools/dev/godot --headless -s res://tests/track_generation/traversal_guards.gd -- --out=res://development/autonomy/evidence/03-traversal-validation/traversal_guards_injected.jsonl --inject=gate_skip_connector,impossible_row`
+was started in the background; when session 8 ended its file held no summary line yet. No result is
+claimed; it is to be run again (session 9).

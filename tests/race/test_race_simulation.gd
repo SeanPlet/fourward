@@ -427,6 +427,9 @@ func test_an_input_for_another_tick_or_for_a_slot_without_a_racer_is_no_input() 
 
 
 func test_a_race_without_input_ends_at_the_hard_limit_ranked_and_not_finished() -> void:
+	# The races of the two rates run to their limit side by side (`Kit.run_side_by_side`; task
+	# 03-traversal-validation: the time of the default run); the checks come after both.
+	var runs: Array[Dictionary] = []
 	for rate: int in Kit.RATES:
 		var note: String = "at %d ticks per second" % rate
 		var race_setup: RaceSetup = Kit.make_setup(rate, PackedInt32Array([0, 1, 2, 3]))
@@ -434,28 +437,24 @@ func test_a_race_without_input_ends_at_the_hard_limit_ranked_and_not_finished() 
 		var simulation: RaceSimulation = Kit.make_race(race_setup)
 		if not check_not_null(simulation, "the race is set up, %s" % note):
 			continue
-		var course: RaceCourse = race_setup.course
 		var limit: int = race_setup.config.seconds_to_ticks(SHORT_LIMIT_SECONDS)
 		var start_tick: int = simulation.get_start_tick()
 		check_eq(simulation.get_limit_ticks(), limit, "the limit in ticks, %s" % note)
-		var last_tick: int = start_tick + limit - 1
-		var ended_at: int = -1
-		var last_events: Array[RaceEvent] = []
-		var wrong_rankings: int = 0
-		var early_marks: int = 0
-		var state: RaceState = Kit.read_state(simulation)
-		while simulation.get_tick() <= last_tick + 5:
-			var tick: int = simulation.get_tick()
-			last_events = Kit.step_idle(simulation, 1)
-			state = Kit.read_state(simulation)
-			if state.ranking != Kit.expected_ranking(state, course):
-				wrong_rankings += 1
-			if not Kit.events_of(last_events, RaceEvents.RACE_ENDED).is_empty():
-				ended_at = tick
-				break
-			for racer: RacerState in state.racers:
-				if racer.did_not_finish or state.phase == RaceState.Phase.ENDED:
-					early_marks += 1
+		runs.append({"note": note, "race": simulation, "course": race_setup.course,
+				"limit": limit, "start_tick": start_tick, "last_tick": start_tick + limit - 1})
+	Kit.run_side_by_side(func(index: int) -> void: _run_to_the_limit(runs[index]), runs.size())
+	for run: Dictionary in runs:
+		var note: String = run["note"]
+		var simulation: RaceSimulation = run["race"]
+		var course: RaceCourse = run["course"]
+		var limit: int = run["limit"]
+		var start_tick: int = run["start_tick"]
+		var last_tick: int = run["last_tick"]
+		var ended_at: int = run["ended_at"]
+		var last_events: Array[RaceEvent] = run["last_events"]
+		var wrong_rankings: int = run["wrong_rankings"]
+		var early_marks: int = run["early_marks"]
+		var state: RaceState = run["state"]
 		check_eq(ended_at, last_tick, "the race ends in the last tick of the limit, %s" % note)
 		check_eq(early_marks, 0, "racers marked before the end, %s" % note)
 		check_eq(wrong_rankings, 0, "ticks whose ranking is not the order of progress, %s" % note)
@@ -497,6 +496,38 @@ func test_a_race_without_input_ends_at_the_hard_limit_ranked_and_not_finished() 
 		check_eq(Kit.step_idle(simulation, 3).size(), 0, "nor of later ones, %s" % note)
 		check_eq(simulation.get_tick(), start_tick + limit, "the tick stays, %s" % note)
 		check_eq(simulation.state_hash(), hash_at_end, "the state stays, %s" % note)
+
+
+## Steps the race of `run` without input until it ends (at most five ticks past the last tick of
+## its limit) and keeps what the checks read: the tick of the end, the events of the last tick,
+## the ticks with a ranking other than the order of progress, the marks before the end and the
+## last state. No check here: it runs beside the race of the other rate.
+static func _run_to_the_limit(run: Dictionary) -> void:
+	var simulation: RaceSimulation = run["race"]
+	var course: RaceCourse = run["course"]
+	var last_tick: int = run["last_tick"]
+	var ended_at: int = -1
+	var last_events: Array[RaceEvent] = []
+	var wrong_rankings: int = 0
+	var early_marks: int = 0
+	var state: RaceState = Kit.read_state(simulation)
+	while simulation.get_tick() <= last_tick + 5:
+		var tick: int = simulation.get_tick()
+		last_events = Kit.step_idle(simulation, 1)
+		state = Kit.read_state(simulation)
+		if state.ranking != Kit.expected_ranking(state, course):
+			wrong_rankings += 1
+		if not Kit.events_of(last_events, RaceEvents.RACE_ENDED).is_empty():
+			ended_at = tick
+			break
+		for racer: RacerState in state.racers:
+			if racer.did_not_finish or state.phase == RaceState.Phase.ENDED:
+				early_marks += 1
+	run["ended_at"] = ended_at
+	run["last_events"] = last_events
+	run["wrong_rankings"] = wrong_rankings
+	run["early_marks"] = early_marks
+	run["state"] = state
 
 
 func test_slow_racers_without_input_meet_the_limit_of_the_data_file() -> void:

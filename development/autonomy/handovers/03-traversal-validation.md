@@ -1,6 +1,87 @@
-# Handover: 03-traversal-validation (session 7 in progress; read "SESSION 7" first, then older blocks)
+# Handover: 03-traversal-validation (session 8 in progress; read "SESSION 8" first, then older blocks)
 
-## SESSION 7 END STATE (newest; THE TRUTH; supersedes the session-7 lines below it)
+## SESSION 8 END STATE (newest; THE TRUTH; supersedes everything below where it differs)
+- Tree GREEN at the last whole run (`suites=145 tests=1043 failed=0 run_msec=59324`, COMMANDS 8.5). After it
+  only docs and tests/architecture/test_interface_document.gd changed: `tools/dev/run_tests --
+  --filter=architecture` -> exit 0, 33/33 (the 3 new blocks equal their scripts). COMMANDS.md section 8
+  (8.1-8.5) WRITTEN; add 8.6 (architecture filter run above) and later runs.
+- DOCS DONE: docs/ARCHITECTURE.md section 4.30 (TraversalProbe, TraversalChecker, TraversalRules blocks) +
+  IMPLEMENTED list; docs/TRACK_SEGMENT_GUIDE.md section 12 (rows for the 5 new suites, safe-options row = rule
+  10 only, architecture note) and section 13 bullets (they cite **KI-078, NOT YET WRITTEN**).
+- INJECTED RUN: started in the background at the end of session 8; NOT finished when the session ended (no
+  summary line in traversal_guards_injected.jsonl) -> RERUN IT FROM THE START (it overwrites the file).
+- EXACT NEXT ACTIONS (session 9), in order:
+  (1) `tools/dev/godot --headless -s res://tests/track_generation/traversal_guards.gd --
+      --out=res://development/autonomy/evidence/03-traversal-validation/traversal_guards_injected.jsonl
+      --inject=gate_skip_connector,impossible_row` in the background (~10 min, all CPU: no timing run
+      meanwhile). Expect exit 1, `TRAVERSAL_GUARDS_FAIL` lines naming "connector 3 leads into another stage"
+      (c2_c5_course_data course + judge "joins stage 3 to stage 2") and "I1: route 0 row 1 ... is
+      unsolvable" (S01 i1_i2_reachability lines); every other line pass. Record as COMMANDS 8.7/9.x
+      (summary line, failed_checks, msec).
+  (2) While it runs: docs/KNOWN_ISSUES.md KI-078 (section C, OPEN; grep the format of KI-077 first): limits of
+      the checker (base speeds 12/18 and 3 phases, not every speed; C6 random not exhaustive; I3 route
+      transition take-off in the crossing tick UNVERIFIED: GrindJudge._judge_crossing needs report.airborne at
+      the start of the tick and tick - jump_tick < window, so maybe only window-1 take-off ticks pay vs
+      docs/FLOW_SYSTEM.md 20.6 "up to and including the tick of the crossing"; probe before calling it a
+      defect); add KI-078 to the intro line of guide section 13 ("Listed in docs/KNOWN_ISSUES.md as ...").
+      docs/TECHNICAL_PLAN.md TD-061 after TD-060 (line ~3752 heading format `### TD-060 ...`): checker design
+      (probe = real integrator + landing penalty, reachable set from lines, bounds I2, PHASES 3, paths replayed),
+      rules class, judge/windows/fuzz in tests, the tool, F01 fix, side-by-side time cuts. docs/TESTING_GUIDE.md:
+      the tool `traversal_guards.gd` (--out, --inject, --sequences, --alone) + measuring tools in evidence.
+      docs/DEVELOPMENT_STATUS.md: a row for this task.
+  (3) Final: `tools/dev/import`, whole `tools/dev/run_tests` (want failed=0, run_msec < 60 s; last 59324;
+      if over, next cut: tests/movement/test_hazard_run.gd recovery-bytes test 639 ms, 8 resumed runs; its
+      run_once builds a Fixture (loads tunables) inside: prepare fixtures on the main thread first).
+      Record; then return complete if every criterion holds.
+
+## SESSION 8 AT 66 % CONTEXT (older lines of this session)
+- Tree GREEN: whole run exit 0 `suites=145 tests=1043 failed=0 run_msec=59324` (after the cuts; margin
+  only ~0.7 s). Cuts DONE + PASSING (case_times and the whole run; `--long --filter=test_race_simulation
+  .gd::test_four_racers` exit 0, 2/2): test_race_progress (2 tests: 1148->834, 588->447 ms) and
+  test_race_simulation (overlap 737->420, set-up change 389->220, hard limit 340->263 ms); suites in the
+  whole run: race_progress 2150->1693, race_simulation 2218->1613 ms.
+- REVERTED experiments (record in COMMANDS 8.x): Kit.run_side_by_side high priority (12 threads: checker
+  1322->1753, replay 970->1204 ms; 6 tasks: 1406/818 ms) -> default kept (3 low-priority threads is the
+  sweet spot); replay in 2/4 parts per config -> no gain. Probe load_probe.gd (evidence): 408 scripts
+  sequential 10468 ms vs threaded 10469 ms -> script compile is serialized; hygiene unchanged.
+- Kept: test_traversal_reachability replay check `replayed == number of course paths` (new check).
+- NOT YET RECORDED in COMMANDS.md: everything of session 8 (write section 8: 8.1 start 60450 failed=1
+  hygiene line; 8.2 case_times numbers; 8.3 experiments; 8.4 cuts; 8.5 whole run 59324).
+- EXACT NEXT ACTIONS: (1) COMMANDS.md section 8; (2) injected tool run IN THE BACKGROUND (~10 min, uses
+  all CPU: no timing runs meanwhile): `tools/dev/godot --headless -s res://tests/track_generation/
+  traversal_guards.gd -- --out=res://development/autonomy/evidence/03-traversal-validation/
+  traversal_guards_injected.jsonl --inject=gate_skip_connector,impossible_row` (expect exit 1 naming
+  "connector 3 leads into another stage" and "I1: route 0 row 1 ... is unsolvable"); (3) docs while it
+  runs (guide section 12 table + 13 bullets; ARCH blocks TraversalProbe/Checker/Rules + IMPLEMENTED in
+  tests/architecture/test_interface_document.gd; TESTING_GUIDE tool + case_times note; TECHNICAL_PLAN
+  TD-061; KNOWN_ISSUES (I3 route-transition question unverified -> OPEN KI if not probed);
+  DEVELOPMENT_STATUS row); (4) final `tools/dev/import` + whole `tools/dev/run_tests`; record; handover.
+
+## SESSION 8 (older lines of this session)
+- Start: import exit 0; whole run exit 1 `suites=145 tests=1043 failed=1 run_msec=60450` (OVER 60 s;
+  the failure = hygiene: test_traversal_windows.gd:68 had 101 columns -> FIXED). Not yet in COMMANDS.md.
+- NEW measuring tool (evidence only): development/autonomy/evidence/03-traversal-validation/case_times.gd
+  (`tools/dev/godot --headless -s res://development/autonomy/evidence/03-traversal-validation/case_times.gd
+  -- res://tests/<suite>.gd ...` prints CASE_TIME per test, slowest first).
+- FINDINGS (record in COMMANDS 8.x): side by side tops out at ~3 jobs: WorkerThreadPool low-priority
+  groups get 0.3 x 12 = 3 threads; tried high_priority=true in Kit.run_side_by_side -> SLOWER (checker
+  1322 -> 1753 ms, replay 970 -> 1204 ms): contention, REVERTED. Replay split into 2/4 parts per config
+  (+ own course copies): 791/953/970 ms vs 793 before -> REVERTED (kept one new check: replayed ==
+  number of course paths).
+- TIME CUTS DONE (rates/races side by side, every check kept, checks after the jobs):
+  tests/race/test_race_progress.gd scripted ranking 1148 -> 834 ms, staggered ranking 588 -> 447 ms
+  (both PASS via case_times); tests/race/test_race_simulation.gd overlap test 737 -> 420 ms (PASS;
+  `check_shared_races(seconds)` + static `_step_shared_part`, racer_bytes/gathering_press now static;
+  long test uses it too: run `tools/dev/run_tests -- --long --filter=test_four_racers` once);
+  IN PROGRESS (written, NOT yet run): set-up change test (`_step_with_rare_jumps`, `change_everything`)
+  and hard-limit test (needs static `_run_to_the_limit(run)` writing ended_at, last_events,
+  wrong_rankings, early_marks, state -- being added now).
+- NEXT: finish `_run_to_the_limit`; case_times on test_race_simulation (expect PASS); maybe
+  tests/movement/test_hazard_run.gd recovery-bytes test (639 ms, per-rate loop); then
+  `tools/dev/import`, whole `tools/dev/run_tests` (want <= ~58.5 s); then steps (3)-(5) of the
+  session-7 list below (injected tool run in the background ~10 min, I3 route-transition probe, docs).
+
+## SESSION 7 END STATE (older; supersedes the session-7 lines below it)
 - Files this session: NEW tests/track_generation/traversal_guards.gd (tool), gate_fuzz.gd (whole-race
   C6), test_traversal_windows.gd (I3 perfect windows, 2 tests, PASS filtered, strict free_from check holds);
   EDITED gate_windows.gd (comment: E hold), tests/architecture/test_layer_rules.gd (+3 traversal scripts

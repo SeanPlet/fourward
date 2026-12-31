@@ -5379,6 +5379,192 @@ seed sweep of the row "Track generation" of section 5 are Phase 04. The `DROP` k
 used by a template: the marked drop of R04 is a launch from a level deck (TD-060 item 6). Nothing draws a
 template yet: the scene field is empty and the route visuals are task `03-route-visuals-camera`.
 
+### 4.30 Traversal: the reachability checker and the validation rules of task `03-traversal-validation`
+
+Layer S (`scripts/track_generation`), engine classes `RefCounted` and `Resource` only, no node, no clock, no
+random source, no thread. Rules I1 to I7 of docs/plans/PHASE_03.md section 4.3, stated for the course data in
+docs/TRACK_SEGMENT_GUIDE.md section 10. The checker steps the real movement and collision code
+(`MovementIntegrator.step_on_course` with the hazards, routes, rails and launch ramps of the course, as
+`RaceSimulation` builds them); every safe path that it reports for the Phase 03 course is replayed in
+`RaceSimulation` by the suites (tests/track_generation/traversal_kit.gd).
+
+```gdscript
+class_name TraversalProbe
+extends RefCounted
+## Implemented by task `03-traversal-validation`. Steps one racer of a course with baseline movement as the race
+## does: the integrator with the network, the rails and the launch ramps of the course, the grind of the racer on
+## a course with a rail or a technical connector, and the landing penalty of `LaunchJudge` (a no-press landing
+## of a launch on its eligible surface: forward speed times `FlowConfig.landing_penalty_speed_factor`).
+
+## The events that harm a racer.
+const HARM: int = (MovementIntegrator.HIT_MINOR | MovementIntegrator.HIT_MAJOR | MovementIntegrator.FELL)
+## No launch is open.
+const NO_LAUNCH: int = -1
+
+## One racer of a probe: its motion, its grind, the launch whose landing is open (an index of `launches`, or
+## `NO_LAUNCH`) and the race tick of its next step.
+class Racer extends RefCounted:
+	var motion: MotionState = MotionState.new()
+	var grind: GrindState = GrindState.new()
+	var launch: int = -1
+	var tick: int = 0
+	func copy_from(other: Racer) -> void
+	func duplicate_racer() -> Racer
+
+var params: MovementParams = null
+var proxies: Array[CollisionProxy] = []
+var hazards: HazardField = null
+var integrator: MovementIntegrator = null
+## The ramps of the launches for the movement; null without a launch, as in the race.
+var ground: GroundProfile = null
+## True on a course with a rail or a technical connector: the movement gets the grind of the racer.
+var grinds: bool = false
+var launches: Array[LaunchOpportunity] = []
+var penalty_factor: float = 1.0
+## The integrator steps made so far.
+var steps: int = 0
+var report: StepReport = StepReport.new()
+
+func _init(course: RaceCourse, movement: MovementConfig, simulation: SimulationConfig, flow: FlowConfig = null) -> void
+
+func get_course() -> RaceCourse
+
+## The metres of one tick at the base speed.
+func travel() -> float
+
+## A grounded racer in the centre of `lane` of `route` at `s` with forward speed `speed`.
+func free_racer(route: int, lane: int, s: float, speed: float) -> Racer
+
+## A racer on the rail at `index` of the rail field at `s`, grinding.
+func rail_racer(index: int, s: float) -> Racer
+
+## One tick of the racer with the pressed bits `bits`; returns the events of the integrator.
+func step(racer: Racer, bits: int) -> int
+
+## True if the racer's body overlaps a proxy where it stands.
+func overlaps(racer: Racer) -> bool
+
+## The lane press that moves `motion` one lane on towards `target`, after the shifts it has queued; 0 if none.
+func lane_bits(motion: MotionState, target: int) -> int
+
+## True if the racer is on the ground with nothing running: no lane change, no queued shift, no buffer.
+func is_settled(racer: Racer) -> bool
+```
+
+```gdscript
+class_name TraversalChecker
+extends RefCounted
+## Implemented by task `03-traversal-validation` (TD-061). The first reachability checker (03 "graph connectivity
+## with reachability simulation at baseline movement ... conservative timing buffers at speed cap"): for every
+## hazard row of every route, from every state of the reachable set after the line of the row before it (or the
+## start grid, a rail, a launch, a drop or an anchor), it proves a safe continuation with baseline movement only
+## (lane presses, JUMP, SLIDE) by stepping `TraversalProbe`, at `PHASES` sub-tick offsets of the start. Each
+## proven start class gives one entry of `paths`; each failure a named problem ("I1: ... is unsolvable",
+## "I1: ... has no safe continuation", "I2: ... less than the ... m in which a lane change and the one queued
+## behind it end", "I6: ...").
+
+## The sub-tick offsets of a start (0, 1/3 and 2/3 of one tick of travel) at which a plan must clear its row.
+const PHASES: int = 3
+## The most room that a proof starts with before the earliest contact with its row, in seconds.
+const MAX_LEAD_SECONDS: float = 1.0
+## The ticks that a late start keeps before its lane presses must have ended.
+const SPARE_TICKS: int = 4
+## Where a proof that crosses a connector starts beyond its end, in metres.
+const CONNECTOR_START_M: float = 0.5
+## How long an event probe is followed until it is free, in seconds.
+const SETTLE_LIMIT_SECONDS: float = 4.0
+const EPSILON: float = 0.000001
+## The kinds of the cells of a row, by the shape in the cell.
+enum Cell { FREE, LOW, HIGH, WALL, GAP }
+## The kinds of start states.
+enum Start { GRID, FREE, AIRBORNE, SLIDING, GRIND, EVENT, ANCHOR }
+## A plan's action besides its lane presses.
+enum Action { NONE, JUMP, SLIDE }
+## The kinds of lines.
+enum Line { ROW, RAIL_END, LAUNCH, DROP, GRID }
+
+var problems: PackedStringArray = PackedStringArray()
+## One entry per proven start class: route, row (`row_key`), lane, start_kind, phases, target, action, start
+## (motion bytes), rail (or `GrindState.NONE`), tick, presses (the pressed bits of each tick), end (motion bytes)
+## and end_s.
+var paths: Array[Dictionary] = []
+var rows_checked: int = 0
+var classes_checked: int = 0
+
+func _init(course: RaceCourse, movement: MovementConfig, simulation: SimulationConfig, flow: FlowConfig = null) -> void
+
+## Rule I2: the ticks in which a lane change and the shift queued behind it end: (1 + queue cap) x change.
+func lateral_bound_ticks() -> int
+
+## Rule I2: the ticks of a jump started before a line and of a buffered jump after it.
+func vertical_bound_ticks() -> int
+
+## The ticks of a slide and of the one that a kept press starts at its end.
+func slide_bound_ticks() -> int
+
+func get_probe() -> TraversalProbe
+
+## The integrator steps of the probe so far.
+func steps() -> int
+
+## A copy of the rows: proxies grouped by route and row, with their cells.
+func rows() -> Array[Dictionary]
+
+## Every line: where a racer is past a row, a rail end, a launch, a drop or the start grid.
+func lines() -> Array[Dictionary]
+
+static func row_key(route_id: int, row: int) -> String
+
+## Checks every row of every route; fills `problems`, `paths`, `rows_checked` and `classes_checked`.
+func check() -> void
+
+## The start states of the reachable set before `row` (one entry of `rows`).
+func starts_for(row: Dictionary) -> Array[Dictionary]
+
+## Where on `route` the free starts before a contact at `contact` begin: the reachable set is free from there.
+func free_from(route: int, contact: float) -> float
+```
+
+```gdscript
+class_name TraversalRules
+extends RefCounted
+## Implemented by task `03-traversal-validation` (TD-061). Rules I3, I5 and I6 of docs/plans/PHASE_03.md
+## section 4.3 for one course and one configuration, by stepping `TraversalProbe`: every window is at least one
+## tick wide ("I3: ... zero ticks wide"); every rail entry is reached by a baseline jump from a free racer ("I5:
+## the entry of rail ... is out of the reach of a baseline jump"); every transfer is made from the first and the
+## last tick of its window and missed one tick outside it ("I5: transfer ... needs a lane change faster than");
+## every rail exit lands without a hit or falls to a usable anchor; every technical connector has its baseline
+## alternative; every row and gap has an anchor behind it usable in its stage, none beyond the gate of its stage
+## ("I6: ..."). `facts` names what was found.
+
+const TICK_EPSILON: float = 0.000001
+## Ticks that a rail probe is followed beyond its event before it counts as lost.
+const SETTLE_LIMIT_SECONDS: float = 4.0
+
+var problems: PackedStringArray = PackedStringArray()
+## One entry per thing checked: "rule", "name" and what was found.
+var facts: Array[Dictionary] = []
+
+func _init(course: RaceCourse, movement: MovementConfig, simulation: SimulationConfig, flow: FlowConfig = null) -> void
+
+func get_probe() -> TraversalProbe
+
+## Checks every rule; with `checker` (a `TraversalChecker` of the same configuration after `check`) the rail entries
+## start where its reachable set is free. Fills `problems` and `facts`.
+func check(checker: TraversalChecker = null) -> void
+
+## A window of `seconds` in ticks (`SimulationConfig.seconds_to_ticks`: rounded, at least one).
+func window_ticks(seconds: float) -> int
+
+## The whole ticks in which a racer at `speed` stays inside a stretch of `length` metres.
+func stretch_ticks(length: float, speed: float) -> int
+```
+
+**What the task changed in classes of earlier sections:** nothing. The checker and the rules only read the course
+and step the existing movement code; the snapshot versions, the state bytes and every pinned hash are those of
+section 4.29. The rule I4 is `BranchPreview.problems` / `CourseAssembly.preview_problems` of section 4.29; the
+negative fixture of C2 is refused by `RouteGraph` ("connector %d leads into another stage") of section 4.26.
+
 ## 5. Implementing phase of each module
 
 State on 2026-12-31 (tasks `01-sim-core-movement`, `01-collision-recovery`, `01-race-simulation`,

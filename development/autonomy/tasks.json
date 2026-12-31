@@ -22680,11 +22680,11 @@
       "review_of": "03-segment-templates",
       "root": "03-segment-templates",
       "issues": [],
-      "status": "RUNNING",
+      "status": "WAITING_USAGE",
       "sessions": 3,
       "failures": 0,
       "fingerprints": {},
-      "wait_until": null,
+      "wait_until": "2026-12-31T18:05:00Z",
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
@@ -22730,6 +22730,12 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 3 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-31T14:42:09Z",
+          "from": "RUNNING",
+          "to": "WAITING_USAGE",
+          "note": "usage limit (rate_limit_event.window); retry 2026-12-31T18:05:00Z"
         }
       ],
       "created_by": "supervisor:03-segment-templates",
@@ -22739,6 +22745,7 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/REV-03-segment-templates/REVIEW.md",
+        "development/autonomy/evidence/REV-03-segment-templates/REVIEW_CYCLE2.md",
         "development/autonomy/evidence/REV-03-segment-templates/overlap_probe.gd",
         "development/autonomy/evidence/REV-03-segment-templates/overlap_probe_output.txt",
         "development/autonomy/handovers/REV-03-segment-templates.md"

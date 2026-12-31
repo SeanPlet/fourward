@@ -3,9 +3,10 @@ extends RefCounted
 ## What `TrackAssembler` makes of an ordered list of segments (03 "Segment data and assembly";
 ## docs/TRACK_SEGMENT_GUIDE.md section 6; docs/TECHNICAL_PLAN.md TD-060): the course of a race, or
 ## the reasons why there is none, with the place of every segment in it and the presentation data
-## that a `RaceCourse` does not hold (the branch previews and the knots of the centreline). Equal
-## inputs give equal `to_bytes`: Phase 04 puts the fingerprint into its manifest (03
-## "version/hash").
+## that a `RaceCourse` does not hold (the branch previews). The knots of the centrelines are data
+## of the course itself (`RaceCourse.centerline_s`, `CourseRoute.centerline_s`): the course has
+## one world mapping. Equal inputs give equal `to_bytes`: Phase 04 puts the fingerprint into its
+## manifest (03 "version/hash").
 
 ## The stored properties of a resource: what its script declares and its data file holds.
 const _STORED: int = PROPERTY_USAGE_STORAGE | PROPERTY_USAGE_SCRIPT_VARIABLE
@@ -17,18 +18,15 @@ const _LIST_TYPES: PackedInt32Array = [
 
 ## The course, or null if the segments could not be joined.
 var course: RaceCourse = null
-## Reasons why no race can run on the assembly: those of the layout, of the templates, of every
-## pair of neighbours, and `RaceCourse.problems` of the course. Empty when one can.
+## Reasons why no race can run on the assembly: those of the layout, of the registry, of the
+## templates, of every pair of neighbours, `RaceCourse.problems` of the course and, for a course
+## without those, `RouteClearance.problems` of it. Empty when one can.
 var problems: PackedStringArray = PackedStringArray()
 ## One entry per segment of the list, in its order.
 var placements: Array[SegmentPlacement] = []
 ## The previews of the forks in the coordinates of the course: `connector` is an index of
 ## `RaceCourse.connectors`, `marker_s` a position on the route that the fork leaves.
 var previews: Array[BranchPreview] = []
-## Knots of the heading of route 0 over the whole course, in degrees to the right of the start:
-## the centrelines of the segments, one after the other. Presentation data.
-var centerline_s: PackedFloat64Array = PackedFloat64Array()
-var centerline_heading_deg: PackedFloat64Array = PackedFloat64Array()
 
 
 ## True if a race can run on the assembly.
@@ -58,7 +56,8 @@ func preview_problems(speed_mps: float, lane_change_seconds: float) -> PackedStr
 
 
 ## Every value of the assembly in the canonical byte layout, in a fixed order: the problems, the
-## course with everything it holds, the placements, the previews and the centreline.
+## course with everything it holds (the knots of its centrelines among it), the placements and
+## the previews.
 func to_bytes() -> PackedByteArray:
 	var writer: CanonicalWriter = CanonicalWriter.new()
 	_write(writer, problems)
@@ -67,8 +66,6 @@ func to_bytes() -> PackedByteArray:
 	for placement: SegmentPlacement in placements:
 		placement.write_to(writer)
 	_write(writer, previews)
-	_write(writer, centerline_s)
-	_write(writer, centerline_heading_deg)
 	return writer.to_bytes()
 
 

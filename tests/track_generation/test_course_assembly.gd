@@ -15,7 +15,7 @@ const Table := Segments.Table
 ## prints it (`SEGMENTS_COURSE ... fingerprint=`). It changes with every value of the templates, of
 ## the layout and of what the assembler makes of them: a new value goes into
 ## development/autonomy/evidence/<task>/ with the old one and the reason.
-const COURSE_FINGERPRINT: String = "093c39b7f605f596"
+const COURSE_FINGERPRINT: String = "619fb0472b439a79"
 ## The segments of the course in order, and where each starts on the main route.
 const ORDER: Array[StringName] = [&"S01", &"U05", &"U06", &"R02", &"R03", &"R04", &"F01", &"F02"]
 const STARTS: PackedFloat64Array = [0.0, 60.0, 150.0, 230.0, 320.0, 410.0, 510.0, 630.0]
@@ -129,19 +129,37 @@ func test_the_phase03_course_is_assembled_without_a_problem() -> void:
 		length += definition.length_m
 	check_eq(length, course.route_length_m, "the lengths of the segments are the main route")
 	check_null(assembly.placement_of(&"X99"), "no placement of a segment that is not in the list")
-	# The pieces of the elevated branch follow each other on route 1.
+	# The pieces of the elevated branch follow each other on route 1. The branch runs straight on
+	# where the main route swings away from it (U06) and back on to it (R04): its first and its
+	# last piece are shorter than the main route beside them by what a swing loses forward.
+	var forward: float = Table.swing_forward_m()
+	check_near(forward, 24.847, 0.001, "the 26 m of a swing travel this far forward")
+	var first: float = 14.0 + forward
 	check_eq([assembly.placements[2].start_s[1], assembly.placements[3].start_s[1],
 			assembly.placements[4].start_s[1], assembly.placements[5].start_s[1]],
-			[0.0, 30.0, 120.0, 210.0], "the pieces of the elevated branch on route 1")
-	check_eq([course.routes[0].length_m, course.routes[1].length_m], [240.0, 64.0],
-			"the lengths of the elevated branch and of the shortcut")
+			[0.0, first, first + 90.0, first + 90.0 + 90.0],
+			"the pieces of the elevated branch on route 1")
+	check_near(course.routes[0].length_m, 14.0 + 90.0 + 90.0 + 18.0 + 2.0 * forward, TOLERANCE,
+			"the elevated branch: 14 m and 18 m beside the straight stretches, two swings")
+	check(course.routes[0].length_m < course.connectors[1].to_s - course.connectors[0].from_s,
+			"it is shorter than the %s m of the main route beside it: %s m"
+			% [course.connectors[1].to_s - course.connectors[0].from_s, course.routes[0].length_m])
+	check_eq(course.routes[1].length_m, 64.0, "the length of the shortcut")
 	# The rows of a segment follow the rows of the segments before it on the same route.
 	check_eq([assembly.placements[1].first_rows[0], assembly.placements[3].first_rows[1],
 			assembly.placements[4].first_rows[1]], [2, 0, 2],
 			"the first rows of U05 on route 0 and of R02 and R03 on route 1")
 	check_eq(assembly.placements[4].proxy_id(1, 0, 2), course.proxy_id_on(1, 2, 2),
 			"the proxy of row 0, lane 2 of the elevated track of R03")
-	check_eq(assembly.placements[4].course_s(1, 45.0), 165.0, "the gate of R03 on route 1")
+	check_eq(assembly.placements[4].course_s(1, 45.0), first + 90.0 + 45.0,
+			"the gate of R03 on route 1")
+	# The course holds the knots of its centrelines: one world mapping (`centerline_transform`).
+	check(course.centerline_s.size() >= 10 and course.centerline_s.size()
+			== course.centerline_heading_deg.size(), "knots of the centreline of route 0: %d"
+			% course.centerline_s.size())
+	for route: CourseRoute in course.routes:
+		check_eq([route.centerline_s.size(), route.centerline_heading_deg.size()], [0, 0],
+				"the branches of the course run straight on from their forks: no knots")
 
 
 func test_a_repeat_gives_equal_bytes_and_the_pinned_fingerprint() -> void:
@@ -269,12 +287,12 @@ func test_a_neighbour_whose_entrance_does_not_match_the_exit_is_refused_by_name(
 	]), "a branch piece with another lane count")
 	# The lane indices: the same three lanes, one lane further to the left in the lane grid.
 	var shifted: TrackSegmentDefinition = Segments.copy_with_track(source, 1)
-	shifted.tracks[1].lane_offset = 1
+	shifted.tracks[1].lane_offset = 4
 	check_eq(refusal_with(shifted), PackedStringArray([
 		"position 3: 'R02' cannot follow 'U06': lane index mismatch on the route 'elevated': it"
-				+ " leaves from lane 2 of the lane grid and enters at lane 1",
+				+ " leaves from lane 5 of the lane grid and enters at lane 4",
 		"position 4: 'R03' cannot follow 'R02': lane index mismatch on the route 'elevated': it"
-				+ " leaves from lane 1 of the lane grid and enters at lane 2",
+				+ " leaves from lane 4 of the lane grid and enters at lane 5",
 	]), "a branch piece in other lanes of the lane grid")
 	# The height: the deck of R02 0.2 m below the deck of its neighbours.
 	var lower: TrackSegmentDefinition = Segments.copy_with_track(source, 1)
@@ -326,7 +344,10 @@ func test_neighbour_problems_names_every_reason_for_a_pair_of_templates() -> voi
 		check_eq([exits[0].branch, exits[0].lane_count, exits[0].lane_offset, exits[0].height_m],
 				[&"main", 5, 0, 0.0], "the exit of the main route")
 		check_eq([exits[1].branch, exits[1].lane_count, exits[1].lane_offset, exits[1].height_m],
-				[&"elevated", 3, 2, 3.2], "the exit of the branch: the lanes 2 to 4, 3.2 m up")
+				[&"elevated", 3, 5, 3.2],
+				"the exit of the branch: the lanes 5 to 7 of the lane grid, beside the main route, 3.2 m up")
+		check_eq([split.tracks[1].lane_offset, split.tracks[1].lane_shift], [2, 3],
+				"it forks from the lanes 2 to 4 and lies three lanes further to the right at the exit")
 	var entrances: Array[SegmentPort] = registry.find(&"R02").entrance_ports()
 	if check_eq(entrances.size(), 2, "both enter R02"):
 		check_eq(exits[1].mismatches(entrances[1]), PackedStringArray(), "the branch ports fit")
@@ -391,13 +412,23 @@ func test_a_list_that_is_no_course_is_refused_by_name() -> void:
 			"an id that is no template, alone")
 	# What the course itself refuses is named with the word "course": a hazard on the fork of U06.
 	var blocked: TrackSegmentDefinition = Segments.copy_with_track(registry.find(&"U06"), 0)
-	blocked.tracks[0].row_s = PackedFloat64Array([24.0, 50.0])
+	blocked.tracks[0].row_s = PackedFloat64Array([24.0, 40.0])
 	var with_blocker: CourseAssembly = TrackAssembler.assemble(Segments.layout(),
 			Segments.registry_with(blocked))
 	check(with_blocker.course != null and not with_blocker.is_valid(),
 			"a course with a problem is handed out, and is not valid")
 	check_contains("\n".join(with_blocker.problems), "course: proxy 70 lies less than 1.0 m from"
 			+ " connector 0", "the reason of the course validation")
+	# And so is what `RouteClearance` finds on a course that can be raced: the same row 10 m behind
+	# the fork puts its blocker of lane 4 on the level ground that the branch still shares there.
+	blocked.tracks[0].row_s = PackedFloat64Array([24.0, 50.0])
+	var on_apron: CourseAssembly = TrackAssembler.assemble(Segments.layout(),
+			Segments.registry_with(blocked))
+	check(on_apron.course != null and on_apron.course.problems().is_empty(),
+			"the course validation has no reason against a hazard 10 m behind the fork")
+	check_eq(on_apron.problems, PackedStringArray(["course: proxy clearance: proxy 74 of route 0"
+			+ " stands on ground of route 1, at 10.5 m of it, inside its room: from its surface to"
+			+ " 3.6 m above it"]), "the reason of the clearance check")
 
 
 func test_a_registry_with_a_problem_of_its_own_yields_no_course() -> void:
@@ -459,7 +490,7 @@ func test_the_branch_previews_hold_rule_i4_at_the_speed_cap() -> void:
 		forks += 1 if connector.kind == RouteConnector.Kind.FORK else 0
 	check_eq(forks, 2, "forks of the course")
 	# Connector, marker, lanes of the route that the fork leaves, lane changes, seconds given.
-	var expected: Array[Array] = [[0, 160.0, 5, 3, 37.12 / 18.0], [2, 512.0, 5, 3, 29.12 / 18.0]]
+	var expected: Array[Array] = [[0, 158.0, 5, 3, 29.12 / 18.0], [2, 512.0, 5, 3, 29.12 / 18.0]]
 	for index: int in expected.size():
 		var preview: BranchPreview = assembly.previews[index]
 		var fork: RouteConnector = course.connectors[preview.connector]
@@ -495,14 +526,14 @@ func test_the_branch_previews_hold_rule_i4_at_the_speed_cap() -> void:
 	var one_lane: RouteConnector = RouteConnector.create(RouteConnector.Kind.FORK, 0, 50.0, 1, 0.0,
 			PackedInt32Array([4]), PackedInt32Array([0]))
 	check_eq(BranchPreview.lane_changes_needed(one_lane, 5), 4, "lane 0 to lane 4: four changes")
-	# A preview that is too short is named: the marker of U06 30 m later.
+	# A preview that is too short is named: the marker of U06 22 m later.
 	var late: TrackSegmentDefinition = (Segments.registry().find(&"U06").duplicate()
 			as TrackSegmentDefinition)
-	var late_previews: Array[BranchPreview] = [BranchPreview.create(0, 40.0)]
+	var late_previews: Array[BranchPreview] = [BranchPreview.create(0, 30.0)]
 	late.previews = late_previews
 	check_eq(late.problems(Table.LANE_WIDTH_M), PackedStringArray(), "the template is well formed")
 	var found: PackedStringArray = late.preview_problems(CAP_MPS, LANE_CHANGE_SECONDS)
-	if check_eq(found.size(), 1, "a marker at 40 m before the fork at 50 m: %s" % found):
+	if check_eq(found.size(), 1, "a marker at 30 m before the fork at 40 m: %s" % found):
 		check_contains(found[0], "preview 0: the preview is too short", "its reason")
 		check_contains(found[0], "1.48 s needed (reaction and 3 lane changes)", "what it needs")
 	var short_course: CourseAssembly = TrackAssembler.assemble(Segments.layout(),
@@ -514,14 +545,14 @@ func test_the_branch_previews_hold_rule_i4_at_the_speed_cap() -> void:
 	check_eq(short_course.preview_problems(4.0, LANE_CHANGE_SECONDS), PackedStringArray(),
 			"at 4 m/s the same marker leaves time enough")
 	# The reaction time is data, with a floor.
-	var hasty: BranchPreview = BranchPreview.create(0, 160.0)
+	var hasty: BranchPreview = BranchPreview.create(0, 158.0)
 	hasty.min_reaction_seconds = 0.4
 	check_eq(hasty.problems(fork, 5, CAP_MPS, LANE_CHANGE_SECONDS), PackedStringArray([
 		"min_reaction_seconds must be at least 0.5 s"]), "a reaction time below the floor")
 	hasty.min_reaction_seconds = 2.0
 	check_contains("".join(hasty.problems(fork, 5, CAP_MPS, LANE_CHANGE_SECONDS)),
 			"the preview is too short", "a reaction time of 2 s needs a marker further back")
-	check_eq(BranchPreview.create(0, 160.0).problems(course.connectors[1], 3, CAP_MPS,
+	check_eq(BranchPreview.create(0, 158.0).problems(course.connectors[1], 3, CAP_MPS,
 			LANE_CHANGE_SECONDS), PackedStringArray(["it must name a fork"]), "a merge has none")
 
 
@@ -586,7 +617,7 @@ func test_each_template_alone_is_wrapped_by_a_lead_in_and_a_finish() -> void:
 		if entering > 0:
 			check(first.kind == RouteConnector.Kind.FORK and not first.technical
 					and first.from_s == TrackAssembler.LEAD_FORK_S,
-					"the lead-in of %s forks on to the branch at 50 m, by a plain fork" % id)
+					"the lead-in of %s forks on to the branch at 40 m, by a plain fork" % id)
 			check_eq(first.from_lanes, PackedInt32Array([2, 3, 4]), "from the lanes of the branch")
 			check_eq(assembly.previews[0].marker_s, TrackAssembler.LEAD_MARKER_S,
 					"the marker of that fork")
@@ -597,7 +628,7 @@ func test_each_template_alone_is_wrapped_by_a_lead_in_and_a_finish() -> void:
 			var finish: SegmentPlacement = assembly.placements[assembly.placements.size() - 1]
 			check(last.kind == RouteConnector.Kind.MERGE and last.to_route == 0
 					and last.to_s == finish.start_s[0] + TrackAssembler.FINISH_MERGE_S,
-					"the finish of %s merges the branch 30 m into it, before its gate" % id)
+					"the finish of %s merges the branch 40 m into it, before its gate" % id)
 			check_eq(last.to_lanes, PackedInt32Array([2, 3, 4]), "on to the lanes of the branch")
 		var anchored: Dictionary[int, bool] = {}
 		for anchor: RecoveryAnchor in course.anchors:
@@ -617,10 +648,30 @@ func test_each_template_alone_is_wrapped_by_a_lead_in_and_a_finish() -> void:
 	check(lead.is_start() and not lead.finish_gate and lead.length_m == 80.0, "the lead-in: 80 m")
 	check(finish.finish_gate and not finish.is_start() and finish.length_m == 60.0,
 			"the finish: 60 m")
-	check_eq([lead.tracks[1].height_at(0.0), lead.tracks[1].height_at(30.0)], [0.0, 3.2],
-			"the branch piece of the lead-in climbs to the deck of R03")
-	check_eq([finish.tracks[1].height_at(0.0), finish.tracks[1].height_at(30.0)], [3.2, 0.0],
-			"the branch piece of the finish descends from it")
+	# The generated branch pieces keep the room of `RouteClearance`: the piece of the lead-in
+	# leaves the lanes 2 to 4 of the main route, swings on the level to the lanes of the entrance
+	# beside it (26 m) and climbs there; the piece of the finish descends beside the main route
+	# and swings on to its lanes 2 to 4 on the level (its last 26 m).
+	var up: SegmentTrack = lead.tracks[1]
+	var down: SegmentTrack = finish.tracks[1]
+	var forward: float = Table.swing_forward_m()
+	check_eq([up.lane_offset, up.lane_shift, down.lane_offset, down.lane_shift], [2, 3, 5, -3],
+			"the lanes of the two generated branch pieces, and how far they move across")
+	check_eq([up.height_at(0.0), up.height_at(28.0), up.height_at(40.0)], [0.0, 0.0, 3.2],
+			"the branch piece of the lead-in climbs to the deck of R03 behind its swing")
+	check_eq([down.height_at(0.0), down.height_at(2.0), down.height_at(14.0)], [3.2, 3.2, 0.0],
+			"the branch piece of the finish descends from it before its swing")
+	check_eq(up.centerline_s, PackedFloat64Array([0.0, 13.0, 26.0]), "the swing of the lead-in")
+	check_near(up.centerline_heading_deg[1], Table.swing_heading_deg(), TOLERANCE,
+			"it turns to the right, by the peak heading of three lanes")
+	check_near(down.centerline_heading_deg[1], -Table.swing_heading_deg(), TOLERANCE,
+			"the swing of the finish turns to the left")
+	check_near(up.length_m, 40.0 + 26.0 - forward, TOLERANCE, "the piece of the lead-in: 40 m"
+			+ " forward from its fork at 40 m, and what its swing loses")
+	check_near(down.length_m, 40.0 + 26.0 - forward, TOLERANCE, "the piece of the finish: 40 m"
+			+ " forward to its merge at 40 m, and what its swing loses")
+	check_near(down.centerline_s[0], down.length_m - 26.0, TOLERANCE, "its swing ends at the merge")
+	check(down.centerline_s[0] > 14.0, "and starts behind the descent, at %s m" % down.centerline_s[0])
 	check_eq(TrackAssembler.neighbour_problems(lead, registry.find(&"R03"), false),
 			PackedStringArray(), "R03 follows its lead-in")
 	check_eq(TrackAssembler.neighbour_problems(registry.find(&"R03"), finish, false),

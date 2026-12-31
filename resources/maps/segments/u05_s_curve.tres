@@ -82,6 +82,8 @@ group_id = 32
 
 [sub_resource type="Resource" id="Resource_d42oy"]
 script = ExtResource("9_fh1pb")
+centerline_s = PackedFloat64Array()
+centerline_heading_deg = PackedFloat64Array()
 length_m = 90.0
 elevation_s = PackedFloat64Array()
 elevation_m = PackedFloat64Array()

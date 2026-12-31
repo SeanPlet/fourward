@@ -28,18 +28,22 @@ const ALONE_PREFIX: String = "alone_"
 ## branch that the template is entered by, and the marker of that fork (plan values, TD-060).
 const LEAD_IN_M: float = 80.0
 const LEAD_START_LANES: PackedInt32Array = [2, 1, 3, 0]
-const LEAD_FORK_S: float = 50.0
+const LEAD_FORK_S: float = 40.0
 const LEAD_MARKER_S: float = 8.0
 ## The generated finish: its length, its finish gate, and the merge of the first open branch.
 const FINISH_M: float = 60.0
 const FINISH_GATE_S: float = 45.0
-const FINISH_MERGE_S: float = 30.0
+const FINISH_MERGE_S: float = 40.0
 ## Each further branch of a generated segment forks or merges this much earlier.
 const WRAP_SPACING_M: float = 12.0
-## A generated branch piece climbs or descends between these shares of its length, and has an
-## anchor this far from its start.
-const WRAP_RAMP_FROM: float = 0.2
-const WRAP_RAMP_TO: float = 0.8
+## A generated branch piece lies in lanes of the main route where it forks or merges and beside
+## the main route where its height differs (`RouteClearance`): it swings between the two over two
+## arcs of `WRAP_SWING_HALF_M` each, on the level of the main route, and climbs or descends over
+## `WRAP_RAMP_M`, `WRAP_LEVEL_M` away from the swing, where it lies beside the main route. It has
+## an anchor `WRAP_ANCHOR_S` from its start.
+const WRAP_SWING_HALF_M: float = 13.0
+const WRAP_RAMP_M: float = 12.0
+const WRAP_LEVEL_M: float = 2.0
 const WRAP_ANCHOR_S: float = 3.0
 
 var _course: RaceCourse = null
@@ -52,6 +56,9 @@ var _drafts: Array[CourseRoute] = []
 var _main_gates: PackedFloat64Array = PackedFloat64Array()
 ## The branches that are open at the exit of the last placed segment, with their routes.
 var _open: Dictionary[StringName, int] = {}
+## Per branch route: the heading in which the route that it leaves runs at its fork, in degrees to
+## the right of the start of the course.
+var _fork_headings: Dictionary[int, float] = {}
 
 
 ## The id in a course of the local id `local_id` of the segment at `position` of its list.
@@ -149,7 +156,8 @@ static func neighbour_problems(before: TrackSegmentDefinition, after: TrackSegme
 
 ## The lead-in that `assemble_alone` puts before a template: a plain stretch of the main route
 ## with the start lanes, and for every branch that the template is entered by a plain fork with
-## its preview, on to a piece that climbs to the height of the entrance and holds an anchor.
+## its preview, on to a piece that swings on the level to the lanes of the entrance, climbs there
+## to its height and holds an anchor.
 static func lead_in_for(definition: TrackSegmentDefinition,
 		lane_width_m: float) -> TrackSegmentDefinition:
 	var lead: TrackSegmentDefinition = _plain_segment(LEAD_IN_ID, "Lead-in", definition,
@@ -162,7 +170,13 @@ static func lead_in_for(definition: TrackSegmentDefinition,
 		if port.branch == SegmentTrack.MAIN:
 			continue
 		var index: int = lead.tracks.size()
-		var track: SegmentTrack = _branch_piece(port, LEAD_IN_M - fork_s, 0.0, port.height_m)
+		var from_offset: int = _main_offset(port, lead.tracks[0].lane_count)
+		var track: SegmentTrack = _branch_piece(port, from_offset, port.lane_offset - from_offset)
+		var swing_m: float = _add_swing(track, 0.0, lane_width_m)
+		track.length_m = LEAD_IN_M - fork_s + swing_m - _swing_forward(track, lane_width_m)
+		track.elevation_s = PackedFloat64Array([swing_m + WRAP_LEVEL_M,
+				swing_m + WRAP_LEVEL_M + WRAP_RAMP_M])
+		track.elevation_m = PackedFloat64Array([0.0, port.height_m])
 		track.enters = false
 		lead.tracks.append(track)
 		lead.previews.append(BranchPreview.create(lead.connectors.size(), LEAD_MARKER_S))
@@ -174,8 +188,8 @@ static func lead_in_for(definition: TrackSegmentDefinition,
 
 
 ## The finish that `assemble_alone` puts behind a template: a plain stretch of the main route with
-## the finish gate, and for every branch that leaves the template a piece that descends to the
-## main route, holds an anchor and merges before the gate.
+## the finish gate, and for every branch that leaves the template a piece that descends beside the
+## main route to its level, swings on to its lanes, holds an anchor and merges before the gate.
 static func finish_for(definition: TrackSegmentDefinition,
 		lane_width_m: float) -> TrackSegmentDefinition:
 	var finish: TrackSegmentDefinition = _plain_segment(FINISH_ID, "Finish", definition,
@@ -188,12 +202,22 @@ static func finish_for(definition: TrackSegmentDefinition,
 		if port.branch == SegmentTrack.MAIN:
 			continue
 		var index: int = finish.tracks.size()
-		var track: SegmentTrack = _branch_piece(port, merge_s, port.height_m, 0.0)
+		var to_offset: int = _main_offset(port, finish.tracks[0].lane_count)
+		var track: SegmentTrack = _branch_piece(port, port.lane_offset,
+				to_offset - port.lane_offset)
+		var swing_m: float = 2.0 * WRAP_SWING_HALF_M if track.lane_shift != 0 else 0.0
+		track.length_m = merge_s + swing_m - _swing_forward(track, lane_width_m)
+		_add_swing(track, track.length_m - swing_m, lane_width_m)
+		track.elevation_s = PackedFloat64Array([WRAP_LEVEL_M, WRAP_LEVEL_M + WRAP_RAMP_M])
+		track.elevation_m = PackedFloat64Array([port.height_m, 0.0])
 		track.leaves = false
 		track.gate_s = PackedFloat64Array([SegmentTrack.NO_GATE])
 		finish.tracks.append(track)
-		finish.connectors.append(RouteConnector.create(RouteConnector.Kind.MERGE, index, merge_s,
-				0, merge_s, _first_lanes(track.lane_count), track.lane_indices()))
+		var lanes: PackedInt32Array = PackedInt32Array()
+		for lane: int in track.lane_count:
+			lanes.append(to_offset + lane)
+		finish.connectors.append(RouteConnector.create(RouteConnector.Kind.MERGE, index,
+				track.length_m, 0, merge_s, _first_lanes(track.lane_count), lanes))
 		finish.anchors.append(RecoveryAnchor.create(index, WRAP_ANCHOR_S, 0))
 		merge_s -= WRAP_SPACING_M
 	return _shaped(finish, lane_width_m)
@@ -216,18 +240,44 @@ static func _plain_segment(id: StringName, title: String, like: TrackSegmentDefi
 	return segment
 
 
-## A generated piece of the branch of `port`, `length` metres long, from `from_height` to
-## `to_height` metres above the main route.
-static func _branch_piece(port: SegmentPort, length: float, from_height: float,
-		to_height: float) -> SegmentTrack:
+## A generated piece of the branch of `port` that starts in lane `lane_offset` of the lane grid and
+## moves `lane_shift` lanes across it; its length, its swing and its heights are set by the caller.
+static func _branch_piece(port: SegmentPort, lane_offset: int, lane_shift: int) -> SegmentTrack:
 	var track: SegmentTrack = SegmentTrack.new()
 	track.branch = port.branch
 	track.lane_count = port.lane_count
-	track.lane_offset = port.lane_offset
-	track.length_m = length
-	track.elevation_s = PackedFloat64Array([WRAP_RAMP_FROM * length, WRAP_RAMP_TO * length])
-	track.elevation_m = PackedFloat64Array([from_height, to_height])
+	track.lane_offset = lane_offset
+	track.lane_shift = lane_shift
 	return track
+
+
+## The lane of the main route of `main_lanes` lanes in which lane 0 of the branch of `port` lies
+## where a generated segment forks it off or merges it: its own lane of the lane grid, or the
+## nearest one that keeps the whole branch on the main route.
+static func _main_offset(port: SegmentPort, main_lanes: int) -> int:
+	return clampi(port.lane_offset, 0, maxi(main_lanes - port.lane_count, 0))
+
+
+## Gives a generated branch piece the knots of the swing that moves it `lane_shift` lanes across,
+## from `from_s` on. Returns the length of the swing along the piece: 0 for a piece that stays in
+## its lanes.
+static func _add_swing(track: SegmentTrack, from_s: float, lane_width_m: float) -> float:
+	if track.lane_shift == 0:
+		return 0.0
+	var peak: float = SegmentTrack.swing_heading_rad(float(track.lane_shift) * lane_width_m,
+			WRAP_SWING_HALF_M)
+	track.centerline_s = PackedFloat64Array([from_s, from_s + WRAP_SWING_HALF_M,
+			from_s + 2.0 * WRAP_SWING_HALF_M])
+	track.centerline_heading_deg = PackedFloat64Array([0.0, rad_to_deg(peak), 0.0])
+	return 2.0 * WRAP_SWING_HALF_M
+
+
+## The metres that the swing of a generated branch piece travels forward: less than its length.
+static func _swing_forward(track: SegmentTrack, lane_width_m: float) -> float:
+	if track.lane_shift == 0:
+		return 0.0
+	return SegmentTrack.swing_forward_m(SegmentTrack.swing_heading_rad(
+			float(track.lane_shift) * lane_width_m, WRAP_SWING_HALF_M), WRAP_SWING_HALF_M)
 
 
 ## The lanes 0 to `count - 1`.
@@ -317,7 +367,7 @@ func _build(course_id: StringName, layout: SegmentCourseLayout,
 		var placement: SegmentPlacement = _place(position, definition, stage, entrance,
 				base_height)
 		placement.generated = template_position >= 0 and position != template_position
-		_place_centerline(definition, placement.start_s[0], base_heading)
+		_place_centerlines(definition, placement, base_heading)
 		_place_connectors(definition, placement)
 		_place_skills(definition, placement)
 		_place_rails(definition, placement)
@@ -336,7 +386,11 @@ func _build(course_id: StringName, layout: SegmentCourseLayout,
 		entrance = entrance * (definition.entrance_transform.affine_inverse()
 				* definition.exit_transform)
 	_finish_course()
-	for problem: String in _course.problems():
+	var of_course: PackedStringArray = _course.problems()
+	# The world mapping of a course that can be raced: its routes keep their room from each other.
+	if of_course.is_empty():
+		of_course = RouteClearance.problems(_course, layout.headroom_m)
+	for problem: String in of_course:
 		_assembly.problems.append("course: %s" % problem)
 	_assembly.course = _course
 	return _assembly
@@ -403,21 +457,50 @@ func _add_knot(draft: CourseRoute, s: float, height: float) -> void:
 	draft.elevation_m.append(height)
 
 
-## The knots of the centreline of a segment on route 0, turned by the heading at its entrance.
-func _place_centerline(definition: TrackSegmentDefinition, offset: float,
+## The knots of the centrelines of the tracks of a segment on their routes. `base_heading` is the
+## heading at the entrance of the segment, in degrees to the right of the start of the course:
+## the knots of route 0 are counted from that start, the knots of a branch from the direction in
+## which the route that it leaves runs at its fork (`CourseRoute.centerline_s`).
+func _place_centerlines(definition: TrackSegmentDefinition, placement: SegmentPlacement,
 		base_heading: float) -> void:
-	var positions: PackedFloat64Array = PackedFloat64Array([0.0])
-	positions.append_array(definition.centerline_s)
-	positions.append(definition.length_m)
-	for position: float in positions:
-		var heading: float = base_heading + CourseRoute.profile_at(definition.centerline_s,
-				definition.centerline_heading_deg, position)
-		var count: int = _assembly.centerline_s.size()
-		if (count > 0 and _assembly.centerline_s[count - 1] == offset + position
-				and _assembly.centerline_heading_deg[count - 1] == heading):
-			continue
-		_assembly.centerline_s.append(offset + position)
-		_assembly.centerline_heading_deg.append(heading)
+	for index: int in definition.tracks.size():
+		var track: SegmentTrack = definition.tracks[index]
+		var route: int = placement.route_ids[index]
+		var knots_s: PackedFloat64Array = definition.centerline_s
+		var knots_deg: PackedFloat64Array = definition.centerline_heading_deg
+		var turned: float = base_heading
+		if index > 0:
+			knots_s = track.centerline_s
+			knots_deg = track.centerline_heading_deg
+			if not track.enters:
+				_fork_headings[route] = base_heading + _fork_heading(definition, index)
+			turned -= _fork_headings.get(route, 0.0)
+		var positions: PackedFloat64Array = PackedFloat64Array([0.0])
+		positions.append_array(knots_s)
+		positions.append(track.length_m)
+		var draft: CourseRoute = _drafts[route]
+		for position: float in positions:
+			var count: int = draft.centerline_s.size()
+			# One knot per position: the pieces of a route meet in one direction.
+			if count > 0 and draft.centerline_s[count - 1] >= placement.start_s[index] + position:
+				continue
+			draft.centerline_s.append(placement.start_s[index] + position)
+			draft.centerline_heading_deg.append(turned
+					+ CourseRoute.profile_at(knots_s, knots_deg, position))
+
+
+## The heading, in degrees to the right of the entrance of the segment, in which the track that
+## track `index` leaves at its fork runs there.
+func _fork_heading(definition: TrackSegmentDefinition, index: int) -> float:
+	for connector: RouteConnector in definition.connectors:
+		if connector.kind == RouteConnector.Kind.FORK and connector.to_route == index:
+			if connector.from_route == 0:
+				return CourseRoute.profile_at(definition.centerline_s,
+						definition.centerline_heading_deg, connector.from_s)
+			var parent: SegmentTrack = definition.tracks[connector.from_route]
+			return CourseRoute.profile_at(parent.centerline_s, parent.centerline_heading_deg,
+					connector.from_s)
+	return 0.0
 
 
 func _place_connectors(definition: TrackSegmentDefinition, placement: SegmentPlacement) -> void:
@@ -513,6 +596,7 @@ func _place_rails(definition: TrackSegmentDefinition, placement: SegmentPlacemen
 
 
 ## The drafts become the routes of the course: route 0 its own fields, the others its branches.
+## A level route keeps no elevation knots and a straight one no knots of its centreline.
 func _finish_course() -> void:
 	for draft: CourseRoute in _drafts:
 		var level: bool = true
@@ -521,6 +605,12 @@ func _finish_course() -> void:
 		if level:
 			draft.elevation_s = PackedFloat64Array()
 			draft.elevation_m = PackedFloat64Array()
+		var straight: bool = true
+		for heading: float in draft.centerline_heading_deg:
+			straight = straight and heading == 0.0
+		if straight:
+			draft.centerline_s = PackedFloat64Array()
+			draft.centerline_heading_deg = PackedFloat64Array()
 	var main: CourseRoute = _drafts[0]
 	_course.route_length_m = main.length_m
 	_course.finish_s = _main_gates[_main_gates.size() - 1]
@@ -529,6 +619,8 @@ func _finish_course() -> void:
 	_course.row_cells = main.row_cells
 	_course.elevation_s = main.elevation_s
 	_course.elevation_m = main.elevation_m
+	_course.centerline_s = main.centerline_s
+	_course.centerline_heading_deg = main.centerline_heading_deg
 	for route: int in range(1, _drafts.size()):
 		_course.routes.append(_drafts[route])
 	_course.opportunity_set = _set

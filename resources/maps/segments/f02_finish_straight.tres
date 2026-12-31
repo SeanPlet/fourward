@@ -69,6 +69,8 @@ group_id = 24
 
 [sub_resource type="Resource" id="Resource_hqsa1"]
 script = ExtResource("9_imx78")
+centerline_s = PackedFloat64Array()
+centerline_heading_deg = PackedFloat64Array()
 length_m = 70.0
 elevation_s = PackedFloat64Array()
 elevation_m = PackedFloat64Array()

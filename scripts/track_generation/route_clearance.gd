@@ -9,17 +9,21 @@ extends RefCounted
 ## seen from above (`RaceCourse.plan_at`) and names such places. No node, no clock, no random
 ## source; `TrackAssembler` asks it for every course that it builds.
 ##
-## The rule. Where two routes cover the same ground, their surfaces are one surface (heights
-## equal within `LEVEL_M`) or lie at least `headroom_m` apart. No hazard of one route (a solid
+## The rules. (1) Where two routes cover the same ground, their surfaces are one surface (heights
+## equal within `LEVEL_M`) or lie at least `headroom_m` apart. (2) No hazard of one route (a solid
 ## proxy or a gap) stands on ground that another route covers, inside the room of that route:
-## from its surface to `headroom_m` above it.
+## from its surface to `headroom_m` above it. (3) The lanes that a connector joins coincide in
+## the world, and the two routes run in one direction there.
 ##
 ## How. Each route is a strip: its lanes along its centreline, with a station every `STATION_M`
 ## metres and chunks of `CHUNK_STATIONS` stations with a box each. Where the boxes of two chunks
 ## of two routes overlap, the two edges of each strip (`EDGE_M` inside it) are looked up on the
 ## other strip at every `SAMPLE_STATIONS`-th station, and the heights of the two surfaces there
-## are compared; the corners of the reach of every proxy are looked up the same way. The check
-## resolves 2 m along a route and 1 cm across it; strips that touch edge to edge share no ground.
+## are compared; six points of the reach of every proxy are looked up the same way. The check
+## resolves `SAMPLE_STATIONS * STATION_M` metres along a route and 1 cm across it; strips that
+## touch edge to edge share no ground. On ground that two routes share in a curve, the position
+## along the other route is known to about 0.3 m: shared ground is level there, or the check
+## names it.
 
 ## The metres between two stations of a route, and the stations of a chunk.
 const STATION_M: float = 1.0
@@ -32,6 +36,13 @@ const EDGE_M: float = 0.01
 const LEVEL_M: float = 0.001
 ## A chunk whose chord is shorter than its length by less than this, in metres, is straight.
 const STRAIGHT_M: float = 0.000000001
+## On a chunk that is not straight, a point nearer than this to the edge of the strip is looked
+## up again in the frame of the centreline at its own position, which `RaceCourse.plan_at` gives.
+const REFINE_M: float = 0.1
+## The two sides of a connector lie within this of each other, in metres, and run in one
+## direction within this, in radians (0.01 degree).
+const CLOSURE_M: float = 0.01
+const CLOSURE_RAD: float = 0.00017453292519943296
 ## The values of a station (across, along, cosine and sine of the heading) and of a box (least
 ## and most across, least and most along, 1.0 for a straight chunk).
 const _FRAME: int = 4
@@ -53,18 +64,48 @@ var _whole: Array[PackedFloat64Array] = []
 var _surface: Dictionary[int, PackedFloat64Array] = {}
 
 
-## Reasons why the routes of `course` lie in each other with less room than `headroom_m`, each
-## starting with "surface clearance:" or "proxy clearance:". Empty when they do not, and for a
-## course of one route. For a course without problems (`RaceCourse.problems`).
+## Reasons why the routes of `course` do not keep their room from each other, for a room of
+## `headroom_m` above every surface: each starts with "route closure:", "surface clearance:" or
+## "proxy clearance:". Empty when they do, and for a course of one route. For a course without
+## problems (`RaceCourse.problems`).
 static func problems(course: RaceCourse, headroom_m: float) -> PackedStringArray:
 	if course == null or course.routes.is_empty():
 		return PackedStringArray()
 	var check: RouteClearance = RouteClearance.new()
 	check._course = course
 	check._headroom_m = headroom_m
+	var found: PackedStringArray = check._closure_problems()
 	check._measure()
-	var found: PackedStringArray = check._surface_problems()
+	found.append_array(check._surface_problems())
 	found.append_array(check._proxy_problems())
+	return found
+
+
+## Rule 3: the first lane of the lane map of every connector, on both of its sides.
+func _closure_problems() -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	for index: int in _course.connectors.size():
+		var connector: RouteConnector = _course.connectors[index]
+		var from: PackedFloat64Array = _course.plan_at(connector.from_route, connector.from_s)
+		var to: PackedFloat64Array = _course.plan_at(connector.to_route, connector.to_s)
+		var from_right: float = _course.lane_center_on(connector.from_route,
+				connector.from_lanes[0])
+		var to_right: float = _course.lane_center_on(connector.to_route, connector.to_lanes[0])
+		var across: float = (from[0] + from_right * cos(from[2])
+				- to[0] - to_right * cos(to[2]))
+		var along: float = (from[1] - from_right * sin(from[2])
+				- to[1] + to_right * sin(to[2]))
+		var apart: float = sqrt(across * across + along * along)
+		if apart > CLOSURE_M:
+			found.append(("route closure: connector %d joins lanes that lie %.2f m apart in the"
+					+ " world: route %d at %.1f m and route %d at %.1f m") % [index, apart,
+					connector.from_route, connector.from_s, connector.to_route, connector.to_s])
+		var turn: float = absf(wrapf(from[2] - to[2], -PI, PI))
+		if turn > CLOSURE_RAD:
+			found.append(("route closure: connector %d joins routes that run %.2f degrees apart"
+					+ " there: route %d at %.1f m and route %d at %.1f m") % [index,
+					rad_to_deg(turn), connector.from_route, connector.from_s, connector.to_route,
+					connector.to_s])
 	return found
 
 
@@ -100,9 +141,9 @@ func _measure() -> void:
 ## other: its two ends, grown by half the width of the route and by the most that a line of its
 ## length can leave its chord.
 func _box_of(route_id: int, first: int, last: int) -> PackedFloat64Array:
-	var frames: PackedFloat64Array = _frames[route_id]
 	var from: int = _station(route_id, first)
 	var to: int = _station(route_id, last)
+	var frames: PackedFloat64Array = _frames[route_id]
 	var half: float = _half[route_id]
 	var length: float = _s_of(route_id, last) - _s_of(route_id, first)
 	var across: float = frames[to] - frames[from]
@@ -130,14 +171,13 @@ func _s_of(route_id: int, station: int) -> float:
 ## The index of the frame of a station in the frames of its route; the frame is asked from the
 ## world mapping of the course the first time.
 func _station(route_id: int, station: int) -> int:
-	var frames: PackedFloat64Array = _frames[route_id]
 	var index: int = station * _FRAME
-	if is_nan(frames[index]):
+	if is_nan(_frames[route_id][index]):
 		var plan: PackedFloat64Array = _course.plan_at(route_id, _s_of(route_id, station))
-		frames[index] = plan[0]
-		frames[index + 1] = plan[1]
-		frames[index + 2] = cos(plan[2])
-		frames[index + 3] = sin(plan[2])
+		_frames[route_id][index] = plan[0]
+		_frames[route_id][index + 1] = plan[1]
+		_frames[route_id][index + 2] = cos(plan[2])
+		_frames[route_id][index + 3] = sin(plan[2])
 	return index
 
 
@@ -156,10 +196,15 @@ static func _overlap(a: PackedFloat64Array, first: int, b: PackedFloat64Array,
 			and a[first + 2] < b[second + 3] - EDGE_M and b[second + 2] < a[first + 3] - EDGE_M)
 
 
+## The chunk of a route that holds the position `s`.
+func _chunk_of(route_id: int, s: float) -> int:
+	return clampi(floori(s / (STATION_M * float(CHUNK_STATIONS))), 0,
+			_boxes[route_id].size() / _BOX - 1)
+
+
 ## The position on route `route_id` of the point (`across`, `along`) of the ground, if chunk
 ## `chunk` of the route covers it; NAN if it does not.
 func _find(route_id: int, chunk: int, across: float, along: float) -> float:
-	var frames: PackedFloat64Array = _frames[route_id]
 	var first: int = chunk * CHUNK_STATIONS
 	var last: int = mini(first + CHUNK_STATIONS, _stations[route_id] - 1)
 	var straight: bool = _boxes[route_id][chunk * _BOX + 4] == 1.0
@@ -167,9 +212,10 @@ func _find(route_id: int, chunk: int, across: float, along: float) -> float:
 	var forward: float = 0.0
 	var sideways: float = 0.0
 	# A straight chunk is measured from its first station; any other from the station nearest
-	# to the point, which three steps find.
-	for attempt: int in 3:
+	# to the point, which a few steps find.
+	for attempt: int in 4:
 		var index: int = _station(route_id, station)
+		var frames: PackedFloat64Array = _frames[route_id]
 		var from_across: float = across - frames[index]
 		var from_along: float = along - frames[index + 1]
 		forward = from_across * frames[index + 3] + from_along * frames[index + 2]
@@ -179,13 +225,22 @@ func _find(route_id: int, chunk: int, across: float, along: float) -> float:
 			break
 		station = nearest
 	var s: float = _s_of(route_id, station) + forward
-	if (s < _s_of(route_id, first) or s > _s_of(route_id, last)
-			or absf(sideways) > _half[route_id] - 0.5 * EDGE_M):
+	var from_s: float = _s_of(route_id, first)
+	var to_s: float = _s_of(route_id, last)
+	var reach: float = _half[route_id] - 0.5 * EDGE_M
+	if (not straight and s >= from_s - STATION_M and s <= to_s + STATION_M
+			and absf(absf(sideways) - reach) < REFINE_M):
+		var plan: PackedFloat64Array = _course.plan_at(route_id, clampf(s, from_s, to_s))
+		var from_across: float = across - plan[0]
+		var from_along: float = along - plan[1]
+		s = clampf(s, from_s, to_s) + from_across * sin(plan[2]) + from_along * cos(plan[2])
+		sideways = from_across * cos(plan[2]) - from_along * sin(plan[2])
+	if s < from_s or s > to_s or absf(sideways) > reach:
 		return NAN
 	return s
 
 
-## The rule of the surfaces, for every pair of chunks of two routes whose boxes overlap.
+## Rule 1, for every pair of chunks of two routes whose boxes overlap.
 func _surface_problems() -> PackedStringArray:
 	var routes: int = _course.route_count()
 	for a: int in routes:
@@ -212,11 +267,11 @@ func _surface_problems() -> PackedStringArray:
 ## Looks the two edges of route `a` in its chunk `first` up on chunk `second` of route `b` and
 ## notes the places where the two surfaces are neither one surface nor far enough apart.
 func _compare(a: int, first: int, b: int, second: int) -> void:
-	var frames: PackedFloat64Array = _frames[a]
 	var reach: float = _half[a] - EDGE_M
 	var from: int = first * CHUNK_STATIONS
 	for station: int in range(from, mini(from + CHUNK_STATIONS, _stations[a]), SAMPLE_STATIONS):
 		var index: int = _station(a, station)
+		var frames: PackedFloat64Array = _frames[a]
 		var s: float = _s_of(a, station)
 		for side: float in [-reach, reach]:
 			var other: float = _find(b, second, frames[index] + side * frames[index + 2],
@@ -236,11 +291,11 @@ func _compare(a: int, first: int, b: int, second: int) -> void:
 			_surface[key] = entry
 
 
-## The rule of the hazards: the corners of the reach of every proxy, looked up on every other
-## route. A solid proxy is its box above its own surface; a gap is a hole in that surface.
+## Rule 2: six points of the reach of every proxy (its two ends and its middle, on both sides),
+## looked up on every other route. A solid proxy is its box above its own surface; a gap is a hole
+## in that surface.
 func _proxy_problems() -> PackedStringArray:
 	var found: PackedStringArray = PackedStringArray()
-	var corner: PackedFloat64Array = PackedFloat64Array([0.0, 0.0, 0.0, 0.0])
 	for proxy: CollisionProxy in _course.build_proxies():
 		var a: int = proxy.route_id
 		var from_s: float = RaceCourse.reach_start(proxy)
@@ -249,24 +304,25 @@ func _proxy_problems() -> PackedStringArray:
 		var rise: float = proxy.schedule.delta_height if proxy.schedule != null else 0.0
 		var low: float = 0.0 if proxy.is_gap() else proxy.height_min + minf(rise, 0.0)
 		var high: float = 0.0 if proxy.is_gap() else proxy.height_max + maxf(rise, 0.0)
-		var chunk: int = clampi(floori(from_s / (STATION_M * float(CHUNK_STATIONS))), 0,
-				_boxes[a].size() / _BOX - 1)
 		var reason: String = ""
 		for b: int in _course.route_count():
-			if b == a or reason != "" or not _overlap(_boxes[a], chunk * _BOX, _whole[b], 0):
+			if b == a or reason != "":
 				continue
-			for s: float in [from_s, to_s]:
+			var near: bool = false
+			for chunk: int in range(_chunk_of(a, from_s), _chunk_of(a, to_s) + 1):
+				near = near or _overlap(_boxes[a], chunk * _BOX, _whole[b], 0)
+			if not near:
+				continue
+			for s: float in [from_s, 0.5 * (from_s + to_s), to_s]:
 				var plan: PackedFloat64Array = _course.plan_at(a, s)
 				for lateral: float in [proxy.lateral_min + minf(shift, 0.0),
 						proxy.lateral_max + maxf(shift, 0.0)]:
-					corner[0] = plan[0] + lateral * cos(plan[2])
-					corner[1] = corner[0]
-					corner[2] = plan[1] - lateral * sin(plan[2])
-					corner[3] = corner[2]
+					var across: float = plan[0] + lateral * cos(plan[2])
+					var along: float = plan[1] - lateral * sin(plan[2])
 					for second: int in _boxes[b].size() / _BOX:
-						if reason != "" or not _touch(corner, _boxes[b], second * _BOX):
+						if reason != "" or not _holds(_boxes[b], second * _BOX, across, along):
 							continue
-						var other: float = _find(b, second, corner[0], corner[2])
+						var other: float = _find(b, second, across, along)
 						if is_nan(other):
 							continue
 						var above: float = _height(a, s) - _height(b, other)
@@ -279,7 +335,7 @@ func _proxy_problems() -> PackedStringArray:
 	return found
 
 
-## True if the point of the box `point` lies in box `index` of `boxes`.
-static func _touch(point: PackedFloat64Array, boxes: PackedFloat64Array, index: int) -> bool:
-	return (point[0] >= boxes[index] and point[0] <= boxes[index + 1]
-			and point[2] >= boxes[index + 2] and point[2] <= boxes[index + 3])
+## True if box `index` of `boxes` holds the point (`across`, `along`) of the ground.
+static func _holds(boxes: PackedFloat64Array, index: int, across: float, along: float) -> bool:
+	return (across >= boxes[index] and across <= boxes[index + 1]
+			and along >= boxes[index + 2] and along <= boxes[index + 3])

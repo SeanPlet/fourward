@@ -42,9 +42,17 @@ const LANE_WIDTH_M: float = 2.2
 const BOUNDS_MARGIN_M: float = 0.5
 const ELEVATED: StringName = &"elevated"
 const SHORTCUT: StringName = &"shortcut"
-## The height of the elevated branch and of the skyline shortcut above the main route: a full
-## blocker of 3.0 m stands under their decks.
+## The height of the deck of the elevated branch, and of the terrace of R04 that the marked drop
+## ends, above the level of the main route.
 const DECK_M: float = 3.2
+## The elevated branch lies beside the main route wherever its height differs from it
+## (`RouteClearance`; docs/TRACK_SEGMENT_GUIDE.md section 9): in the lanes 5 to 7 of the lane grid.
+## The branch runs straight on. Behind the fork of U06 the main route swings `BRANCH_SHIFT` lanes
+## away from it on the level, and before the merge of R04 it swings back on to it on the level of
+## the terrace, each time over two arcs of `SWING_HALF_M`.
+const BESIDE_OFFSET: int = 5
+const BRANCH_SHIFT: int = 3
+const SWING_HALF_M: float = 13.0
 const RAIL_HEIGHT_M: float = 0.8
 ## The marked drop of R04: the deck that ends `DECK_M` above the surface, and its small hop.
 const DROP_SPEED_MPS: float = 1.0
@@ -164,6 +172,20 @@ static func detour_heading_deg() -> float:
 	return rad_to_deg(0.5 * (low + high))
 
 
+## The peak heading, in degrees, of the swing that moves the main route `BRANCH_SHIFT` lanes across
+## (`SegmentTrack.swing_heading_rad`).
+static func swing_heading_deg() -> float:
+	return rad_to_deg(SegmentTrack.swing_heading_rad(float(BRANCH_SHIFT) * LANE_WIDTH_M,
+			SWING_HALF_M))
+
+
+## The metres that the swing travels forward, of the `2 * SWING_HALF_M` metres of its length: the
+## straight branch beside it is shorter than the main route by the difference.
+static func swing_forward_m() -> float:
+	return SegmentTrack.swing_forward_m(SegmentTrack.swing_heading_rad(
+			float(BRANCH_SHIFT) * LANE_WIDTH_M, SWING_HALF_M), SWING_HALF_M)
+
+
 static func _definition(id: StringName, title: String, district: StringName, difficulty: int,
 		next: Array[StringName]) -> TrackSegmentDefinition:
 	var definition: TrackSegmentDefinition = TrackSegmentDefinition.new()
@@ -216,23 +238,32 @@ static func _u05() -> TrackSegmentDefinition:
 	return segment
 
 
-## U06 Viaduct split: the marker at 10 m, the technical fork of the lanes 2 to 4 at 50 m on to
-## the elevated branch of three lanes, which climbs to the deck.
+## U06 Viaduct split: the marker at 8 m, the technical fork of the lanes 2 to 4 at 40 m on to the
+## elevated branch of three lanes. Behind the fork the main route swings three lanes to the left
+## on the level; the branch runs straight on and climbs to the deck where it lies beside the main
+## route, from 26 m on.
 static func _u06() -> TrackSegmentDefinition:
 	var segment: TrackSegmentDefinition = _definition(&"U06", "Viaduct split", &"railway", 3,
 			[&"R02"])
-	var elevated: SegmentTrack = _track(ELEVATED, 3, 2, 30.0, [], [])
+	var fork_s: float = 40.0
+	var swing_m: float = 2.0 * SWING_HALF_M
+	# The straight branch reaches the exit line, which the swing brings nearer, sooner.
+	var elevated: SegmentTrack = _track(ELEVATED, 3, 2,
+			80.0 - fork_s - swing_m + swing_forward_m(), [], [])
 	elevated.enters = false
-	elevated.elevation_s = PackedFloat64Array([4.0, 24.0])
+	elevated.lane_shift = BRANCH_SHIFT
+	elevated.elevation_s = PackedFloat64Array([26.0, 38.0])
 	elevated.elevation_m = PackedFloat64Array([0.0, DECK_M])
 	segment.tracks = [_main(80.0, [24.0, 68.0], [".O.O.", "B...B"]), elevated]
-	var fork: RouteConnector = RouteConnector.create(RouteConnector.Kind.FORK, 0, 50.0, 1, 0.0,
+	segment.centerline_s = PackedFloat64Array([fork_s, fork_s + SWING_HALF_M, fork_s + swing_m])
+	segment.centerline_heading_deg = PackedFloat64Array([0.0, -swing_heading_deg(), 0.0])
+	var fork: RouteConnector = RouteConnector.create(RouteConnector.Kind.FORK, 0, fork_s, 1, 0.0,
 			PackedInt32Array([2, 3, 4]), PackedInt32Array([0, 1, 2]))
 	fork.technical = true
 	fork.transition_id = TRANSITION
 	fork.transition_group_id = TRANSITION
 	segment.connectors = [fork]
-	segment.previews = [BranchPreview.create(0, 10.0)]
+	segment.previews = [BranchPreview.create(0, 8.0)]
 	segment.anchors = [RecoveryAnchor.create(0, 4.0, 0), RecoveryAnchor.create(0, 56.0, 1),
 			RecoveryAnchor.create(1, 3.0, 1)]
 	return segment
@@ -273,22 +304,29 @@ static func _r03() -> TrackSegmentDefinition:
 	return segment
 
 
-## R04 Drop and roll: the main route climbs to the deck, the elevated branch merges level at
-## 30 m, the standing major blocker stands on the terrace (KI-050), and the marked drop ends the
-## terrace: over 68 to 84 m the surface falls by `DECK_M` while the ramp of the launch rises by
-## it, a level deck in the lanes 1 to 3 with its landing surface below; the lanes 0 and 4 follow
-## the slope.
+## R04 Drop and roll: the main route climbs to the level of the deck beside the elevated branch
+## (4 to 16 m) and swings three lanes to the right on that level, on to the branch, which runs
+## straight on and merges level at 44 m; the standing major blocker stands on the terrace
+## (KI-050), and the marked drop ends the terrace: over 68 to 84 m the surface falls by `DECK_M`
+## while the ramp of the launch rises by it, a level deck in the lanes 1 to 3 with its landing
+## surface below; the lanes 0 and 4 follow the slope.
 static func _r04() -> TrackSegmentDefinition:
 	var segment: TrackSegmentDefinition = _definition(&"R04", "Drop and roll", &"rooftop", 4,
 			[&"F01"])
-	var main: SegmentTrack = _main(100.0, [46.0], ["..%s.." % MAJOR_KEY])
-	main.elevation_s = PackedFloat64Array([6.0, 26.0, 68.0, 84.0])
+	var merge_s: float = 44.0
+	var swing_m: float = 2.0 * SWING_HALF_M
+	var main: SegmentTrack = _main(100.0, [60.0], ["..%s.." % MAJOR_KEY])
+	main.elevation_s = PackedFloat64Array([4.0, 16.0, 68.0, 84.0])
 	main.elevation_m = PackedFloat64Array([0.0, DECK_M, DECK_M, 0.0])
-	var elevated: SegmentTrack = _deck(30.0, [], [])
+	# The straight branch reaches the merge, which the swing brings nearer, sooner.
+	var elevated: SegmentTrack = _deck(merge_s - swing_m + swing_forward_m(), [], [])
 	elevated.leaves = false
+	elevated.lane_shift = -BRANCH_SHIFT
 	segment.tracks = [main, elevated]
-	segment.connectors = [RouteConnector.create(RouteConnector.Kind.MERGE, 1, 30.0, 0, 30.0,
-			PackedInt32Array([0, 1, 2]), PackedInt32Array([2, 3, 4]))]
+	segment.centerline_s = PackedFloat64Array([merge_s - swing_m, merge_s - SWING_HALF_M, merge_s])
+	segment.centerline_heading_deg = PackedFloat64Array([0.0, swing_heading_deg(), 0.0])
+	segment.connectors = [RouteConnector.create(RouteConnector.Kind.MERGE, 1, elevated.length_m,
+			0, merge_s, PackedInt32Array([0, 1, 2]), PackedInt32Array([2, 3, 4]))]
 	var ramp: LaunchRamp = LaunchRamp.new()
 	ramp.id = DROP_TRICK
 	ramp.lanes = PackedInt32Array([1, 2, 3])
@@ -304,14 +342,15 @@ static func _r04() -> TrackSegmentDefinition:
 	drop.landing_end_s = 98.0
 	drop.group_id = DROP_GROUP
 	segment.launches = [drop]
-	segment.anchors = [RecoveryAnchor.create(0, 4.0, 0), RecoveryAnchor.create(0, 36.0, 0),
+	segment.anchors = [RecoveryAnchor.create(0, 4.0, 0), RecoveryAnchor.create(0, 50.0, 0),
 			RecoveryAnchor.create(1, 4.0, 1)]
 	return segment
 
 
 ## F01 Skyline fork: the marker at 2 m, the plain fork of the lanes 0 and 1 at 34 m on to the
-## shortcut of two lanes, which climbs over the main route, holds two blockers 9 m apart and a
-## gap, and merges at 110 m. The main route swings out and back between the two (`DETOUR_M`); the
+## shortcut of two lanes, which runs straight on, on the level of the main route, holds two
+## blockers 9 m apart and a gap, and merges at 110 m. The main route swings out to the right and
+## back between the two (`DETOUR_M`), clear of the shortcut about 14 m behind the fork; the
 ## shortcut is the chord (`SHORTCUT_M`). Gate 2 on both routes.
 static func _f01() -> TrackSegmentDefinition:
 	var segment: TrackSegmentDefinition = _definition(&"F01", "Skyline fork", &"finale", 4,
@@ -323,8 +362,6 @@ static func _f01() -> TrackSegmentDefinition:
 			["B.", ".B", "G."])
 	shortcut.enters = false
 	shortcut.leaves = false
-	shortcut.elevation_s = PackedFloat64Array([2.0, 14.0, 50.0, 62.0])
-	shortcut.elevation_m = PackedFloat64Array([0.0, DECK_M, DECK_M, 0.0])
 	shortcut.gate_s = PackedFloat64Array([24.0])
 	segment.tracks = [main, shortcut]
 	segment.stage_range = Vector2i(0, 1)
@@ -359,9 +396,9 @@ static func _f02() -> TrackSegmentDefinition:
 	return segment
 
 
-## A piece of the elevated branch that crosses a whole segment on the deck.
+## A piece of the elevated branch on the deck, beside the main route from its start.
 static func _deck(length: float, row_s: Array[float], row_cells: Array[String]) -> SegmentTrack:
-	var track: SegmentTrack = _track(ELEVATED, 3, 2, length, row_s, row_cells)
+	var track: SegmentTrack = _track(ELEVATED, 3, BESIDE_OFFSET, length, row_s, row_cells)
 	track.elevation_s = PackedFloat64Array([0.0])
 	track.elevation_m = PackedFloat64Array([DECK_M])
 	return track

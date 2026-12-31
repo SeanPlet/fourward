@@ -18,7 +18,6 @@ const ROWS: Dictionary[String, int] = {
 const BASELINE: int = (InputFrame.LANE_LEFT | InputFrame.LANE_RIGHT | InputFrame.JUMP
 		| InputFrame.SLIDE)
 
-
 ## The 36 checks side by side, and the replays of the course side by side.
 func get_timeout_msec() -> int:
 	return 30000
@@ -152,6 +151,10 @@ func test_every_safe_path_of_the_course_replays_in_the_race_without_a_hit() -> v
 			fail("%s: %s" % [keys[index], failure])
 		check_eq(failures[index].size(), 0, "paths of %s that the race does not replay"
 				% keys[index])
+	var all_paths: int = 0
+	for key: String in checked:
+		all_paths += checked[key].paths.size() if key.begins_with(Traversal.COURSE) else 0
+	check_eq(replayed, all_paths, "every safe path of the course is replayed")
 	check(replayed >= ROWS[Traversal.COURSE] * 4 * 2, "safe paths replayed: %d" % replayed)
 
 

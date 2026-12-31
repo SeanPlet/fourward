@@ -65,7 +65,7 @@ func test_every_perfect_window_opens_in_the_reachable_set_and_its_edges_clear() 
 					"the window opens at %.3f m, the set is free from %.3f m (line %.3f m), %s"
 					% [found["open_s"], found["free_s"], found["line_s"], note])
 			check_eq(found["harmed"], [false, false, true],
-					"harmed from the first and the last tick of the window and one later, %s" % note)
+					"harmed from the first and last tick of the window and one later, %s" % note)
 	# The course: 12 slides and 21 dodges, each in four configurations, and the same again alone.
 	check(course_windows >= 33 * 4, "windows of the course: %d" % course_windows)
 	check(windows >= 2 * course_windows, "windows of the course and of the templates: %d" % windows)

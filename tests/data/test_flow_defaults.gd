@@ -143,7 +143,8 @@ const ROWS: Array[Dictionary] = [
 	{"property": "draft_encounter_cap_flow", "value": 12, "file": PACK_01, "clause": SLIPSTREAM,
 		"fragment": "Cap draft accrual to 12 FLOW per continuous encounter", "group": PACK_GROUP},
 	{"property": "draft_renewal_seconds", "value": 2.0, "file": PACK_01, "clause": SLIPSTREAM,
-		"fragment": "require meaningful separation before renewal (e.g. 2 s outside eligible range)",
+		"fragment": ("require meaningful separation before renewal "
+				+ "(e.g. 2 s outside eligible range)"),
 		"group": PACK_GROUP},
 	{"property": "skill_log_capacity", "value": 512, "file": PLAN, "clause": "TD-044",
 		"fragment": "| `skill_log_capacity` | 512 |", "group": PLAN_GROUP},

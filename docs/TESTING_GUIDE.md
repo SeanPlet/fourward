@@ -132,6 +132,12 @@ a lane press that misses a rail transfer): a dated note at the end of the time n
 `test_rail_grinding.gd` in the list of section 9.1 (13 tests). The outputs of that task are in
 `development/autonomy/evidence/03-rail-grinding-fix1-1/` (`COMMANDS.md`). No other section was changed._
 
+_Updated by task `03-slipstream` on 2026-12-31 (Phase 03, TD-059, the slipstream): a dated note at the end of the
+time notes of section 1, one more long test in rule 5 of section 5, and in section 9 the additions that its header
+names (the slipstream suites and their kit in section 9.1, the re-pin of the races with rivals with its table of old
+and new values at the end of section 9.3). The outputs of that task are in
+`development/autonomy/evidence/03-slipstream/`; **SL** is its `COMMANDS.md`. No other section was changed._
+
 No third-party test framework is used; none can be downloaded. The harness is about 600 lines of typed GDScript
 (`tests/run_all.gd` and the five files `runner.gd`, `suite.gd`, `report.gd`, `case_record.gd` and
 `engine_error_capture.gd` in `tests/harness/`).
@@ -639,6 +645,10 @@ parse error (`-- --self-test-errors`). Both are in EB `COMMANDS.md` section 8.
    `test_a_second_run_gives_the_same_hashes_and_the_same_end_at_both_rates` of
    `tests/race/test_race_determinism.gd`; the default run checks one run of the race per rate against its pinned
    hashes and its pinned end tick `END_TICKS`.
+   Task `03-slipstream` added one (`TESTS_LONG held_back=18`, **SL** section 7):
+   `test_d2_leaders_who_swap_for_a_minute_earn_twelve_per_separated_encounter_at_120` of
+   `tests/flow/test_slipstream_guards.gd` (7,200 ticks of a pair); the default run shows the same loop at 60 ticks
+   per second and the renewal to the tick at both rates.
    **Held data files** (since task `03-test-time-budget`). The default run loads every `.tres`, `.tscn` and `.res`
    file of `res://resources` and `res://scenes` once at its start and holds it to its end, so that a `load()` in a
    test returns the held instance instead of parsing the file again (`tests/harness/data_hold.gd`). A test
@@ -787,6 +797,10 @@ kit `rail_kit.gd` in the list after the table of section 9.1, the re-pin of that
 new values at the end of section 9.3, the data suite of the rails at the end of section 9.4, and the rail windows
 tool at the end of section 9.6._
 
+_Extended by task `03-slipstream` on 2026-12-31 (TD-059, the slipstream): the slipstream suites of `tests/flow` and
+their kit `draft_kit.gd` at the end of the list after the table of section 9.1, and the re-pin of the races with
+rivals with its table of old and new values at the end of section 9.3._
+
 ### 9.1 The six areas
 
 Five areas since Phase 01; `tests/flow` since task `02-flow-meter-boost`.
@@ -888,6 +902,30 @@ of one route, so every suite of the table above runs as before.
   closes, no payment for a transfer that a hop cut short). **A bite run ends with a search for its mark:** one of
   these mutations was left in the tree at the end of a session, the next session found it by reading the file,
   and no run had been made on it that this guide or a document cites.
+- The slipstream suites of task `03-slipstream` (TD-059; `docs/FLOW_SYSTEM.md` section 21) are in `tests/flow`,
+  beside the suites of the economy that pays them, each at 60 and 120 ticks per second; the guards are D1 to D6 of
+  `docs/plans/PHASE_03.md` section 4.4:
+    - `test_slipstream_rules.gd` (7 tests): D1 (nothing in the first 0.5 s, then a point every third of a second
+      and exactly 12, on the bounds 2.0 m and 0.8 m to the bit; both sides of every bound, for the judge alone at
+      the next double and through a race at 2^-30 m), D4 (combo, grace, position and speed equal to a twin without
+      a rival in every tick; a full meter gets nothing), D5 (the six assignments of three roles to the slots give
+      each role the same events in the same ticks), and the order of the events of one tick.
+    - `test_slipstream_guards.gd` (7 tests, one of them in the long run): D2 (the renewal to the tick: R − 1 ticks
+      outside the range open no new encounter, R ticks do; two leaders who swap for 60 s earn at most 12 per
+      separated encounter, at 60 ticks per second in the default run and at 120 in the long run), D3 (a rival on
+      another route at the same track-local place, on another level, behind a solid proxy, and a hazard ahead
+      give nothing, each with its control that pays) and 19 cases of the wall test for the judge alone.
+    - `test_slipstream_snapshots.gd` (5 tests): the 41 bytes of `DraftState` and the refusals of `read_from`;
+      version 8 and 1,053 bytes for a race of two, version 7 and the unchanged 512 bytes for a race of one racer;
+      what `restore` refuses; D6 (a restore into the same race, into another race, and a replay inside an encounter
+      give the same bytes and events in every tick and pay nothing twice); the finish.
+    - Together the three suites take about 1.0 s of the default run. `draft_kit.gd` (bound as `Draft`; a helper,
+      not a suite) builds races of rivals on the open course of `flow_kit.gd`, places the racers through
+      `restore` between 256 m and 512 m, where two racers at one speed keep their gap to the bit, and reads the
+      draft events of one racer over a run of ticks. **The expected numbers are those of 01, written out in the
+      kit** (2 m, 8 m, 0.8 m, 12 FLOW, the ticks of the delay, of a point and of the renewal per rate): a test
+      never asks `FlowConfig` or `SlipstreamJudge` what it should expect. The slipstream suites pin no hash. Their
+      bite runs (rule 6 of section 9.2) are in **SL** section 6.
 
 ### 9.2 Rules for a simulation suite
 
@@ -1157,6 +1195,49 @@ The reason is the same for every row: the layout of snapshot version 7 with the 
 rail suites of this task pin no hash (section 9.1). The value of `HEADLESS_FINAL_HASH` at 120 ticks per second is
 not a line of RR (the suite stopped at its first failing check, the value at 60); it is the hash of `clean_01` at
 that rate, as before.
+
+**The re-pin of task `03-slipstream`** (TD-059 items 7 and 9; 2026-12-31). The bytes of a race with more than one
+racer now end with the slipstream of each racer (`DraftState`, 41 bytes, after the ranking), and their version,
+`RaceSimulation.SNAPSHOT_VERSION`, went from 7 to 8. **A race of one racer did not change**: it has no rival, writes
+no slipstream and keeps version 7 (`SOLO_SNAPSHOT_VERSION`), so its bytes and its hashes are the ones that they
+were. Only the pins of races with rivals therefore changed, each for that one reason (the version and the 41 bytes
+per racer; the hash also covers every draft point that a racer of such a race earns):
+
+| Pin | Old | New |
+|---|---|---|
+| `tests/race/test_race_determinism.gd`, the four-racer race, `PINNED[60]["final"]` | `25ea6927bd11a702` | `1f58328b814cf10e` |
+| The same race, `PINNED[60]["samples"]` | `1b5edbdaf01d9d5c` | `3a55d4f8ad2af7e4` |
+| The same race, `PINNED[120]["final"]` | `3134b5c6635a4a9e` | `6671992cda86baf3` |
+| The same race, `PINNED[120]["samples"]` | `0ba689f426150d4c` | `0571c7e7857367d2` |
+| `tests/flow/test_flow_state.gd`, bytes of a snapshot of four racers (both rates) | 1,889 | 2,053 |
+| `tests/flow/test_flow_state.gd`, the version of its race of two racers (`test_a_snapshot_of_version_8_round_trips_with_every_flow_field`, renamed from `..._version_7_...`) | 7 | 8 |
+| `tests/race/test_route_snapshots.gd`, the version of its races of four racers and the layout that its refusal tests write | 7 | 8 |
+| `tests/race/test_race_events.gd`, event types of `RaceEvents.ORDER` | 26 | 28 (`draft_started`, `draft_ended` appended) |
+| `tests/data/test_flow_defaults.gd`, rows of the FLOW data table; pack values | 39; 32 | 47; 39 (the seven pack values of the slipstream and `draft_level_tolerance_m`) |
+
+The pins were taken by the four steps above. The first run on the new code printed each new value as "expected old
+but got new" (**SL** section 2 keeps every line), the filtered runs of a later session, each its own process, gave
+the same ones (**SL** section 5), and so did the default runs at the end of the task (**SL** section 7). The end
+ticks of the four-racer race (`END_TICKS`, 3794 and 7589) did not fail in the first run: a draft changes no speed.
+Whether a racer of that race earns a draft point was not counted separately.
+
+Two suites were adapted and not re-pinned. `tests/race/test_rail_snapshots.gd` runs a race of one racer: it now names
+`SOLO_SNAPSHOT_VERSION`, still 7, and the label that it expects refused is 6. The two-racer test of
+`tests/race/test_route_connectors.gd` (`test_a_minor_hit_a_major_hit_and_a_fall_on_a_branch_recover_on_that_branch`)
+lists the events of each slot and found `draft_started` and `draft_ended` among them (a racer that waits in a
+recovery 2 to 8 m behind its rival drafts by the rule as written, TD-059 item 2); the test judges hits and
+recoveries, so its event loop leaves the two draft types out, and every check of the hits and the recoveries is
+unchanged.
+
+**What did not change** (plan section 3 item 4, the regression anchor; guard D6 "a solo race is unchanged"): no pin
+of a race of one racer was edited, and each passes as it was. In the first filtered runs on the new code (**SL**
+section 2): the 28 finish hashes and `FINISHES` of the 14 Phase 01 scripts (`tests/race/test_recorded_scripts.gd`),
+the eight hashes of `PINS` and the finishes of the safe and the skilled script
+(`tests/flow/test_skilled_vs_safe.gd`), and the two hashes of `recovery_skill`
+(`tests/flow/test_recovery_with_flow.gd`). In the default runs at the end of the task (**SL** section 7), with them:
+`HEADLESS_FINAL_HASH` of `tests/app/test_scripted_race_runs.gd`, the sizes 451 and 512 of
+`tests/flow/test_flow_state.gd`, and the free-run and hazard-run pins of `MotionState`. The suites of
+`tests/benchmark` and `tests/capture` passed in the first filtered runs without an edit (**SL** section 2).
 
 ### 9.4 The data suites
 

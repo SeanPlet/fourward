@@ -34,7 +34,8 @@ const UNREADABLE: Array[Array] = [
 	[3, 0, 0, 0, 0, 0, "a draft without a rival in range"], [3, 0, 0, 0, 0, 4, "a draft at a wall"],
 	[0, 0, 0, 0, 0, 1, "a rival in range without a draft"],
 	[0, 0, 0, 4, 0, 0, "ticks outside without an encounter"],
-	[3, 0, 1, 4, 1, 1, "ticks outside during a draft"], [0, 5, 0, 0, 0, 0, "accrual without a draft"],
+	[3, 0, 1, 4, 1, 1, "ticks outside during a draft"],
+	[0, 5, 0, 0, 0, 0, "accrual without a draft"],
 ]
 
 
@@ -109,9 +110,11 @@ func test_a_race_with_rivals_has_version_8_and_a_race_of_one_racer_keeps_version
 		Kit.step_idle(solo, 5)
 		var solo_bytes: PackedByteArray = solo.snapshot()
 		var solo_state: RaceState = Kit.read_state(solo)
-		check_eq(CanonicalReader.new(solo_bytes).read_s32(), 7, "a race of one starts with 7, %s" % note)
+		check_eq(CanonicalReader.new(solo_bytes).read_s32(), 7,
+				"a race of one starts with 7, %s" % note)
 		check_eq(solo_bytes.size(), SOLO_BYTES, "its size, as before the slipstream, %s" % note)
-		check_eq(solo_bytes, _labelled(solo_state, 7), "the version and the state, no more, %s" % note)
+		check_eq(solo_bytes, _labelled(solo_state, 7),
+				"the version and the state, no more, %s" % note)
 		check_eq(solo.restore(solo_bytes), OK, "the race takes its bytes, %s" % note)
 		for label: int in [6, 8]:
 			check_eq(solo.restore(_labelled(solo_state, label)), ERR_INVALID_DATA,
@@ -130,7 +133,8 @@ func test_restore_refuses_a_slipstream_that_the_rule_cannot_reach_in_the_race() 
 			[0, 0, 1, renewal - 1, 1, NONE, 1000, true], [0, 0, 1, renewal, 1, NONE, 1000, false],
 			[delay + 1, rate - 1, 0, 0, 0, IN_RANGE, 1000, true],
 			[delay + 1, rate, 0, 0, 0, IN_RANGE, 1000, false],
-			[delay + 1, 3, 0, 0, 0, IN_RANGE, 1000, true], [delay, 3, 0, 0, 0, IN_RANGE, 1000, false],
+			[delay + 1, 3, 0, 0, 0, IN_RANGE, 1000, true],
+			[delay, 3, 0, 0, 0, IN_RANGE, 1000, false],
 			[delay + 1, 0, 12, 0, 12, IN_RANGE, 1000, true],
 			[delay + 1, 3, 12, 0, 12, IN_RANGE, 1000, false],
 			[1000, 0, 0, 0, 0, IN_RANGE, 1000, true], [1001, 0, 0, 0, 0, IN_RANGE, 1000, false],
@@ -154,7 +158,8 @@ func test_restore_refuses_a_slipstream_that_the_rule_cannot_reach_in_the_race() 
 			check_eq(Kit.write_state(simulation, state), OK if case[7] else ERR_INVALID_DATA,
 					"restore, %s" % note)
 			if not case[7]:
-				check_eq(simulation.snapshot(), start, "a refused restore changes nothing, %s" % note)
+				check_eq(simulation.snapshot(), start,
+						"a refused restore changes nothing, %s" % note)
 
 
 func test_d6_a_restore_and_a_replay_inside_an_encounter_pay_nothing_twice() -> void:
@@ -195,7 +200,8 @@ func test_d6_a_restore_and_a_replay_inside_an_encounter_pay_nothing_twice() -> v
 		# points 2 and 3 again: their keys are in the ledger, so each is refused and pays nothing.
 		var mixed: RaceState = Kit.read_state(simulation)
 		mixed.racers[0].draft.copy_from(early)
-		check_eq(Kit.write_state(simulation, mixed), OK, "the slipstream alone goes back, %s" % note)
+		check_eq(Kit.write_state(simulation, mixed), OK,
+				"the slipstream alone goes back, %s" % note)
 		var seen: Dictionary[String, Variant] = Draft.run(simulation, 0, rest)
 		var racer: RacerState = FlowKit.racer(simulation, 0)
 		check_eq(seen["points"], PackedInt32Array(), "no point is paid twice, %s" % note)
@@ -235,7 +241,8 @@ func test_a_draft_ends_when_its_rival_finishes_and_a_finished_racer_holds_no_sli
 		check_eq([racer.flow.meter, racer.draft.points_total, racer.draft.is_idle(),
 				state.racers[1].draft.is_idle()], [1, 1, true, true],
 				"finished racers hold no slipstream, %s" % note)
-		check_eq(Kit.write_state(simulation, state), OK, "the ended race takes its state, %s" % note)
+		check_eq(Kit.write_state(simulation, state), OK,
+				"the ended race takes its state, %s" % note)
 		racer.draft.encounter_flow = 1
 		check_eq(Kit.write_state(simulation, state), ERR_INVALID_DATA,
 				"but no finished racer with an open encounter, %s" % note)

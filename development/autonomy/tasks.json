@@ -20825,7 +20825,7 @@
       "root": "03-slipstream",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 3,
+      "sessions": 4,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -20865,6 +20865,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 3 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-31T00:04:33Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 4: follow 'EXACT NEXT ACTION (session 4)' in development/autonomy/handovers/03-slipstream.md. First docs/ARCHITECTURE.md section 4 (the 28 listed declarations, new section 4.28 with DraftState"
+        },
+        {
+          "at": "2026-12-31T00:04:34Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -20875,6 +20887,8 @@
       "changed_files": [
         "development/autonomy/evidence/03-slipstream/COMMANDS.md",
         "development/autonomy/handovers/03-slipstream.md",
+        "docs/ARCHITECTURE.md",
+        "docs/TECHNICAL_PLAN.md",
         "resources/flow/flow_config.tres",
         "scripts/flow/draft_state.gd",
         "scripts/flow/draft_state.gd.uid",
@@ -20890,7 +20904,9 @@
         "tests/data/test_flow_defaults.gd",
         "tests/flow/draft_kit.gd",
         "tests/flow/test_flow_state.gd",
+        "tests/flow/test_slipstream_guards.gd",
         "tests/flow/test_slipstream_rules.gd",
+        "tests/flow/test_slipstream_snapshots.gd",
         "tests/race/race_kit.gd",
         "tests/race/test_race_determinism.gd",
         "tests/race/test_race_events.gd",
@@ -20903,94 +20919,101 @@
       "lineage_started_at": "2026-12-30T22:56:25Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 2 implemented the slipstream but did not finish it; no acceptance criterion is claimed and the default test run is currently red. Returned partial on the supervisor's wrap-up at 77 % context.\n\n**Written and imported (`tools/dev/import` exit 0):**\n- `DraftState` (41 bytes) and `SlipstreamJudge` in scripts/flow: range, route, level and wall tests, the 0.5 s delay, 3 FLOW/s paid point by point through the passive path, the cap of 12 and the 2 s renewal.\n- Eight `FlowConfig` tunables with the .tres values and data rows; `draft_started` / `draft_ended` events (28 types); `draft` records with reasons in the skill log.\n- `RaceSimulation` decides drafts after every racer has moved, only when the race has more than one racer. Races with rivals write snapshot version 8 with the draft section; a solo race keeps version 7 and its bytes.\n\n**What the runs showed:**\n- Baseline before any edit: `run_msec=58278`, 132 suites, 965 tests, failed=0.\n- After the implementation, the solo pins passed unchanged (test_recorded_scripts, test_skilled_vs_safe, test_recovery_with_flow), and the benchmark and capture areas passed.\n- The four hashes of the four-racer determinism race, the four-racer snapshot size (1889 to 2053), the event count (26 to 28) and the version checks are re-pinned or adapted in the tests, with old and new values in COMMANDS.md. These edits have not been re-run, and the re-pin table in docs/TESTING_GUIDE.md section 9.3 is not written.\n- The new tests/flow/test_slipstream_rules.gd: 5 of 7 tests pass (D1 full run and both sides of each bound, D4 combo/grace/speed and full meter, event order). Two fail:\n  - The bounds unit test fails because GDScript parses the literal `1.9999999999999998` as 2.0.\n  - The D5 slot-permutation test fails because no racer drafts at all in its fixture with speed scales of 1.05. I have not found the cause; if it is in the rule rather than the fixture, it is a defect.\n- That suite takes 606 ms, too slow for the 60 s budget.\n\n**Known red until the documents exist:** tests/architecture/test_interface_document.gd (ARCH section 4) and tests/data/test_flow_defaults.gd (needs the TD-059 table row).\n\n**Not started:** the guards suite (D2, D3), the snapshots suite (D6), bite runs, all documents, the final runs and the long run.\n\nTwo rule readings were taken as the plan is written and still need recording in TD-059 and KNOWN_ISSUES: a racer waiting in a recovery drafts like any other, and any solid proxy between the pair (low barricade and overhead sign included) counts as a wall.",
+        "summary": "Session 3 (stopped on the supervisor's wrap-up at 75 % context). No acceptance criterion is claimed yet; the default run is still red for one known reason and was not run as a whole this session.\n\nDone and verified this session:\n- The re-pin edits of session 2 pass: `tools/dev/run_tests -- --filter=tests/race/` -> suites=18 tests=148 failed=0.\n- The two failing tests of tests/flow/test_slipstream_rules.gd were faults of the tests, not of the rule: 17-digit float literals are read as the bound itself (far sides are now computed as the next double), and the lists inside a constant `Array[PackedInt32Array]` are plain arrays, so every D5 role was put into slot 0 (now one flat packed list). The suite is trimmed: 7 tests, failed=0.\n- New tests/flow/test_slipstream_guards.gd (D2 renewal to the tick, the 60 s leader-swapping loop, D3 other route / other level / wall / behind a hazard, 19 direct wall cases) and tests/flow/test_slipstream_snapshots.gd (DraftState bytes, versions 8 and 7, restore refusals, D6 restore and replay, the finish). `--filter=tests/flow/test_slipstream` -> suites=3 tests=18 failed=0; `--filter=tests/flow/` -> suites=22 tests=110 failed=0.\n- A behaviour-neutral speed-up of `RaceSimulation._judge_drafts` (the judge is asked only for a racer with a source inside the forward gap); the 18 slipstream tests and the re-pinned hashes of tests/race/test_race_determinism.gd (tests=5 failed=0) hold with it.\n- docs/TECHNICAL_PLAN.md TD-059 written; tests/data/test_flow_defaults.gd (eight new \"cannot run a race\" cases) -> tests=11 failed=0.\n\nNot done:\n- docs/ARCHITECTURE.md sections 4 and 5: tests/architecture/test_interface_document.gd fails with 28 listed differences (all declarations of this task), so the default run is red.\n- docs/FLOW_SYSTEM.md section 21, docs/TESTING_GUIDE.md (9.1, 9.3 re-pin table, long-test list, time note), docs/KNOWN_ISSUES.md (KI-066, new KI-076), docs/DEVELOPMENT_STATUS.md task-log row.\n- Mutation (bite) runs, `tools/dev/import`, the whole default run with `run_msec`, and the long run.\n\nThings the next session should know:\n- The 60 s leader loop at 120 ticks/s is a long test (`LONG_TESTS`, 7200 pair ticks, about 330 ms); the default run has it at 60 ticks/s plus the renewal boundary at both rates. The three suites cost about 0.95 s of the default run against a margin of 1.18 to 2.05 s (baseline 58278 ms), so the final `run_msec` is not yet known to be under 60 s; a trim plan is in the handover.\n- `draft_ended` with the tag `finished` cannot be reached in play with the data values (the rival ahead finishes first); the test reaches it through a restored state. This is recorded in TD-059.\n- The D2 renewal test starts from a restored draft one point before its cap (to save time); the full encounter from its first tick is run by the D1 test.",
         "tests": [
           {
-            "command": "tools/dev/run_tests (baseline, before any edit)",
+            "command": "tools/dev/run_tests -- --filter=tests/race/",
             "result": "pass",
-            "evidence": "TESTS_DURATION run_msec=58278; TESTS_SUMMARY suites=132 tests=965 failed=0"
+            "evidence": "exit 0; TESTS_SUMMARY suites=18 tests=148 failed=0; run_msec=24058 (run before the _judge_drafts speed-up)"
           },
           {
-            "command": "tools/dev/import (after the implementation)",
+            "command": "tools/dev/run_tests -- --filter=tests/flow/",
             "result": "pass",
-            "evidence": "exit 0; registered DraftState, SlipstreamJudge and the changed classes; no error line"
+            "evidence": "exit 0; TESTS_SUMMARY suites=22 tests=110 failed=0; TESTS_LONG held_back=10; guards 405 ms, rules 337 ms, snapshots 209 ms (run before the _judge_drafts speed-up)"
           },
           {
-            "command": "tools/dev/run_tests (after the implementation, before the re-pins)",
-            "result": "fail",
-            "evidence": "exit 1; output cut in the middle by the tool, failures read from filtered runs; not re-run since the re-pin edits"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/benchmark/",
+            "command": "tools/dev/run_tests -- --filter=tests/flow/test_slipstream",
             "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=14 tests=115 failed=0"
+            "evidence": "exit 0 after the speed-up; TESTS_SUMMARY suites=3 tests=18 failed=0; TESTS_LONG held_back=1"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/capture/",
+            "command": "tools/dev/run_tests -- --filter=test_slipstream_guards --long",
             "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=5 tests=11 failed=0"
+            "evidence": "exit 0; tests=7 failed=0; TESTS_LONG held_back=0 included=1; msec=814 (first version of the suite, before the trims and the speed-up; the long test was not re-run after them)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/flow/ (before the re-pins)",
+            "command": "tools/dev/run_tests -- --filter=tests/race/test_race_determinism",
+            "result": "pass",
+            "evidence": "exit 0 after the speed-up; tests=5 failed=0; msec=2123"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/data/test_flow_defaults",
+            "result": "pass",
+            "evidence": "exit 0; tests=11 failed=0 (with TD-059 and the eight draft cases)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=test_interface_document",
             "result": "fail",
-            "evidence": "TESTS_SUMMARY suites=19 tests=92 failed=2, both in test_flow_state.gd (size 1889 -> 2053, version 7 -> 8); edited since, not re-run"
+            "evidence": "exit 1; tests=6 failed=1: 28 differences, all declarations of this task missing from docs/ARCHITECTURE.md section 4 (not fixed yet)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/race/ (before the re-pins)",
-            "result": "fail",
-            "evidence": "TESTS_SUMMARY suites=18 tests=148 failed=7 (determinism hashes, 26 -> 28 event types, version checks, draft events in test_route_connectors); edited since, not re-run; test_recorded_scripts tests=10 failed=0"
+            "command": "tools/dev/import",
+            "result": "not_run",
+            "evidence": "not run in session 3 (no new class_name since the last import of session 2)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=test_slipstream_rules",
-            "result": "fail",
-            "evidence": "tests=7 failed=2, TEST_SUITE_TIME msec=606; failing: test_each_bound_of_the_range_belongs_to_it_and_the_next_number_does_not (float literal parsed as 2.0), test_d5_every_assignment_of_the_roles_to_the_slots_gives_each_role_the_same_flow (no draft at all in its fixture, cause not found)"
-          },
-          {
-            "command": "tools/dev/run_tests (final, after all edits)",
-            "result": "not_run"
+            "command": "tools/dev/run_tests",
+            "result": "not_run",
+            "evidence": "the whole default run was not made in session 3; it is known red (test_interface_document) and run_msec is not measured"
           },
           {
             "command": "tools/dev/run_tests -- --long",
-            "result": "not_run"
+            "result": "not_run",
+            "evidence": "not run in session 3"
           }
         ],
         "self_check": [
           {
-            "criterion": "D1: no FLOW in the first 0.5 s, then 3 FLOW/s and exactly 12 per encounter at 60 and 120 ticks/s, boundaries tested on both sides",
+            "criterion": "D1: no FLOW in the first 0.5 s of draft, then 3 FLOW/s and exactly 12 per continuous encounter at 60 and 120 ticks/s, boundaries tested on both sides",
             "status": "unverified",
-            "evidence": "The two race tests of D1 passed in the filtered run (points at draft ticks 50..270 and 100..540, gap 2.0 and lateral 0.8 held to the bit, both sides of each bound at 2^-30 m). The bounds unit test fails on a test-side literal problem, and the full run is red."
+            "evidence": "tests/flow/test_slipstream_rules.gd passes in filtered runs (7 tests, failed=0), but the whole default run and the mutation runs are not made, so the criterion is not claimed"
           },
           {
-            "criterion": "D2: no new encounter before 2 s outside the range; leader-swapping loop over 60 s pays at most 12 per encounter",
+            "criterion": "D2: no new encounter before 2 s outside the range; a leader-swapping loop over 60 s pays at most 12 per encounter so separated",
             "status": "unverified",
-            "evidence": "Rule implemented; tests/flow/test_slipstream_guards.gd is not written."
+            "evidence": "tests/flow/test_slipstream_guards.gd passes in filtered runs; the loop at 120 ticks/s is a long test and was run once (before the trims); not claimed until the final default and long runs"
           },
           {
             "criterion": "D3: zero FLOW across routes or levels, through a solid proxy, and behind a hazard",
             "status": "unverified",
-            "evidence": "Rule implemented; only the route and level verdicts are exercised by the failing bounds unit test; the guards suite is not written."
+            "evidence": "the D3 tests of tests/flow/test_slipstream_guards.gd pass in filtered runs; mutation runs not made"
           },
           {
-            "criterion": "D4 and D5: drafting never changes the combo or its grace, a full meter gets nothing, permuting the slots gives every racer the same FLOW",
-            "status": "fail",
-            "evidence": "The D4 tests passed in the filtered run (twin equal in every tick; meters of 100 and 95). The D5 test fails: no racer drafts in its fixture with speed scales of 1.05, cause not found."
+            "criterion": "D4 and D5: combo and grace unchanged, nothing at a full meter, slot permutation gives the same FLOW",
+            "status": "unverified",
+            "evidence": "the D4 and D5 tests of tests/flow/test_slipstream_rules.gd pass in filtered runs (all six assignments at both rates); mutation runs not made"
           },
           {
             "criterion": "D6: restore or replay inside an encounter pays nothing twice; solo races keep their hashes; regression anchor holds; every re-pinned hash listed with old and new value",
             "status": "unverified",
-            "evidence": "Solo pin suites passed unchanged in the first run after the implementation; old and new values are in COMMANDS.md section 3. The snapshots suite is not written and the TESTING_GUIDE 9.3 table is missing."
+            "evidence": "tests/flow/test_slipstream_snapshots.gd passes in filtered runs and the solo pins passed in the tests/race/ and tests/flow/ runs; the re-pin table exists in COMMANDS.md section 3 but not yet in docs/TESTING_GUIDE.md section 9.3"
           },
           {
             "criterion": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
             "status": "fail",
-            "evidence": "Import exits 0. The default run is red (ARCH interface document, TD-059 citation, two tests of the new suite) and was not re-run after the re-pin edits. Baseline run_msec=58278; the new suite alone costs 606 ms."
+            "evidence": "the default run is red: tests/architecture/test_interface_document.gd fails until docs/ARCHITECTURE.md section 4 holds the declarations of this task; the whole run and run_msec were not measured in session 3"
+          },
+          {
+            "criterion": "Documents: docs/FLOW_SYSTEM.md, ARCH sections 4 and 5, a TD entry, the Phase 03 task log",
+            "status": "fail",
+            "evidence": "only TD-059 is written; FLOW_SYSTEM section 21, ARCH 4 and 5, TESTING_GUIDE, KNOWN_ISSUES and DEVELOPMENT_STATUS are not"
           }
         ],
-        "next_action": "Session 3: follow \"EXACT NEXT ACTION\" at the top of development/autonomy/handovers/03-slipstream.md. First re-run `tools/dev/run_tests -- --filter=tests/race/` and `-- --filter=tests/flow/test_flow_state` to confirm the re-pin edits. Then fix the two failing tests of tests/flow/test_slipstream_rules.gd: build the far sides of the bounds by arithmetic instead of literals, and find out why no racer drafts in the D5 fixture with speed scales of 1.05 (fixture or rule). Trim that suite's 606 ms. Then write test_slipstream_guards.gd (D2, D3) and test_slipstream_snapshots.gd (D6), do the bite runs, write the documents (TD-059, FLOW_SYSTEM section 21, ARCH 4 and 5, TESTING_GUIDE 9.1/9.3, KNOWN_ISSUES, DEVELOPMENT_STATUS), and finish with `tools/dev/import`, `tools/dev/run_tests` under 60000 ms and `tools/dev/run_tests -- --long`, completing COMMANDS.md.",
-        "commit_message": "feat(flow): add slipstream drafting as passive FLOW with draft state in race snapshots",
+        "next_action": "Session 4: follow 'EXACT NEXT ACTION (session 4)' in development/autonomy/handovers/03-slipstream.md. First docs/ARCHITECTURE.md section 4 (the 28 listed declarations, new section 4.28 with DraftState and SlipstreamJudge, both added to IMPLEMENTED of tests/architecture/test_interface_document.gd) and section 5 until `tools/dev/run_tests -- --filter=test_interface_document` passes; then docs/FLOW_SYSTEM.md section 21, docs/TESTING_GUIDE.md (9.1, 9.3 re-pin table, long-test list, time note), docs/KNOWN_ISSUES.md (KI-066, KI-076), docs/DEVELOPMENT_STATUS.md; then the mutation runs; then `tools/dev/import`, `tools/dev/run_tests` (failed=0, run_msec under 60000; apply the trim plan of the handover if not clearly under) and `tools/dev/run_tests -- --long`; complete COMMANDS.md.",
+        "commit_message": "feat(flow): add slipstream guard and snapshot suites and decision TD-059 (work in progress)",
         "evidence": [
-          "development/autonomy/evidence/03-slipstream/COMMANDS.md (baseline, first-run failures with old and new value of every pin, re-pin table, first run of the new suite)",
-          "development/autonomy/handovers/03-slipstream.md (exact state of the checks, the two open test problems, decisions of session 2, numbered next actions)"
+          "development/autonomy/evidence/03-slipstream/COMMANDS.md (sections 1 to 5: baseline, first run, re-pins with old and new values, session 3 commands and outputs)",
+          "development/autonomy/handovers/03-slipstream.md (block 'SESSION 3 ENDED HERE': exact state and next action)"
         ],
         "blocker": null,
         "verdict": null,

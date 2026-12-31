@@ -9,7 +9,87 @@ races with rivals (docs/TESTING_GUIDE.md 9.3); solo races keep their hashes; doc
 ARCH sections 4 and 5, a TD entry, Phase 03 task log row); `run_msec` under 60 s.
 Evidence folder: development/autonomy/evidence/03-slipstream/ (COMMANDS.md is expected; NOT written yet).
 
-## SESSION 3 ENDED HERE (supervisor wrap-up at 75 % context; returned status partial) - READ THIS FIRST
+## SESSION 4 PROGRESS (newest; read this first, then the numbered list of session 3 below for what is left)
+- `tools/dev/import` -> exit 0 (start of session 4).
+- Step 1 of the list below is DONE: docs/ARCHITECTURE.md section 4.28 (`DraftState`, `SlipstreamJudge` blocks,
+  the place in the step, the table of changed classes), both classes in `IMPLEMENTED` of
+  tests/architecture/test_interface_document.gd, section 5 (date, the task list, the prose, rows "Race" and
+  "FLOW and skills"). `tools/dev/run_tests -- --filter=test_interface_document` -> exit 0, `tests=6 failed=0`.
+- Step 2 is DONE: docs/FLOW_SYSTEM.md has the head note, the State paragraph (the playable race has ONE racer,
+  `RaceScreen`: it pays no draft; races with recorded rivals do), the lines of sections 0, 1, 2, 8, 9, 10, 12
+  (eight rows; "39 pack values") and 13, and the new section 21 (21.1 to 21.9, with the test table of D1 to D6).
+- Hygiene DONE: the hygiene suite named 13 lines over 100 columns (scripts/flow/slipstream_judge.gd:76,
+  tests/data/test_flow_defaults.gd:146, guards 88 and 99, rules 288 and 296, snapshots 37, 112, 114, 133, 157,
+  198, 238); all wrapped, no behaviour changed. After it: `tools/dev/run_tests -- --filter=tests/hygiene/` ->
+  exit 0, `tests=7 failed=0`; `-- --filter=tests/flow/test_slipstream` -> exit 0, `suites=3 tests=18 failed=0`
+  (guards 418 ms, rules 336 ms, snapshots 211 ms, `TESTS_LONG held_back=1`);
+  `-- --filter=tests/data/test_flow_defaults` -> exit 0, `tests=11 failed=0`.
+- DONE after the checkpoint at 65 %: docs/TESTING_GUIDE.md has the dated head note (**SL** = the COMMANDS.md of
+  this task), the note in the header of section 9, the slipstream bullet of section 9.1 (three suites +
+  `draft_kit.gd`; it cites "**SL** section 6" for the bite runs), "**The re-pin of task `03-slipstream`**" at
+  the end of section 9.3 (the table of old and new values, the adapted suites, "what did not change"; it cites
+  **SL** sections 2, 5 and 7), and the long test in rule 5 of section 5 (`TESTS_LONG held_back=18`, "**SL**
+  section 7"). docs/KNOWN_ISSUES.md has the head note of the task (counts: 6 BLOCKED, 9 UNVERIFIED, 37 OPEN,
+  24 resolved: 76 entries) and the new row KI-076 in section C (after KI-075).
+- Bite run 1 of 10 DONE and REVERTED (the delay + 1: `tests=18 failed=15`; COMMANDS.md section 6.1). A Grep
+  for `MUTATION` in scripts/**/*.gd and tests/**/*.gd finds NOTHING: the tree holds no mutation.
+- Evidence: COMMANDS.md section 6 holds every command of session 4 with its output.
+
+## SESSION 4 ENDED HERE (supervisor wrap-up at 76 % context; returned status partial) - EXACT NEXT ACTION
+**State of the tree: imports; every filtered run of session 4 is green (interface document, hygiene, the three
+slipstream suites, the FLOW data suite). The WHOLE default run has NOT been made in any session since the
+re-pins of session 2: that is the first risk. No acceptance criterion is claimed.**
+Session 5, in this order (read nothing that the step in hand does not need; the documents are long):
+1. `tools/dev/import`, then `tools/dev/run_tests` (the whole default run; expect `suites=135`, about 983 tests,
+   `TESTS_LONG held_back=18`, `failed=0`, `run_msec` under 60000; baseline 58278). If a suite fails, read its
+   lines with a filtered run (`-- --filter=<suite path>`; a filter may also name one test,
+   `<suite path>::<test method>`). Suites not run since the change: tests/app/, tests/movement/, tests/camera/,
+   tests/ui/, tests/audio/, tests/racers/, tests/environment/, tests/debug/, tests/core/, tests/boot/,
+   tests/harness/, tests/architecture/ (other than the interface document). If `run_msec` is not clearly
+   under 60000 apply the TIME PLAN (in the session 3 notes below).
+2. With the numbers of that run: the time note of docs/TESTING_GUIDE.md section 1 (a paragraph after the one
+   of `03-rail-grinding-fix1-1`, which ends "...COMMANDS.md` (sections 7 and 8)."); one sentence at the end of
+   the Description cell of the KI-066 row of docs/KNOWN_ISSUES.md section C (anchor: "its long run has 982
+   tests and took 100758 ms (`development/autonomy/evidence/03-rail-grinding-fix1-1/COMMANDS.md` sections 7
+   and 8)."); a row for `03-slipstream` at the end of the table of section J of docs/KNOWN_ISSUES.md (opened
+   KI-076, changed KI-066); a row for `03-slipstream` at the end of "## Phase 03 task log" of
+   docs/DEVELOPMENT_STATUS.md (columns: Task id, Date, What now exists, Exact verification commands, Result,
+   Evidence path, Unverified items; `run_msec` before 58278 and after).
+3. The other nine bite runs. Use a filter of ONE test each to keep the output small (the whole three suites
+   print about 60 failure lines). Mark `MUTATION`, revert, Grep that none is left, add a row each to the table
+   of COMMANDS.md section 6.1:
+   - cap 13 (`_cap = config.draft_encounter_cap_flow + 1` in `SlipstreamJudge._init`) with
+     `--filter=test_slipstream_rules.gd::test_d1_a_draft_pays`;
+   - renewal R - 1 (`_renewal_ticks = ... - 1`) with `--filter=test_slipstream_guards.gd::test_d2_an_encounter`;
+   - the route test off (`if rival.route_id != motion.route_id:` -> `if false:` in `verdict_among`) with
+     `--filter=test_slipstream_guards.gd::test_d3_a_rival_on_another_route`;
+   - the level test off (`elif false:`) with `--filter=test_slipstream_guards.gd::test_d3_a_rival_on_another_level`;
+   - the wall test off (`elif false:` for `_wall_between`) with
+     `--filter=test_slipstream_guards.gd::test_d3_a_solid_proxy`;
+   - a racer that finished in this tick kept as a source (scripts/race/race_simulation.gd, the racer loop:
+     the two `append` lines of `_draft_sources` / `_source_s` moved out of the `else:` of `if racer.finished:`
+     so that they run for every `racing` racer) with `--filter=test_slipstream_snapshots.gd::test_a_draft_ends`;
+   - D5, the pass inside the loop of the racers: at the end of the loop body, for a `racing` racer that has
+     not finished, fill `_draft_sources` from all unfinished `_state.racers` motions, call
+     `_slipstream.verdict_among(motion, _draft_sources, racing_tick + 1)`, `advance` and `_add_draft_events`,
+     and switch the pass after the loop off; with `--filter=test_slipstream_rules.gd::test_d5`;
+   - a draft point as a skill grant (`SkillEvent.passive(key, 1)` -> `SkillEvent.skill(...)`; read the
+     signature at scripts/flow/skill_event.gd line 25) with `--filter=test_slipstream_rules.gd::test_d4_a_draft`;
+   - the pre-check of `_judge_drafts` with half the gap (`_draft_max_gap = flow_config.draft_max_gap_m * 0.5`
+     in `RaceSimulation.setup`) with `--filter=test_slipstream_rules.gd::test_d1_both_sides`.
+   Then `tools/dev/run_tests -- --filter=tests/flow/test_slipstream` (18 tests, failed=0).
+4. `tools/dev/run_tests -- --long` (expect `TESTS_LONG held_back=0 included=18`; a pin of a race with rivals
+   in a long test, e.g. the capture or benchmark suites, may fail: re-pin it by TESTING_GUIDE 9.3 and add it
+   to the table there and to COMMANDS.md section 3).
+5. After the LAST edit: `tools/dev/import` and `tools/dev/run_tests` once more; write them as COMMANDS.md
+   section 7 (the documents cite "**SL** section 7" for the final default runs and `TESTS_LONG held_back=18`)
+   and rewrite the head of COMMANDS.md (it still says "work in progress"). Check that what the documents say
+   of the final runs is what the runs printed (TESTING_GUIDE 9.3 "What did not change", FLOW_SYSTEM 21.8
+   "The regression anchor"). Return `complete` only with every acceptance criterion checked.
+
+## (older) SUPERVISOR CHECKPOINT AT 65 % CONTEXT (session 4) - superseded by the block above
+
+## SESSION 3 ENDED HERE (supervisor wrap-up at 75 % context; returned status partial)
 **State of the tree: imports (no new `class_name` since the last `tools/dev/import`; run it once at the start
 of session 4 anyway). The default run is still RED for ONE known reason: tests/architecture/
 test_interface_document.gd (ARCH section 4 lacks the declarations of this task). Everything else that was run

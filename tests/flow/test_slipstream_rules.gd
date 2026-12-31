@@ -285,7 +285,8 @@ func test_two_drafts_and_a_grant_of_one_tick_are_published_in_the_order_of_the_s
 			check_eq(event.type, RaceEvents.DRAFT_STARTED, "only the two drafts start, %s" % note)
 			started.append(event.actor_slot)
 		check_eq(started, PackedInt32Array([0, 2]), "in the order of the slots, %s" % note)
-		# The tick of the first points, with a grant of the leader decided in the loop of the racers.
+		# The tick of the first points, with a grant of the leader that the loop of the racers
+		# decides.
 		simulation.submit_skill_event(1, FlowKit.passive(1, 77, 2))
 		events = Kit.step_idle(simulation, 1)
 		var told: PackedStringArray = PackedStringArray()
@@ -293,7 +294,8 @@ func test_two_drafts_and_a_grant_of_one_tick_are_published_in_the_order_of_the_s
 			var event: RaceEvent = events[index]
 			told.append("%d %s %s" % [event.actor_slot, event.type, event.context_tags])
 			if index > 0:
-				check_eq(event.event_id, events[index - 1].event_id + 1, "increasing ids, %s" % note)
+				check_eq(event.event_id, events[index - 1].event_id + 1,
+						"increasing ids, %s" % note)
 		check_eq(told, PackedStringArray([
 			"0 flow_granted [&\"paid\", &\"draft\"]", "1 flow_granted [&\"paid\"]",
 			"2 flow_granted [&\"paid\", &\"draft\"]",

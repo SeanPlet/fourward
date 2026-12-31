@@ -85,7 +85,8 @@ func test_d2_an_encounter_is_renewed_after_two_seconds_outside_the_range_and_no_
 		var last: SkillLogEntry = log[log.size() - 1]
 		check_eq("%s/%s" % [last.outcome, last.reason], "draft/capped",
 				"the draft that came back is recorded as capped, %s" % note)
-		check_eq(last.tick, first_tick + capped_tick + Draft.RENEWAL[rate] - 1 + Draft.DELAY[rate] - 1,
+		var outside: int = Draft.RENEWAL[rate] - 1
+		check_eq(last.tick, first_tick + capped_tick + outside + Draft.DELAY[rate] - 1,
 				"in the tick in which it would have started, %s" % note)
 		# 2 s outside the range: the encounter is closed, and the next draft opens a new one.
 		check_eq(simulation.restore(capped), OK, "back to the cap, %s" % note)
@@ -96,7 +97,8 @@ func test_d2_an_encounter_is_renewed_after_two_seconds_outside_the_range_and_no_
 		check_eq(draft.points_total, 12, "the points of the race stay counted, %s" % note)
 		check_eq(Draft.set_gap(simulation, 5.0), OK, "the rival is back again, %s" % note)
 		seen = Draft.run(simulation, 0, first)
-		check_eq(seen["marks"], PackedStringArray(["%d draft_started started 0" % Draft.DELAY[rate]]),
+		check_eq(seen["marks"],
+				PackedStringArray(["%d draft_started started 0" % Draft.DELAY[rate]]),
 				"a new encounter starts, %s" % note)
 		check_eq(seen["points"], PackedInt32Array([first]), "and pays its first point, %s" % note)
 		racer = FlowKit.racer(simulation, 0)

@@ -192,3 +192,60 @@ exports, six `SkillLog` constants, `FlowChange.Kind`). NOT fixed yet.
 
 NOT run in session 3: `tools/dev/import`, the whole default run, the long run, the mutation runs. No acceptance
 criterion is claimed.
+
+## 6. Session 4: documents, hygiene, the first bite run (work in progress; session 4 returned `partial`)
+
+`tools/dev/import` -> exit 0 (start of the session; the classes registered, no error line).
+
+`tools/dev/run_tests -- --filter=test_interface_document` -> exit 0, after docs/ARCHITECTURE.md got section 4.28
+(the blocks of `DraftState` and `SlipstreamJudge`) and both classes were added to `IMPLEMENTED`:
+
+```
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TESTS_SUMMARY suites=1 tests=6 failed=0
+```
+
+`tools/dev/run_tests -- --filter=tests/hygiene/` -> exit 1 in its first run on the new files: 13 lines over 100
+columns (`res://scripts/flow/slipstream_judge.gd:76` 102; `res://tests/data/test_flow_defaults.gd:146` 101;
+`res://tests/flow/test_slipstream_guards.gd:88` 103 and `:99` 102; `res://tests/flow/test_slipstream_rules.gd:288`
+and `:296` 101; `res://tests/flow/test_slipstream_snapshots.gd:37` 102, `:112` 105, `:114` 103, `:133` 102, `:157`
+102, `:198` 101, `:238` 101; `findings: expected <0> but got <13>`). Each line was wrapped; no behaviour changed
+(in `slipstream_judge.gd` the one-line conditional of `shift` became an `if`). Then:
+
+`tools/dev/run_tests -- --filter=tests/hygiene/` -> exit 0
+
+```
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/hygiene/test_scripts.gd msec=3894
+TESTS_SUMMARY suites=1 tests=7 failed=0
+```
+
+`tools/dev/run_tests -- --filter=tests/flow/test_slipstream` -> exit 0 (after the wrapping)
+
+```
+TEST_SUITE res://tests/flow/test_slipstream_guards.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_guards.gd msec=418
+TEST_SUITE res://tests/flow/test_slipstream_rules.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_rules.gd msec=336
+TEST_SUITE res://tests/flow/test_slipstream_snapshots.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_snapshots.gd msec=211
+TESTS_LONG held_back=1 included=0
+TESTS_SUMMARY suites=3 tests=18 failed=0
+```
+
+`tools/dev/run_tests -- --filter=tests/data/test_flow_defaults` -> exit 0, `tests=11 failed=0`.
+
+### 6.1 Bite runs (rule 6 of docs/TESTING_GUIDE.md section 9.2)
+
+Each mutation is marked `MUTATION`, run with `tools/dev/run_tests -- --filter=tests/flow/test_slipstream` and
+reverted. ONE of the planned ten is done:
+
+| Mutation | Result |
+|---|---|
+| The delay one tick longer (`_delay_ticks = seconds_to_ticks(draft_delay_seconds) + 1` in `SlipstreamJudge._init`) | exit 1, `TESTS_SUMMARY suites=3 tests=18 failed=15` (rules `tests=7 failed=6`, snapshots `tests=5 failed=4`, the rest in the guards). Lines of it: `a new encounter starts, at 60 ticks per second: expected <["30 draft_started started 0"]> but got <["31 draft_started started 0"]>`; `and pays its first point, at 60 ticks per second: expected <[50]> but got <[]>`; `FLOW of the racer behind, stint 2, at 60 ticks per second: expected <3> (int) but got <2> (int)`; `the snapshot lies inside an encounter, at 60 ticks per second: expected <[57, 21, 1, 1]> but got <[57, 18, 1, 1]>` |
+
+After the revert: a search for `MUTATION` in `scripts/**/*.gd` and `tests/**/*.gd` finds nothing. The three suites
+were NOT run again after that revert (the reverted line is the line as it was in the green run above).
+
+NOT run in session 4: the whole default run, the long run, the other nine bite runs, the last `tools/dev/import`.
+No acceptance criterion is claimed.

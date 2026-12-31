@@ -73,7 +73,9 @@ func _init(economy: FlowEconomy, simulation: SimulationConfig, race_id: int,
 	var order: Array[int] = []
 	for index: int in proxies.size():
 		var proxy: CollisionProxy = proxies[index]
-		var shift: float = proxy.schedule.delta_s if proxy != null and proxy.schedule != null else 0.0
+		var shift: float = 0.0
+		if proxy != null and proxy.schedule != null:
+			shift = proxy.schedule.delta_s
 		starts.append(proxy.s_min + minf(shift, 0.0) if proxy != null else 0.0)
 		ends.append(proxy.s_max + maxf(shift, 0.0) if proxy != null else 0.0)
 		if proxy != null and not proxy.is_gap():

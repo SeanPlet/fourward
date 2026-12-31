@@ -172,3 +172,41 @@ all `problems=0`.)
 - Last whole default run on a tree with the same suites (the script hold of 3.4 reverted since; no suite of
   this task exists yet): `run_msec=59284`, its one failure the long line of the reverted test. Not rerun after
   the revert (the supervisor's run is authoritative).
+
+## 4. Session 4 (2026-12-31)
+
+### 4.1 Checks at the start of session 4 (tree as left by session 3)
+- `tools/dev/import` -> exit 0, no error line.
+- `tools/dev/run_tests` -> exit 0: `TESTS_SUMMARY suites=140 tests=1025 failed=0`,
+  `TESTS_DURATION run_msec=58986`. Slowest: hygiene/test_scripts 4377, movement/test_no_tunnelling 4192,
+  race/test_recorded_scripts 3272, movement/test_recovery 2175, race/test_race_simulation 2163,
+  race/test_race_progress 2103, race/test_race_determinism 1775; track_generation/test_segment_safe_options 734.
+
+### 4.2 First suite: tests/track_generation/test_traversal_reachability.gd
+`tools/dev/run_tests -- --filter=test_traversal_reachability` (first version) -> exit 1, 4 of 5 tests passed:
+the replay of every safe path of the course (4 configurations, 824 paths) in `RaceSimulation` passed (no hit,
+no fall, end motion byte-equal), and so did I1 of the 36 configurations and the I2 bounds. The one failure was
+an expectation of the test, not of the checker: start kinds GRID and SLIDING occur in none of the 36 checks
+(kinds over all 36: `{ 1: 904, 6: 180, 4: 20, 2: 560, 5: 12 }` = FREE, ANCHOR, GRIND, AIRBORNE, EVENT): no
+row of the data lies before the line of the start grid and no overhead row follows a row closer than the slide
+bound. The test now states that; the fixtures exercise those two kinds. Suite 2455 ms (checks with the checkers
+built on the main thread 1625 ms; built inside the side-by-side jobs 1407 ms).
+
+### 4.3 test_no_tunnelling side by side (time of the default run)
+The random cases of a rate are now drawn in their order on a worker thread per rate (each rate has its own
+generator; the start of each case is drawn into the motion of the case before, as always, and kept as a copy)
+and stepped in 12 parts per rate side by side, each part with its own two fixtures; the counts of the parts are
+added. The formula test runs its two rates side by side. Proof that every case is decided as before:
+`tools/dev/godot --headless -s res://development/autonomy/evidence/03-test-time-budget/tunnel_tally_probe.gd`
+before the change:
+```
+TUNNEL_TALLY rate=60 msec=1473 { "hits": 3055, "misses": 6945, "missed": 0, "false_hits": 0, "wrong_moment": 0, "wrong_report": 0, "diverged": 0, "swept_only": 165, "at_start": 1002, "lane_changes": 5993, "jumps": 4041, "slides": 2073, "lane_change_hits": 1764, "jump_hits": 1255, "slide_hits": 592, "at_cap": 3287, "thin": 3297, "fastest": 2444, "all_limits": 1013, "all_limit_hits": 389, "scheduled": 7761, "major_hits": 631, "later_tick_hits": 1398, "asked": 9826 }
+TUNNEL_TALLY rate=120 msec=2108 { "hits": 3225, "misses": 6775, "missed": 0, "false_hits": 0, "wrong_moment": 0, "wrong_report": 0, "diverged": 0, "swept_only": 26, "at_start": 1065, "lane_changes": 5996, "jumps": 4007, "slides": 2070, "lane_change_hits": 1912, "jump_hits": 1304, "slide_hits": 591, "at_cap": 3289, "thin": 3240, "fastest": 2407, "all_limits": 1012, "all_limit_hits": 408, "scheduled": 7730, "major_hits": 642, "later_tick_hits": 1855, "asked": 14695 }
+```
+after (8 parts: 861 / 1161 ms; 12 parts, the version kept, every count equal to the line above):
+```
+TUNNEL_TALLY rate=60 msec=823 { "hits": 3055, "misses": 6945, "missed": 0, "false_hits": 0, "wrong_moment": 0, "wrong_report": 0, "diverged": 0, "swept_only": 165, "at_start": 1002, "lane_changes": 5993, "jumps": 4041, "slides": 2073, "lane_change_hits": 1764, "jump_hits": 1255, "slide_hits": 592, "at_cap": 3287, "thin": 3297, "fastest": 2444, "all_limits": 1013, "all_limit_hits": 389, "scheduled": 7761, "major_hits": 631, "later_tick_hits": 1398, "asked": 9826 }
+TUNNEL_TALLY rate=120 msec=1114 { "hits": 3225, "misses": 6775, "missed": 0, "false_hits": 0, "wrong_moment": 0, "wrong_report": 0, "diverged": 0, "swept_only": 26, "at_start": 1065, "lane_changes": 5996, "jumps": 4007, "slides": 2070, "lane_change_hits": 1912, "jump_hits": 1304, "slide_hits": 591, "at_cap": 3289, "thin": 3240, "fastest": 2407, "all_limits": 1012, "all_limit_hits": 408, "scheduled": 7730, "major_hits": 642, "later_tick_hits": 1855, "asked": 14695 }
+```
+`tools/dev/run_tests -- --filter=test_no_tunnelling` -> exit 0, `tests=5 failed=0`, suite 2274 ms (4192 ms in
+the whole run of 4.1).

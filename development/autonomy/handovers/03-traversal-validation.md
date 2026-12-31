@@ -1,6 +1,19 @@
-# Handover: 03-traversal-validation (session 3 in progress; read "SESSION 3" first, then older blocks)
+# Handover: 03-traversal-validation (session 4 in progress; read "SESSION 4" first, then older blocks)
 
-## END OF SESSION 3 (newest; THE TRUTH; overrides everything below)
+## SESSION 4 (newest; THE TRUTH; overrides everything below)
+- Start: import exit 0; whole run `suites=140 tests=1025 failed=0 run_msec=58986` (COMMANDS.md 4.1).
+- DONE: tests/track_generation/test_traversal_reachability.gd (5 tests: I1 per config (problems 0, rows,
+  paths == classes), start kinds (GRID/SLIDING occur nowhere on the data -> fixtures must exercise them),
+  I2 bounds by the real integrator (lateral == bound exactly), baseline-only presses, replay of every course
+  path (4 configs side by side) -> ALL PASS except the start-kind expectation, fixed). Kit: checkers now
+  built inside the side-by-side jobs; replay sorts paths by length. Suite ~2.4 s filtered.
+- DONE: test_no_tunnelling side by side (draws per rate on a worker, 12 parts per rate, formula test rates
+  side by side): tallies identical (COMMANDS.md 4.3), suite 4192 -> 2274 ms.
+- NEXT: rerun reachability suite filtered (after the start-kind fix), then retire pilot runs of
+  test_segment_safe_options (guide rule 18), then whole run; then rules suite (I3-I6), fixtures, C suites,
+  small C6, tool, docs.
+
+## END OF SESSION 3 (older; superseded where SESSION 4 differs)
 - Files of this task on disk: scripts/track_generation/traversal_checker.gd (v3, final cuts),
   traversal_probe.gd (+ `overlaps`), tests/track_generation/traversal_cost.gd (tool, 36 runs + side by side),
   tests/track_generation/traversal_kit.gd (NEW, written, compiles, NOT YET USED/RUN: `course_names`,

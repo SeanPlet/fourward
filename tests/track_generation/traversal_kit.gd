@@ -48,18 +48,25 @@ static func config_key(name: String, rate: int, speed: float) -> String:
 static func checked() -> Dictionary[String, TraversalChecker]:
 	if not _checked.is_empty():
 		return _checked
+	# The courses and the tunables are loaded here; each job builds and runs its own checker and
+	# puts it into its own list.
 	var keys: PackedStringArray = PackedStringArray()
-	var checkers: Array[TraversalChecker] = []
+	var setups: Array[Array] = []
+	var made: Array[Array] = []
 	for name: String in course_names():
 		var course: RaceCourse = course_of(name)
 		for rate: int in Kit.RATES:
 			for speed: float in SPEEDS:
 				keys.append(config_key(name, rate, speed))
-				checkers.append(TraversalChecker.new(course, Kit.load_movement(speed),
-						Kit.load_simulation(rate)))
-	Kit.run_side_by_side(func(index: int) -> void: checkers[index].check(), checkers.size())
+				setups.append([course, Kit.load_movement(speed), Kit.load_simulation(rate)])
+				made.append([])
+	Kit.run_side_by_side(func(index: int) -> void:
+			var checker: TraversalChecker = TraversalChecker.new(setups[index][0],
+					setups[index][1], setups[index][2])
+			checker.check()
+			made[index].append(checker), keys.size())
 	for index: int in keys.size():
-		_checked[keys[index]] = checkers[index]
+		_checked[keys[index]] = made[index][0]
 	return _checked
 
 
@@ -83,8 +90,13 @@ static func replay_failures(simulation: RaceSimulation,
 	for slot: int in SLOTS:
 		inputs.append(InputFrame.new())
 	var racer: RacerState = RacerState.new()
-	for first: int in range(0, paths.size(), SLOTS.size()):
-		var batch: Array[Dictionary] = paths.slice(first, first + SLOTS.size())
+	# Paths of about the same length share a race: a batch lasts as long as its longest path.
+	var ordered: Array[Dictionary] = paths.duplicate()
+	ordered.sort_custom(func(first: Dictionary, second: Dictionary) -> bool:
+			return ((first["presses"] as PackedInt32Array).size()
+					< (second["presses"] as PackedInt32Array).size()))
+	for first: int in range(0, ordered.size(), SLOTS.size()):
+		var batch: Array[Dictionary] = ordered.slice(first, first + SLOTS.size())
 		if simulation.restore(pristine) != OK:
 			failures.append("the state after the countdown is refused")
 			return failures

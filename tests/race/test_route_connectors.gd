@@ -392,6 +392,13 @@ func test_a_minor_hit_a_major_hit_and_a_fall_on_a_branch_recover_on_that_branch(
 					simulation.copy_racer_to(slot, racers[slot])
 					merged += 1 if racers[slot].motion.route_id == 0 else 0
 				for event: RaceEvent in events:
+					# Since task 03-slipstream a racer that waits in its recovery 2 to 8 m behind
+					# the other one is in its slipstream (TD-059; tests/flow/test_slipstream_*.gd
+					# judge the draft). This test judges the hits and the recoveries: the two
+					# draft types are left out of its lists.
+					if (event.type == RaceEvents.DRAFT_STARTED
+							or event.type == RaceEvents.DRAFT_ENDED):
+						continue
 					var slot: int = event.actor_slot
 					var racer: RacerState = racers[slot]
 					var motion: MotionState = racer.motion

@@ -1,0 +1,31 @@
+# Reviewer probe: an observer of 01 against the slipstream of the race
+
+Seeds per block: 12. Assignments of the roles to the slots per seed: 3.
+
+- route fixture, two slow and two fast, 60 ticks/s: 21600 ticks of the first assignment, 99 draft points, 0 differences
+- route fixture, two slow and two fast, 120 ticks/s: 43200 ticks of the first assignment, 78 draft points, 0 differences
+- route fixture, one slow and three fast, 60 ticks/s: 21600 ticks of the first assignment, 3 draft points, 0 differences
+- route fixture, one slow and three fast, 120 ticks/s: 43200 ticks of the first assignment, 51 draft points, 0 differences
+- route fixture, close pack, 60 ticks/s: 13106 ticks of the first assignment, 24 draft points, 0 differences
+- route fixture, close pack, 120 ticks/s: 26367 ticks of the first assignment, 18 draft points, 0 differences
+
+## What the races met (all blocks, all assignments)
+- draft point (event): 273
+- encounter closed after 2 s outside the range (model): 87
+- encounter that reached 12 FLOW (model): 3
+- event draft_ended capped: 3
+- event draft_ended out_of_range: 297
+- event draft_ended wall: 3
+- event draft_started: 303
+- event fell: 531
+- event finished: 648
+- event flow_lost: 39
+- event hit: 291
+- role whose every tick is equal under another assignment of the slots: 576
+- tick of a pair inside gap and lateral on two levels (model): 537
+- tick of a pair inside gap and lateral on two routes (model): 11450
+- tick of a pair inside gap and lateral with a solid proxy between (model): 1683
+- tick of a racer in the eligible range (model): 40437
+- tick of a racer whose motion equals that of its race alone: 516678
+
+OBSERVER_SUMMARY differences=0 errors=0

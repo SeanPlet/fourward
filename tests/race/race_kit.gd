@@ -125,10 +125,11 @@ static func read_state(simulation: RaceSimulation) -> RaceState:
 	return state
 
 
-## The bytes of a snapshot that holds the given state.
+## The bytes of a snapshot that holds the given state, with the version of a race of its number
+## of racers (TD-059).
 static func snapshot_of(state: RaceState) -> PackedByteArray:
 	var writer: CanonicalWriter = CanonicalWriter.new()
-	writer.write_s32(RaceSimulation.SNAPSHOT_VERSION)
+	writer.write_s32(RaceSimulation.snapshot_version_of(state.racers.size()))
 	state.write_to(writer)
 	return writer.to_bytes()
 

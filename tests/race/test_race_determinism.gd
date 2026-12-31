@@ -6,7 +6,8 @@ extends "res://tests/harness/suite.gd"
 ## 03-test-time-budget the default run makes one run per rate). A snapshot that is restored into
 ## a new `RaceSimulation` and replayed for `SimulationConfig.max_replay_ticks` ticks must
 ## reproduce the hash and the events of every replayed tick: what a client does after a
-## correction (TD-006).
+## correction (TD-006). The replay test compares the bytes of the two states of a tick, which the
+## hash is made of: equal bytes have equal hashes, and neither side is hashed (task 03-slipstream).
 ##
 ## Re-pinning (docs/TESTING_GUIDE.md section 9.3): a pinned hash changes only when the rules of
 ## the movement or of the race, a tunable of resources/movement, a shape of
@@ -42,10 +43,13 @@ const SHORT_RACE_SECONDS: float = 4.5
 ## samples "556adcd369a635bc"). Re-pinned by task 03-rail-grinding: the state holds the grind of
 ## each racer and the snapshot version is 7 (TD-058); the course has no rail, so no movement
 ## changes (before: 60 final "53685d6595170aad", samples "4fde1421efb2f5a7"; 120 final
-## "35b055abd49b656c", samples "4f142ddc96082859").
+## "35b055abd49b656c", samples "4f142ddc96082859"). Re-pinned by task 03-slipstream: the bytes of
+## a race with rivals hold the slipstream of each racer and their version is 8 (TD-059); the end
+## tick and the four clean finishes are the same (before: 60 final "25ea6927bd11a702", samples
+## "1b5edbdaf01d9d5c"; 120 final "3134b5c6635a4a9e", samples "0ba689f426150d4c").
 const PINNED: Dictionary[int, Dictionary] = {
-	60: {"final": "25ea6927bd11a702", "samples": "1b5edbdaf01d9d5c"},
-	120: {"final": "3134b5c6635a4a9e", "samples": "0ba689f426150d4c"},
+	60: {"final": "1f58328b814cf10e", "samples": "3a55d4f8ad2af7e4"},
+	120: {"final": "6671992cda86baf3", "samples": "0571c7e7857367d2"},
 }
 
 ## The tick in which the race of each rate ends (`race_ended`, in the tick in which the last of the
@@ -112,7 +116,7 @@ func test_a_snapshot_restored_into_a_new_race_replays_every_tick_with_the_same_h
 	for rate: int in Kit.RATES:
 		var record: Dictionary = run_of(rate)
 		var snapshots: Dictionary = record["snapshots"]
-		var hashes_after: Dictionary = record["hashes_after"]
+		var states_after: Dictionary[int, PackedByteArray] = record["states_after"]
 		var event_texts: Dictionary = record["event_texts"]
 		var end_tick: int = record["end_tick"]
 		var windows: PackedInt32Array = record["windows"]
@@ -133,7 +137,7 @@ func test_a_snapshot_restored_into_a_new_race_replays_every_tick_with_the_same_h
 			check_eq(fresh.get_tick(), from, "the tick of the restored race, %s" % note)
 			check_eq(fresh.state_hash(), SimHash.hash_bytes(bytes), "its hash, %s" % note)
 			for pass_index: int in 2:
-				var wrong_hashes: int = 0
+				var wrong_states: int = 0
 				var wrong_events: int = 0
 				var replayed: int = 0
 				for index: int in replay_ticks:
@@ -145,12 +149,14 @@ func test_a_snapshot_restored_into_a_new_race_replays_every_tick_with_the_same_h
 						presses += 1 if player.pressed_at(tick) != 0 else 0
 					var events: Array[RaceEvent] = fresh.step(inputs)
 					events_replayed += events.size()
-					if fresh.state_hash() != int(hashes_after[tick]):
-						wrong_hashes += 1
+					# The bytes of the two states are compared: equal bytes have equal hashes, and
+					# neither side has to be hashed (task 03-slipstream).
+					if fresh.snapshot() != states_after[tick]:
+						wrong_states += 1
 					if events_text(events) != str(event_texts[tick]):
 						wrong_events += 1
 					replayed += 1
-				check_eq(wrong_hashes, 0, "replayed ticks with another hash, pass %d, %s"
+				check_eq(wrong_states, 0, "replayed ticks with other bytes, pass %d, %s"
 						% [pass_index, note])
 				check_eq(wrong_events, 0, "replayed ticks with other events, pass %d, %s"
 						% [pass_index, note])
@@ -200,8 +206,8 @@ func check_run(rate: int) -> void:
 			% [first["presses"], note])
 
 
-## The run of a rate, made once: it keeps the snapshots and the hashes that the replay test needs,
-## in windows planned for the pinned end tick (`END_TICKS`).
+## The run of a rate, made once: it keeps the snapshots and the bytes of the states that the replay
+## test needs, in windows planned for the pinned end tick (`END_TICKS`).
 func run_of(rate: int) -> Dictionary:
 	if not _runs.has(rate):
 		_runs[rate] = run_race(rate, END_TICKS.get(rate, -1))
@@ -236,8 +242,8 @@ func players_for(race_setup: RaceSetup, start_tick: int) -> Array[InputScriptPla
 ## and at the end (`samples`), the last of them as text (`final`), the hash over all of them
 ## (`sample_hash`), the first racing tick and the last tick, the number of racers that finished,
 ## of hits and falls, and of presses; and, with `planned_end` of 0 or more, for every tick of
-## `windows_of` for that end tick the snapshot before that tick, with the hash and the events of
-## each of the `max_replay_ticks` ticks from it on.
+## `windows_of` for that end tick the snapshot before that tick, with the bytes of the state after
+## each of the `max_replay_ticks` ticks from it on and the events of that tick.
 func run_race(rate: int, planned_end: int) -> Dictionary:
 	var race_setup: RaceSetup = Kit.make_setup(rate, SLOTS)
 	var simulation: RaceSimulation = Kit.make_race(race_setup)
@@ -249,7 +255,7 @@ func run_race(rate: int, planned_end: int) -> Dictionary:
 	var replay_ticks: int = race_setup.config.max_replay_ticks
 	var samples: PackedInt64Array = PackedInt64Array()
 	var snapshots: Dictionary[int, PackedByteArray] = {}
-	var hashes_after: Dictionary[int, int] = {}
+	var states_after: Dictionary[int, PackedByteArray] = {}
 	var event_texts: Dictionary[int, String] = {}
 	var inputs: Array[InputFrame] = []
 	var last_tick: int = start_tick + simulation.get_limit_ticks()
@@ -272,7 +278,7 @@ func run_race(rate: int, planned_end: int) -> Dictionary:
 			elif event.type == RaceEvents.HIT or event.type == RaceEvents.FELL:
 				harm_events += 1
 		if tick < window_end:
-			hashes_after[tick] = simulation.state_hash()
+			states_after[tick] = simulation.snapshot()
 			event_texts[tick] = events_text(events)
 		if end_tick >= 0 or simulation.get_tick() % HASH_INTERVAL_TICKS == 0:
 			samples.append(simulation.state_hash())
@@ -293,7 +299,7 @@ func run_race(rate: int, planned_end: int) -> Dictionary:
 		"presses": presses,
 		"windows": windows,
 		"snapshots": snapshots,
-		"hashes_after": hashes_after,
+		"states_after": states_after,
 		"event_texts": event_texts,
 	}
 

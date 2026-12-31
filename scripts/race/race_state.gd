@@ -58,8 +58,16 @@ func copy_from(other: RaceState) -> void:
 	ranking = other.ranking.duplicate()
 
 
+## True if the canonical bytes of a race of this many racers hold the slipstream of each racer
+## (TD-059): a race with rivals. A race of one racer has no rival to draft, and its bytes are the
+## ones that they were before the slipstream.
+static func writes_drafts(racer_count: int) -> bool:
+	return racer_count > 1
+
+
 ## Appends the state in the canonical byte layout: the fields in the order above; the racers
-## and the ranking each after their count.
+## and the ranking each after their count; then, for a race with more than one racer
+## (`writes_drafts`), the `DraftState` of each racer in the order of the racers.
 func write_to(writer: CanonicalWriter) -> void:
 	writer.write_s64(match_id)
 	writer.write_s64(race_id)
@@ -73,10 +81,14 @@ func write_to(writer: CanonicalWriter) -> void:
 	writer.write_s32(ranking.size())
 	for slot: int in ranking:
 		writer.write_s64(slot)
+	if writes_drafts(racers.size()):
+		for racer: RacerState in racers:
+			racer.draft.write_to(writer)
 
 
 ## Takes every field from the reader. Returns false if the bytes end early or hold a value
-## that a field cannot have; the state is then not to be used.
+## that a field cannot have; the state is then not to be used. The drafts are read for a race
+## with more than one racer and are idle otherwise.
 func read_from(reader: CanonicalReader) -> bool:
 	match_id = reader.read_s64()
 	race_id = reader.read_s64()
@@ -101,6 +113,10 @@ func read_from(reader: CanonicalReader) -> bool:
 	ranking = PackedInt32Array()
 	for index: int in ranking_count:
 		ranking.append(reader.read_s64())
+	if writes_drafts(racer_count):
+		for racer: RacerState in racers:
+			if not racer.draft.read_from(reader):
+				return false
 	return not reader.has_error()
 
 

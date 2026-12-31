@@ -9,9 +9,10 @@ extends "res://tests/harness/suite.gd"
 ## every route change and the fall. The replay from the start is compared with the bytes of the
 ## first run after every tick: equal bytes are equal hashes (`RaceSimulation.state_hash` hashes
 ## the bytes of `snapshot`, byte by byte in GDScript, which is why the suite does not take the
-## hash of every replayed tick). The bytes have version 7 (TD-058: the grind of each racer follows
-## its launch) and hold the mapped progress; the layouts of versions 5 and 6 and a route that the
-## course does not have are refused.
+## hash of every replayed tick). The bytes have version 8 (TD-058: the grind of each racer follows
+## its launch; TD-059: the races of this suite have rivals, so the slipstream of each racer
+## follows the ranking) and hold the mapped progress; the layouts of versions 5 to 7 and a route
+## that the course does not have are refused.
 ## (tests/flow/test_flow_state.gd refuses the layouts of versions 1 to 6 under every label on a
 ## course of one route.)
 
@@ -109,8 +110,8 @@ func test_a_restored_race_replays_every_tick_on_branches_and_across_route_change
 			check(replayed > ticks, "ticks replayed: %d, %s" % [replayed, note])
 
 
-func test_a_snapshot_of_racers_on_branches_has_version_7_and_holds_the_mapped_progress() -> void:
-	check_eq(RaceSimulation.SNAPSHOT_VERSION, 7, "the version of the layout")
+func test_a_snapshot_of_racers_on_branches_has_version_8_and_holds_the_mapped_progress() -> void:
+	check_eq(RaceSimulation.SNAPSHOT_VERSION, 8, "the version of the layout")
 	for rate: int in Kit.RATES:
 		for speed: float in Routes.SPEEDS:
 			var note: String = "%d ticks/s, %s m/s" % [rate, speed]
@@ -119,7 +120,7 @@ func test_a_snapshot_of_racers_on_branches_has_version_7_and_holds_the_mapped_pr
 				continue
 			Kit.step_idle(simulation, 1)
 			var bytes: PackedByteArray = simulation.snapshot()
-			check_eq(CanonicalReader.new(bytes).read_s32(), 7, "the bytes start with 7, %s" % note)
+			check_eq(CanonicalReader.new(bytes).read_s32(), 8, "the bytes start with 8, %s" % note)
 			var fresh: RaceSimulation = Routes.make_race(rate, speed, SLOTS)
 			check_eq(fresh.restore(bytes), OK, "a race of the same set-up takes it, %s" % note)
 			check_eq(fresh.snapshot(), bytes, "equal bytes, %s" % note)
@@ -147,7 +148,7 @@ func test_a_snapshot_of_racers_on_branches_has_version_7_and_holds_the_mapped_pr
 					state.racers[0].mapped_progress, "and is read back, %s" % note)
 
 
-func test_restore_refuses_the_layouts_of_versions_5_and_6_and_an_unknown_route() -> void:
+func test_restore_refuses_the_layouts_of_versions_5_to_7_and_an_unknown_route() -> void:
 	for rate: int in Kit.RATES:
 		var note: String = "%d ticks/s" % rate
 		var simulation: RaceSimulation = placed_race(rate, Routes.SPEEDS[0])
@@ -157,18 +158,19 @@ func test_restore_refuses_the_layouts_of_versions_5_and_6_and_an_unknown_route()
 		var hash_before: int = simulation.state_hash()
 		var state: RaceState = Kit.read_state(simulation)
 		# The writer of this suite gives the bytes of the race when it writes the layout of now.
-		check_eq(layout_bytes(state, 7, 7), simulation.snapshot(), "the layout of version 7, %s"
+		check_eq(layout_bytes(state, 8, 8), simulation.snapshot(), "the layout of version 8, %s"
 				% note)
 		# Version 5 (TD-050): every racer without its mapped progress. Version 6 (TD-057): every
-		# racer without its grind. No conversion exists.
-		for layout: int in [5, 6]:
-			for label: int in [5, 6, 7]:
+		# racer without its grind. Version 7 (TD-058): a race with rivals without the slipstream
+		# of each racer. No conversion exists.
+		for layout: int in [5, 6, 7]:
+			for label: int in [5, 6, 7, 8]:
 				check_eq(simulation.restore(layout_bytes(state, layout, label)), ERR_INVALID_DATA,
 						"the layout of version %d labelled %d is refused, %s"
 						% [layout, label, note])
-		for label: int in [5, 6]:
-			check_eq(simulation.restore(layout_bytes(state, 7, label)), ERR_INVALID_DATA,
-					"the layout of version 7 labelled %d is refused, %s" % [label, note])
+		for label: int in [5, 6, 7]:
+			check_eq(simulation.restore(layout_bytes(state, 8, label)), ERR_INVALID_DATA,
+					"the layout of version 8 labelled %d is refused, %s" % [label, note])
 		# A racer on a route that the course does not have.
 		for route: int in [Routes.ROUTE_COUNT, -1]:
 			var changed: RaceState = Kit.read_state(simulation)
@@ -232,9 +234,10 @@ func events_text(events: Array[RaceEvent]) -> String:
 	return "; ".join(parts)
 
 
-## The bytes of a snapshot of `state` with the version field `label`, in the layout of version 7,
-## of version 6, which has no grind behind the launch, or of version 5, which also has no mapped
-## progress behind the progress inside the stage.
+## The bytes of a snapshot of `state` with the version field `label`, in the layout of version 8
+## (a race with rivals: the slipstream of each racer follows the ranking, TD-059), of version 7,
+## which has none, of version 6, which also has no grind behind the launch, or of version 5,
+## which also has no mapped progress behind the progress inside the stage.
 func layout_bytes(state: RaceState, layout: int, label: int) -> PackedByteArray:
 	var writer: CanonicalWriter = CanonicalWriter.new()
 	writer.write_s32(label)
@@ -266,4 +269,7 @@ func layout_bytes(state: RaceState, layout: int, label: int) -> PackedByteArray:
 	writer.write_s32(state.ranking.size())
 	for slot: int in state.ranking:
 		writer.write_s64(slot)
+	if layout >= 8:
+		for racer: RacerState in state.racers:
+			racer.draft.write_to(writer)
 	return writer.to_bytes()

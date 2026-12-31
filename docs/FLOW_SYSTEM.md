@@ -58,6 +58,12 @@ racer leaves its rail at the designated end or by a hit (sections 20.1, 20.5, 20
 of the state changed. Its outputs are in `development/autonomy/evidence/03-rail-grinding-fix1-1/` (`COMMANDS.md`,
 `repro_before.md`, `repro_after.md`)._
 
+_Extended by task `03-slipstream` on 2026-12-31 (Phase 03): section 21 (the slipstream: who drafts, the delay, the
+accrual, the cap of an encounter and its renewal, the passive path, the events and reasons, the state in the bytes
+of a race with rivals, the guards D1 to D6; TD-059) and the slipstream lines of sections 0, 1, 2, 8, 9, 10, 12 and
+13. No rule of sections 3 to 7, 11 and 14 to 20 changed, and no byte and no hash of a race of one racer. Its
+outputs are in `development/autonomy/evidence/03-slipstream/COMMANDS.md`._
+
 **State.** Built in Phase 02 and extended in Phase 03; this file states no gate result. **Five sources of FLOW
 exist on the greybox course: the perfect dodge and the perfect
 slide** of task `02-perfect-dodge-slide` (section 14; TD-048), **the Powerstep** of task `02-powerstep-chain`
@@ -66,7 +72,12 @@ slide** of task `02-perfect-dodge-slide` (section 14; TD-048), **the Powerstep**
 one launch of the greybox course. **Two more sources exist in the simulation since task `03-rail-grinding`: the rail
 grind and the perfect route transition** (section 20; TD-058). No rail and no technical connector is authored on
 the greybox course, so the playable race does not pay them yet: they are proven on the fixture course of
-`tests/race/rail_kit.gd` until the templates of task `03-segment-templates` carry rails. The guards of gate
+`tests/race/rail_kit.gd` until the templates of task `03-segment-templates` carry rails. **The first passive
+source exists since task `03-slipstream`: the slipstream** (section 21; TD-059), which pays a racer that drafts a
+rival in every race with more than one racer: today the races of the capture fixtures and of the stress corridor,
+whose rivals run recorded scripts. The playable race of the application has one racer (`RaceScreen`), so it has no
+rival, pays no draft and is unchanged, to the bit, until rivals join it (AI in Phase 04, players in Phase 05). The
+guards of gate
 criteria G1 (zero FLOW from weaving and spam, E1 to E5) and G3
 (recovery with FLOW) hold on the tree of task `02-skill-gate-suites` (section 17).
 The economy itself was proven by grants fed through the test entry point of section 11 (task
@@ -84,6 +95,7 @@ the last 0.40 s before it charges a Powerstep chain that a release of E cashes o
 | The FLOW state of one racer | `scripts/flow/flow_component.gd` (`FlowComponent`), `reward_group.gd` (`RewardGroup`), `boost_state.gd` (`BoostState`), `powerstep_state.gd` (`PowerstepState`, section 15) | `RacerState.flow`; part of the canonical bytes and of the state hash (section 8) |
 | The skill sources | `scripts/flow/skill_action_validator.gd` (`SkillActionValidator`), `skill_opportunity.gd`, `skill_opportunity_set.gd`, `skill_state.gd`; `launch_opportunity.gd`, `launch_state.gd`, `launch_judge.gd` (`LaunchJudge`) | The perfect actions (section 14), the qualified transitions of the Powerstep (section 15), the trick and the perfect landing of the marked launch (section 16; the ramp itself is ground of `scripts/movement`) |
 | The rails | `scripts/flow/grind_judge.gd` (`GrindJudge`, owned by `SkillActionValidator`); the data and the ride in `scripts/movement`: `grind_rail.gd` (`GrindRail`), `rail_transfer.gd` (`RailTransfer`), `rail_field.gd` (`RailField`), `grind_state.gd` (`GrindState`), `route_connector.gd` (the technical connector), `movement_integrator.gd` | The rail grind and the perfect route transition (section 20; TD-058). `RacerState.grind`; `RaceCourse.rails`, `rail_transfers` |
+| The slipstream | `scripts/flow/slipstream_judge.gd` (`SlipstreamJudge`, owned by `RaceSimulation`), `draft_state.gd` (`DraftState`) | The draft of a rival as passive FLOW (section 21; TD-059). `RacerState.draft`; in the canonical bytes of a race with more than one racer |
 | One grant | `scripts/flow/skill_event.gd` (`SkillEvent`) | Plain data that a source hands to the economy |
 | One change for an event | `scripts/flow/flow_change.gd` (`FlowChange`) | The race turns each into a `RaceEvent` (section 9) |
 | The skill log | `scripts/flow/skill_log.gd` (`SkillLog`), `skill_log_entry.gd` (`SkillLogEntry`) | Part of no state and of no hash (section 10) |
@@ -118,6 +130,12 @@ every press (TD-033), and a grant queued in either phase is refused with `not_ra
 to h shows in the events of one tick (`tests/flow/test_flow_state.gd`,
 `test_the_events_of_a_tick_follow_the_catalogue_with_increasing_ids`) and in the tests of sections 2, 5 and 7.
 
+**After the loop of the racers** (task `03-slipstream`; section 21.1), in a racing tick of a race with more than
+one racer: the slipstream of every racer is decided from the motions of all racers as they are after the tick, and
+a draft that has lasted its delay is paid through the passive path of `FlowEconomy.grant`
+(`RaceSimulation._judge_drafts`, `SlipstreamJudge`). It is the one FLOW decision outside steps a to h: a draft needs
+the place of the rival after its movement, whatever the slots of the two are. The ranking follows it.
+
 ## 2. The combo (01 "FLOW economy")
 
 01: "A qualifying skill action increments consecutive combo, and multiplies its eligible gain using the tier
@@ -150,7 +168,9 @@ expires without new qualifying event." And: "Passive pickup/draft does not incre
   counted in stepped race ticks, so it runs only while the race is stepped. It does not run in the countdown,
   and it is cleared at the finish. `grace_ticks_left` is above 0 exactly while the combo is.
 - **Passive gain.** A grant of kind `PASSIVE` (a token, from Phase 04) is never multiplied, never steps the combo
-  and never touches the grace.
+  and never touches the grace. Since task `03-slipstream` a draft point is such a grant (section 21.4):
+  `tests/flow/test_slipstream_rules.gd` compares the combo and the grace of a drafting racer with those of a twin
+  without a rival in every tick (guard D4).
 - **Resets.** A crash (section 7), an Overdrive (section 5) and the finish (section 7) set the combo and its grace
   to 0 and publish `combo_changed` with 0. A normal boost keeps both. 01: "Combo remains on normal boost; full
   Overdrive consumes combo in V2 baseline."
@@ -412,7 +432,9 @@ pins changed (section 8).
   the route fields of task `03-route-graph` (TD-057) a racer without attempts was 395 bytes and a snapshot 456 for
   one racer and 1,665 for four. Since task `03-rail-grinding` the `GrindState` of the racer (56 bytes, section
   20.8) is written after its `LaunchState`: a racer without attempts is 451 bytes, and a snapshot is 512 bytes for
-  one racer and 1,889 for four.
+  one racer and 1,889 for four. Since task `03-slipstream` the bytes of a race with more than one racer end with
+  the `DraftState` of each racer (41 bytes, section 21.6), written by `RaceState` after the ranking: a snapshot is
+  1,053 bytes for two racers and 2,053 for four. A racer is still 451 bytes, and a snapshot of one racer still 512.
 - **Every FLOW field is in the state hash.** `RaceSimulation.state_hash()` hashes the bytes of `snapshot()`, so
   the hash covers the meter, the combo, the grace, the ledger, the groups and the boost.
 - **Reading.** `FlowComponent.read_from` refuses bytes that end early, and every state that the economy cannot
@@ -430,10 +452,14 @@ pins changed (section 8).
   other than the chain up to `powerstep_max_transitions`, a mini-turbo of a tier that does not exist, and a last
   qualified transition at or after the restored tick or of an opportunity that the course does not have. A
   refused restore changes nothing.
-- **Version.** `RaceSimulation.SNAPSHOT_VERSION` is 7 (2 with task `02-flow-meter-boost`, 3 with task
+- **Version.** `RaceSimulation.SNAPSHOT_VERSION` is 8 (2 with task `02-flow-meter-boost`, 3 with task
   `02-perfect-dodge-slide`, 4 with task `02-powerstep-chain`, 5 with task `02-trick-landing`: the `LaunchState`
   of each racer, section 16.6; 6 with task `03-route-graph`: the route and the mapped progress of each racer,
-  TD-057; 7 with task `03-rail-grinding`: the `GrindState` of each racer, section 20.8). A snapshot of an older
+  TD-057; 7 with task `03-rail-grinding`: the `GrindState` of each racer, section 20.8; 8 with task
+  `03-slipstream`: the `DraftState` of each racer of a race with more than one racer, section 21.6). **It is the
+  version of a race with rivals. A race of one racer writes and takes `SOLO_SNAPSHOT_VERSION`, 7**: its layout did
+  not change, so its version, its bytes and its hashes did not (`RaceSimulation.snapshot_version_of`; TD-059 item
+  7). Each kind refuses the version of the other. A snapshot of an older
   version is refused with
   `ERR_INVALID_DATA` and changes nothing; no conversion exists. A snapshot lives only inside one running build: a
   client's replay window (TD-006), a restore in the tests. Nothing stores one on disk or hands one to another
@@ -442,7 +468,11 @@ pins changed (section 8).
   old and new values are in `COMMANDS.md` section 2.3 of the evidence of task `02-flow-meter-boost`, of version
   4 in section 4.6 of the evidence of task `02-powerstep-chain`, and of version 5 in sections 5.3 and 6.3 and
   `repin_first_run.txt` of the evidence of task `02-trick-landing`, and of version 7 in `repin_first_run.txt` of
-  the evidence of task `03-rail-grinding` and in `docs/TESTING_GUIDE.md` section 9.3. The pins of `MotionState`
+  the evidence of task `03-rail-grinding` and in `docs/TESTING_GUIDE.md` section 9.3. With version 8 only the pins
+  of races with more than one racer changed (the four-racer race of `tests/race/test_race_determinism.gd`, the
+  sizes and versions of `tests/flow/test_flow_state.gd` and `tests/race/test_route_snapshots.gd`); section 9.3 of
+  the guide and `COMMANDS.md` section 3 of the evidence of task `03-slipstream` list each old and new value. The
+  pins of `MotionState`
   (free run, run on a course) are unchanged. The 14 recorded scripts press neither E nor Shift and none of them
   reaches the ramp of the marked launch (section 16.2), and the greybox course has no rail, so their finish ticks
   and fractions are unchanged at both rates (3794 at 60 ticks per second for the ten clean ones).
@@ -452,8 +482,8 @@ Tests: `tests/flow/test_flow_state.gd` at both rates:
   and `copy_from`, and each of the 13 fields changed alone changes the bytes;
 - `test_the_flow_bytes_refuse_states_that_the_economy_cannot_reach`;
 - `test_an_empty_flow_state_and_a_snapshot_have_their_documented_sizes`;
-- `test_a_snapshot_of_version_7_round_trips_with_every_flow_field` (named for version 2 until the later
-  versions): equal bytes and hashes in a new race, and a changed meter changes the hash;
+- `test_a_snapshot_of_version_8_round_trips_with_every_flow_field` (named for version 2 until the later
+  versions; its race has two racers): equal bytes and hashes in a new race, and a changed meter changes the hash;
 - `test_a_restore_and_a_replay_of_30_ticks_reproduce_every_hash_and_pay_no_key_twice`;
 - `test_snapshots_of_versions_1_to_6_are_refused` (named for version 1 until the later versions): the older
   layouts and labels;
@@ -508,6 +538,18 @@ connector as magnitude:
 They stand in this order so that the tick of a completed transfer reads `grind_ended` (the rail left, `transfer`)
 and then `grind_started` (the other rail, `transfer`).
 
+Two more follow them, of task `03-slipstream` (TD-059 item 6; section 21.5), each with the drafting racer as actor;
+the catalogue has 28 types. A draft point is a `flow_granted` event of 1 FLOW (0 at a full meter) with a second
+tag, `draft`, behind its reason:
+
+| Type | `magnitude` | Tag |
+|---|---|---|
+| `draft_started` | The FLOW of the open encounter (0 for a new one) | `started` |
+| `draft_ended` | The FLOW of the open encounter | `capped`, `out_of_range`, `other_route`, `other_level`, `wall` or `finished` |
+
+Both are decided after the loop of the racers (section 21.1) and placed in the lists of their types by the racer
+slot, so the rule below holds for them too.
+
 **Order inside a tick.** The events of a tick follow `RaceEvents.ORDER` type by type (`race_started`,
 `checkpoint_passed`, `hit`, `fell`, `recovered`, `finished`, `race_ended`, then the eight above in the order of
 the table). Inside one type they follow the racer slot, and the events of one racer the order in which they
@@ -544,6 +586,7 @@ expires and its boost ends. The tick publishes `flow_granted` (0, 15, `paid`), `
   | `chain_expired` (section 15.4) | `gap`, `minor`, `major`, `fall`, `finished` |
   | `rail_grind` (section 20.6) | `granted`, `meter_full_combo_only`, `duplicate`, `ledger_full`, `invalid`, `hit`, `fell`, `finished` |
   | `route_transition` (section 20.6) | `granted`, `meter_full_combo_only`, `duplicate`, `ledger_full`, `invalid`, `outside_window`, `not_airborne`, `not_cleared`, `hit`, `fell`, `finished` |
+  | `draft` (section 21.5) | `started`, `capped`, `out_of_range`, `other_route`, `other_level`, `wall`, `finished`. Each draft point is a record `granted` (`paid` or `meter_full`) of its own |
 
   The outcomes of the marked launch (`trick`, `perfect_landing`, `landing_penalty`) are in section 16.5. A
   Powerstep record also holds the opportunity, the start tick, the last safe initiation and the tier (the charge
@@ -628,12 +671,21 @@ word in its file. A value that cannot run a race is reported by `FlowConfig.prob
 | `landing_penalty_speed_factor` | 0.85 | TD-050 item 3 (plan value; 01 names "a small landing penalty" without a number) | `LaunchJudge` at a landing on the eligible surface without a perfect landing (section 16.5) | `test_trick_landing.gd` (the penalty and its absence) |
 | `rail_grind_flow` | 10 | "Perfect actions": "Rail grind \| Enter tagged rail from valid jump/route and complete designated section or exit cleanly. \| 10" | `GrindJudge` (section 20.6) | `tests/race/test_rail_rewards.gd` (10 once per rail), `tests/data/test_rail_defaults.gd` |
 | `route_transition_flow` | 20 | "Perfect actions": "Perfect route transition \| Successfully traverse authored technical connector with timing/clearance condition. \| 20" | `GrindJudge` (section 20.6) | `tests/race/test_rail_rewards.gd` (20 once per id), `tests/data/test_rail_defaults.gd` |
+| `draft_min_gap_m` | 2.0 m | "Slipstream / overtaking": "within an initial 2–8 m forward gap and lateral tolerance of roughly 0.8 m earns 3 FLOW/s after 0.5 s continuous draft" | `SlipstreamJudge.verdict_among` (section 21.2) | `tests/flow/test_slipstream_rules.gd` (the bound and the next number; a race on the bound and 2^-30 m below it) |
+| `draft_max_gap_m` | 8.0 m | The same sentence | `verdict_among` | `test_slipstream_rules.gd` (the same for 8 m) |
+| `draft_lateral_tolerance_m` | 0.8 m | The same sentence | `verdict_among` | `test_slipstream_rules.gd` (0.8 m to each side) |
+| `draft_flow_per_second` | 3 | The same sentence | `SlipstreamJudge.advance` (section 21.3) | `test_slipstream_rules.gd` (the tick of each of the twelve points) |
+| `draft_delay_seconds` | 0.5 s (30 / 60 ticks) | The same sentence | `SlipstreamJudge.delay_ticks`, `advance` | `test_slipstream_rules.gd` (no point and no event before it) |
+| `draft_encounter_cap_flow` | 12 | "Slipstream / overtaking": "Cap draft accrual to 12 FLOW per continuous encounter" | `advance` | `test_slipstream_rules.gd` (exactly 12), `tests/flow/test_slipstream_guards.gd` (the loop of the leaders) |
+| `draft_renewal_seconds` | 2.0 s (120 / 240 ticks) | "Slipstream / overtaking": "require meaningful separation before renewal (e.g. 2 s outside eligible range)" | `SlipstreamJudge.renewal_ticks`, `advance` | `test_slipstream_guards.gd` (R ticks outside renew, R − 1 do not) |
+| `draft_level_tolerance_m` | 1.8 m | TD-059 item 8 (plan value: 01 names "incompatible branch levels" without a number; the standing height of the racer volume) | `verdict_among` (section 21.2) | `test_slipstream_rules.gd` (the bound and the next number), `test_slipstream_guards.gd` (a rival in the air) |
 
-Tick counts are given as 60 / 120 ticks per second. `tests/data/test_flow_defaults.gd` also checks that the 32 pack
-values are the ones of 01, that the cap may fall back to x3 and x2, that the plan values of the Powerstep cite
+Tick counts are given as 60 / 120 ticks per second. `tests/data/test_flow_defaults.gd` also checks that the 39 pack
+values are the ones of 01 (32 until task `03-slipstream` added the seven of the slipstream), that the cap may fall
+back to x3 and x2, that the plan values of the Powerstep cite
 TD-049 and fit its rules (a challenge window at least the perfect window, a commitment factor above 0 and below 1),
-that invalid values are reported (a negative `rail_grind_flow` or `route_transition_flow` included), and that the
-durations are converted once for each rate.
+that invalid values are reported (a negative `rail_grind_flow` or `route_transition_flow` and the eight values of
+the slipstream included), and that the durations are converted once for each rate.
 
 The tunables of a rail, of a rail transfer and of a technical connector are no values of `FlowConfig`: they are
 data of each `GrindRail`, `RailTransfer` and `RouteConnector` of a course, with plan values as defaults (TD-058
@@ -654,7 +706,7 @@ What Phase 03 has added and what it still owes:
 | Task | What it adds |
 |---|---|
 | `03-rail-grinding` | Done on 2026-12-30: rails, the grind hop, rail transfers, technical connectors, the rail grind and the perfect route transition in the simulation; section 20 |
-| `03-slipstream` | The draft (01 "Slipstream / overtaking"); not built |
+| `03-slipstream` | Done on 2026-12-31: the draft of a rival as passive FLOW with its delay, its cap per encounter, its renewal and the guards D1 to D6 (01 "Slipstream / overtaking"); section 21. A draft has no indicator and no cue until tasks `03-traversal-feedback` and `03-traversal-audio-cues` (KI-076) |
 | `03-segment-templates` | Rails, transfers and technical connectors on a course that is played: until then the greybox course has none and they are paid on the fixture course of the tests only |
 | `03-route-visuals-camera`, `03-traversal-feedback`, `03-traversal-audio-cues` | The drawing of a rail, the GRIND, transfer and route-transition callouts, the lean and the sparks, and the cues of a grind. Until then a `perfect_action` with the tag `rail_grind` or `route_transition` shows no callout and plays no cue (`HudCalloutModel.kind_of` and `AudioCueRouter` take the tags that they know and nothing else) |
 
@@ -663,7 +715,7 @@ no lane change of the ground, so it makes no skid and no Powerstep record (secti
 animation of the Powerstep and the trick animation belong to Phase 07, and the card jump of the airborne priority
 (section 16.4) to Phase 06. On the greybox course the perfect dodge, the perfect slide (section 14), the Powerstep
 (section 15), the trick and the perfect landing (section 16) are the only sources of FLOW in a race until those
-tasks land.
+tasks land; in a race with rivals the draft of section 21 pays as well.
 
 ## 14. Perfect dodge and perfect slide (task `02-perfect-dodge-slide`; TD-048)
 
@@ -1769,3 +1821,276 @@ new value.
   built (KI-075).
 - The plan values are untested by a person: whether an entry, a transfer or a transition feels fair is unverified
   (KI-007).
+
+## 21. Slipstream: the draft as passive FLOW (task `03-slipstream`; TD-059)
+
+01 "Slipstream / overtaking": "Following a rival on the same compatible route within an initial 2–8 m forward gap
+and lateral tolerance of roughly 0.8 m earns 3 FLOW/s after 0.5 s continuous draft. No reward through walls, around
+incompatible branch levels or behind non-racers. Cap draft accrual to 12 FLOW per continuous encounter, require
+meaningful separation before renewal (e.g. 2 s outside eligible range); no stationary looping." And 01 "FLOW
+economy": "Passive pickup/draft does not increase combo." 01 "Acceptance tests": "Slipstream does not award through
+wall/other branch; accrual/cooldown caps hold." The plan (`docs/plans/PHASE_03.md` section 4.4) fixes these numbers
+as starting data, asks for the decision "from the states of all racers after the movement of the tick, independent
+of slot order", with no speed change, and names the guards D1 to D6 (section 21.8). The decision is TD-059; the
+classes are `docs/ARCHITECTURE.md` section 4.28.
+
+A draft is FLOW and nothing else: it changes no speed, no position and no input of either racer. The rival that is
+drafted gets nothing and loses nothing.
+
+### 21.1 Place in the tick
+
+`RaceSimulation.step` runs one pass over the racers **after the loop of the racers** (steps a to h of section 1 for
+every racer) **and before the ranking**, in a racing tick of a race with more than one racer
+(`RaceSimulation._judge_drafts`). Nothing of it runs in the countdown, after the race has ended, or in a race of one
+racer, which builds no `SlipstreamJudge` at all.
+
+| Step | What happens | Code |
+|---|---|---|
+| In the loop | The motion of every racer that still races after its tick is listed as a source | `RaceSimulation.step` |
+| 1 | A racer that has finished, in this tick or earlier, and has something open ends it (section 21.5, `finished`) and is idle from then on | `SlipstreamJudge.finish` |
+| 2 | For a racer that still races: the verdict of the tick (section 21.2) from its motion and the sources, all as they are after the movement of the tick, with the boxes of the proxies at the race time of the end of the tick | `SlipstreamJudge.verdict_among` |
+| 3 | The verdict moves the draft and its encounter one tick on (section 21.3) and pays the points that are due (section 21.4) | `SlipstreamJudge.advance` |
+| 4 | The changes of the racer become events in the lists of their types, each behind the last event of a racer that is not later in the order of the racers | `RaceSimulation._add_draft_events` |
+
+**Why after the loop** (guard D5). Inside the loop a racer with a lower slot would be compared with a rival that
+has not moved yet in this tick, and one with a higher slot with a rival that has: the gap, and with it the FLOW,
+would depend on the slots. After the loop every racer is compared with every other at the same time, the end of the
+tick. The verdict of a racer reads motions only, and `advance` writes only the `DraftState` and the FLOW of that
+racer, so the order of the pass changes no result either.
+
+**Cost.** The race asks the judge only for a racer with a source inside the forward gap, by the first comparison of
+`verdict_among` on a packed list of positions: for every other racer the verdict is `NONE` without a call. A racer
+with that verdict, the last verdict `NONE` and no open encounter is skipped. A race of one racer pays one null check
+per tick.
+
+### 21.2 Who drafts: the range, the route, the level and the wall
+
+A racer A that still races drafts in a tick if one rival B that still races passes four tests, in this order
+(`SlipstreamJudge.verdict_among`):
+
+| Test | Condition (track-local coordinates of `MotionState` after the tick) | Tunable | If it fails |
+|---|---|---|---|
+| The range | `B.s − A.s` is from 2 m to 8 m and `abs(B.lateral − A.lateral)` is at most 0.8 m; every bound belongs to the range | `draft_min_gap_m`, `draft_max_gap_m`, `draft_lateral_tolerance_m` | B is nothing to A: verdict `NONE` |
+| The route | Both have one `route_id` ("the same compatible route") | – | `OTHER_ROUTE` |
+| The level | `abs(B.height − A.height)` is at most 1.8 m ("incompatible branch levels") | `draft_level_tolerance_m` (plan value, section 21.7) | `OTHER_LEVEL` |
+| No wall | No solid proxy of that route stands between the two ("No reward through walls") | – | `WALL` |
+
+- **The verdict of a tick** (`DraftState.Verdict`) is `IN_RANGE` if one rival passes all four. Else it is the test
+  that the rival which came furthest failed, so a rival behind a wall outranks one on another level, and that one a
+  rival on another route. Else `NONE`. The order of the rivals in the list changes nothing.
+- **Track-local, so the route test matters.** Two racers on different routes can have the same `s` and `lateral` by
+  the numbers and be far apart on the course (a branch has its own origin). The route test is what keeps such a pair
+  from drafting (guard D3).
+- **The level.** Heights are metres above the surface of the route. 1.8 m is the standing height of the racer
+  volume: two racers are on one level while their volumes overlap in height. A baseline jump (apex 1.5 m) keeps a
+  draft; a racer that flies from a launch or drops from a branch above that does not.
+- **The wall.** A solid proxy is a proxy that is no gap: a blocker, a low barricade or an overhead sign. It stands
+  between the two if the straight line from A to B in plan view (along and across the route) meets the open interior
+  of its box, where the box is at the end of the tick (a scheduled blocker is looked at where it then is). A line
+  along a face of the box, or one that ends on a face, does not meet it. **The height of the box is not looked at**:
+  a low barricade and an overhead sign between the two end the draft as a blocker does. The plan says "a solid proxy
+  between them" and names no height; KI-076 lists it for tuning.
+- **Only a racer is a source** ("behind non-racers"). A hazard, moving or not, is never asked: a racer 2 to 8 m
+  behind a blocker with no rival in range has the verdict `NONE` and no record.
+- **A finished racer** is neither a source nor a drafter, from the tick in which it finishes.
+- **No condition on speed or recovery.** 01 and the plan name none. A racer that stands in a recovery 2 to 8 m
+  behind a rival drafts like any other (seen in `tests/race/test_route_connectors.gd`). "No stationary looping" is
+  met by the cap and the renewal of section 21.3, which bind whatever the speeds are (KI-076 lists it for the
+  playtest).
+
+### 21.3 The delay, the accrual, the cap and the renewal
+
+Times are converted once for the tick rate of the race (nearest tick, at least one): the delay
+`D = seconds_to_ticks(draft_delay_seconds)` is 30 ticks at 60 ticks per second and 60 at 120; the renewal time
+`R = seconds_to_ticks(draft_renewal_seconds)` is 120 and 240. T is the tick rate. The state is the `DraftState` of
+the racer (section 21.6).
+
+**A tick with the verdict `IN_RANGE`:**
+
+1. `outside_ticks` returns to 0 and `draft_ticks`, the ticks in range without a break, grows by one.
+2. While `draft_ticks` is below D nothing else happens: "after 0.5 s continuous draft".
+3. In the tick in which `draft_ticks` reaches D **the draft starts** (`draft_started`). It earns from the next tick
+   on. If the open encounter already holds its cap, the draft does not start: one record `draft` / `capped`, no
+   event.
+4. In every later tick of an encounter below its cap, `accrual` grows by `draft_flow_per_second` (3). Whenever it
+   reaches T, T is taken from it and **one point is due**: `encounter_flow` and `points_total` grow by one and the
+   point is granted (section 21.4).
+5. When `encounter_flow` reaches `draft_encounter_cap_flow` (12) **the draft ends** (`draft_ended`, `capped`),
+   `accrual` returns to 0, and the encounter earns nothing more, however long the racer stays in range.
+
+The accrual is an integer in units of one point divided by the tick rate, so 3 FLOW per second is exact at every
+rate and the two rates agree to the tick of real time:
+
+| | 60 ticks/s | 120 ticks/s | Race time in the draft |
+|---|---:|---:|---:|
+| The draft starts (draft tick D) | 30 | 60 | 0.5 s |
+| The first point | 50 | 100 | 0.5 s + 1/3 s |
+| A point every | 20 ticks | 40 ticks | 1/3 s |
+| The twelfth point, the cap | 270 | 540 | 4.5 s |
+
+**A tick with any other verdict:**
+
+1. A draft that had started and is not capped ends, with the reason of the verdict (`draft_ended`: `out_of_range`,
+   `other_route`, `other_level` or `wall`). `draft_ticks` and `accrual` return to 0: the part of a point that was
+   earned is lost, and the next draft waits the whole delay again.
+2. While the encounter holds a point, `outside_ticks` grows by one. **When it reaches R the encounter closes**
+   (`encounter_flow` 0): only then does a later draft open a new encounter with its own 12 FLOW.
+
+**An encounter** is therefore everything that a racer earns from drafting until it has been outside the eligible
+range for 2 s without a break. A draft that comes back earlier goes on in the old encounter: it waits the delay
+again and earns only what the cap has left, nothing if the encounter is at its cap. An encounter belongs to the
+racer, not to a pair: leaving one rival for another inside 2 s opens no new one. "Outside the eligible range" is
+every verdict other than `IN_RANGE`: a rival behind a wall or on another route separates like a rival far away.
+
+### 21.4 The passive path: payment and the full meter
+
+A point is one grant of 1 FLOW through `FlowEconomy.grant(flow, SkillEvent.passive(key, 1))`, the passive path that
+the economy had (sections 2 and 3). Its key is `(race, slot, n, 9)`: n is the number of the point in the race of the
+racer (`DraftState.points_total`, from 1), 9 is `SlipstreamJudge.ACTION_CODE` (1 to 8 are taken, section 20.6).
+
+| Rule | How it holds |
+|---|---|
+| No combo step, no refresh of the grace (01: "Passive pickup/draft does not increase combo") | A passive grant never touches the combo or its grace (section 2). A combo that runs while its racer drafts expires in the tick in which it would have expired without the draft |
+| Nothing at a full meter (01: "No reward when meter full except combo progress within actual opportunities") | The grant is clipped at `meter_max_flow`: a point at a full meter pays 0, with the reason `meter_full`. A draft is no opportunity and steps no combo, so it gives nothing at all |
+| A point that a full meter cut off is lost | It counts in the encounter (`encounter_flow`) like a paid one, as the credit of a hazard group does (section 3): spending the meter later brings nothing back |
+| No point twice | The key is in the ledger (section 4). A second grant with it is refused with `duplicate`; `points_total` is in the canonical bytes, so a restore and a replay number the points alike (section 21.6) |
+| No multiplier, no group | The base is 1, the multiplier 1, the group `NO_GROUP`: the cap of an encounter is the only cap, and it is a cap of the draft, not of a reward group |
+
+The grant is made in the pass after the loop, so a draft point of a tick is decided after every skill grant of that
+tick, of every racer.
+
+### 21.5 Events, records and reasons
+
+Events (section 9; the racer that drafts is the actor; `magnitude` is the FLOW of the open encounter):
+
+| Event | When | Tags |
+|---|---|---|
+| `draft_started` | The tick in which a draft has lasted the delay and its encounter is below the cap | `started` |
+| `flow_granted` | Each point: `magnitude` 1, or 0 at a full meter | The reason (`paid` or `meter_full`), then `draft` (`SlipstreamJudge.TAG_DRAFT`) |
+| `draft_ended` | A draft that had started ends | `capped`, `out_of_range`, `other_route`, `other_level`, `wall` or `finished` |
+
+A draft that never lasted the delay publishes no event. Every `draft_started` is followed by exactly one
+`draft_ended`, unless the race ends first.
+
+Records of the skill log (section 10; outcome `draft`, `SkillLog.OUTCOME_DRAFT`; each holds the tick, the slot, and
+the meter and the combo after it):
+
+| Reason | Written when |
+|---|---|
+| `started` | With `draft_started` |
+| `capped` | With `draft_ended` at the cap; and for a draft that comes back to an encounter at its cap, in the tick in which it would have started (no event: nothing started) |
+| `out_of_range` | With `draft_ended`, when no rival is inside the gap and the lateral tolerance any more |
+| `other_route`, `other_level`, `wall` | With `draft_ended` for that cause; and once whenever the verdict changes to it without a started draft: a rival inside the gap and the lateral tolerance that pays nothing is always explained |
+| `finished` | With `draft_ended` at the finish of the racer |
+
+Each point also writes the record of its grant: `granted` with `paid` or `meter_full`, or `refused` with `duplicate`
+or `ledger_full`. A racer with no rival inside the gap and the lateral tolerance writes nothing.
+
+**`finished` is not reached in play with the data values.** A rival that is drafted is 2 m or more ahead on the
+same route, so it crosses the finish gate first; a finished rival is no source, and the draft of the racer behind
+ends `out_of_range` in that tick. A smaller `draft_min_gap_m` or a restored state reaches the reason, and the test
+of section 21.8 uses a restored state.
+
+### 21.6 State and bytes
+
+`DraftState` in `RacerState.draft`: five values of 8 bytes and one byte, 41 bytes.
+
+| Field | Meaning |
+|---|---|
+| `draft_ticks` | Racing ticks in a row in the eligible range, the last one included; above 0 exactly while the verdict is `IN_RANGE` |
+| `accrual` | The part of the next point that the draft has earned, in units of one point divided by the tick rate: 0 to T − 1 |
+| `encounter_flow` | The points of the open encounter, 0 to the cap; a point that a full meter cut off counts |
+| `outside_ticks` | Racing ticks in a row outside the range since the encounter earned its last point; counted only while the encounter holds a point |
+| `points_total` | The draft points decided for the racer in this race: the number of the last one |
+| `verdict` | What the last racing tick decided (`NONE` 0, `IN_RANGE` 1, `OTHER_ROUTE` 2, `OTHER_LEVEL` 3, `WALL` 4): one byte |
+
+- **Where it is written.** Not by `RacerState.write_to`: `RaceState.write_to` appends the `DraftState` of each
+  racer, in the order of the racers, **after the ranking, and only for a race with more than one racer**
+  (`RaceState.writes_drafts`). A racer is still 451 bytes. A snapshot of two racers is 1,053 bytes (plus 16 per paid
+  key) and of four 2,053.
+- **Two versions.** `RaceSimulation.SNAPSHOT_VERSION` is 8, the version of a race with rivals. A race of one racer,
+  which has no rival and can hold no encounter, writes and takes `SOLO_SNAPSHOT_VERSION`, 7, and exactly the 512
+  bytes that it had (`RaceSimulation.snapshot_version_of`). The task asks for "the encounter state in the canonical
+  bytes, with the snapshot version raised" and for "solo races keep their hashes", and the state hash covers the
+  version: this is the one layout in which both hold. Each kind refuses the version of the other and the versions 1
+  to 6, with `ERR_INVALID_DATA` and no change. The next change of the layout of every race raises one common
+  version again (TD-059 item 7).
+- **In the hash.** The slipstream of every racer of a race with rivals is part of `state_hash()`: the delay served,
+  the part of a point, the encounter and the time outside are a history that positions do not hold.
+- **Reading.** `DraftState.read_from` refuses bytes that end early and what no step makes: a negative value, a
+  verdict that does not exist, more points in the encounter than in the race, a draft without the verdict
+  `IN_RANGE` or that verdict without a draft, ticks outside without an encounter or during a draft, and a part of a
+  point without a draft. `RaceSimulation.restore` also refuses what the rule cannot reach in this race
+  (`SlipstreamJudge.belongs`): an encounter above the cap, the renewal time or more outside, a whole point of
+  accrual, accrual before the delay has passed or at the cap, more ticks of draft or outside than the race has
+  raced, and anything open for a racer that has finished. A refused restore changes nothing.
+- **Restore and replay** (guard D6). A restore inside an encounter continues it to the bit, in the same race and in
+  another race of the same set-up, and a replay from an earlier snapshot meets the same bytes and the same events
+  in every tick: no point is paid twice and none is lost. The skill log is outside the state: a restore discards
+  its records of the restored tick and later, and the replay writes them again (section 10).
+
+### 21.7 Tunables
+
+Eight values of `FlowConfig` (section 12; `resources/flow/flow_config.tres`; `tests/data/test_flow_defaults.gd`).
+Seven are pack values of 01 in the export group "Pack values (01 Slipstream / overtaking)": `draft_min_gap_m` 2.0,
+`draft_max_gap_m` 8.0, `draft_lateral_tolerance_m` 0.8, `draft_flow_per_second` 3, `draft_delay_seconds` 0.5,
+`draft_encounter_cap_flow` 12, `draft_renewal_seconds` 2.0. One is a plan value of TD-059, which the pack does not
+give: `draft_level_tolerance_m` 1.8, the standing height of the racer volume. `FlowConfig.problems()` reports a gap
+that is not positive or whose upper bound lies below the lower, a negative tolerance, a negative rate or cap, and a
+delay or a renewal time that is not positive; `RaceSetup.problems()` then refuses the race. A rate or a cap of 0
+is valid data and pays nothing. 01: "Draft is a baseline mechanic; cards may enhance it within caps": a card of
+Phase 06 changes these values, not the rule.
+
+### 21.8 The guards D1 to D6 and their tests
+
+Every test is a scripted race of rivals at 60 and at 120 ticks per second unless the row says otherwise. The racers
+are placed by a restored state on the open course of `tests/flow/flow_kit.gd` (`tests/flow/draft_kit.gd`), between
+256 m and 512 m, where two racers at one speed keep their gap to the bit: the race tests stand on the bounds
+themselves. The expected numbers are those of 01, written out in the kit; no test asks `FlowConfig` or the judge
+what it should expect.
+
+| Guard (plan section 4.4) | What is shown | Suite and test |
+|---|---|---|
+| D1 accrual and cap | A racer 2.0 m behind and 0.8 m beside its rival, both to the bit for the whole run: no event and no FLOW in the first 30 / 60 ticks; `draft_started` in tick 30 / 60; the twelve points in ticks 50, 70, … 270 / 100, 140, … 540; `draft_ended` `capped` 12; no thirteenth point in the third of a second after it; the meter 12; the rival ahead earns nothing; the records; the keys numbered 1 to 12; each point a passive grant of 1 without a group | `tests/flow/test_slipstream_rules.gd`: `test_d1_a_draft_pays_nothing_for_half_a_second_then_three_per_second_and_twelve` |
+| D1 both sides of each bound | The judge alone: a gap of 2 and of 8 m, a lateral offset of 0.8 m to each side and a height of 1.8 m up and down are in range, and the next double beyond each is not (2 − 2^-52, 8 + 2^-49, 0.8 + 2^-53, 1.8 + 2^-52); a gap of 0 and a rival behind are nothing. Through a race: gaps of 8 m and of 2 m and offsets of 0.8 m pay their first point on time, and 2^-30 m beyond each bound (a nanometre) no point, no event and no record | `test_each_bound_of_the_range_belongs_to_it_and_the_next_number_does_not`, `test_d1_both_sides_of_each_bound_decide_a_race` (and the test above for 2.0 m and +0.8 m) |
+| D2 renewal | From an encounter at its cap: R − 1 ticks outside the range, then a draft: no point, no `draft_started`, the record `draft` / `capped` in the tick in which it would have started. R ticks outside: nothing is open, and the next draft starts a new encounter whose first point is the thirteenth of the race, with the next key | `tests/flow/test_slipstream_guards.gd`: `test_d2_an_encounter_is_renewed_after_two_seconds_outside_the_range_and_no_tick_earlier` |
+| D2 the loop of the leaders | Two racers 5 m apart swap the lead in stints of 5 s, 1.5 s, 5 s and 2.5 s: the stints pay the racer behind 12, 3, 0 and 6 FLOW (the third is the first encounter again, 1.5 s was no separation); no encounter ever holds more than 12; the leader of a stint earns nothing. One round of the loop (14 s, every kind of stint once), at 60 ticks per second: 12 and 9 FLOW, 1 and 2 drafts started, 2 ended (1 at the cap, 1 by the swap after 1.5 s; the last draft of the round is still open). The loop of 60 s, at both rates: 58 and 36 FLOW in the minute, 5 and 8 drafts started, 12 ended (4 at the cap, 8 by the swap) | `test_d2_leaders_who_swap_for_one_round_earn_twelve_per_separated_encounter_at_60` in the default run; `test_d2_leaders_who_swap_for_a_minute_earn_twelve_per_separated_encounter_at_60` and `..._at_120` in the long run (3,600 and 7,200 ticks of a pair, a whole race in length; rule 5 of `docs/TESTING_GUIDE.md` section 5) |
+| D3 routes | On the route fixture a racer on the main route and a rival on the branch, 5 m apart by `s` and at one lateral offset by the numbers: no point, no event, the verdict `OTHER_ROUTE`, one record `draft` / `other_route`. The same numbers on one route pay | `test_d3_a_rival_on_another_route_at_the_same_track_local_place_gives_nothing` |
+| D3 levels | A rival 5 m ahead in the lane of the racer and far above it in the air: no point, `OTHER_LEVEL`, one record. The same two on the ground pay | `test_d3_a_rival_on_another_level_gives_nothing` |
+| D3 walls and hazards | Two racers who walk on either side of a full blocker: no point, `WALL`, one record; one lane beside the blocker they pay. A racer 2 to 8 m behind the blocker with its rival 50 m ahead: nothing, no record. The judge alone, 19 cases: a blocker, a low barricade and an overhead sign are walls, a gap is none; a proxy of another route is none; a line along a face, at a face, into the box, across a corner and past it; a scheduled blocker before and after it moves | `test_d3_a_solid_proxy_between_the_two_and_a_hazard_ahead_give_nothing`, `test_a_wall_is_a_solid_proxy_of_the_route_that_the_line_between_the_two_meets` |
+| D4 passive | A racer with a combo of 2 and 1.5 s of grace drafts while a twin of it runs with its rival 50 m ahead: combo, grace, position and speed are equal in every tick, the combo expires in the same tick, the draft paid 4 FLOW. A meter of 100: three points decided, 0 FLOW, the reason `meter_full`, no combo; a meter of 98 takes 2 and loses the next 2, which count in the encounter | `test_slipstream_rules.gd`: `test_d4_a_draft_changes_neither_the_combo_nor_its_grace_nor_the_speed`, `test_d4_a_full_meter_gets_nothing` |
+| D5 order independence | A leader, a chaser that closes in to 8 m between two ticks, and a third 4 m behind the chaser, in each of the six assignments of the three roles to the slots 0, 1 and 2: every role gets the same events in the same ticks and the same meter | `test_d5_every_assignment_of_the_roles_to_the_slots_gives_each_role_the_same_flow` |
+| The order of the events | Two racers who draft one leader start in one tick, in the order of the slots; the tick of their first points, with a queued grant of the leader, publishes the three `flow_granted` in the order of the slots with rising ids | `test_two_drafts_and_a_grant_of_one_tick_are_published_in_the_order_of_the_slots` |
+| D6 restore and replay | A snapshot inside an encounter (one point paid, a part of the second earned). The race restored to it, another race that takes it, and a replay from the start give the same events and the same bytes in every tick: three points, three keys, not five. A slipstream rolled back alone with the FLOW kept decides two points again: both refused `duplicate`, nothing paid | `tests/flow/test_slipstream_snapshots.gd`: `test_d6_a_restore_and_a_replay_inside_an_encounter_pay_nothing_twice` |
+| D6 a solo race is unchanged; the bytes | 41 bytes, the round trip and 13 refusals of `read_from`; a race of two starts with 8 and is 1,053 bytes, 1,069 with one paid key, and ends with the two `DraftState`s; the labels 1, 6, 7 and 9, the layout of version 7 and bytes that end early are refused; **a race of one racer starts with 7, is 512 bytes and is the version and the state, no more**; it refuses the labels 6 and 8. 16 states at the bounds of `belongs` per rate | `test_a_draft_state_is_41_bytes_round_trips_and_refuses_what_no_step_reaches`, `test_a_race_with_rivals_has_version_8_and_a_race_of_one_racer_keeps_version_7`, `test_restore_refuses_a_slipstream_that_the_rule_cannot_reach_in_the_race` |
+| The finish | The rival finishes first: the draft ends `out_of_range` in that tick, no point behind a finished rival, finished racers are idle, and a finished racer with an open encounter is refused; from a restored state, a draft that runs at the finish of its racer ends `finished` with one record | `test_a_draft_ends_when_its_rival_finishes_and_a_finished_racer_holds_no_slipstream` |
+| The tunables | The seven pack values against the sentences of 01, the plan value against TD-059, the data file, and every value that cannot run a race | `tests/data/test_flow_defaults.gd` |
+
+**The regression anchor** (plan section 3 item 4) **and the solo races.** No pin of a race of one racer changed: the
+28 hashes and the finishes of the 14 Phase 01 scripts (`tests/race/test_recorded_scripts.gd`), the skilled and the
+safe script (`tests/flow/test_skilled_vs_safe.gd`), the recovery with FLOW (`tests/flow/test_recovery_with_flow.gd`),
+the scripted rendered runs and the pins of `MotionState` pass unchanged. The pins of races with rivals changed with
+the version and the 41 bytes per racer and were re-pinned by `docs/TESTING_GUIDE.md` section 9.3, which lists each
+old and new value: the four hashes of the four-racer race of `tests/race/test_race_determinism.gd` (its end ticks
+did not change), the size and the version in `tests/flow/test_flow_state.gd`, the version in
+`tests/race/test_route_snapshots.gd`, and the 28 types of `tests/race/test_race_events.gd`.
+
+### 21.9 Limits
+
+- **Nothing shows a draft yet.** No indicator, no callout and no cue: the indicator belongs to task
+  `03-traversal-feedback` and the cue to task `03-traversal-audio-cues`, which read `RacerState.draft` and the two
+  events. A `flow_granted` with the tag `draft` moves the FLOW panel like any grant (KI-076).
+- **The playable race has no rival.** The race of the application has one racer until the AI of Phase 04 and the
+  players of Phase 05, so a person cannot draft in it yet. Races with recorded rivals (the capture fixtures, the
+  stress corridor) run the rule.
+- **Feel is unverified** (KI-007, KI-076): whether 2 to 8 m and 0.8 m read as "behind a rival" at 12 to 18 m/s,
+  whether 3 FLOW per second is worth the risk of a blocked view, and whether a racer in a recovery should draft.
+- **The wall ignores height.** A low barricade that both racers jump, and an overhead sign that both slide under,
+  pause the draft while they are between the two (section 21.2). At 12 m/s a proxy of 1 m is between two racers
+  5 m apart for about half a second, which costs the delay again. KI-076 lists it for tuning.
+- **The level is a height above the route surface.** Two routes at different elevations are told apart by the
+  route test, not by the level; the level tells a racer in the air from one on the ground of the same route.
+- **`finished` is reached by no race with the data values** (section 21.5); it is driven from a restored state.
+- **The loop of the leaders swaps by a restore.** No scripted input makes two racers trade the lead every few
+  seconds on the open course, so the test exchanges their positions through a restored state. The rule sees the
+  same motions either way.

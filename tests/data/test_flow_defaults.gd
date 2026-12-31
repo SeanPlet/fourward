@@ -4,10 +4,11 @@ extends "res://tests/harness/suite.gd"
 ## the value of the data file resources/flow/flow_config.tres are both compared, and every
 ## `fragment` must stand in its `file`, so a citation cannot go stale unnoticed.
 ##
-## Pack values come from 01 "FLOW economy", "Boost and Overdrive", "Perfect actions" and
-## "Powerstep" and are not changed without the owner. A plan value is one that the simulation
-## needs and the pack does not give; it is recorded in TD-044 or TD-049 and may be tuned by a
-## later task, which then changes this table and that entry together.
+## Pack values come from 01 "FLOW economy", "Boost and Overdrive", "Perfect actions",
+## "Powerstep" and "Slipstream / overtaking" and are not changed without the owner. A plan value
+## is one that the simulation needs and the pack does not give; it is recorded in TD-044, TD-049
+## or TD-059 and may be tuned by a later task, which then changes this table and that entry
+## together.
 
 const DefaultTable := preload("res://tests/data/default_table.gd")
 
@@ -18,6 +19,10 @@ const ECONOMY: String = "01 \"FLOW economy\""
 const BOOST: String = "01 \"Boost and Overdrive\""
 const PERFECT: String = "01 \"Perfect actions\""
 const POWERSTEP: String = "01 \"Powerstep — signature drift mechanic\""
+const SLIPSTREAM: String = "01 \"Slipstream / overtaking\""
+## The eligible range, the rate and the delay of a draft: one sentence of 01 gives the five.
+const DRAFT_RANGE: String = ("within an initial 2–8 m forward gap and lateral tolerance of roughly "
+		+ "0.8 m earns 3 FLOW/s after 0.5 s continuous draft")
 const PACK_GROUP: String = "Pack values"
 const PLAN_GROUP: String = "not pack values"
 ## Where each combo tier starts: x1 at 0 prior events, x2 at 3, x3 at 6, x4 at 9, x5 at 12.
@@ -125,6 +130,22 @@ const ROWS: Array[Dictionary] = [
 	{"property": "powerstep_lockout_seconds", "value": 1.5, "file": PACK_01, "clause": POWERSTEP,
 		"fragment": "Limit cashout to once per 1.5 s after prior mini-turbo ends",
 		"group": PACK_GROUP},
+	{"property": "draft_min_gap_m", "value": 2.0, "file": PACK_01, "clause": SLIPSTREAM,
+		"fragment": DRAFT_RANGE, "group": PACK_GROUP},
+	{"property": "draft_max_gap_m", "value": 8.0, "file": PACK_01, "clause": SLIPSTREAM,
+		"fragment": DRAFT_RANGE, "group": PACK_GROUP},
+	{"property": "draft_lateral_tolerance_m", "value": 0.8, "file": PACK_01, "clause": SLIPSTREAM,
+		"fragment": DRAFT_RANGE, "group": PACK_GROUP},
+	{"property": "draft_flow_per_second", "value": 3, "file": PACK_01, "clause": SLIPSTREAM,
+		"fragment": DRAFT_RANGE, "group": PACK_GROUP},
+	{"property": "draft_delay_seconds", "value": 0.5, "file": PACK_01, "clause": SLIPSTREAM,
+		"fragment": DRAFT_RANGE, "group": PACK_GROUP},
+	{"property": "draft_encounter_cap_flow", "value": 12, "file": PACK_01, "clause": SLIPSTREAM,
+		"fragment": "Cap draft accrual to 12 FLOW per continuous encounter", "group": PACK_GROUP},
+	{"property": "draft_renewal_seconds", "value": 2.0, "file": PACK_01, "clause": SLIPSTREAM,
+		"fragment": ("require meaningful separation before renewal "
+				+ "(e.g. 2 s outside eligible range)"),
+		"group": PACK_GROUP},
 	{"property": "skill_log_capacity", "value": 512, "file": PLAN, "clause": "TD-044",
 		"fragment": "| `skill_log_capacity` | 512 |", "group": PLAN_GROUP},
 	{"property": "powerstep_challenge_window_seconds", "value": 0.4, "file": PLAN,
@@ -143,12 +164,14 @@ const ROWS: Array[Dictionary] = [
 		"group": PLAN_GROUP},
 	{"property": "landing_penalty_speed_factor", "value": 0.85, "file": PLAN, "clause": "TD-050",
 		"fragment": "| `landing_penalty_speed_factor` | 0.85 |", "group": PLAN_GROUP},
+	{"property": "draft_level_tolerance_m", "value": 1.8, "file": PLAN, "clause": "TD-059",
+		"fragment": "| `draft_level_tolerance_m` | 1.8 |", "group": PLAN_GROUP},
 ]
 
 
 func test_the_table_is_well_formed() -> void:
 	check_eq(DefaultTable.table_problems(ROWS), PackedStringArray(), "problems of the table")
-	check_eq(ROWS.size(), 39, "rows")
+	check_eq(ROWS.size(), 47, "rows")
 
 
 func test_every_script_default_is_the_cited_value() -> void:
@@ -177,8 +200,9 @@ func test_every_cited_fragment_stands_in_its_source() -> void:
 
 
 ## Thirty since Phase 02; task 03-rail-grinding adds the base FLOW of the rows "Rail grind" and
-## "Perfect route transition" of 01 "Perfect actions" (TD-058).
-func test_the_pack_values_are_the_thirty_two_of_01() -> void:
+## "Perfect route transition" of 01 "Perfect actions" (TD-058); task 03-slipstream the seven of
+## 01 "Slipstream / overtaking" (TD-059).
+func test_the_pack_values_are_the_thirty_nine_of_01() -> void:
 	var pack_rows: PackedStringArray = PackedStringArray()
 	for row: Dictionary in ROWS:
 		if row["group"] == PACK_GROUP:
@@ -187,7 +211,7 @@ func test_the_pack_values_are_the_thirty_two_of_01() -> void:
 		else:
 			check_eq(row["file"], PLAN, "%s, a plan value, cites the technical plan"
 					% row["property"])
-	check_eq(pack_rows.size(), 32, "pack values: %s" % ", ".join(pack_rows))
+	check_eq(pack_rows.size(), 39, "pack values: %s" % ", ".join(pack_rows))
 
 
 ## Task 02-trick-landing (TD-050): the values of a marked launch that cannot run a race.
@@ -282,6 +306,14 @@ func test_values_that_cannot_run_a_race_are_reported() -> void:
 		"powerstep_commitment_factor": "powerstep_commitment_factor must be above 0",
 		"powerstep_commitment_seconds": "powerstep_commitment_seconds must be positive",
 		"powerstep_cashout_variant": "powerstep_cashout_variant does not exist",
+		"draft_min_gap_m": "draft_min_gap_m must be positive and at most draft_max_gap_m",
+		"draft_max_gap_m": "draft_min_gap_m must be positive and at most draft_max_gap_m",
+		"draft_lateral_tolerance_m": "draft_level_tolerance_m must not be negative",
+		"draft_level_tolerance_m": "draft_level_tolerance_m must not be negative",
+		"draft_flow_per_second": "draft_encounter_cap_flow must not be negative",
+		"draft_encounter_cap_flow": "draft_encounter_cap_flow must not be negative",
+		"draft_delay_seconds": "draft_renewal_seconds must be positive",
+		"draft_renewal_seconds": "draft_renewal_seconds must be positive",
 	}
 	for property: String in cases:
 		var config: FlowConfig = FlowConfig.new()
@@ -330,6 +362,22 @@ func test_values_that_cannot_run_a_race_are_reported() -> void:
 				config.powerstep_commitment_seconds = 0.0
 			"powerstep_cashout_variant":
 				config.set("powerstep_cashout_variant", FlowConfig.CASHOUT_VARIANT_COUNT)
+			"draft_min_gap_m":
+				config.draft_min_gap_m = 0.0
+			"draft_max_gap_m":
+				config.draft_max_gap_m = 1.9
+			"draft_lateral_tolerance_m":
+				config.draft_lateral_tolerance_m = -0.1
+			"draft_level_tolerance_m":
+				config.draft_level_tolerance_m = -0.1
+			"draft_flow_per_second":
+				config.draft_flow_per_second = -1
+			"draft_encounter_cap_flow":
+				config.draft_encounter_cap_flow = -1
+			"draft_delay_seconds":
+				config.draft_delay_seconds = 0.0
+			"draft_renewal_seconds":
+				config.draft_renewal_seconds = 0.0
 		check_contains("; ".join(config.problems()), cases[property], "%s is checked" % property)
 	# Both cashout variants are valid data (01; 06 experiment 2).
 	var flow_only: FlowConfig = FlowConfig.new()

@@ -12,8 +12,9 @@ extends RefCounted
 ##    the paid keys and the skill attempts);
 ## 2. `e3_replay_after_restore`: each first pass is restored to its start, to the tick after its
 ##    first press and to the tick after its grant, and replayed with the same inputs: every
-##    replayed tick has the state hash of the first pass, and the meter, the paid keys and the
-##    paying records of the log are those of one payment;
+##    replayed tick has the state hash of the first pass (the bytes of the two states are
+##    compared, which the hash is made of), and the meter, the paid keys and the paying records of
+##    the log are those of one payment;
 ## 3. `e3_repeat_after_recovery`: a minor hit, a major hit and a fall in turn, each real (the
 ##    racer runs into a proxy of that kind or into a gap), stepped on until its recovery and its
 ##    protection are over, and then a pass of each source again with the same presses: each is a
@@ -83,14 +84,17 @@ const TAKE_OFF_LIMIT_SECONDS: float = 3.0
 const AFTER_TICKS: int = 2
 
 
-## One pass of a source: the bytes before it, its presses by offset, the state hash after each
-## tick (first passes), its events and records, and what it found and left.
+## One pass of a source: the bytes before it, its presses by offset, the bytes of the state after
+## each tick (first passes), its events and records, and what it found and left.
 class Pass extends RefCounted:
 	var source: String = ""
 	var first_tick: int = 0
 	var count: int = 0
 	var presses: Dictionary = {}
-	var hashes: PackedInt64Array = PackedInt64Array()
+	## The bytes of `RaceSimulation.snapshot()` after each tick of a first pass. A replay compares
+	## its ticks with them byte by byte: equal bytes have equal state hashes, and no hash has to be
+	## computed for either side (task 03-slipstream; the hash of a state is its bytes hashed).
+	var states: Array[PackedByteArray] = []
 	var events: Array[RaceEvent] = []
 	## The offsets after which a replay starts, and the bytes of the race before each of them.
 	var marks: PackedInt32Array = PackedInt32Array()
@@ -258,7 +262,7 @@ static func _play(simulation: RaceSimulation, course: RaceCourse, one: Pass, mar
 		frame.held = E
 		one.events.append_array(simulation.step(frames))
 		if marking:
-			one.hashes.append(simulation.state_hash())
+			one.states.append(simulation.snapshot())
 		if not flying:
 			continue
 		simulation.copy_state_to(state)
@@ -286,8 +290,8 @@ static func _play(simulation: RaceSimulation, course: RaceCourse, one: Pass, mar
 
 
 ## Restores the bytes before `mark` of a first pass and replays its inputs to its end. Returns
-## the problems found, empty if every tick has the hash of the first pass and the meter, the paid
-## keys and the paying records are those of the first pass.
+## the problems found, empty if every tick has the bytes of the state of the first pass (and so
+## its state hash) and the meter, the paid keys and the paying records are those of the first pass.
 static func _replay(simulation: RaceSimulation, first: Pass, mark: int) -> String:
 	if not first.marked.has(mark) or simulation.restore(first.marked[mark]) != OK:
 		return "no bytes to restore"
@@ -299,7 +303,7 @@ static func _replay(simulation: RaceSimulation, first: Pass, mark: int) -> Strin
 		frame.pressed = int(first.presses.get(offset, 0))
 		frame.held = E
 		simulation.step(frames)
-		differing += 1 if simulation.state_hash() != first.hashes[offset] else 0
+		differing += 1 if simulation.snapshot() != first.states[offset] else 0
 	var flow: FlowComponent = Kit.read_state(simulation).racers[0].flow
 	var problems: PackedStringArray = PackedStringArray()
 	if differing != 0:

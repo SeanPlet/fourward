@@ -1,0 +1,38 @@
+# Reviewer probe: an observer of 01 against the slipstream of the race
+
+Seeds per block: 2. Assignments of the roles to the slots per seed: 3.
+
+- train on the open course, 60 ticks/s: 8400 ticks of the first assignment, 411 draft points, 0 differences
+- train on the open course, 120 ticks/s: 16800 ticks of the first assignment, 345 draft points, 0 differences
+- pack with boosts on the open course, 60 ticks/s: 8400 ticks of the first assignment, 336 draft points, 0 differences
+- pack with boosts on the open course, 120 ticks/s: 16800 ticks of the first assignment, 351 draft points, 0 differences
+- train with meters of 97, 60 ticks/s: 4800 ticks of the first assignment, 261 draft points, 0 differences
+- train with meters of 97, 120 ticks/s: 9600 ticks of the first assignment, 264 draft points, 0 differences
+- greybox course, 60 ticks/s: 7583 ticks of the first assignment, 111 draft points, 0 differences
+- greybox course, 120 ticks/s: 15544 ticks of the first assignment, 87 draft points, 0 differences
+- train on the greybox course, 60 ticks/s: 7633 ticks of the first assignment, 201 draft points, 0 differences
+- train on the greybox course, 120 ticks/s: 15119 ticks of the first assignment, 228 draft points, 0 differences
+- route fixture, 60 ticks/s: 1949 ticks of the first assignment, 15 draft points, 0 differences
+- route fixture, 120 ticks/s: 3893 ticks of the first assignment, 27 draft points, 0 differences
+
+## What the races met (all blocks, all assignments)
+- draft point (event): 2637
+- draft point of 0 FLOW (event): 426
+- encounter closed after 2 s outside the range (model): 354
+- encounter that reached 12 FLOW (model): 135
+- event boost_started: 69
+- event draft_ended capped: 135
+- event draft_ended out_of_range: 444
+- event draft_ended wall: 60
+- event draft_started: 645
+- event fell: 33
+- event finished: 144
+- event flow_lost: 360
+- event hit: 1290
+- grant that is no draft point (event): 30
+- role whose every tick is equal under another assignment of the slots: 192
+- tick of a pair inside gap and lateral with a solid proxy between (model): 6515
+- tick of a racer in the eligible range (model): 187386
+- tick of a racer whose motion equals that of its race alone: 357710
+
+OBSERVER_SUMMARY differences=0 errors=0

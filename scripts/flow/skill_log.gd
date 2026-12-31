@@ -2,8 +2,8 @@ class_name SkillLog
 extends RefCounted
 ## The bounded skill log of one race (docs/plans/PHASE_02.md section 3 item 3): one plain record
 ## for every grant and every refusal, every BOOST press, every crash deduction, every expiry of
-## a combo, every release of E and every expiry of a Powerstep chain, each with a reason. Read by
-## tests and by the debug read-out. It is part of no
+## a combo, every release of E, every expiry of a Powerstep chain and every change of a
+## slipstream, each with a reason. Read by tests and by the debug read-out. It is part of no
 ## state, no snapshot and no hash. When it is full, a new record replaces the oldest one and
 ## `dropped_count` grows. A restore discards the records of the ticks that it undoes.
 
@@ -18,6 +18,10 @@ const OUTCOME_COMBO_EXPIRED: StringName = &"combo_expired"
 const OUTCOME_CASHOUT: StringName = &"powerstep_cashout"
 ## A Powerstep chain and its charge were discarded without a cashout.
 const OUTCOME_CHAIN_EXPIRED: StringName = &"chain_expired"
+## A change of the slipstream of a racer (docs/FLOW_SYSTEM.md section 21; TD-059): its draft
+## began to earn, its encounter reached the cap, the draft ended, or a rival inside the gap and
+## the lateral tolerance pays nothing. The points themselves are `granted` records.
+const OUTCOME_DRAFT: StringName = &"draft"
 
 ## Reasons of a grant: paid in full; less because the group had paid part of it already; less
 ## because of a group cap; less or nothing because the meter was full.
@@ -58,6 +62,17 @@ const REASON_LOCKOUT: StringName = &"lockout"
 ## Reason of the expiry of a chain whose last qualified transition is more than the chain gap
 ## old (a crash and a finish give their own reasons).
 const REASON_GAP: StringName = &"gap"
+## Reasons of a `draft` record. `started`: the draft has lasted the delay and earns from the
+## next tick on. `capped`: the encounter holds its cap (`REASON_CAPPED`). Why a draft that had
+## started ended, and why a rival inside the gap and the lateral tolerance pays nothing: no rival
+## is in the eligible range any more (`out_of_range`), the rival is on another route or on
+## another level, or a solid proxy stands between the two (`wall`); a draft also ends at the
+## finish of its racer (`REASON_FINISHED`).
+const REASON_STARTED: StringName = &"started"
+const REASON_OUT_OF_RANGE: StringName = &"out_of_range"
+const REASON_OTHER_ROUTE: StringName = &"other_route"
+const REASON_OTHER_LEVEL: StringName = &"other_level"
+const REASON_WALL: StringName = &"wall"
 
 var _capacity: int = 1
 ## A ring: `_size` records from `_first` on, wrapping at `_capacity`.

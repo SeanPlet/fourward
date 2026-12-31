@@ -1,7 +1,8 @@
 class_name FlowConfig
 extends Resource
 ## Tunables of the FLOW economy of a race (01 "FLOW economy", "Boost and Overdrive", "Perfect
-## actions", "Powerstep"; docs/TECHNICAL_PLAN.md TD-007, TD-044, TD-048, TD-049). Data:
+## actions", "Powerstep", "Slipstream / overtaking"; docs/TECHNICAL_PLAN.md TD-007, TD-044,
+## TD-048, TD-049, TD-059). Data:
 ## resources/flow/flow_config.tres. FLOW is a whole number of points. Durations are in seconds;
 ## `FlowEconomy` and `SkillActionValidator` convert them once for one tick rate.
 ## tests/data/test_flow_defaults.gd compares every value with a table that cites its source;
@@ -82,7 +83,23 @@ const CASHOUT_VARIANT_COUNT: int = 2
 ## A cashout is refused for this race time after the previous mini-turbo ends.
 @export var powerstep_lockout_seconds: float = 1.5
 
-@export_group("Plan values (TD-044, TD-049, TD-050), not pack values")
+@export_group("Pack values (01 Slipstream / overtaking)")
+## The eligible range of a draft (docs/FLOW_SYSTEM.md section 21; TD-059): the rival is ahead on
+## the same route by a forward gap of `draft_min_gap_m` to `draft_max_gap_m`, both included, and
+## the lateral offset between the two is at most `draft_lateral_tolerance_m`.
+@export var draft_min_gap_m: float = 2.0
+@export var draft_max_gap_m: float = 8.0
+@export var draft_lateral_tolerance_m: float = 0.8
+## A draft earns this much FLOW per second of race time once it has lasted
+## `draft_delay_seconds` without a break.
+@export var draft_flow_per_second: int = 3
+@export var draft_delay_seconds: float = 0.5
+## The most that one continuous encounter earns. A new encounter begins only after the racer
+## has been outside the eligible range for `draft_renewal_seconds` without a break.
+@export var draft_encounter_cap_flow: int = 12
+@export var draft_renewal_seconds: float = 2.0
+
+@export_group("Plan values (TD-044, TD-049, TD-050, TD-059), not pack values")
 ## Records that the skill log of a race keeps; when it is full the oldest record goes.
 @export var skill_log_capacity: int = 512
 ## The challenge window of a Powerstep: a lane change with E held qualifies only if it starts in
@@ -102,6 +119,10 @@ const CASHOUT_VARIANT_COUNT: int = 2
 ## eligible landing surface of a launch without a perfect landing keeps this share of its forward
 ## speed; a perfect landing keeps all of it.
 @export var landing_penalty_speed_factor: float = 0.85
+## Two racers whose heights above the surface of their route differ by more than this are on
+## different levels: the one behind does not draft the other (01 "Slipstream / overtaking":
+## "around incompatible branch levels"; TD-059).
+@export var draft_level_tolerance_m: float = 1.8
 
 
 ## Reasons why these values cannot run a race. Empty when they can. A duration that is not a
@@ -124,6 +145,12 @@ func problems() -> PackedStringArray:
 		"trick_window_seconds": trick_window_seconds,
 		"landing_window_seconds": landing_window_seconds,
 		"landing_penalty_speed_factor": landing_penalty_speed_factor,
+		"draft_min_gap_m": draft_min_gap_m,
+		"draft_max_gap_m": draft_max_gap_m,
+		"draft_lateral_tolerance_m": draft_lateral_tolerance_m,
+		"draft_delay_seconds": draft_delay_seconds,
+		"draft_renewal_seconds": draft_renewal_seconds,
+		"draft_level_tolerance_m": draft_level_tolerance_m,
 	}
 	for value_name: String in numbers:
 		if not is_finite(numbers[value_name]):
@@ -178,6 +205,21 @@ func problems() -> PackedStringArray:
 		found.append("skill_log_capacity must be 1 to %d" % SKILL_LOG_CAPACITY_LIMIT)
 	found.append_array(_powerstep_problems())
 	found.append_array(_launch_problems())
+	found.append_array(_draft_problems())
+	return found
+
+
+## The problems of the slipstream values; their numbers are finite here.
+func _draft_problems() -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	if draft_min_gap_m <= 0.0 or draft_max_gap_m < draft_min_gap_m:
+		found.append("draft_min_gap_m must be positive and at most draft_max_gap_m")
+	if draft_lateral_tolerance_m < 0.0 or draft_level_tolerance_m < 0.0:
+		found.append("draft_lateral_tolerance_m and draft_level_tolerance_m must not be negative")
+	if draft_flow_per_second < 0 or draft_encounter_cap_flow < 0:
+		found.append("draft_flow_per_second and draft_encounter_cap_flow must not be negative")
+	if draft_delay_seconds <= 0.0 or draft_renewal_seconds <= 0.0:
+		found.append("draft_delay_seconds and draft_renewal_seconds must be positive")
 	return found
 
 

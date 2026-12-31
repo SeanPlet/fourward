@@ -21,14 +21,23 @@ extends RefCounted
 ## state. On a course with rails or technical connectors the movement keeps the rail of each racer
 ## in its `GrindState`, the JUMP_CONTEXT press of a racer on a rail is the grind hop before any
 ## window of a launch, and the validator judges the rail grind and the perfect route transition
-## after the launch (docs/FLOW_SYSTEM.md section 20; TD-058).
+## after the launch (docs/FLOW_SYSTEM.md section 20; TD-058). In a race with more than one racer
+## the slipstream of every racer is decided after all of them have moved, from their states at
+## the end of the tick, so that the order of the racers changes nothing: `SlipstreamJudge` says
+## who drafts a rival, and the draft earns passive FLOW (docs/FLOW_SYSTEM.md section 21; TD-059).
 
-## The first value of the bytes of `snapshot()`. It changes with the byte layout: 2 since the
-## FLOW state is part of `RacerState` (TD-047), 3 since the skill attempts are (TD-048), 4 since
-## the Powerstep state and the Powerstep flag of an attempt are (TD-049), 5 since the launch of a
-## racer is (TD-050), 6 since its mapped progress across routes is (TD-057), 7 since its grind is
-## (TD-058).
-const SNAPSHOT_VERSION: int = 7
+## The first value of the bytes of `snapshot()` of a race with more than one racer. It changes
+## with the byte layout: 2 since the FLOW state is part of `RacerState` (TD-047), 3 since the
+## skill attempts are (TD-048), 4 since the Powerstep state and the Powerstep flag of an attempt
+## are (TD-049), 5 since the launch of a racer is (TD-050), 6 since its mapped progress across
+## routes is (TD-057), 7 since its grind is (TD-058), 8 since the slipstream of each racer of a
+## race with rivals is (TD-059).
+const SNAPSHOT_VERSION: int = 8
+## The first value of the bytes of `snapshot()` of a race of one racer. Such a race has no rival
+## and no slipstream: its bytes keep the layout of version 7 and, with it, that version, so the
+## state hash of a solo race is the one that it was before the slipstream (TD-059). The next
+## change of the layout of every race gives both kinds of race one version again.
+const SOLO_SNAPSHOT_VERSION: int = 7
 
 const _HARM: int = (MovementIntegrator.HIT_MINOR | MovementIntegrator.HIT_MAJOR
 		| MovementIntegrator.FELL)
@@ -63,6 +72,20 @@ var _grinds: bool = false
 ## JUMP_CONTEXT press: the input without that press.
 var _air_input: InputFrame = InputFrame.new()
 var _skill_log: SkillLog = SkillLog.new(1)
+## The slipstream of the race (TD-059); null in a race of one racer, which has no rival: nothing
+## of it then runs in a step and nothing of it is in the bytes.
+var _slipstream: SlipstreamJudge = null
+## The motions of the racers that still race at the end of the tick being stepped: the sources
+## of a draft. Filled by the loop of the racers of a race with a slipstream.
+var _draft_sources: Array[MotionState] = []
+## The position along its route of each source, after its movement of the tick, and the two
+## bounds of the forward gap of the tunables: `_judge_drafts` asks the judge only for a racer
+## with a source inside that gap.
+var _source_s: PackedFloat64Array = PackedFloat64Array()
+var _draft_min_gap: float = 0.0
+var _draft_max_gap: float = 0.0
+## The first value of the bytes of this race: `snapshot_version_of` its number of racers.
+var _version: int = SNAPSHOT_VERSION
 ## The place in `RaceEvents.ORDER` of the type of each `FlowChange.Kind`.
 var _flow_order: PackedInt32Array = PackedInt32Array()
 ## Grants handed to `submit_skill_event` for the next step: the slot and the grant.
@@ -86,7 +109,8 @@ func setup(race_setup: RaceSetup) -> Error:
 	if not _setup_problems.is_empty():
 		return ERR_INVALID_PARAMETER
 	var course: RaceCourse = race_setup.course
-	_hazards = HazardField.new(course.build_proxies(), race_setup.config)
+	var proxies: Array[CollisionProxy] = course.build_proxies()
+	_hazards = HazardField.new(proxies, race_setup.config)
 	for problem: String in _hazards.problems():
 		_setup_problems.append("course: %s" % problem)
 	if not _setup_problems.is_empty():
@@ -117,6 +141,16 @@ func setup(race_setup: RaceSetup) -> Error:
 			course.connectors)
 	_ground = _validator.ground()
 	_grinds = _validator.judges_rails()
+	var racer_count: int = race_setup.racer_slots.size()
+	_version = snapshot_version_of(racer_count)
+	_slipstream = null
+	if RaceState.writes_drafts(racer_count):
+		_slipstream = SlipstreamJudge.new(_flow, race_setup.config, race_setup.race_id, proxies,
+				_hazards)
+	_draft_sources.clear()
+	_source_s.clear()
+	_draft_min_gap = flow_config.draft_min_gap_m
+	_draft_max_gap = flow_config.draft_max_gap_m
 	_flow_order = PackedInt32Array()
 	for type: StringName in RaceEvents.FLOW_TYPES:
 		_flow_order.append(RaceEvents.order_of(type))
@@ -170,6 +204,12 @@ func get_params() -> MovementParams:
 	return _params
 
 
+## The first value of the bytes of a snapshot of a race of this many racers: `SNAPSHOT_VERSION`
+## with rivals, `SOLO_SNAPSHOT_VERSION` for one racer (TD-059).
+static func snapshot_version_of(racer_count: int) -> int:
+	return SNAPSHOT_VERSION if RaceState.writes_drafts(racer_count) else SOLO_SNAPSHOT_VERSION
+
+
 ## The tunables of the FLOW economy of this race (a copy made at set-up); null before it.
 func get_flow_config() -> FlowConfig:
 	return _flow.get_config() if _flow != null else null
@@ -220,6 +260,10 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 		pending[0].append(_event(RaceEvents.RACE_STARTED, tick, -1))
 	var finishers: Array[RacerState] = []
 	var unfinished: int = 0
+	var drafting: bool = _slipstream != null
+	if drafting:
+		_draft_sources.clear()
+		_source_s.clear()
 	for index: int in _state.racers.size():
 		var racer: RacerState = _state.racers[index]
 		var motion: MotionState = racer.motion
@@ -316,6 +360,9 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 				finishers.insert(place, racer)
 			else:
 				unfinished += 1
+				if drafting:
+					_draft_sources.append(motion)
+					_source_s.append(motion.s)
 		var flow_changes: Array[FlowChange] = _flow.changes()
 		if not flow_changes.is_empty():
 			_add_flow_events(pending, tick, racer.slot, flow_changes)
@@ -323,6 +370,8 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 			_add_flow_events(pending, tick, racer.slot, _validator.changes())
 	if not _queued_slots.is_empty():
 		_refuse_queued(tick, SkillLog.REASON_NO_SUCH_RACER)
+	if drafting:
+		_judge_drafts(pending, tick, racing_tick + 1)
 	# A race of one racer ranks it first in every tick: its ranking, which set-up and every
 	# restore make the slot of that racer, stays as it is.
 	var ranking: PackedInt32Array = _state.ranking
@@ -383,17 +432,22 @@ func get_phase() -> RaceState.Phase:
 
 
 ## The complete state in a canonical byte layout: equal states give equal bytes. The bytes
-## start with `SNAPSHOT_VERSION`.
+## start with the version of the layout: `SNAPSHOT_VERSION` for a race with more than one racer,
+## whose bytes end with the slipstream of each racer; `SOLO_SNAPSHOT_VERSION` for a race of one
+## racer (`snapshot_version_of`).
 func snapshot() -> PackedByteArray:
 	var writer: CanonicalWriter = CanonicalWriter.new()
-	writer.write_s32(SNAPSHOT_VERSION)
+	writer.write_s32(_version)
 	_state.write_to(writer)
 	return writer.to_bytes()
 
 
 ## Takes the state of a snapshot of a race with the same set-up. Returns `ERR_UNCONFIGURED`
 ## before a set-up, and `ERR_INVALID_DATA` for bytes that are not a snapshot of this race:
-## another version (snapshots of versions 1 to 6 included, TD-047 to TD-050, TD-057 and TD-058),
+## another version than the one that this race writes (snapshots of versions 1 to 6 included,
+## TD-047 to TD-050, TD-057 and TD-058; version 7 for a race with more than one racer and version
+## 8 for a race of one racer, TD-059), a slipstream that the rule cannot reach in this race
+## (`SlipstreamJudge.belongs`; `DraftState.read_from` refuses one that no step can reach),
 ## another match or race, another countdown, other racers, a stage or a route that the course
 ## does not have, a ranking that is not every racer once, a phase that does not fit the tick, a
 ## negative tick or event id, a FLOW meter above the maximum, a paid key of another race or
@@ -412,7 +466,7 @@ func restore(snapshot_bytes: PackedByteArray) -> Error:
 		return ERR_UNCONFIGURED
 	var reader: CanonicalReader = CanonicalReader.new(snapshot_bytes)
 	var restored: RaceState = RaceState.new()
-	if reader.read_s32() != SNAPSHOT_VERSION or not restored.read_from(reader):
+	if reader.read_s32() != _version or not restored.read_from(reader):
 		return ERR_INVALID_DATA
 	if (not reader.is_at_end() or restored.match_id != _state.match_id
 			or restored.race_id != _state.race_id or restored.start_tick != _state.start_tick
@@ -443,6 +497,9 @@ func restore(snapshot_bytes: PackedByteArray) -> Error:
 		if (not _powerstep_belongs(racer.flow.powerstep, restored.tick)
 				or not _launch_belongs(racer.launch, restored.tick)
 				or not _grind_belongs(racer.grind, racer.motion, restored.tick)):
+			return ERR_INVALID_DATA
+		if _slipstream != null and not _slipstream.belongs(racer.draft, racer.finished,
+				maxi(0, restored.tick - restored.start_tick)):
 			return ERR_INVALID_DATA
 	_state = restored
 	_skill_log.discard_from_tick(_state.tick)
@@ -545,6 +602,54 @@ func _add_flow_events(pending: Array[Array], tick: int, slot: int,
 		if change.detail != &"":
 			event.context_tags.append(change.detail)
 		pending[_flow_order[change.kind]].append(event)
+
+
+## The slipstream of every racer in this tick (TD-059), decided after all of them have moved:
+## `end_tick` is the race time at the end of the tick. A racer that still races is judged
+## against the racers that still race; one that finished in this tick ends its draft. The judge
+## is asked only for a racer with a source inside the forward gap, by the same comparison that
+## `SlipstreamJudge.verdict_among` starts with: for every other racer its answer is `NONE`, and
+## most racers in most ticks have no rival there. A racer with that answer and with nothing open
+## changes nothing.
+func _judge_drafts(pending: Array[Array], tick: int, end_tick: int) -> void:
+	for racer: RacerState in _state.racers:
+		var draft: DraftState = racer.draft
+		if racer.finished:
+			if draft.verdict != DraftState.Verdict.NONE or draft.encounter_flow > 0:
+				_slipstream.finish(tick, racer.slot, draft, racer.flow)
+				_add_draft_events(pending, tick, racer.slot, _slipstream.changes())
+			continue
+		var verdict: DraftState.Verdict = DraftState.Verdict.NONE
+		var s: float = racer.motion.s
+		for source_s: float in _source_s:
+			var gap: float = source_s - s
+			if not (gap < _draft_min_gap or gap > _draft_max_gap):
+				verdict = _slipstream.verdict_among(racer.motion, _draft_sources, end_tick)
+				break
+		if (verdict == DraftState.Verdict.NONE and draft.verdict == DraftState.Verdict.NONE
+				and draft.encounter_flow == 0):
+			continue
+		_slipstream.advance(tick, racer.slot, draft, racer.flow, verdict)
+		_add_draft_events(pending, tick, racer.slot, _slipstream.changes())
+
+
+## The events of the slipstream changes of one racer in this tick. They are decided after the
+## loop of the racers, so each event goes behind the last event of its type of a racer that is
+## not later in the order of the racers: inside one type the events still follow the racer slot,
+## and the events of one racer the order in which they happened.
+func _add_draft_events(pending: Array[Array], tick: int, slot: int,
+		changes: Array[FlowChange]) -> void:
+	for change: FlowChange in changes:
+		var event: RaceEvent = _event(RaceEvents.FLOW_TYPES[change.kind], tick, slot)
+		event.magnitude = float(change.amount)
+		event.context_tags.append(change.cause)
+		if change.detail != &"":
+			event.context_tags.append(change.detail)
+		var of_type: Array = pending[_flow_order[change.kind]]
+		var place: int = of_type.size()
+		while place > 0 and (of_type[place - 1] as RaceEvent).actor_slot > slot:
+			place -= 1
+		of_type.insert(place, event)
 
 
 ## True if a restored Powerstep state fits this race: its charge is its chain up to the most

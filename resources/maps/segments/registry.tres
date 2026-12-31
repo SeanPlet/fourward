@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SegmentRegistry" format=3]
+
+[ext_resource type="Script" path="res://scripts/track_generation/track_segment_definition.gd" id="1_mnhvp"]
+[ext_resource type="Resource" path="res://resources/maps/segments/s01_start_platform.tres" id="2_mws5y"]
+[ext_resource type="Resource" path="res://resources/maps/segments/u05_s_curve.tres" id="3_lvjw1"]
+[ext_resource type="Resource" path="res://resources/maps/segments/u06_viaduct_split.tres" id="4_g5mwi"]
+[ext_resource type="Resource" path="res://resources/maps/segments/r02_rail_entry.tres" id="5_0dqu0"]
+[ext_resource type="Resource" path="res://resources/maps/segments/r03_rail_transfer.tres" id="6_gn5f8"]
+[ext_resource type="Resource" path="res://resources/maps/segments/r04_drop_and_roll.tres" id="7_4bud4"]
+[ext_resource type="Resource" path="res://resources/maps/segments/f01_skyline_fork.tres" id="8_cof3l"]
+[ext_resource type="Resource" path="res://resources/maps/segments/f02_finish_straight.tres" id="9_5gila"]
+[ext_resource type="Script" path="res://scripts/track_generation/segment_registry.gd" id="10_eq2bv"]
+
+[resource]
+script = ExtResource("10_eq2bv")
+definitions = Array[ExtResource("1_mnhvp")]([ExtResource("2_mws5y"), ExtResource("3_lvjw1"), ExtResource("4_g5mwi"), ExtResource("5_0dqu0"), ExtResource("6_gn5f8"), ExtResource("7_4bud4"), ExtResource("8_cof3l"), ExtResource("9_5gila")])

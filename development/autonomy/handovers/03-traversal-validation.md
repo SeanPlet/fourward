@@ -1,4 +1,73 @@
-# Handover: 03-traversal-validation (after session 2; read "SESSION 2 PROGRESS" and "EXACT NEXT ACTION")
+# Handover: 03-traversal-validation (session 3 in progress; read "SESSION 3" first, then older blocks)
+
+## END OF SESSION 3 (newest; THE TRUTH; overrides everything below)
+- Files of this task on disk: scripts/track_generation/traversal_checker.gd (v3, final cuts),
+  traversal_probe.gd (+ `overlaps`), tests/track_generation/traversal_cost.gd (tool, 36 runs + side by side),
+  tests/track_generation/traversal_kit.gd (NEW, written, compiles, NOT YET USED/RUN: `course_names`,
+  `course_of`, `config_key`, `checked()` (36 checkers checked side by side, static cache), `replay_race(course,
+  rate, speed)`, `replay_failures(simulation, paths)` (4 paths per batch from a pristine post-countdown
+  snapshot; grind rail + entry_tick = tick - path.tick; HIT/FELL during its presses or end motion bytes !=
+  path.end -> failure), `describe(path)`). F01 fix + re-pin from session 2 still in place. Harness files
+  (data_hold.gd, run_all.gd, test_data_hold.gd) are back to their original content.
+- Checks at the end: import exit 0; hygiene 7/7; architecture 33/33 (COMMANDS.md 3.6). No suite of this task
+  exists yet; the default run has the same suites as before (last whole run 59284 ms with the now-reverted
+  hold; baseline 59103 ms).
+- EXACT NEXT ACTION (session 4): write tests/track_generation/test_traversal_reachability.gd using the kit:
+  (a) I1 every config problems == [] and rows_checked == 26 (course) / S01 2, U05 3, U06 2, R02 5, R03 4,
+  R04 1, F01 7, F02 2, paths.size() == classes_checked; (b) I2 bounds = (1+queue) x lane_change, air +
+  jump buffer, slide + slide buffer; (c) replay every course path (4 configs; run the 4 replays side by side
+  with Kit.run_side_by_side, one race per config, results judged after) -> no failure. Run it filtered, time
+  it, then the whole run. Then free time: test_no_tunnelling (pre-draw cases, chunks side by side, equal
+  tally) and retire the pilot runs of test_segment_safe_options.gd (keep the rule-10 test; guide rule 18).
+  Then rules I3-I6 (TraversalRules), fixtures I7+C2, C suites by placed windows (4 racers per race at 4
+  windows), small C6 (fuzz windows), the tool traversal_guards.gd (--out, --inject=gate_skip_connector|
+  impossible_row, full 2,000/rate fuzz), docs (guide section with validation rules, ARCH 4.x + layer/interface
+  lists for TraversalChecker/TraversalProbe, TD/KI/status), evidence jsonl files.
+
+## SESSION 3 (older part of session 3; superseded where the block above differs)
+- Baseline whole run at session-3 start (tree with the unrun checker v2, no new suite): `suites=140
+  tests=1025 failed=1 run_msec=59103` (the failure: hygiene, 2 lines > 100 columns in
+  traversal_checker.gd:152 / traversal_probe.gd:10 -> FIXED since). Slowest: hygiene 4249 (of it
+  `test_every_script_loads_without_an_error` alone = 4428 ms filtered: it re-parses every script),
+  no_tunnelling 4199, recorded_scripts 3149 (already side by side), recovery 2321, race_simulation 2219,
+  race_progress 2090, race_determinism 1764; test_segment_safe_options 774.
+- Checker REWRITTEN (scripts/track_generation/traversal_checker.gd): GRID line (`_grid_line`: where the grid
+  racers reach base speed; treated as a ROW line; rows closer than it -> `_grid_starts`), clear-lane-first
+  `_lane_order`, per-plan `_late_start` for FREE starts (whole lead only on failure), 1 phase for a no-press
+  plan in a lane that no proxy of the row reaches (`row["clear"]`), `_run_free_from_anchor` (anchor racer that
+  is free before the free starts begin is covered by them), protection overlap check (`TraversalProbe.overlaps`
+  added), paths now carry `tick`. `lines()` and `slide_bound_ticks()` added.
+- Cost tool (updated: also runs the 36 side by side, prints processors) after the rewrite: ALL 36 RUNS
+  problems=0; sequential 3440 ms (course 276/194/731/476; F01 127/89/460/273); side by side 1643 ms,
+  processors=12 (parallel efficiency only ~2x). Hot spot left: F01 shortcut row `G.` airborne starts at 120 Hz.
+  NOT yet recorded in COMMANDS.md (do it: section 3).
+- TIME PLAN (decided): free ~6 s: (1) hold every script of scripts/, scenes/, tests/ (hygiene's set, .gdignore
+  skipped) in the run-wide hold of tests/harness/data_hold.gd so nothing is parsed twice (hygiene load test
+  then hits the cache); extend tests/harness/test_data_hold.gd; (2) test_no_tunnelling: pre-draw the cases,
+  step chunks side by side, tally must equal; (3) retire the pilot runs of test_segment_safe_options.gd (guide
+  rule 18 says the checker replaces them; keep the rule-10 room test and add the drop-deck-lanes check to the
+  new suite). Further checker cuts: dedupe identical vertical starts (rejump ticks equal jump ticks after the
+  buffer), early exit for phases >= 1 once the racer is centred in a clear lane.
+- UPDATE (later in session 3): (1) the script hold was TRIED AND REVERTED (saved nothing: the parse moved to
+  the run start; COMMANDS.md 3.4); harness files are as before. Checker v3 final cuts (dedupe of vertical
+  starts by their vertical fields; early exit beyond phase 0 in a clear lane centre): all 36 runs problems=0,
+  sequential 2251 ms, side by side 825 ms (COMMANDS.md 3.5). Course paths per config 181/183/229/231 (824).
+  NEW EXACT NEXT ACTION: write tests/track_generation/traversal_kit.gd (builds the 36 checkers on the main
+  thread, runs check() side by side once per run in a static cache; replay of the course paths in
+  RaceSimulation, 4 racers per race, restore with grind ticks rebased, end motion bytes compared) and
+  tests/track_generation/test_traversal_reachability.gd (I1/I2 per config + replay). Remaining free-time plan:
+  (2) test_no_tunnelling side by side, (3) retire safe-option pilot runs. Then rules/fixtures/C suites/tool.
+- (old) Checked for (1): static state of held scripts is safe: tests/harness/fixtures/fixture_async.gd's counter is
+  reset by test_runner.gd itself; test_bench_stress_corridor.gd / test_corridor_tiers.gd free their shared
+  corridor after their last user. COMMANDS.md sections 3.1-3.3 written (cost tool before/after, baseline run).
+- EXACT NEXT ACTION: (1) in tests/harness/data_hold.gd add `SCRIPT_ROOTS` + static `find_scripts()` (every .gd
+  below res://scripts, res://scenes, res://tests, folders with .gdignore skipped, sorted; mirror
+  tests/hygiene/test_scripts.gd find_scripts); in tests/run_all.gd `runner.hold_paths = DataHold.find_files()`
+  + `DataHold.find_scripts()` (hold() already loads any path; fingerprint() returns 0 for scripts); add a test
+  to tests/harness/test_data_hold.gd (scripts found, ignored folder skipped); run `tools/dev/run_tests` (whole),
+  record run_msec and TESTS_HELD in COMMANDS.md 3.4. Then (2)/(3), then suites as in the old plan
+  (reachability + replay, rules, fixtures, C suites, small C6 by fuzz windows around gates/connectors, the
+  tool), docs, ARCH 4.x + KNOWN_SIMULATION_SCRIPTS/IMPLEMENTED for TraversalChecker/TraversalProbe.
 
 ## Goal
 First reachability checker in scripts/track_generation + default-run suites C1..C7 and I1..I7 (plan

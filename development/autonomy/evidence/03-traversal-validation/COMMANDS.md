@@ -100,3 +100,75 @@ test_recovery 2193, test_race_progress 2146 ms.
   `TESTS_SUMMARY suites=3 tests=33 failed=0` (`run_msec=9318`).
 - After rewriting scripts/track_generation/traversal_checker.gd on the probe: `tools/dev/import` exit 0
   (class `TraversalChecker` registered, no error line). Not yet run (session 3: the cost tool first).
+
+## 3. Session 3 (2026-12-31)
+
+### 3.1 `tools/dev/godot --headless -s res://tests/track_generation/traversal_cost.gd` (checker v2 as left by session 2)
+Exit 1. No runtime error. Every run of the course and of S01, U05, U06, R04, F01, F02 `problems=0`; R02 and R03
+alone at every rate and speed named one problem each, e.g.
+`TRAVERSAL_PROBLEM R02 60 12.0: I1: route 1 row 0 at 78.95 m is reached from no line and not from the start grid`.
+Reading: alone, the branch of R02 and R03 forks from the generated lead-in, which holds no row, so only the start
+grid lies behind the first row of the branch; v2 knew the grid only for rows of route 0. Not a defect of the
+templates: a gap of the checker. `TRAVERSAL_COST_SUMMARY problems=8 msec=7534.1` (course 488.6, 428.5, 1395.2,
+1239.3 ms; F01 248.5, 208.4, 799.9, 757.7 ms).
+
+### 3.2 Whole default run at the start of session 3 (`tools/dev/run_tests`, before any session-3 edit)
+Exit 1: `TESTS_SUMMARY suites=140 tests=1025 failed=1`, `TESTS_DURATION run_msec=59103`. The failure:
+`res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns --
+res://scripts/track_generation/traversal_checker.gd:152 has 102 columns` and `traversal_probe.gd:10 has 101
+columns` (fixed in the rewrite below). Slowest: hygiene/test_scripts 4249, movement/test_no_tunnelling 4199,
+race/test_recorded_scripts 3149, movement/test_recovery 2321, race/test_race_simulation 2219,
+race/test_race_progress 2090, race/test_race_determinism 1764 ms; track_generation/test_segment_safe_options 774.
+Filtered runs of the hygiene suite: `--filter=test_scripts.gd::test_scripts_are_indented` suite 237 ms;
+`--filter=test_scripts.gd::test_every_script_loads` suite 4428 ms (the loads parse every script again).
+
+### 3.3 Checker v3 (grid line, cheaper proofs) and the cost tool
+Changes: the line of the start grid (where its racers have the base speed; a row closer to the grid gets the
+racers of the grid at rest), lanes that no proxy of the row reaches tried first, late starts of plans from free
+starts (the whole lead only if no late plan clears the row), one phase for a plan without a press in such a lane,
+an anchor racer that runs free before the free starts begin is covered by them, no pass through a proxy or over a
+gap under a protection. The cost tool now also runs the 36 checkers side by side.
+`tools/dev/godot --headless -s res://tests/track_generation/traversal_cost.gd` -> exit 0:
+```
+TRAVERSAL_COST course=course rate=60 speed=12.0 rows=26 classes=213 steps=15520 paths=213 problems=0 msec=275.9
+TRAVERSAL_COST course=course rate=60 speed=18.0 rows=26 classes=215 steps=10825 paths=215 problems=0 msec=193.6
+TRAVERSAL_COST course=course rate=120 speed=12.0 rows=26 classes=297 steps=45078 paths=297 problems=0 msec=731.2
+TRAVERSAL_COST course=course rate=120 speed=18.0 rows=26 classes=299 steps=28692 paths=299 problems=0 msec=475.9
+TRAVERSAL_COST course=R02 rate=60 speed=12.0 rows=5 classes=27 steps=2008 paths=27 problems=0 msec=33.0
+TRAVERSAL_COST course=R03 rate=60 speed=12.0 rows=4 classes=23 steps=2201 paths=23 problems=0 msec=35.3
+TRAVERSAL_COST course=F01 rate=120 speed=12.0 rows=7 classes=193 steps=33722 paths=193 problems=0 msec=459.7
+TRAVERSAL_COST_SUMMARY problems=0 msec=3440.5
+TRAVERSAL_COST_SIDE_BY_SIDE runs=36 problems=0 msec=1642.9 processors=12
+```
+(7 of the 36 `TRAVERSAL_COST` lines shown; every one of the 36 reads `problems=0`.)
+
+### 3.4 A run-wide hold of the scripts, tried and reverted
+Tried: tests/harness/data_hold.gd also holding every script of res://scripts, res://scenes and res://tests
+(tests/run_all.gd). Whole default runs: `run_msec=58839` (one failure: a line of 102 columns in the new test)
+and `run_msec=59284` (`TESTS_HELD files=481 changed=0`, the hygiene suite 343 ms instead of 4249 ms), against
+59103 before: the parse moved to the start of the run and saved nothing beyond noise. Reverted (the three
+harness files are as before).
+
+### 3.5 Checker v3 with two more cuts, `tools/dev/godot --headless -s res://tests/track_generation/traversal_cost.gd`
+Cuts: a vertical start state that two sets hold alike is one start (key: the vertical fields only); beyond
+phase 0 a proof stops once the racer has acted and stands in the centre of a lane that no proxy of the row
+reaches with nothing left to press. Exit 0; all 36 runs `problems=0`:
+```
+TRAVERSAL_COST course=course rate=60 speed=12.0 rows=26 classes=181 steps=9684 paths=181 problems=0 msec=184.7
+TRAVERSAL_COST course=course rate=60 speed=18.0 rows=26 classes=183 steps=7668 paths=183 problems=0 msec=148.9
+TRAVERSAL_COST course=course rate=120 speed=12.0 rows=26 classes=229 steps=23634 paths=229 problems=0 msec=443.2
+TRAVERSAL_COST course=course rate=120 speed=18.0 rows=26 classes=231 steps=17647 paths=231 problems=0 msec=318.8
+TRAVERSAL_COST course=F01 rate=120 speed=12.0 rows=7 classes=125 steps=13810 paths=125 problems=0 msec=189.3
+TRAVERSAL_COST_SUMMARY problems=0 msec=2250.8
+TRAVERSAL_COST_SIDE_BY_SIDE runs=36 problems=0 msec=825.2 processors=12
+```
+(The other 31 lines: S01 11 classes, U05 17, U06 13, R02 26 or 27, R03 23 or 26, R04 8, F01 77 or 125, F02 12;
+all `problems=0`.)
+
+### 3.6 Checks at the end of session 3 (after tests/track_generation/traversal_kit.gd was written, not yet used)
+- `tools/dev/import` -> exit 0 (`TraversalChecker`, `TraversalProbe` registered; no error line).
+- `tools/dev/run_tests -- --filter=test_scripts.gd` -> exit 0, `TESTS_SUMMARY suites=1 tests=7 failed=0`.
+- `tools/dev/run_tests -- --filter=architecture` -> exit 0, `TESTS_SUMMARY suites=3 tests=33 failed=0`.
+- Last whole default run on a tree with the same suites (the script hold of 3.4 reverted since; no suite of
+  this task exists yet): `run_msec=59284`, its one failure the long line of the reverted test. Not rerun after
+  the revert (the supervisor's run is authoritative).

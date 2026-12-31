@@ -386,8 +386,10 @@ func _prove(row: Dictionary, start: Dictionary, origin: TraversalProbe.Racer, ta
 	var line: float = _line_s_of(row["to_s"])
 	var phases: int = start["phases"]
 	var clear: PackedByteArray = row["clear"]
+	var centre: float = _course.lane_center_on(route, target)
 	if (action == Action.NONE and target == int(start["lane"]) and clear[target] != 0
-			and not origin.motion.is_changing_lane() and origin.motion.queued_shift_count == 0):
+			and not origin.motion.is_changing_lane() and origin.motion.queued_shift_count == 0
+			and origin.motion.lateral == centre):
 		phases = 1
 	var press: int = 0
 	if action == Action.JUMP:
@@ -410,6 +412,13 @@ func _prove(row: Dictionary, start: Dictionary, origin: TraversalProbe.Racer, ta
 			if racer.motion.protection_ticks_left > 0 and _probe.overlaps(racer):
 				return {}
 			var bits: int = _probe.lane_bits(racer.motion, target)
+			# Beyond phase 0 a racer that has acted and stands in the centre of a lane that no
+			# proxy of the row reaches, with nothing left to press, is safe for the rest of it.
+			if (phase > 0 and acted and bits == 0 and clear[target] != 0
+					and not racer.motion.is_changing_lane()
+					and racer.motion.queued_shift_count == 0 and racer.motion.lane_to == target
+					and racer.motion.lateral == centre):
+				break
 			if not acted and racer.motion.s >= trigger:
 				bits |= press
 			var events: int = _probe.step(racer, bits)
@@ -472,12 +481,22 @@ func _vertical_starts(row: Dictionary, route: int, start_s: float, line_at: floa
 		sets.append([_slide, ahead, Start.SLIDING])
 		sets.append([_reslide, ahead + _params.slide_ticks - _params.slide_buffer_ticks - 1,
 				Start.SLIDING])
+	# A state that two sets hold alike (a jump that a kept press starts on the landing is a jump
+	# like the first one once its buffer has run down) is one start.
+	var seen: Dictionary[PackedByteArray, bool] = {}
 	for entry: Array in sets:
 		var states: Array[MotionState] = entry[0]
 		for ticks: int in range(maxi(int(entry[1]), 1), states.size()):
 			var state: MotionState = states[ticks]
 			if state.mode == MotionState.Mode.GROUNDED:
 				continue
+			var key: PackedByteArray = PackedFloat64Array([state.mode, state.height,
+					state.vertical_speed, state.forward_speed, 1 if state.low_profile else 0,
+					state.slide_ticks_left, state.jump_buffer_ticks_left,
+					state.slide_buffer_ticks_left, state.coyote_ticks_left]).to_byte_array()
+			if seen.has(key):
+				continue
+			seen[key] = true
 			for lane: int in _course.lane_count_on(route):
 				var racer: TraversalProbe.Racer = _probe.free_racer(route, lane, start_s,
 						_params.base_speed)

@@ -1,80 +1,84 @@
 # Handover: REV-03-segment-templates (independent review of 03-segment-templates)
 
-Reviewer session 2, 2026-12-31. Reviewed snapshot `de24a3e5a3a9225d75166956e3d802f5c8f9274f`, HEAD `dda06cf`
-on `dev/fourward-autonomy`. Read-only review: no project file was changed (this file is written on the
-supervisor's instruction; everything else of the reviewer is in
-`development/autonomy/evidence/REV-03-segment-templates/`).
+Reviewer session 4, 2026-12-31 (claude-fable-5-2, effort max). **CYCLE 2**: re-review after the repair
+`03-segment-templates-fix1-1`. Reviewed snapshot `858b6172ebb79c60cf896f3b2eef8a754b2572fb`, HEAD `dda06cf` on
+`dev/fourward-autonomy`. Read-only review: no project file was changed. This file is written on the
+supervisor's instruction (66 % context checkpoint of session 4); everything else of the reviewer is in
+`development/autonomy/evidence/REV-03-segment-templates/` (running record: `REVIEW_CYCLE2.md`).
 
-**THE REVIEW IS COMPLETE. Session 2 returned the final structured verdict NEEDS_FIX before the supervisor's
-message at 76 % context arrived, and returned the same verdict again after it. Nothing is partial and nothing
-is left to continue. A fresh session, if one is started anyway, needs no reading beyond this file and
-`REVIEW.md` and no command: it returns the same verdict (section "THE VERDICT" below).**
+Cycle 1 (snapshot `de24a3e`, verdict NEEDS_FIX, three issues) is history: `REVIEW.md` in the evidence folder
+and `development/autonomy/reviews/REV-03-segment-templates-1.json`.
 
 ## STATE (this section is the truth)
 
-### Files of the reviewer (all written, all final)
-- `development/autonomy/evidence/REV-03-segment-templates/REVIEW.md`: commands and outcomes, the criteria
-  table, the probe output, the three issues with expected, actual and fix hypothesis.
-- `.../overlap_probe.gd` and `.../overlap_probe_output.txt`: the reviewer probe and its 20 lines of output.
+### Verified in session 4 (all on snapshot `858b617`)
+- **Tree.** `git diff --stat 58290f4 858b617`: ledger files and `REVIEW_CYCLE2.md` only. `git diff --stat
+  858b617`: among tracked files only `RUN_LOG.jsonl` and `tasks.json` differ. `git ls-tree -r -l 858b617` against
+  `wc -c` of 33 files on disk (guide, layout, eight templates, registry, shape, ten scripts, suites, helpers,
+  `setup_cost.gd`, `case_times.gd`): every size equal.
+- **`tools/dev/import`** -> exit 0, both blocks `[ DONE ]`, no error line.
+- **`tools/dev/run_tests` (run 1)** -> exit 0, `TESTS_SUMMARY suites=140 tests=1025 failed=0`,
+  `TESTS_DURATION run_msec=59638`, `TESTS_INFO passed=1025 skipped=0 engine_warnings=0`,
+  `TESTS_HELD files=84 changed=0`, `TESTS_LONG held_back=19 included=0`; test_course_assembly 9,
+  test_phase03_course 12, test_route_clearance 5, test_segment_registry 10, test_segment_safe_options 5,
+  test_architecture_scan 15, test_interface_document 6, test_layer_rules 12: each `failed=0`.
+- **Independent probe** `clearance_probe.gd` (evidence folder; brute force through
+  `RaceCourse.centerline_transform`, no `RouteClearance`), `tools/dev/godot --headless -s
+  res://development/autonomy/evidence/REV-03-segment-templates/clearance_probe.gd` -> exit 0, output
+  `clearance_probe_output.txt`: on the assembled course (0.25 m along, 0.1 m across, all six route pairs)
+  `neither_samples=0`; ground shared as one surface only at 190.00 to 214.25 m and 429.75 to 454.00 m of route 0
+  (routes 0/1) and 544.00 to 555.50 m and 608.50 to 620.00 m (routes 0/2); no route over another; no proxy
+  footprint on ground of another route; four connectors close (0.00000 m, 0.0000 degrees); no route near
+  itself; 16 stepped runs (RAMP, CLIMB, FORK, MERGE; 60 / 120 ticks/s; 12 / 18 m/s) with 0 ticks of a surface
+  of another route inside the body or nearer than the room, hits=0 falls=0; the eight templates alone `bad=0`;
+  `CLEAR_SUMMARY places_and_ticks_that_break_the_room=0`. Cycle 1 measured 37 to 112 such ticks.
+- **Issue 1 of cycle 1 (major, `branch-deck-intersects-main-lanes`): FIXED.** World mapping with knots
+  (`git diff HEAD -- scripts/race/course_route.gd scripts/race/race_course.gd` read whole: arc integration and
+  branch frame right; fast path for a straight route 0 equals HEAD), `RouteClearance` (read whole) asked by the
+  assembler, rule 19 in guide section 9, negative fixtures in `test_route_clearance.gd` (read lines 60 to 125)
+  and `test_course_assembly.gd`, guide sections 4, 6.5, 8, 12, TD-060 item 13, KI-077 item (8).
+- **Issue 2 (minor, `assembler-ignores-registry-problems`): FIXED.** `track_assembler.gd:79-113` and
+  `:307-311`, `segment_registry.gd:67-73`; test
+  `test_a_registry_with_a_problem_of_its_own_yields_no_course` (`test_course_assembly.gd:436-475`).
+- **Issue 3 (minor, `unused-timing-probe-left-in-tests`): STILL OPEN.** `tests/race/setup_cost.gd` and its
+  `.uid` are on disk and in the snapshot. The builder has no delete command; the supervisor applies
+  `delete_files` to TRACKED files only (`tools/fourward_autonomy/fwa/supervisor.py:941-946`) and both are
+  untracked. The file is a working, self-describing timing tool (42 lines), a near-duplicate of the tracked
+  `tests/race/setup_cost_probe.gd`; no acceptance criterion names it. Once committed it is tracked, and any
+  later task with `tests/race/**` in scope can list it in `delete_files`.
+- **Suites after the repair** (`git diff -U0/-U1 de24a3e 858b617` of test_phase03_course, test_course_assembly,
+  test_segment_registry, test_race_course, test_course_data, architecture read whole): re-pins to the new
+  layout and additions only, nothing weakened; `test_segment_safe_options.gd` and `segment_kit.gd` unchanged.
+  Fingerprint pin `619fb0472b439a79`.
+- **Pack 03 and plan 4.5 / 4.6 read again:** an elevated branch beside the main route and a shortcut beside the
+  safe route are inside the approved direction (plan 4.6 says "beside the safe route" for F01).
+- Observation, no issue: the detour of F01 turns 3.009 degrees per metre (radius about 19 m, peak heading
+  57.2 degrees); unchanged since cycle 1; presentation data for task `03-route-visuals-camera` to judge.
 
-### The tree
-- `git diff --stat 234fd4e de24a3e` (snapshot of session 1 against the one of session 2): only
-  `development/autonomy/HANDOVER.md`, `RUN_LOG.jsonl`, `tasks.json` and this handover differ, so the code,
-  data, tests and documents are the ones that session 1 read whole.
-- Among tracked files the working tree differs from the snapshot in `RUN_LOG.jsonl` and `tasks.json` only.
-  `git hash-object` on the untracked files was denied; their identity with the snapshot rests on the task
-  statement and matching line counts.
-
-### Commands run in session 2 (repository root), with outcomes
-- `tools/dev/import` -> exit 0, both progress blocks `[ DONE ]`, no error line.
-- `tools/dev/run_tests` -> exit 0, `TESTS_SUMMARY suites=139 tests=1018 failed=0`,
-  `TESTS_DURATION run_msec=58961`, `TESTS_HELD files=84 changed=0`, `engine_warnings=0`,
-  `TESTS_LONG held_back=19`; test_course_assembly 8, test_phase03_course 12, test_segment_registry 9,
-  test_segment_safe_options 5, test_architecture_scan 15, test_interface_document 6, test_layer_rules 12, each
-  `failed=0`. (Session 1 on the same code: 58733 ms.)
-- `tools/dev/godot --headless -s res://development/autonomy/evidence/REV-03-segment-templates/overlap_probe.gd`
-  -> exit 0, output file written.
-- `tools/dev/run_tests -- --filter=hygiene` (after the probe file existed) -> exit 0, `tests=7 failed=0`.
-- git: `status --short`, `rev-parse HEAD`, `cat-file -t` of both snapshots, two `diff --stat`,
-  `ls-tree -r de24a3e -- <paths>`, `diff HEAD -- docs/KNOWN_ISSUES.md`.
-- NOT run: `write_segments.gd` (it writes the data files), any long run.
-
-## THE VERDICT (returned; repeat it unchanged if asked again)
-task_id `REV-03-segment-templates`, reviewed_task_id `03-segment-templates`, reviewed_sha
-`de24a3e5a3a9225d75166956e3d802f5c8f9274f`, verdict **NEEDS_FIX**, images_inspected none (non-visual task).
-
-| Id | Status | Proof |
-|---|---|---|
-| AC1 | PASS | `tests/track_generation/test_segment_registry.gd`, 9 tests, failed=0 |
-| AC2 | PASS | `tests/track_generation/test_course_assembly.gd`, 8 tests: no problem, equal bytes, fingerprint `093c39b7f605f596`, ids, five named refusals |
-| AC3 | PASS | `tests/track_generation/test_segment_safe_options.gd`, 5 tests: every route, 48 proxy runs and 3 drop runs per speed (12, 18) and rate (60, 120), course and templates alone |
-| AC4 | PASS | `tests/track_generation/test_phase03_course.gd`, 12 tests: every element of the description as data, three stepped runs |
-| AC5 | PASS | architecture suites 15 + 6 + 12; the guide sections 2, 4, 7, 9; import exit 0; whole run failed=0 in 58961 ms |
-| X1 | FAIL | added from 03 ("Routes diverge and rejoin visibly without invisible walls or camera clipping") and 09 tier A ("no invisible holes, fake platforms on playable routes"); the probe output |
-
-Issues:
-1. **REV-03-segment-templates-1, major, `branch-deck-intersects-main-lanes`.** The elevated branch lies
-   exactly over the open main lanes 2 to 4 (`PROBE_PLAN max_dx_m=0.0 max_dz_m=0.0`). Measured at both rates
-   and speeds: a main-route racer has the ramp surface of U06 inside its body from 204.1 to 215.2 m (38 to
-   112 ticks, no hit) and the deck inside its body in the climb of R04 from 424.8 to 435.9 m with no input
-   (37 to 112 ticks, no hit); the lane-4 blocker of U06 (proxy 74, 217.5 to 218.5 m, 3.0 m) stands 0.84 m
-   out of the ramp, and opportunity 3024 is approached under the ramp; a jump under the deck puts the head
-   at 3.3 m against the deck surface at 3.2 m (rows at 272 m and 386 m ask for it). By arithmetic the same
-   pattern at both ends of the F01 shortcut (about 7.6 m in lane 1, 12.5 m in lane 0). KI-074 leaves
-   centreline shapes to task `03-route-visuals-camera`, whose scope holds no map data, and no shape can move
-   a 240 m branch off 240 m of straight main route between its fork and its merge. Fix: close or clear the
-   lanes of the lower route where the other surface is nearer than the jump envelope (a wall shape under
-   `resources/maps/shapes/`, or another layout of the ramp and the climb), move the blocker and its
-   opportunity, clear the envelope under the deck (raise `DECK_M` or keep jump hazards out), add the rule to
-   guide section 9 with a check and a negative fixture, write the files from the table, re-pin, update the
-   guide sections 4 and 8, TD-060 and KI-077, record `run_msec`. The probe is the before/after measure.
-2. **REV-03-segment-templates-2, minor, `assembler-ignores-registry-problems`.** `TrackAssembler.assemble`
-   (`track_assembler.gd:70-88`) never asks `SegmentRegistry.problems()`; a registry file with a duplicate id
-   assembles, the first id wins (`segment_registry.gd:31-36`).
-3. **REV-03-segment-templates-3, minor, `unused-timing-probe-left-in-tests`.** `tests/race/setup_cost.gd`
-   and its `.uid`, which the builder lists for deletion.
+### Running when this was written
+- **`tools/dev/run_tests` (run 2, clean measurement, background id `bubhcvzoi`)**, output file
+  `C:\Users\Sean\AppData\Local\Temp\claude\0c7686f3118fcda3\43ed4ffe-8fc2-4604-9f5b-6499cfc3355e\tasks\bubhcvzoi.output`
+  (read its last 12 lines). It also runs the hygiene suite over the new probe file.
 
 ## EXACT NEXT ACTION
-None for the reviewer. For the supervisor: schedule a focused repair of `03-segment-templates` for issue 1
-with issues 2 and 3 in the same repair, then a fresh re-review; do not start `03-traversal-validation` on
-this course before the repair passes, because it and `03-route-runs` pin the course.
+1. Read the tail of the run-2 output (or, in a fresh session, run `tools/dev/run_tests` once): need exit 0,
+   `suites=140 tests=1025 failed=0`; record `run_msec` (run 1: 59638; builder: 58911 and 59000; rule: under
+   60000, KI-066 OPEN for the thin room).
+2. Append the result to `REVIEW_CYCLE2.md` (checkpoint C4) and return the structured verdict:
+   task_id `REV-03-segment-templates`, reviewed_task_id `03-segment-templates`, reviewed_sha
+   `858b6172ebb79c60cf896f3b2eef8a754b2572fb`, images_inspected none (non-visual task).
+   **Intended verdict: PASS** (AC1 to AC5 PASS and the reviewer criterion X1 PASS), with ONE minor issue carried:
+   `unused-timing-probe-left-in-tests` (issue 3 above; a PASS may carry minor issues, `fwa/review.py:67-72`).
+   Evidence entries that look like paths must exist on disk (`fwa/review.py:19-23, 60-65`).
+   If run 2 fails a test or the probe file breaks hygiene: fix the probe file (reviewer's own) or report the
+   failing test as the issue; do not return PASS on a failing run.
+
+## Criteria of the intended verdict
+| Id | Status | Proof |
+|---|---|---|
+| AC1 | PASS | `tests/track_generation/test_segment_registry.gd`, 10 tests, failed=0; the eight files, the registry |
+| AC2 | PASS | `tests/track_generation/test_course_assembly.gd`, 9 tests: no problem, equal bytes, fingerprint `619fb0472b439a79`, ids, named neighbour refusals, registry refusals |
+| AC3 | PASS | `tests/track_generation/test_segment_safe_options.gd` (unchanged since cycle 1), 5 tests on the new data |
+| AC4 | PASS | `tests/track_generation/test_phase03_course.gd`, 12 tests; 700 m, finish 680 m, 56.7 s; probe line `CLEAR_COURSE` (3 routes, 48 proxies, 4 connectors) |
+| AC5 | PASS | architecture suites 15 + 6 + 12; guide sections 2, 4, 7, 9; import exit 0; whole run failed=0, 59638 ms |
+| X1 | PASS | `clearance_probe_output.txt`: 0 places and 0 ticks; rule 19 with its check and negative fixtures |

@@ -1,0 +1,43 @@
+CLEAR_SETUP headroom_m=3.6 standing_m=1.8 apex_m=1.5 step_along_m=0.25 inset_m=0.02 one_surface_within_m=0.001
+CLEAR_PAIR course=metro_phase03 route=0 on_ground_of_route=1 one_surface_at=190.00 to 214.25 m, 429.75 to 454.00 m (route 1: 0.00 to 261.69 m) apart_by_the_room_at=none neither_at=none neither_samples=0 neither_gap_m=none
+CLEAR_PAIR course=metro_phase03 route=0 on_ground_of_route=2 one_surface_at=544.00 to 555.50 m, 608.50 to 620.00 m (route 2: 0.00 to 64.00 m) apart_by_the_room_at=none neither_at=none neither_samples=0 neither_gap_m=none
+CLEAR_PAIR course=metro_phase03 route=1 on_ground_of_route=0 one_surface_at=0.00 to 23.50 m, 238.25 to 261.69 m (route 0: 190.00 to 454.00 m) apart_by_the_room_at=none neither_at=none neither_samples=0 neither_gap_m=none
+CLEAR_PAIR course=metro_phase03 route=1 on_ground_of_route=2 one_surface_at=none (route 2: none) apart_by_the_room_at=none neither_at=none neither_samples=0 neither_gap_m=none
+CLEAR_PAIR course=metro_phase03 route=2 on_ground_of_route=0 one_surface_at=0.00 to 13.75 m, 50.25 to 64.00 m (route 0: 544.00 to 620.00 m) apart_by_the_room_at=none neither_at=none neither_samples=0 neither_gap_m=none
+CLEAR_PAIR course=metro_phase03 route=2 on_ground_of_route=1 one_surface_at=none (route 1: none) apart_by_the_room_at=none neither_at=none neither_samples=0 neither_gap_m=none
+CLEAR_CONNECTOR course=metro_phase03 index=0 kind=0 route 0 at 190.0 m to route 1 at 0.0 m lanes=[2, 3, 4]->[0, 1, 2] lanes_apart_flat_max_m=0.00000 heights_apart_max_m=0.00000 headings_apart_deg=0.0000
+CLEAR_CONNECTOR course=metro_phase03 index=1 kind=1 route 1 at 261.694544495425 m to route 0 at 454.0 m lanes=[0, 1, 2]->[2, 3, 4] lanes_apart_flat_max_m=0.00000 heights_apart_max_m=0.00000 headings_apart_deg=0.0000
+CLEAR_CONNECTOR course=metro_phase03 index=2 kind=0 route 0 at 544.0 m to route 2 at 0.0 m lanes=[0, 1]->[0, 1] lanes_apart_flat_max_m=0.00000 heights_apart_max_m=0.00000 headings_apart_deg=0.0000
+CLEAR_CONNECTOR course=metro_phase03 index=3 kind=1 route 2 at 64.0 m to route 0 at 620.0 m lanes=[0, 1]->[0, 1] lanes_apart_flat_max_m=0.00000 heights_apart_max_m=0.00000 headings_apart_deg=0.0000
+CLEAR_SELF course=metro_phase03 route=0 within_its_own_width_of_itself_at=none
+CLEAR_SELF course=metro_phase03 route=1 within_its_own_width_of_itself_at=none
+CLEAR_SELF course=metro_phase03 route=2 within_its_own_width_of_itself_at=none
+CLEAR_LINE course=metro_phase03 route=0 samples=2801 step_error_max_m=0.00005 turn_max_deg_per_m=3.009 at 556.50 m
+CLEAR_LINE course=metro_phase03 route=1 samples=1048 step_error_max_m=0.00002 turn_max_deg_per_m=0.000 at 0.00 m
+CLEAR_LINE course=metro_phase03 route=2 samples=257 step_error_max_m=0.00000 turn_max_deg_per_m=0.000 at 0.00 m
+CLEAR_COURSE id=metro_phase03 routes=3 lengths_m=[700.0, 261.694544495425, 64.0] proxies=48 connectors=4 bad=0
+CLEAR_RUN RAMP rate=60 speed=12.0 start_s=186.0 lane=1 ticks=221 routes=[0] lanes=[1, 2, 3] presses=2 ticks_on_ground_shared_as_one_surface=56 ticks_with_a_surface_of_another_route_inside_the_body=0 ticks_with_such_a_surface_nearer_than_the_room=0 from_s=none to_s=none hits=0 falls=0 end_route=0 end_s=230.20
+CLEAR_RUN CLIMB rate=60 speed=12.0 start_s=408.0 lane=3 ticks=271 routes=[0] lanes=[3] presses=0 ticks_on_ground_shared_as_one_surface=63 ticks_with_a_surface_of_another_route_inside_the_body=0 ticks_with_such_a_surface_nearer_than_the_room=0 from_s=none to_s=none hits=0 falls=0 end_route=0 end_s=462.20
+CLEAR_RUN FORK rate=60 speed=12.0 start_s=186.0 lane=3 ticks=320 routes=[0, 1] lanes=[3, 1] presses=0 ticks_on_ground_shared_as_one_surface=69 ticks_with_a_surface_of_another_route_inside_the_body=0 ticks_with_such_a_surface_nearer_than_the_room=0 from_s=none to_s=none hits=0 falls=0 end_route=1 end_s=60.00
+CLEAR_RUN MERGE rate=60 speed=12.0 start_s=186.0 lane=3 ticks=1369 routes=[0, 1] lanes=[3, 1] presses=0 ticks_on_ground_shared_as_one_surface=138 ticks_with_a_surface_of_another_route_inside_the_body=0 ticks_with_such_a_surface_nearer_than_the_room=0 from_s=none to_s=none hits=0 falls=0 end_route=0 end_s=462.11
+CLEAR_RUN RAMP rate=60 speed=18.0 start_s=186.0 lane=1 ticks=147 routes=[0] lanes=[1, 2, 3] presses=2 ticks_on_ground_shared_as_one_surface=35 ticks_with_a_surface_of_another_route_inside_the_body=0 ticks_with_such_a_surface_nearer_than_the_room=0 from_s=none to_s=none hits=0 falls=0 end_route=0 end_s=230.10
+CLEAR_RUN CLIMB rate=60 speed=18.0 start_s=408.0 lane=3 ticks=180 routes=[0] lanes=[3] presses=0 ticks_on_ground_shared_as_one_surface=42 ticks_with_a_surface_of_another_route_inside_the_body=0 ticks_with_such_a_surface_nearer_than_the_room=0 from_s=none to_s=none hits=0 falls=0 end_route=0 end_s=462.00
+CLEAR_RUN FORK rate=60 speed=18.0 start_s=186.0 lane=3 ticks=214 routes=[0, 1] lanes=[3, 1] presses=0 ticks_on_ground_shared_as_one_surface=46 ticks_with_a_surface_of_another_route_inside_the_body=0 ticks_with_such_a_surface_nearer_than_the_room=0 from_s=none to_s=none hits=0 falls=0 end_route=1 end_s=60.20
+CLEAR_RUN MERGE rate=60 speed=18.0 start_s=186.0 lane=3 ticks=913 routes=[0, 1] lanes=[3, 1] presses=0 ticks_on_ground_shared_as_one_surface=92 ticks_with_a_surface_of_another_route_inside_the_body=0 ticks_with_such_a_surface_nearer_than_the_room=0 from_s=none to_s=none hits=0 falls=0 end_route=0 end_s=462.21
+CLEAR_RUN RAMP rate=120 speed=12.0 start_s=186.0 lane=1 ticks=441 routes=[0] lanes=[1, 2, 3] presses=2 ticks_on_ground_shared_as_one_surface=114 ticks_with_a_surface_of_another_route_inside_the_body=0 ticks_with_such_a_surface_nearer_than_the_room=0 from_s=none to_s=none hits=0 falls=0 end_route=0 end_s=230.10
+CLEAR_RUN CLIMB rate=120 speed=12.0 start_s=408.0 lane=3 ticks=540 routes=[0] lanes=[3] presses=0 ticks_on_ground_shared_as_one_surface=125 ticks_with_a_surface_of_another_route_inside_the_body=0 ticks_with_such_a_surface_nearer_than_the_room=0 from_s=none to_s=none hits=0 falls=0 end_route=0 end_s=462.00
+CLEAR_RUN FORK rate=120 speed=12.0 start_s=186.0 lane=3 ticks=640 routes=[0, 1] lanes=[3, 1] presses=0 ticks_on_ground_shared_as_one_surface=138 ticks_with_a_surface_of_another_route_inside_the_body=0 ticks_with_such_a_surface_nearer_than_the_room=0 from_s=none to_s=none hits=0 falls=0 end_route=1 end_s=60.00
+CLEAR_RUN MERGE rate=120 speed=12.0 start_s=186.0 lane=3 ticks=2737 routes=[0, 1] lanes=[3, 1] presses=0 ticks_on_ground_shared_as_one_surface=275 ticks_with_a_surface_of_another_route_inside_the_body=0 ticks_with_such_a_surface_nearer_than_the_room=0 from_s=none to_s=none hits=0 falls=0 end_route=0 end_s=462.01
+CLEAR_RUN RAMP rate=120 speed=18.0 start_s=186.0 lane=1 ticks=294 routes=[0] lanes=[1, 2, 3] presses=2 ticks_on_ground_shared_as_one_surface=72 ticks_with_a_surface_of_another_route_inside_the_body=0 ticks_with_such_a_surface_nearer_than_the_room=0 from_s=none to_s=none hits=0 falls=0 end_route=0 end_s=230.10
+CLEAR_RUN CLIMB rate=120 speed=18.0 start_s=408.0 lane=3 ticks=361 routes=[0] lanes=[3] presses=0 ticks_on_ground_shared_as_one_surface=83 ticks_with_a_surface_of_another_route_inside_the_body=0 ticks_with_such_a_surface_nearer_than_the_room=0 from_s=none to_s=none hits=0 falls=0 end_route=0 end_s=462.15
+CLEAR_RUN FORK rate=120 speed=18.0 start_s=186.0 lane=3 ticks=427 routes=[0, 1] lanes=[3, 1] presses=0 ticks_on_ground_shared_as_one_surface=92 ticks_with_a_surface_of_another_route_inside_the_body=0 ticks_with_such_a_surface_nearer_than_the_room=0 from_s=none to_s=none hits=0 falls=0 end_route=1 end_s=60.05
+CLEAR_RUN MERGE rate=120 speed=18.0 start_s=186.0 lane=3 ticks=1825 routes=[0, 1] lanes=[3, 1] presses=0 ticks_on_ground_shared_as_one_surface=184 ticks_with_a_surface_of_another_route_inside_the_body=0 ticks_with_such_a_surface_nearer_than_the_room=0 from_s=none to_s=none hits=0 falls=0 end_route=0 end_s=462.06
+CLEAR_COURSE id=alone_s01 routes=1 lengths_m=[120.0] proxies=3 connectors=0 bad=0
+CLEAR_COURSE id=alone_u05 routes=1 lengths_m=[230.0] proxies=6 connectors=0 bad=0
+CLEAR_COURSE id=alone_u06 routes=2 lengths_m=[220.0, 80.0] proxies=4 connectors=2 bad=0
+CLEAR_COURSE id=alone_r02 routes=2 lengths_m=[230.0, 172.305455504575] proxies=11 connectors=2 bad=0
+CLEAR_COURSE id=alone_r03 routes=2 lengths_m=[230.0, 172.305455504575] proxies=7 connectors=2 bad=0
+CLEAR_COURSE id=alone_r04 routes=2 lengths_m=[240.0, 84.0] proxies=1 connectors=2 bad=0
+CLEAR_COURSE id=alone_f01 routes=2 lengths_m=[260.0, 64.0] proxies=11 connectors=2 bad=0
+CLEAR_COURSE id=alone_f02 routes=1 lengths_m=[150.0] proxies=5 connectors=0 bad=0
+CLEAR_SUMMARY places_and_ticks_that_break_the_room=0

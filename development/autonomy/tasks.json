@@ -22680,8 +22680,8 @@
       "review_of": "03-segment-templates",
       "root": "03-segment-templates",
       "issues": [],
-      "status": "WAITING_USAGE",
-      "sessions": 3,
+      "status": "RUNNING",
+      "sessions": 4,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-31T18:05:00Z",
@@ -22736,6 +22736,12 @@
           "from": "RUNNING",
           "to": "WAITING_USAGE",
           "note": "usage limit (rate_limit_event.window); retry 2026-12-31T18:05:00Z"
+        },
+        {
+          "at": "2026-12-31T18:05:01Z",
+          "from": "WAITING_USAGE",
+          "to": "RUNNING",
+          "note": "session 4 claude-fable-5-2/max"
         }
       ],
       "created_by": "supervisor:03-segment-templates",
@@ -22752,7 +22758,7 @@
       ],
       "id": "REV-03-segment-templates",
       "phase": "03",
-      "under_review_sha": "58290f436665573b8e825f0e9b676c98e7da5bbc",
+      "under_review_sha": "858b6172ebb79c60cf896f3b2eef8a754b2572fb",
       "under_review_tree": "6f5649ed2d3574e8b9fd3fb1f3fd3f1822ae98ba",
       "last_result": {
         "status": null,

@@ -9,7 +9,62 @@ races with rivals (docs/TESTING_GUIDE.md 9.3); solo races keep their hashes; doc
 ARCH sections 4 and 5, a TD entry, Phase 03 task log row); `run_msec` under 60 s.
 Evidence folder: development/autonomy/evidence/03-slipstream/ (COMMANDS.md is expected; NOT written yet).
 
-## SESSION 7 - READ THIS FIRST (newer than everything below)
+## SESSION 7 ENDED HERE (supervisor wrap-up at 75 % context; returned status partial) - READ THIS FIRST
+**State of the tree: green, imports, no mutation. No script, test or data file was edited in session 7.**
+Every acceptance point but the time is done and proved (D1 to D6, re-pins, data suite, events, log, bytes,
+the documents of the rule). **The time is NOT met: every whole default run of the final code is over 60 s:
+60101 (session 5), 60149 (session 6), 60561 and 60356 (session 7, after the loop move); each is exit 0 with
+`suites=135 tests=983 failed=0`, `TESTS_HELD files=73 changed=0`. The long run: exit 0, `tests=1002 failed=0`,
+`included=19`, `run_msec=102854`.** The final default run (60356) ran AFTER the last edit of a file that a test
+reads (tests read only docs/ARCHITECTURE.md, docs/TECHNICAL_PLAN.md, docs/FLOW_SYSTEM.md of the documents).
+**Decided (do not reopen): no more test or game change for the time; the result is `blocked` with
+`blocker.kind = "deferrable"`** (rule 11 of the contract: the deliverable is finished, the checks pass, the one
+thing left is the measured target of 60 s).
+WRITTEN in session 7 (all with the four values):
+- docs/FLOW_SYSTEM.md section 21.8, row "D2 the loop of the leaders" (one round in the default run, the minute
+  at both rates in the long run).
+- docs/TESTING_GUIDE.md: head note ("two more long tests"); the time note of `03-slipstream` at the end of
+  section 1 (the rule is not met; where the time is; what was tried; what was not done); rule 5 of section 5
+  (two long tests, `held_back=19`, "**SL** sections 8 and 9"; one sentence at the end of "Time rule of Phase
+  03"); section 9.1 (8 tests, two long; "about 0.8 s"); section 9.3 ("**SL** sections 7 and 9", twice).
+- docs/KNOWN_ISSUES.md: head note of the task (line 281 on); the KI-066 row of section C (the sentence at the
+  end of its Description cell and the start of its Impact cell); the row of `03-slipstream` at the end of the
+  table of section J.
+- COMMANDS.md section 9 (9.1 first default run, 9.2 `hold_probe.gd`, 9.3 the long run, 9.4 the final default
+  run, 9.5 the table of every whole run), with the real output lines.
+### EXACT NEXT ACTION (session 8), small steps, no run needed unless a file that a test reads is edited
+1. docs/DEVELOPMENT_STATUS.md: one row for `03-slipstream` at the end of the table of "## Phase 03 task log"
+   (heading at line 516, rows at lines 527 to 530; read ONE of those rows for the form; columns: Task id, Date,
+   What now exists, Exact verification commands, Result, Evidence path, Unverified items). Say: what exists
+   (`DraftState`, `SlipstreamJudge`, the pass in `RaceSimulation.step`, eight `FlowConfig` tunables, two events,
+   log reasons, snapshot version 8 with rivals and 7 solo, three suites + `draft_kit.gd`, TD-059,
+   FLOW_SYSTEM section 21, ARCH 4.28); commands `tools/dev/import`, `tools/dev/run_tests`,
+   `tools/dev/run_tests -- --long`; result: green, 983 / 1002 tests, `run_msec` 58278 before and 60101, 60149,
+   60561, 60356 after: **the rule of 60 s is NOT met** (KI-066 OPEN); evidence
+   `development/autonomy/evidence/03-slipstream/COMMANDS.md`; unverified: KI-076 (feel, no indicator or cue).
+2. Optional, for consistency (the row of `03-slipstream` in section J says "its row of section C" only, so it
+   is right as it is): the KI-066 row of section I of docs/KNOWN_ISSUES.md (near line 541) got a sentence from
+   earlier Phase 03 tasks; add one with the four values or leave it.
+3. COMMANDS.md: rewrite its head (lines 1 to 8; it says "work in progress"): what the file holds by section,
+   the final state (green, the time not met); replace the last paragraph of section 9.5 ("NOT done when
+   session 7 was told to wrap up ...") when steps 1 and 3 are done; add a short table of the acceptance
+   criteria with the section that proves each (D1 to D6: sections 5 and 6.1 and the runs of 9; the re-pins:
+   section 3 and docs/TESTING_GUIDE.md 9.3; import and tests: 9.1, 9.3, 9.4; the time: NOT met, 9.5).
+4. Check with one Grep each that no document still says the old state: `held_back=18` and `7 tests, one of
+   them` in docs/ (expect only the history sentence of the time note with `held_back=18`).
+5. Return `blocked`, `blocker.kind = "deferrable"`, detail: measured 60101 / 60149 / 60561 / 60356 ms, target
+   under 60000 ms (rule 5 of docs/TESTING_GUIDE.md section 5; plan section 3 convention 5), evidence
+   COMMANDS.md sections 7 and 9 (table 9.5), tried: rule 5 for the minute loop at 60 ticks/s (0.14 s), the
+   probes `hash_probe.gd`, `time_probe.gd`, `load_probe.gd`, `hold_probe.gd`, the reading of the hot paths;
+   next concrete fix: a task of its own for the test time. `proposed_tasks`: one task (class O or F1, not
+   major, not visual), scope tests/** + scripts/race/clean_finish_checker.gd + docs/TESTING_GUIDE.md +
+   docs/KNOWN_ISSUES.md + docs/DEVELOPMENT_STATUS.md, acceptance: default run under 58 s in three runs with
+   every proof kept (bytes compared where a suite of recorded races computes a second hash; one hash per tick
+   shared by the checkers of a race; rule 5 only for a whole-race test whose statement a pin of the default
+   run shows), no pinned value changed, `failed=0`. changed_files = the list of `git status --short` plus
+   `hold_probe.gd`; commit header e.g. `feat(flow): add slipstream drafting as passive FLOW with its guards`.
+
+## SESSION 7 - notes in the order of the work (older than the block above)
 **Tree at the start:** as session 6 left it (git status equal to the task prompt; Grep `MUTATION` finds nothing).
 - `tools/dev/import` -> exit 0. `tools/dev/run_tests` (the FIRST whole default run after the loop move) -> exit 0,
   `TESTS_SUMMARY suites=135 tests=983 failed=0`, `TESTS_LONG held_back=19 included=0`, `TESTS_HELD files=73
@@ -41,6 +96,18 @@ Evidence folder: development/autonomy/evidence/03-slipstream/ (COMMANDS.md is ex
 (D1 to D6, re-pins, data suite, events, log, bytes, documents of the rule). **The ONE open point: the default
 run takes more than 60 s (60101, 60149 before the loop move; 60561 after it).** Nothing in COMMANDS.md yet for
 session 7 (its sections 1 to 8 are of sessions 2 to 6; its head still says "work in progress").
+**PERIODIC CHECKPOINT (later in session 7): step 2 below is DONE.** The final `tools/dev/run_tests` ran after
+the last edit of a file that a test reads (FLOW_SYSTEM.md) -> exit 0, `TESTS_SUMMARY suites=135 tests=983
+failed=0`, `TESTS_LONG held_back=19 included=0`, `TESTS_HELD files=73 changed=0`, `TESTS_INFO passed=983
+skipped=0 engine_warnings=0`, BUT `TESTS_DURATION run_msec=60356 since_engine_start_msec=60572` (356 ms OVER;
+guards 256, rules 326, snapshots 222 ms = 804 ms; slowest: recorded_scripts 5668, no_tunnelling 4394, hygiene
+3486, recovery 2248, race_simulation 2199, race_progress 2140, race_determinism 1993, hazard_run 1382,
+camera_capture 1380, hazard_field 1356). **All four whole default runs of the final code are over 60 s: 60101,
+60149 (before the loop move), 60561, 60356 (after it). The result is `blocked` / `deferrable`.**
+NEXT ACTION: step 1 (the three documents, with all four values), then step 3 (COMMANDS.md), then step 4.
+After step 1 NO further run is needed (the three documents are read by no test); if a file under scripts/,
+tests/, resources/ or one of ARCHITECTURE.md, TECHNICAL_PLAN.md, FLOW_SYSTEM.md is edited again, run
+`tools/dev/run_tests` once more and record it.
 STILL TO DO, in this order (each is small; read nothing else):
 1. Documents with the numbers (none of the three files is read by a test: Grep `"res://docs/` in tests/ finds
    only ARCHITECTURE.md, TECHNICAL_PLAN.md and FLOW_SYSTEM.md):

@@ -442,3 +442,152 @@ the green runs above); `tools/dev/import` after it; the documents that name the 
 (docs/TESTING_GUIDE.md rule 5 of section 5 and section 9.1, docs/FLOW_SYSTEM.md section 21) and those that cite the
 final runs (docs/TESTING_GUIDE.md section 1, KI-066 and section J of docs/KNOWN_ISSUES.md, the Phase 03 task log of
 docs/DEVELOPMENT_STATUS.md). The acceptance criterion "run_msec recorded under 60 s" is NOT met yet.
+
+## 9. Session 7: the whole runs after the move, one more probe, the final default run
+
+The tree at the start of session 7 is the tree of section 8 (`git status --short` equal to the list of the task; a
+search for `MUTATION` in `*.gd`, `*.tres` and `*.tscn` finds nothing).
+
+### 9.1 Import and the first whole default run after the move
+
+`tools/dev/import` -> exit 0 (it registered `SlipstreamJudge` again; no error line).
+
+`tools/dev/run_tests` -> exit 0, but 561 ms over the rule of 60 s
+
+```
+TEST_SUITE res://tests/flow/test_slipstream_guards.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_guards.gd msec=268
+TEST_SUITE res://tests/flow/test_slipstream_rules.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_rules.gd msec=346
+TEST_SUITE res://tests/flow/test_slipstream_snapshots.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_snapshots.gd msec=224
+TESTS_HELD files=73 changed=0
+TESTS_SLOWEST rank=1 msec=5598 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=4319 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=3476 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=4 msec=2248 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=5 msec=2239 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=6 msec=2139 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=7 msec=2085 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=8 msec=1368 suite=res://tests/capture/test_camera_capture.gd
+TESTS_SLOWEST rank=9 msec=1364 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=10 msec=1306 suite=res://tests/capture/test_race_capture.gd
+TESTS_LONG held_back=19 included=0
+TESTS_DURATION run_msec=60561 since_engine_start_msec=60778
+TESTS_INFO passed=983 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=135 tests=983 failed=0
+```
+
+The `TEST_SUITE_TIME` lines of that run add up to 58047 ms: about 2.5 s of the run lie outside the suites.
+
+### 9.2 Probe: what the held data files cost (not a suite; nothing of the game or of a test was changed for it)
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/03-slipstream/hold_probe.gd` -> exit 0 (it loads
+every file that `tests/harness/data_hold.gd` holds, in a new process, and times the load and the fingerprint of each
+and a second fingerprint pass; its first lines)
+
+```
+HOLD_PROBE files=73 find_usec=15829 load_usec=2081058 fingerprint_usec=44602 second_pass_usec=42730
+HOLD_PROBE_FILE fingerprint_usec=9772 load_usec=3821 res://resources/ui/fourward_theme.tres
+HOLD_PROBE_FILE fingerprint_usec=7872 load_usec=3631 res://scenes/characters/placeholder_racer.tscn
+HOLD_PROBE_FILE fingerprint_usec=3623 load_usec=1160 res://scenes/ui/race_hud.tscn
+HOLD_PROBE_LOAD load_usec=782542 fingerprint_usec=111 res://scenes/app/game_manager.tscn
+HOLD_PROBE_LOAD load_usec=354727 fingerprint_usec=98 res://scenes/benchmark/benchmark.tscn
+HOLD_PROBE_LOAD load_usec=227958 fingerprint_usec=3370 res://resources/benchmark/stress_flow_race.tres
+HOLD_PROBE_LOAD load_usec=183480 fingerprint_usec=102 res://scenes/capture/flow_capture.tscn
+HOLD_PROBE_LOAD load_usec=133480 fingerprint_usec=84 res://scenes/benchmark/latency_probe.tscn
+HOLD_PROBE_LOAD load_usec=81577 fingerprint_usec=99 res://scenes/debug/debug_tools.tscn
+```
+
+So the time outside the suites is the first load of the held files, 2.08 s, almost all of it in the scenes whose
+scripts are compiled by that load (the suites would compile them otherwise); the two fingerprint passes cost 45 and
+43 ms. Nothing can be saved there with the proof of the hold kept.
+
+Read again in session 7 for the time, with nothing avoidable of a size that matters found: `tests/harness/runner.gd`,
+`scripts/core/sim_hash.gd` (the loop of two bytes of section 7.2 has fewer operations and was not faster),
+`scripts/race/clean_finish_checker.gd`, `RaceSimulation.step`, `FlowEconomy.before_movement`, `speed_multiplier` and
+`after_movement`, `RaceProgressTracker.advance` and `rank`, the loops of `tests/race/test_recorded_scripts.gd`, and
+the uses of `state_hash()` in `tests/race/test_race_simulation.gd` and `test_race_determinism.gd`.
+
+### 9.3 The long run (after the edits of docs/FLOW_SYSTEM.md section 21.8 and docs/TESTING_GUIDE.md for the move)
+
+`tools/dev/run_tests -- --long` -> exit 0
+
+```
+TEST_SUITE res://tests/flow/test_slipstream_guards.gd tests=8 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_guards.gd msec=806
+TEST_SUITE res://tests/flow/test_slipstream_rules.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_rules.gd msec=329
+TEST_SUITE res://tests/flow/test_slipstream_snapshots.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_snapshots.gd msec=227
+TESTS_HELD files=73 changed=0
+TESTS_SLOWEST rank=1 msec=14344 suite=res://tests/flow/test_flow_speed.gd
+TESTS_SLOWEST rank=2 msec=9813 suite=res://tests/flow/test_skilled_vs_safe.gd
+TESTS_SLOWEST rank=3 msec=9004 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=4 msec=4914 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=5 msec=4730 suite=res://tests/capture/test_flow_capture.gd
+TESTS_SLOWEST rank=6 msec=4317 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=7 msec=4218 suite=res://tests/flow/test_recovery_with_flow.gd
+TESTS_SLOWEST rank=8 msec=3557 suite=res://tests/flow/test_perfect_windows.gd
+TESTS_SLOWEST rank=9 msec=3460 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=10 msec=3189 suite=res://tests/race/test_race_determinism.gd
+TESTS_LONG held_back=0 included=19
+TESTS_DURATION run_msec=102854 since_engine_start_msec=103070
+TESTS_INFO passed=1002 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=135 tests=1002 failed=0
+```
+
+Both loops of a minute passed in it (the guard suite has 8 tests there), and no pin of a long test failed.
+
+### 9.4 The final default run (after the last edit of a file that a test reads)
+
+Tests read `docs/ARCHITECTURE.md`, `docs/TECHNICAL_PLAN.md` and `docs/FLOW_SYSTEM.md` and no other document (a search
+for `"res://docs/` in `tests/`). The last edit of one of them, of a script, of a test or of a data file was the row
+"D2 the loop of the leaders" of docs/FLOW_SYSTEM.md section 21.8, before the run of 9.3. The edits after this run
+are in docs/TESTING_GUIDE.md, docs/KNOWN_ISSUES.md, docs/DEVELOPMENT_STATUS.md, this file and the handover.
+
+`tools/dev/run_tests` -> exit 0, but 356 ms over the rule of 60 s
+
+```
+TEST_SUITE res://tests/flow/test_slipstream_guards.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_guards.gd msec=256
+TEST_SUITE res://tests/flow/test_slipstream_rules.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_rules.gd msec=326
+TEST_SUITE res://tests/flow/test_slipstream_snapshots.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_snapshots.gd msec=222
+TESTS_HELD files=73 changed=0
+TESTS_SLOWEST rank=1 msec=5668 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=4394 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=3486 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=4 msec=2248 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=5 msec=2199 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=6 msec=2140 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=7 msec=1993 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=8 msec=1382 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=9 msec=1380 suite=res://tests/capture/test_camera_capture.gd
+TESTS_SLOWEST rank=10 msec=1356 suite=res://tests/movement/test_hazard_field.gd
+TESTS_LONG held_back=19 included=0
+TESTS_DURATION run_msec=60356 since_engine_start_msec=60572
+TESTS_INFO passed=983 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=135 tests=983 failed=0
+```
+
+### 9.5 The time of the default run: every whole run of the final code
+
+| Run | `run_msec` | `TESTS_LONG held_back` | The three suites | Section |
+|---|---|---|---|---|
+| Before the task (HEAD fc17aa1, 132 suites, 965 tests) | 58278 | 17 | none | 1 |
+| Session 5 | 60101 | 18 | 934 ms | 7.1 |
+| Session 6, run A | 60149 | 18 | 956 ms | 7.4 |
+| Session 7, after the loop of a minute at 60 ticks per second left for the long run | 60561 | 19 | 838 ms | 9.1 |
+| Session 7, the final run | 60356 | 19 | 804 ms | 9.4 |
+
+Every run of the final code is green (`suites=135 tests=983 failed=0`, `TESTS_HELD files=73 changed=0`) and **every
+one is over 60000 ms, by 101 to 561 ms: the acceptance point "run_msec recorded under 60 s" is NOT met.** The gap is
+recorded as OPEN in KI-066 (docs/KNOWN_ISSUES.md sections C and J) and in the time note of docs/TESTING_GUIDE.md
+section 1. What was tried: rule 5 for the loop of a minute at 60 ticks per second (section 8), the probes of
+sections 7.2 and 9.2, and the reading named in 9.2. The next concrete fix is a task of its own for the test time.
+
+NOT done when session 7 was told to wrap up: the row of the task in the Phase 03 task log of
+docs/DEVELOPMENT_STATUS.md; the head of this file (it still says "work in progress"); the table of the acceptance
+criteria with its evidence. The handover holds the steps.

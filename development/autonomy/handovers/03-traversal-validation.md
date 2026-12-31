@@ -1,6 +1,34 @@
-# Handover: 03-traversal-validation (session 10 = LAST; read "SESSION 10" first, then older blocks)
+# Handover: 03-traversal-validation (session 11 = LAST; read "SESSION 11" first, then older blocks)
 
-## SESSION 10 (newest; THE TRUTH)
+## SESSION 11 (newest; THE TRUTH)
+- 11.1 DONE + IN COMMANDS.md: `tools/dev/import` exit 0; whole `tools/dev/run_tests` exit 0 `suites=145
+  tests=1045 failed=0 run_msec=58435` (no project file changed before it).
+- 11.2 DONE + IN COMMANDS.md: final-tree gate run (data .tres/segment_table.gd were rewritten in 9.5,
+  after both recorded tool runs) into traversal_guards_session11.jsonl -> exit 0, verdict pass, 198/198,
+  every count = 7.2 (645 s). Waited with the new read-only helper evidence/.../wait_for_summary.gd.
+- Verified this session: regression anchor pins unchanged (hazard-run pins = 01-collision-recovery
+  evidence, race pins = 03-slipstream re-pin; finish ticks 3794/3442/7589/6885 in the tests); guide
+  section 10 exists.
+- 11.3 DONE + IN COMMANDS.md: injected run exit 1, failed 5 / passed 198, same named defects as 9.2.
+- 11.4 DONE + IN COMMANDS.md: final `tools/dev/import` exit 0; whole `tools/dev/run_tests` exit 0
+  `suites=145 tests=1045 failed=0 run_msec=58834`.
+- SESSION 11 END STATE: TASK COMPLETE. Every acceptance criterion checked on the final tree; returned
+  `complete`. No work left. Files changed this session: COMMANDS.md (section 11), this handover, NEW
+  evidence wait_for_summary.gd, traversal_guards_session11.jsonl, traversal_guards_injected_session11.jsonl.
+- (was) 11.3 RUNNING (background): final-tree injected run into traversal_guards_injected_session11.jsonl
+  (`--inject=gate_skip_connector,impossible_row`). Expect exit 1, failed 5 (c2_c5_course_data 1,
+  i1_i2_reachability 4), passed 198, same named reasons as 9.2. Wait with
+  `tools/dev/godot --headless -s res://development/autonomy/evidence/03-traversal-validation/wait_for_summary.gd
+  -- res://development/autonomy/evidence/03-traversal-validation/traversal_guards_injected_session11.jsonl 540`,
+  record COMMANDS 11.3, then return complete.
+- If this session dies first: nothing is broken; the next session reads the summary line of that file (or
+  reruns the command), records 11.3 and returns complete.
+- SUPERVISOR CHECKPOINT (session 11) handled; state above is current. Glob by modification time: no file
+  under scripts/ changed after the 9.2 injected run; after it only segment_table.gd, the .tres data,
+  test_traversal_reachability.gd and the four session-10 test files (test_hazard_field, route_tour,
+  test_route_progress, test_hazard_run) changed. Checking now that the tool does not load those four.
+
+## SESSION 10 (older)
 - 10.1 start: `tools/dev/import` exit 0; whole `tools/dev/run_tests` exit 0 `suites=145 tests=1045
   failed=0 run_msec=60145` (OVER 60 s; every suite a bit slower, hygiene 4747).
 - 10.2 case_times (8 suites): hazard_field query test 1096, route_progress race test 972, hazard_run

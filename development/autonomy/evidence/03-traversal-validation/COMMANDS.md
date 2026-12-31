@@ -554,3 +554,60 @@ reachability 877, rules 85, windows 559 ms. Slowest: hygiene 4731, recorded_scri
   Suite times: checkpoint_guards 1913, fixtures 837, reachability 827, rules 77, windows 561, hazard_field
   747, hazard_run 900, route_progress 635 ms. The edits after this run are in docs/KNOWN_ISSUES.md and
   docs/DEVELOPMENT_STATUS.md, which no test reads (no `res://docs/` path of a test names them).
+
+## 11. Session 11 (2027-01-01)
+
+### 11.1 Start: the final checks (tree as left by session 10; no file of the project changed before them)
+- `tools/dev/import` -> exit 0, no error line.
+- `tools/dev/run_tests` -> exit 0: `TESTS_SUMMARY suites=145 tests=1045 failed=0`,
+  `TESTS_DURATION run_msec=58435 since_engine_start_msec=58655` (`TESTS_INFO passed=1045 skipped=0
+  engine_warnings=0`, `TESTS_HELD files=84 changed=0`, `TESTS_LONG held_back=19 included=0`): 1.6 s under
+  the rule of 60 s. Suite times: checkpoint_guards 2090, fixtures 850, reachability 844, rules 77, windows
+  562, hazard_field 722, hazard_run 890, route_progress 661 ms. Slowest: hygiene 4705, recorded_scripts
+  3293, no_tunnelling 2254, checkpoint_guards 2090, recovery 1833 ms.
+
+### 11.2 The gate run of the tool again, on the final tree (into a new file; 7.2 stays as it was)
+Why: the course and template data files (`resources/maps/phase03_course.tres`, `registry.tres`, the eight
+segment `.tres`) and `tests/track_generation/segment_table.gd` were last written in 9.5 (validation metadata
+version 2, fingerprints unchanged), after the runs of 7.2 and 9.2. Apart from these, no script of `scripts/`
+and no file that the tool loads changed after 9.2 (files listed by modification time; the session-10 edits
+are in tests/movement/test_hazard_field.gd, tests/movement/test_hazard_run.gd, tests/race/route_tour.gd and
+tests/race/test_route_progress.gd, which the tool and its kits do not load).
+`tools/dev/godot --headless -s res://tests/track_generation/traversal_guards.gd -- --out=res://development/autonomy/evidence/03-traversal-validation/traversal_guards_session11.jsonl`
+(in the background) -> exit 0, no `TRAVERSAL_GUARDS_FAIL` line; the whole console output:
+```
+TRAVERSAL_GUARDS_SUMMARY {"by_check":{"c1_c7_windows":36,"c2_c5_course_data":9,"c6_fuzz":36,"i1_i2_reachability":36,"i1_replay":36,"i3_i5_i6_rules":36,"i4_preview":9},"c6_course_sequences_per_rate":{"120":2000,"60":2000},"c6_routes_taken":{"120 route 0":2000,"120 route 1":1260,"120 route 2":756,"60 route 0":2000,"60 route 1":1260,"60 route 2":759},"c6_sequences_per_rate":{"120":3024,"60":3024},"configurations":36,"failed":0,"failed_checks":{},"inject":[],"lines":198,"msec":644970,"msec_by_part":{"fuzz":639854,"reachability":1299,"replay":1600,"rules_previews_data":58,"windows":2159},"passed":198,"processors":12,"replayed_paths":{"all":1676,"course":824},"seed":20270103,"summary":"traversal_guards","verdict":"pass","window_placements":1584}
+```
+Every count equals 7.2 (198 lines, all pass; 2,000 course sequences per rate, the same routes taken, 1676
+paths replayed, 824 of the course, 1584 window placements); only the times differ (645 s here, 597 s in 7.2).
+The wait for the summary line used a new read-only evidence helper:
+`tools/dev/godot --headless -s res://development/autonomy/evidence/03-traversal-validation/wait_for_summary.gd -- res://development/autonomy/evidence/03-traversal-validation/traversal_guards_session11.jsonl 540`
+-> exit 0, `WAIT_FOR_SUMMARY_FOUND waited_msec=520139` and the same summary line.
+
+### 11.3 The injected run of the tool again, on the final tree (into a new file; 9.2 stays as it was)
+`tools/dev/godot --headless -s res://tests/track_generation/traversal_guards.gd -- --out=res://development/autonomy/evidence/03-traversal-validation/traversal_guards_injected_session11.jsonl --inject=gate_skip_connector,impossible_row`
+(in the background) -> exit 1 (as required). The whole console output:
+```
+TRAVERSAL_GUARDS_FAIL {"anchors":20,"check":"c2_c5_course_data","connectors":4,"course":"course+gate_skip_connector","problem_count":6,"problems":["course: the mapped progress of route 2 must rise along it: its gates and ends must lie in the order of their progress","course: connector 3 leads into another stage: stage 3 at the end of route 2, stage 2 where it joins route 0","route graph: the mapped progress of route 2 must rise along it: its gates and ends must lie in the order of their progress","route graph: connector 3 leads into another stage: stage 3 at the end of route 2, stage 2 where it joins route 0","gate judge: connector 3 joins stage 3 to stage 2","race: the race refuses the course"],"rate":0,"routes":3,"speed":0.0,"stages":4,"verdict":"fail: course: the mapped progress of route 2 must rise along it: its gates and ends must lie in the order of their progress"}
+TRAVERSAL_GUARDS_FAIL {"check":"i1_i2_reachability","classes":7,"course":"S01+impossible_row","lateral_bound_ticks":20,"paths":6,"problem_count":2,"problems":["I1: route 0 row 1 at 45.50 m is unsolvable with baseline movement: no lane change, jump or slide clears it from a free racer in any lane","6 safe paths for 7 start classes"],"rate":60,"rows":2,"slide_bound_ticks":48,"speed":12.0,"start_kinds":{"ANCHOR":1,"FREE":5},"steps":813,"verdict":"fail: I1: route 0 row 1 at 45.50 m is unsolvable with baseline movement: no lane change, jump or slide clears it from a free racer in any lane","vertical_bound_ticks":42}
+TRAVERSAL_GUARDS_FAIL {"check":"i1_i2_reachability","classes":7,"course":"S01+impossible_row","lateral_bound_ticks":20,"paths":6,"problem_count":2,"problems":["I1: route 0 row 1 at 45.50 m is unsolvable with baseline movement: no lane change, jump or slide clears it from a free racer in any lane","6 safe paths for 7 start classes"],"rate":60,"rows":2,"slide_bound_ticks":48,"speed":18.0,"start_kinds":{"ANCHOR":1,"FREE":5},"steps":794,"verdict":"fail: I1: route 0 row 1 at 45.50 m is unsolvable with baseline movement: no lane change, jump or slide clears it from a free racer in any lane","vertical_bound_ticks":42}
+TRAVERSAL_GUARDS_FAIL {"check":"i1_i2_reachability","classes":7,"course":"S01+impossible_row","lateral_bound_ticks":38,"paths":6,"problem_count":2,"problems":["I1: route 0 row 1 at 45.50 m is unsolvable with baseline movement: no lane change, jump or slide clears it from a free racer in any lane","6 safe paths for 7 start classes"],"rate":120,"rows":2,"slide_bound_ticks":96,"speed":12.0,"start_kinds":{"ANCHOR":1,"FREE":5},"steps":1569,"verdict":"fail: I1: route 0 row 1 at 45.50 m is unsolvable with baseline movement: no lane change, jump or slide clears it from a free racer in any lane","vertical_bound_ticks":84}
+TRAVERSAL_GUARDS_FAIL {"check":"i1_i2_reachability","classes":7,"course":"S01+impossible_row","lateral_bound_ticks":38,"paths":6,"problem_count":2,"problems":["I1: route 0 row 1 at 45.50 m is unsolvable with baseline movement: no lane change, jump or slide clears it from a free racer in any lane","6 safe paths for 7 start classes"],"rate":120,"rows":2,"slide_bound_ticks":96,"speed":18.0,"start_kinds":{"ANCHOR":1,"FREE":5},"steps":1537,"verdict":"fail: I1: route 0 row 1 at 45.50 m is unsolvable with baseline movement: no lane change, jump or slide clears it from a free racer in any lane","vertical_bound_ticks":84}
+TRAVERSAL_GUARDS_SUMMARY {"by_check":{"c1_c7_windows":36,"c2_c5_course_data":10,"c6_fuzz":36,"i1_i2_reachability":40,"i1_replay":36,"i3_i5_i6_rules":36,"i4_preview":9},"c6_course_sequences_per_rate":{"120":2000,"60":2000},"c6_routes_taken":{"120 route 0":2000,"120 route 1":1260,"120 route 2":756,"60 route 0":2000,"60 route 1":1260,"60 route 2":759},"c6_sequences_per_rate":{"120":3024,"60":3024},"configurations":36,"failed":5,"failed_checks":{"c2_c5_course_data":1,"i1_i2_reachability":4},"inject":["gate_skip_connector","impossible_row"],"lines":203,"msec":617786,"msec_by_part":{"fuzz":612802,"reachability":1239,"replay":1576,"rules_previews_data":55,"windows":2072},"passed":198,"processors":12,"replayed_paths":{"all":1676,"course":824},"seed":20270103,"summary":"traversal_guards","verdict":"fail","window_placements":1584}
+```
+The same five fail lines and counts as 9.2: the gate-skipping connector is named ("connector 3 leads into
+another stage", the judge's "connector 3 joins stage 3 to stage 2", "the race refuses the course") and the
+impossible row is named ("I1: route 0 row 1 at 45.50 m is unsolvable") at all four configurations; the other
+198 lines pass. (A first wait with the helper of 11.2 ended at its 540 s limit, exit 1
+`WAIT_FOR_SUMMARY_TIMEOUT`, before the run ended after 618 s.)
+
+### 11.4 Final checks on the tree as it is left (with the helper and the two new jsonl files of 11.2/11.3)
+- `tools/dev/import` -> exit 0, no error line.
+- `tools/dev/run_tests` -> exit 0: `TESTS_SUMMARY suites=145 tests=1045 failed=0`,
+  `TESTS_DURATION run_msec=58834 since_engine_start_msec=59055` (`TESTS_INFO passed=1045 skipped=0
+  engine_warnings=0`, `TESTS_HELD files=84 changed=0`, `TESTS_LONG held_back=19 included=0`): 1.2 s under
+  the rule of 60 s. Suite times: checkpoint_guards 2045, fixtures 861, reachability 862, rules 71, windows
+  563 ms. Slowest: hygiene 4771, recorded_scripts 3245, no_tunnelling 2234, checkpoint_guards 2045,
+  recovery 1903 ms. run_msec of the last four whole default runs: 58209, 57865, 58435, 58834 ms (10.4,
+  10.5, 11.1, 11.4); before this task's suites: 58986 (4.1).
+- Only this file and the handover changed after this run (no test reads either).

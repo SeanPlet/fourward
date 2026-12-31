@@ -59,7 +59,10 @@ const DROP_SPEED_MPS: float = 1.0
 ## F01: the main route between the fork and the merge, and the shortcut, the straight chord.
 const DETOUR_M: float = 76.0
 const SHORTCUT_M: float = 64.0
-const VALIDATION_VERSION: int = 1
+## The validation metadata: the version of the checks that the templates pass, and their speeds and
+## tick rates. 1 was the safe-option check of task 03-segment-templates; 2 is the rules I1 to I7
+## and C1 to C7 of task 03-traversal-validation (docs/TRACK_SEGMENT_GUIDE.md section 10).
+const VALIDATION_VERSION: int = 2
 const VALIDATED_SPEEDS_MPS: PackedFloat64Array = [12.0, 18.0]
 const VALIDATED_TICK_RATES: PackedInt32Array = [60, 120]
 ## Local ids of what is no hazard opportunity (those have the local proxy id of their hazard).

@@ -5,10 +5,25 @@ extends "res://tests/harness/suite.gd"
 ## continuation with baseline movement from every state of the reachable set, and every safe path
 ## that it reports for the course is replayed in `RaceSimulation` without a hit or a fall and ends
 ## in the motion that the checker gave, byte for byte. The 36 checks run side by side once per run
-## (tests/track_generation/traversal_kit.gd).
+## (tests/track_generation/traversal_kit.gd). The argument that the reachable set of the checker
+## rests on holds: on open ground a baseline racer has the pace of a free racer, whatever its lane
+## and whatever it presses (docs/TECHNICAL_PLAN.md TD-061 item 2).
 
 const Traversal := preload("res://tests/track_generation/traversal_kit.gd")
 const Kit := preload("res://tests/race/race_kit.gd")
+
+## Plans of baseline movement for the pace test: name, start lane, the bits of tick 0, the bits of
+## tick 5, and the bits pressed in every tick.
+const PACE_PLANS: Array = [
+	["no press in lane 0", 0, 0, 0, 0],
+	["no press in lane 4", 4, 0, 0, 0],
+	["a lane change and one queued", 2, InputFrame.LANE_LEFT, InputFrame.LANE_RIGHT, 0],
+	["a jump with a lane change", 2, InputFrame.JUMP, InputFrame.LANE_RIGHT, 0],
+	["a jump kept pressed", 2, 0, 0, InputFrame.JUMP],
+	["a slide with a lane change", 2, InputFrame.SLIDE, InputFrame.LANE_LEFT, 0],
+	["a slide kept pressed", 2, 0, 0, InputFrame.SLIDE],
+	["a jump and a slide in one tick", 2, InputFrame.JUMP | InputFrame.SLIDE, 0, 0],
+]
 
 ## The hazard rows of each configuration (docs/TRACK_SEGMENT_GUIDE.md section 4).
 const ROWS: Dictionary[String, int] = {
@@ -104,6 +119,25 @@ func test_the_bounds_of_actions_started_before_a_line_are_those_of_the_movement(
 					"ticks of a buffered slide after the press, %s: %d" % [key, reslide])
 
 
+func test_the_pace_of_a_baseline_racer_depends_on_neither_its_lane_nor_its_mode() -> void:
+	# Free racers in every lane stand for every state beyond the lateral bound because every
+	# baseline racer without a hit has one pace: its position and its speed in every tick are those
+	# of a racer of the middle lane without a press, whatever it presses.
+	for rate: int in Kit.RATES:
+		for speed: float in Traversal.SPEEDS:
+			var key: String = Traversal.config_key(Traversal.COURSE, rate, speed)
+			var checker: TraversalChecker = Traversal.checked()[key]
+			var params: MovementParams = checker.get_probe().params
+			var ticks: int = (maxi(checker.vertical_bound_ticks(), checker.slide_bound_ticks())
+					+ checker.lateral_bound_ticks())
+			var free: Array = ["none", params.middle_lane(), 0, 0, 0]
+			var reference: PackedFloat64Array = _pace(params, free, ticks)
+			check_eq(reference.size(), 2 * ticks, "the pace of a free racer, %s" % key)
+			for plan: Array in PACE_PLANS:
+				check_eq(_pace(params, plan, ticks), reference,
+						"the pace of %s, %s" % [plan[0], key])
+
+
 func test_no_safe_path_presses_anything_but_baseline_movement_or_contradictory_actions() -> void:
 	var checked: Dictionary[String, TraversalChecker] = Traversal.checked()
 	for key: String in checked:
@@ -156,6 +190,28 @@ func test_every_safe_path_of_the_course_replays_in_the_race_without_a_hit() -> v
 		all_paths += checked[key].paths.size() if key.begins_with(Traversal.COURSE) else 0
 	check_eq(replayed, all_paths, "every safe path of the course is replayed")
 	check(replayed >= ROWS[Traversal.COURSE] * 4 * 2, "safe paths replayed: %d" % replayed)
+
+
+## The position and the forward speed after each tick of a racer at the base speed on open ground
+## that starts in the lane of `plan` and presses what it says (`PACE_PLANS`).
+static func _pace(params: MovementParams, plan: Array, ticks: int) -> PackedFloat64Array:
+	var integrator: MovementIntegrator = MovementIntegrator.new(params)
+	var state: MotionState = MotionState.new()
+	state.reset_to_lane(int(plan[1]), params.lane_center(int(plan[1])))
+	state.forward_speed = params.base_speed
+	var input: InputFrame = InputFrame.new()
+	var pace: PackedFloat64Array = PackedFloat64Array()
+	for tick: int in ticks:
+		input.tick = tick
+		input.pressed = int(plan[4])
+		if tick == 0:
+			input.pressed |= int(plan[2])
+		elif tick == 5:
+			input.pressed |= int(plan[3])
+		integrator.step(state, input, 1.0, null)
+		pace.append(state.s)
+		pace.append(state.forward_speed)
+	return pace
 
 
 ## The ticks from the first press of `bits` (one per tick, from a free racer in the middle lane at

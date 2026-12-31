@@ -126,6 +126,6 @@ difficulty = 3
 traversal_seconds = 6.666666666666667
 anchors = Array[ExtResource("1_us4wd")]([SubResource("Resource_p61a7"), SubResource("Resource_duds6"), SubResource("Resource_scywm")])
 opportunities = Array[ExtResource("4_xsww4")]([SubResource("Resource_pg30c"), SubResource("Resource_kmjcu"), SubResource("Resource_45rmx"), SubResource("Resource_ui4m0")])
-validation_version = 1
+validation_version = 2
 validated_speeds_mps = PackedFloat64Array(12, 18)
 validated_tick_rates = PackedInt32Array(60, 120)

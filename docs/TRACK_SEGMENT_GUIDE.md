@@ -68,7 +68,7 @@ and assembly" that the property stands for.
 | `launches` | `Array[LaunchOpportunity]` | The marked launches and drops with their trick, landing id and landing surface, on track 0 (KI-073) |
 | `rails`, `rail_transfers` | `Array[GrindRail]`, `Array[RailTransfer]` | The rails (`route_id` is the track index) and the transfers between them |
 | `max_supported_speed_mps` | `float` | "max supported speed": 18.0, the speed cap of 01 |
-| `validation_version`, `validated_speeds_mps`, `validated_tick_rates` | `int`, packed | "validation metadata": the version of the checks that the template passed (1), and the speeds (12, 18 m/s) and tick rates (60, 120) of that check |
+| `validation_version`, `validated_speeds_mps`, `validated_tick_rates` | `int`, packed | "validation metadata": the version of the checks that the template passed (2: rules I1 to I7 and C1 to C7 of section 10, task `03-traversal-validation`; 1 was the safe-option check of task `03-segment-templates`), and the speeds (12, 18 m/s) and tick rates (60, 120) of those checks |
 
 Not built: "pickup slots" (pickups are Phase 06; the task that builds them adds the field).
 
@@ -550,6 +550,11 @@ penalty of a marked launch (x 0.85) as `LaunchJudge` applies it.
   free (`TraversalChecker.free_from`), and the movement clears the hazard from its first and last tick and hits
   it one tick later; on the course a race pays the first and the last tick, pays nothing one tick early
   (`outside_window`, safe) and hits one tick late.
+- **I3 route transitions** (same suite): on the course and on U06 alone, from every lane of the technical fork,
+  a race pays the perfect route transition (20 FLOW) for a jump that takes off on the first tick of the window
+  (window - 1 ticks before the tick of the crossing) and on its last, the tick of the crossing itself
+  (`docs/FLOW_SYSTEM.md` section 20.6), pays nothing for a take-off one tick before it (`outside_window`) or
+  for a crossing on the ground (`not_airborne`), and every one lands on the branch without a hit.
 - **I4** is `CourseAssembly.preview_problems(18, 0.16)` (section 3.3).
 - **I5.** From a free racer in the lane of each rail a baseline jump snaps on (`I5: the entry of rail %d at %.2f
   m is out of the reach of a baseline jump`); a lane press in the first and the last tick of a transfer window
@@ -643,9 +648,9 @@ The `.tres` files are written from one table; do not edit them by hand.
 | `tests/track_generation/test_segment_registry.gd` | The eight files load with the ids, names and districts of 03 and the roles of plan section 4.6; the files equal the authoring table; the registry refuses a duplicate id and names an unknown neighbour; six broken templates name their problem |
 | `tests/track_generation/test_course_assembly.gd` | The course is assembled without a problem; a repeat gives equal bytes and the pinned fingerprint, for the course and for each template alone; ids come from the segment position and the local id; every neighbour mismatch is refused by name (negative fixtures); lists that are no course are refused; rule I4 holds and a short preview is refused; each template alone is wrapped by its lead-in and finish |
 | `tests/track_generation/test_segment_safe_options.gd` | Rule 10: every row leaves a lane free with room for two lane changes at the cap. Its pilot runs were retired by task `03-traversal-validation`: the checker of section 10 proves every row from every reachable state, and the launch test of `test_traversal_rules.gd` every lane of the drop deck |
-| `tests/track_generation/test_traversal_reachability.gd` | Rules I1 and I2 (section 10.1) on the course and each template alone at 60 and 120 ticks per second and 12 and 18 m/s: no problem, every row checked, one safe path per start class; the bounds of the checker are those of the movement; no path presses anything but baseline movement; every safe path of the course is replayed in `RaceSimulation` without a hit or a fall, ending in the motion of the checker byte for byte |
+| `tests/track_generation/test_traversal_reachability.gd` | Rules I1 and I2 (section 10.1) on the course and each template alone at 60 and 120 ticks per second and 12 and 18 m/s: no problem, every row checked, one safe path per start class; the bounds of the checker are those of the movement; on open ground a baseline racer has the pace of a free racer whatever its lane and its presses (the argument of section 10.1); no path presses anything but baseline movement; every safe path of the course is replayed in `RaceSimulation` without a hit or a fall, ending in the motion of the checker byte for byte |
 | `tests/track_generation/test_traversal_rules.gd` | Rules I3 (widths), I4, I5 and I6 (section 10.2) on the 36 configurations; the rails, transfer, technical connector and gaps of the course are each checked; every lane of every launch takes off without a press and lands without a hit |
-| `tests/track_generation/test_traversal_windows.gd` | Rule I3 for the perfect windows: each closes at the last safe initiation, opens after its approach where the reachable set is free, and the first and last tick clear while one tick later hits; on the course a race pays inside, nothing before and hits after |
+| `tests/track_generation/test_traversal_windows.gd` | Rule I3 for the perfect windows: each closes at the last safe initiation, opens after its approach where the reachable set is free, and the first and last tick clear while one tick later hits; on the course a race pays inside, nothing before and hits after. Rule I3 for the route transitions: a take-off on the first or the last tick of the window (the tick of the crossing) is paid, one a tick early or a crossing on the ground is not, and each lands on the branch |
 | `tests/track_generation/test_traversal_fixtures.gd` | Rule I7 and the C2 fixture (section 10.4): each broken copy is refused with its named reason; the GRID and SLIDING start kinds are solved |
 | `tests/track_generation/test_checkpoint_guards.gd` | Rules C1 to C5 and C7 (section 10.3) by placed windows on the 36 configurations, judged tick by tick by `gate_judge.gd` from course data alone, and a seeded C6 sample; the full C6 fuzz is the tool `traversal_guards.gd` (section 10.5) |
 | `tests/track_generation/test_phase03_course.gd` | Every element of the course as data (section 8), and three stepped checks at both rates: the crash into the major blocker of R04 with the sideways placement (KI-050), the marked drop with its trick and perfect landing at 12 and 18 m/s, and a run through the fork, the gate of the elevated branch and the merge |
@@ -660,9 +665,10 @@ the interface document.
 
 ## 13. What is open
 
-Listed in `docs/KNOWN_ISSUES.md` as KI-077 (segments), KI-050 (the placement is not yet captured in a rendered
-race), KI-073 (skill opportunities and launches on route 0 only) and KI-074 (the world mapping of a course with
-branches is data that a check reads; nothing draws it yet):
+Listed in `docs/KNOWN_ISSUES.md` as KI-077 (segments), KI-078 (what the reachability checker and the guards do
+not cover), KI-050 (the placement is not yet captured in a rendered race), KI-073 (skill opportunities and
+launches on route 0 only) and KI-074 (the world mapping of a course with branches is data that a check reads;
+nothing draws it yet):
 
 - Nothing draws a template yet and the application does not play the Phase 03 course: task
   `03-route-visuals-camera`. The curves, the swings, the previews and the bounds are data that no picture has
@@ -676,7 +682,7 @@ branches is data that a check reads; nothing draws it yet):
   blocker of the F01 shortcut from 29 m to 31 m, the one defect that the checker found). What the checker does
   not cover (KI-078): it proves baseline movement in the lanes and modes that the movement has, at the base
   speeds 12 and 18 m/s and at three sub-tick phases, not every speed between; the C6 fuzz is random, not
-  exhaustive; whether a take-off in the tick of a route transition is inside its window is not yet probed.
+  exhaustive.
 - No recorded script runs the course from start to finish yet (task `03-route-runs`); the stepped tests place a
   racer before the element that they test, and the fuzz of the tool runs whole races with random presses.
 - The rails, the transfer and the technical fork of the course are reached and left by baseline movement (rule

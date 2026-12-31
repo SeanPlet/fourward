@@ -1,6 +1,55 @@
-# Handover: 03-traversal-validation (session 8 in progress; read "SESSION 8" first, then older blocks)
+# Handover: 03-traversal-validation (session 9 in progress; read "SESSION 9" first, then older blocks)
 
-## SESSION 8 END STATE (newest; THE TRUTH; supersedes everything below where it differs)
+## SESSION 9 AT 65 % CONTEXT (newest; THE TRUTH; supersedes everything below where it differs)
+- DONE + RECORDED ON DISK (not yet in COMMANDS.md -> write section 9):
+  9.1 start `tools/dev/import` exit 0.
+  9.2 INJECTED RUN FINISHED: exit 1; summary verdict fail, lines 203, passed 198, failed 5,
+      failed_checks {c2_c5_course_data: 1, i1_i2_reachability: 4}, msec 606833 (fuzz 601875), 2000 course
+      sequences/rate, routes all taken, replayed 1676 (course 824). Fail lines: course+gate_skip_connector
+      "course: connector 3 leads into another stage: stage 3 at the end of route 2, stage 2 where it joins
+      route 0" (+ "the mapped progress of route 2 must rise along it", route graph same, "gate judge:
+      connector 3 joins stage 3 to stage 2", "race: the race refuses the course"); S01+impossible_row at
+      60/12, 60/18, 120/12, 120/18: "I1: route 0 row 1 at 45.50 m is unsolvable with baseline movement: no
+      lane change, jump or slide clears it from a free racer in any lane". File
+      traversal_guards_injected.jsonl (204 lines, summary last).
+  9.3 NEW TEST route transitions (test_traversal_windows.gd, see below) -> filtered exit 0, 3/3.
+  9.4 NEW TEST tests/track_generation/test_traversal_reachability.gd::test_the_pace_of_a_baseline_racer_
+      depends_on_neither_its_lane_nor_its_mode (PACE_PLANS x 4 configs, exact equality of s and speed per
+      tick with a no-press middle-lane racer) -> WRITTEN, NOT YET RUN.
+  9.5 VALIDATION VERSION 1 -> 2 (tests/track_generation/segment_table.gd `VALIDATION_VERSION`, comment);
+      `tools/dev/godot --headless -s res://tests/track_generation/write_segments.gd` exit 0, failures=0,
+      course fingerprint 30639968b1b5ace7 and F01 alone 6e3560d63d343195 UNCHANGED (fingerprint does not
+      cover template metadata); all 8 .tres now `validation_version = 2`. TODO docs: guide line 71 "(1)" ->
+      "(2 ...)", TD-061 sentence, KI-077 item (4).
+  DOCS DONE this session: guide 10.2 (I3 route transitions bullet), section 12 windows row, section 13
+  intro (KI-078 listed) + bullet (no "not yet probed"); docs/TECHNICAL_PLAN.md TD-061 (full entry, before
+  "## 3."). DOCS LEFT: guide line 71 + section 12 reachability row (pace test); TD-061 add version-2 and
+  injected-run sentence; docs/KNOWN_ISSUES.md: top note (after the 03-segment-templates-fix1-1 note ~line
+  319), KI-078 row in section C after KI-077 (limits: two base speeds + 3 phases; reachable set by bounds,
+  argument tested on open ground only; C6 random not exhaustive, whole fuzz only in the tool ~10 min; no
+  person played; default run room), KI-077 update sentences for items (3) and (4), KI-066 sentence with
+  final run times, section J row; docs/TESTING_GUIDE.md tool section; docs/DEVELOPMENT_STATUS.md row.
+- EXACT NEXT ACTIONS: (1) `tools/dev/run_tests -- --filter=track_generation` (expect all pass incl. the
+  pace test and the registry test with version 2); (2) docs left (above); (3) COMMANDS.md section 9;
+  (4) `tools/dev/import` then whole `tools/dev/run_tests` (want failed=0, run_msec < 60000; last 59324);
+  (5) KI-066 sentence with the number; handover; return complete.
+
+## SESSION 9 (older lines of this session)
+- Start: `tools/dev/import` exit 0. Injected tool run started in the background (task byyynl108;
+  output file = traversal_guards_injected.jsonl); FINISHED (see 9.2 above).
+- I3 ROUTE-TRANSITION QUESTION RESOLVED (not a defect): read scripts/movement/movement_integrator.gd:
+  `was_airborne` is taken at (D) AFTER the jump of (C) of the same tick, and GrindJudge.after_movement sets
+  jump_tick = tick before _judge_crossing -> a take-off in the crossing tick pays. NEW TEST
+  tests/track_generation/test_traversal_windows.gd::test_every_route_transition_pays_inside_its_window_and_
+  nothing_outside_it (course + U06 alone x 4 configs, every fork lane, early/first/last/ground ->
+  outside_window/granted/granted/not_airborne, 20 FLOW, lands on the branch, no hit):
+  `tools/dev/run_tests -- --filter=test_traversal_windows` exit 0, 3/3 (2052 ms, measured while the
+  injected run used the CPU). Header comment of the suite updated. Record as COMMANDS 9.x.
+- NEXT: when the injected run ends, record it (COMMANDS 9.x); docs KI-078 (no I3 transition item: it is
+  now tested), TD-061, TESTING_GUIDE, DEVELOPMENT_STATUS, guide section 10.2/12 (the transition test),
+  KNOWN_ISSUES J row + KI-077 items (3)/(4) + KI-066 runs; final import + whole run.
+
+## SESSION 8 END STATE (older; superseded by SESSION 9 where it differs)
 - Tree GREEN at the last whole run (`suites=145 tests=1043 failed=0 run_msec=59324`, COMMANDS 8.5). After it
   only docs and tests/architecture/test_interface_document.gd changed: `tools/dev/run_tests --
   --filter=architecture` -> exit 0, 33/33 (the 3 new blocks equal their scripts). COMMANDS.md section 8

@@ -138,6 +138,6 @@ traversal_seconds = 7.5
 anchors = Array[ExtResource("1_mhe55")]([SubResource("Resource_rhsvw"), SubResource("Resource_3ehtr")])
 opportunities = Array[ExtResource("4_02kje")]([SubResource("Resource_vtcig"), SubResource("Resource_bjnvw"), SubResource("Resource_hnpu1"), SubResource("Resource_mwf7x"), SubResource("Resource_w6mqs"), SubResource("Resource_thc2n")])
 rails = Array[ExtResource("7_26wa8")]([SubResource("Resource_yr842")])
-validation_version = 1
+validation_version = 2
 validated_speeds_mps = PackedFloat64Array(12, 18)
 validated_tick_rates = PackedInt32Array(60, 120)

@@ -411,16 +411,22 @@ took `run_msec=102854` (exit 0, `TESTS_LONG held_back=0 included=19`, **SL** sec
   script once per run as it is. The held data files: 2.1 s of first loads, almost all of it the compiling of the
   scripts of the scenes, which the suites would pay otherwise, and 0.09 s for the two fingerprint passes. A reading
   of the step of the race, the FLOW of a tick, the progress tracker and `CleanFinishChecker`: earlier tasks had
-  written them for speed, and nothing avoidable of a size that matters was found.
+  written them for speed, and nothing avoidable of a size that matters was found. Two more probes and a count of
+  the set-ups (**SL** section 10): one tick of a recorded race costs 33.9 us, of which the movement is 6.8 us, the
+  rest of `RaceSimulation.step` 13.6 us, `CleanFinishChecker.observe` 8.0 us and the script player and the loop of
+  `RaceKit.run_race` 5.6 us; one set-up of a race on the greybox course costs 3.8 ms (the proxies are built twice),
+  and the 808 set-ups of `tests/race` and `tests/flow` cost 1.03 s in all, so a cheaper set-up alone saves less
+  than 0.5 s.
 - **What was not done.** No test of another task was moved to the long run or shortened: the long tests that are
   left in the default run are the first proofs of their tasks. No hash was cached: several tests prove their
   statement by `RaceSimulation.state_hash()`.
 
 **The margin to the rule of 60 s is negative, by 0.10 to 0.56 s in the four runs** (KI-066, OPEN, beside the target of
 50 s). **The next task makes room before it adds a suite.** A task of its own for the test time is proposed in the
-result of this task: a comparison of the bytes where a suite of recorded races computes a second hash, one hash per
-tick shared by the checkers of a race, and rule 5 for a test of whole-race length whose statement a pin of the
-default run already shows.
+result of this task, by what **SL** section 10 measured: the statements of `RaceSimulation.step` outside the
+movement, `CleanFinishChecker.observe` and the loop of `RaceKit.run_race` (together 25.4 of the 33.9 us of a
+tick of a recorded race), one build of the proxies per set-up, and rule 5 for a test of whole-race length whose statement a
+pin of the default run already shows.
 
 `tools/dev/run_tests` runs `godot --headless --path . -s res://tests/run_all.gd` and passes its own arguments on;
 `tools/dev/run_tests -- --self-test-fail` is therefore the same run as the longer form in the table.

@@ -1,10 +1,21 @@
 # 03-slipstream: commands and their outputs
 
-Work in progress (session 6 returned `partial`). Every line below is a command that was run and what it
-printed. State after session 6 (section 7): `tools/dev/import` exit 0; the default run exit 0 with
-`TESTS_SUMMARY suites=135 tests=983 failed=0` but `run_msec=60149`, **149 ms over the rule of 60 s** (60101 in
-session 5); the long run exit 0 with `tests=1001 failed=0`; ten bite runs caught (section 6.1). The acceptance
-criterion "run_msec recorded under 60 s" is NOT met yet; no run of this file is a final run.
+Every line below is a command that was run and what it printed, in the order of the sessions of the task
+(the headings of sections 5 to 8 still say "work in progress": they are the record of their session).
+
+- Section 1: the default run before the first change (`run_msec=58278`). Section 2: the first run on the new
+  code. Section 3: the re-pins, each with old and new value. Sections 4 and 5: the three suites.
+- Section 6: documents, hygiene, and in 6.1 the ten bite runs (each caught, each reverted).
+- Section 7: the whole runs and the probes of sessions 5 and 6. Section 8: the loop of a minute at 60 ticks per
+  second moves to the long run.
+- Section 9: the whole runs of session 7 on the final code, the long run, and in 9.5 the table of every whole
+  default run. Section 10: session 8 (a fresh reading of the code, two more probes, a counting probe that was
+  taken out again). Section 11: the acceptance criteria and where each is proved.
+
+**Final state: `tools/dev/import` exit 0; every whole default run of the final code exit 0 with
+`TESTS_SUMMARY suites=135 tests=983 failed=0` and `TESTS_HELD files=73 changed=0`; the long run exit 0 with
+`tests=1002 failed=0`. The acceptance criterion "run_msec recorded under 60 s" is NOT met: 60101, 60149, 60561
+and 60356 ms (section 9.5).**
 
 ## 1. Baseline before any edit (HEAD fc17aa1, session 2)
 
@@ -588,6 +599,136 @@ recorded as OPEN in KI-066 (docs/KNOWN_ISSUES.md sections C and J) and in the ti
 section 1. What was tried: rule 5 for the loop of a minute at 60 ticks per second (section 8), the probes of
 sections 7.2 and 9.2, and the reading named in 9.2. The next concrete fix is a task of its own for the test time.
 
-NOT done when session 7 was told to wrap up: the row of the task in the Phase 03 task log of
-docs/DEVELOPMENT_STATUS.md; the head of this file (it still says "work in progress"); the table of the acceptance
-criteria with its evidence. The handover holds the steps.
+Session 8 measured further (section 10) and wrote the row of the task in the Phase 03 task log of
+docs/DEVELOPMENT_STATUS.md.
+
+## 10. Session 8: a fresh reading, two more probes, the set-ups counted
+
+No file of the game, of a test or of the data differs from the tree of section 9.4 at the end of this section.
+
+### 10.1 The start, and a reading of the code
+
+`git status --short` -> the list of the task (25 changed files, the new files of `scripts/flow` and `tests/flow`,
+the evidence folder and the handover). A search for `MUTATION` in `*.gd`, `*.tres` and `*.tscn` -> nothing.
+
+`scripts/flow/slipstream_judge.gd`, `scripts/flow/draft_state.gd` and all of `scripts/race/race_simulation.gd` were
+read again against `docs/plans/PHASE_03.md` section 4.4, by a session that had not written them. No defect found:
+every bound belongs to the range; the verdict does not depend on the order of the sources; the cap and the
+renewal are kept per racer, not per pair of racers; `FlowConfig._draft_problems` refuses a `draft_min_gap_m` that
+is not positive, so the wall test divides by no zero; the reach of a proxy in the judge is the one of
+`RaceCourse.reach_start` and `reach_end`.
+
+### 10.2 Probe: where one tick of a recorded race goes (not a suite; nothing of the game or of a test changed)
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/03-slipstream/tick_probe.gd` -> exit 0
+
+```
+TICK_PROBE script=clean_01 rate=120 ticks=7590 full_usec=257059 step_usec=168245 move_usec=49118 write_usec=13872 copy_usec=19044 observe_usec=60358 race_s=720.093471130038 move_s=720.093471130038
+```
+
+Best of three, for the clean script `clean_01` at 120 ticks per second as `tests/race/test_recorded_scripts.gd`
+plays it. One tick of the loop of `RaceKit.play` costs 33.9 us: the movement of the racer alone 6.8 us (it ends
+at the same position as the race, to the last digit), the rest of `RaceSimulation.step` 13.6 us (FLOW, validator,
+progress, events: many short statements, no single avoidable cost was found in them), the frame of the script
+player 1.8 us, `CleanFinishChecker.observe` 8.0 us (its copy of the racer 2.5 us), the loop of `run_race` 3.8 us.
+
+### 10.3 Probe: what one set-up of a race costs (not a suite; nothing of the game or of a test changed)
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/03-slipstream/setup_probe.gd` -> exit 0
+
+```
+SETUP_PROBE racers=1 rounds=200 make_setup_usec=10470 make_race_usec=763198 setup_problems_usec=396820 course_problems_usec=383198 build_proxies_usec=168193 hazard_field_usec=107174 validator_usec=34217 read_state_usec=4337 proxies=70
+SETUP_PROBE racers=4 rounds=200 make_setup_usec=9899 make_race_usec=799577 setup_problems_usec=398915 course_problems_usec=382613 build_proxies_usec=179543 hazard_field_usec=107175 validator_usec=33829 read_state_usec=18613 proxies=70
+```
+
+One set-up of a race on the greybox course costs 3.8 ms: `RaceSetup.problems()` 2.0 ms (`RaceCourse.problems()`
+1.9 ms, which builds the 70 proxies), `RaceCourse.build_proxies()` a second time in `RaceSimulation.setup`
+0.84 ms, `HazardField` 0.54 ms, the validator 0.17 ms.
+
+### 10.4 The set-ups of the two areas that step most races, counted with a probe that was taken out again
+
+For these two runs only, counters marked `MUTATION PROBE` stood in `scripts/race/race_simulation.gd` (`setup`),
+`scripts/race/race_course.gd` (`problems`), `scripts/race/clean_finish_checker.gd` (`_init`) and a line
+`TESTS_PROBE` in `tests/harness/runner.gd`.
+
+`tools/dev/run_tests -- --filter=tests/race/` -> exit 0
+
+```
+TESTS_LONG held_back=4 included=0
+TESTS_PROBE setups=524 setup_usec=844807 course_problems=670 course_problems_usec=526372 course_rows=7360 checkers=38 checker_usec=51062 frames=18
+TESTS_DURATION run_msec=23523 since_engine_start_msec=24230
+TESTS_INFO passed=148 skipped=0 engine_warnings=0 filter=tests/race/
+TESTS_SUMMARY suites=18 tests=148 failed=0
+```
+
+`tools/dev/run_tests -- --filter=tests/flow/` -> exit 0
+
+```
+TESTS_LONG held_back=11 included=0
+TESTS_PROBE setups=284 setup_usec=182497 course_problems=297 course_problems_usec=97800 course_rows=1527 checkers=6 checker_usec=10692 frames=22
+TESTS_DURATION run_msec=16949 since_engine_start_msec=17667
+TESTS_INFO passed=110 skipped=0 engine_warnings=0 filter=tests/flow/
+TESTS_SUMMARY suites=22 tests=110 failed=0
+```
+
+The 808 set-ups of the two areas cost 1.03 s in all (most are on small courses). One build of the proxies per
+set-up and cheaper course checks would save 0.4 to 0.5 s at best: no robust margin against a gap of 0.10 to
+0.56 s and a spread of 0.46 to 0.87 s between runs. **Decision: nothing of the game or of a test is changed for
+the time in this task.** Also looked at and left: the sleep that a headless run adds to a short frame
+(`OS.low_processor_usage_mode_sleep_usec`, 6900 by default); 21 lines of `tests/` wait (`await`), so it is worth
+0.5 to 0.8 s at most, and a test of the driver in the tree depends on the length of a frame.
+
+### 10.5 The probe taken out, and the checks after it
+
+A search for `MUTATION|_probe|TESTS_PROBE` in `scripts/`, `tests/`, `scenes/` and `resources/` -> no line of the
+probe (only names such as `latency_probe` of other tasks).
+
+`git status --short scripts/race tests/harness` -> the four files of the task alone, so `race_course.gd`,
+`clean_finish_checker.gd` and `tests/harness/runner.gd` are the files of HEAD again
+
+```
+ M scripts/race/race_events.gd
+ M scripts/race/race_simulation.gd
+ M scripts/race/race_state.gd
+ M scripts/race/racer_state.gd
+```
+
+`tools/dev/import` -> exit 0 (it registered `CleanFinishChecker`, `RaceCourse` and `RaceSimulation` again; no error
+line).
+
+`tools/dev/run_tests -- --filter=tests/architecture/` -> exit 0, `TESTS_SUMMARY suites=3 tests=32 failed=0`,
+`TESTS_DURATION run_msec=8804` (the interface document suite: the public declarations of `RaceSimulation` are the
+ones of the architecture document again).
+
+`tools/dev/run_tests -- --filter=tests/flow/test_slipstream` -> exit 0
+
+```
+TEST_SUITE res://tests/flow/test_slipstream_guards.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_guards.gd msec=267
+TEST_SUITE res://tests/flow/test_slipstream_rules.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_rules.gd msec=329
+TEST_SUITE res://tests/flow/test_slipstream_snapshots.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_snapshots.gd msec=229
+TESTS_LONG held_back=2 included=0
+TESTS_DURATION run_msec=8325 since_engine_start_msec=8529
+TESTS_INFO passed=18 skipped=0 engine_warnings=0 filter=tests/flow/test_slipstream
+TESTS_SUMMARY suites=3 tests=18 failed=0
+```
+
+`tools/dev/run_tests -- --filter=tests/hygiene/` -> exit 0, `TESTS_SUMMARY suites=1 tests=7 failed=0`,
+`TESTS_DURATION run_msec=9170`.
+
+**No whole default run and no long run were made in session 8.** The last whole default run is the one of
+section 9.4 (60356 ms), on the scripts, tests and data that the tree holds again.
+
+## 11. The acceptance criteria and where each is proved
+
+| Criterion | Status | Where |
+|---|---|---|
+| D1: nothing for 0.5 s, then 3 FLOW per second, exactly 12 per encounter, both rates, both sides of the bounds 2 m, 8 m and 0.8 m | met | `tests/flow/test_slipstream_rules.gd` (sections 5, 9 and 10.5); bite runs of the delay, the cap and the pre-check of the gap (6.1) |
+| D2: no new encounter before 2 s outside the range; the loop of the leaders pays at most 12 per separated encounter | met | `tests/flow/test_slipstream_guards.gd`: the renewal to the tick at both rates and one round of the loop in the default run (8, 9.1, 9.4, 10.5), the minute at both rates in the long run (9.3); bite runs of the renewal and of the cap in the loop (6.1, 8) |
+| D3: nothing across routes or levels, through a solid proxy, behind a hazard | met | `tests/flow/test_slipstream_guards.gd` (5, 9, 10.5); bite runs of the route, the level and the wall test (6.1) |
+| D4 and D5: the combo and its grace never change, a full meter gets nothing, every assignment of the slots gives the same FLOW | met | `tests/flow/test_slipstream_rules.gd` (5, 9, 10.5); bite runs of the skill grant and of the pass inside the loop of the racers (6.1) |
+| D6: a restore or a replay inside an encounter pays nothing twice; solo races keep their hashes; the regression anchor holds; every re-pinned hash with old and new value | met | `tests/flow/test_slipstream_snapshots.gd` (5, 9, 10.5); the solo pins passed unchanged in every whole run (2, 9) and in 10.4; the re-pins in section 3 and in `docs/TESTING_GUIDE.md` section 9.3 |
+| `tools/dev/import` and `tools/dev/run_tests` exit 0 with `failed=0` | met | 9.1, 9.3, 9.4 (whole runs); 10.5 (import and the areas touched by the probe) |
+| `run_msec` recorded under 60 s | **NOT met** | 9.5: 60101, 60149, 60561 and 60356 ms against 58278 before the task; what was tried in 7.2, 8, 9.2 and 10.2 to 10.4 |

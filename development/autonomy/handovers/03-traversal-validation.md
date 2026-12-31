@@ -90,7 +90,42 @@ documented model of the landing penalty, verified by the RaceSimulation replay.
    check + `{"summary": ..., "verdict": "pass"}`; `--inject=gate_skip_connector|impossible_row` -> exit 1 and
    the named defect; `--long`/full fuzz 2,000 per rate there; replays every course safe path in RaceSimulation.
 
-## EXACT NEXT ACTION (session 2)
+## STATE AT THE END OF SESSION 1 (newer than everything above; THE TRUTH)
+- WRITTEN: scripts/track_generation/traversal_checker.gd (`TraversalChecker`: rows from proxies, `_room_to`
+  through connectors, Case A free starts / grid starts / Case B airborne starts, `_solve` with candidates
+  target lane x {none, jump around the apex, slide 1..8 ticks before}, `_prove` at PHASES offsets with the
+  real integrator, `paths`, `problems` "I1: route r row i at x m has no safe continuation ... from ...").
+  tests/track_generation/traversal_cost.gd (measuring tool). Evidence COMMANDS.md section 1 (import exit 0;
+  cost tool output). `tools/dev/import` ran clean after the checker (no .uid yet for traversal_cost.gd: run
+  import again).
+- MEASURED: 36 runs (course + 8 alone x 2 rates x 2 speeds) = 3628 ms; course 274/246/550/523 ms; ~10 us per
+  integrator step; ~225 steps per class. ONE FINDING: F01 shortcut rows 20 `B.` / 29 `.B` (9 m) fail at 18 m/s
+  at both rates from "lane 1 free at 27.10 m" (lateral bound = change + queued return after the line). Real
+  under I1 (queued shifts are part of the baseline movement): FIX THE TEMPLATE.
+- NOT yet done: everything else of the list below (no suite, no tool, no doc, no fixture).
+- LAST COMMANDS OF SESSION 1 (after the last code edit): `tools/dev/run_tests -- --filter=architecture` exit 0
+  `suites=3 tests=33 failed=0`; `-- --filter=hygiene` exit 0 `tests=7 failed=0` (COMMANDS.md 1.3). The
+  architecture suite passes although `TraversalChecker` is not yet in `KNOWN_SIMULATION_SCRIPTS`
+  (tests/architecture/test_layer_rules.gd) nor in `IMPLEMENTED` (test_interface_document.gd) + ARCH 4.x:
+  add both when its public interface is final. Returned `partial` on the supervisor's wrap-up at 76 %.
+
+## EXACT NEXT ACTION (session 2, replaces the old list below where they differ)
+1. Fix F01: in tests/track_generation/segment_table.gd move the shortcut row 29 `.B` to 31 m (check: gate 24,
+   anchors 4/34 lane 0 clear by 1 m, gap 42 served by anchor 34 with no proxy between); run
+   `tools/dev/godot --headless -s res://tests/track_generation/write_segments.gd` (prints the new fingerprint),
+   then the cost tool again (expect problems=0), then re-pin tests/track_generation/test_course_assembly.gd
+   (fingerprint) / test_phase03_course.gd / test_segment_safe_options.gd counts if they name the row, and the
+   guide sections 4 (F01) and 9 (rule 10: the room needed by the checker = (1 + queue cap + lane changes
+   needed) x 0.16 s x 18 m/s + body + one tick; the old 6.36 m is not enough).
+2. Speed up the checker (target: all 36 runs <= ~0.8 s, or <= ~1.5 s run side by side in the suite):
+   (a) generate the airborne starts from ONE stepped jump (snapshot per tick) instead of `_jumped` per class
+   (F01 18 m/s 120 Hz has 33881 steps); (b) MAX_LEAD_SECONDS 1.2 -> ~0.9 if no new findings; (c) skip idle
+   stretches of a free racer only if it stays sound (else not); (d) in the suites run the 36 checker runs side
+   by side with Kit.run_side_by_side (tests may use WorkerThreadPool; layer S may not); (e) memo of identical
+   local proofs between the course and the templates alone only with a documented exact key.
+3. Then the list below (suites, tool, fixtures, docs, ARCH, TD-061, time cuts elsewhere, run_msec).
+
+## OLDER NEXT ACTION (session 1 plan; steps 2+ still open)
 1. `tools/dev/import` and `tools/dev/run_tests` once (baseline run_msec; record in COMMANDS.md section 1).
 2. Grep tests/flow for the E4 FLOW bound helper and tests/race/test_route_validation.gd test names (fixtures
    already there for C2), then write scripts/track_generation/traversal_checker.gd (+ row/report helpers) by the

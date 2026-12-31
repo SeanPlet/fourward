@@ -5076,6 +5076,12 @@ func ids() -> Array[StringName]
 ## twice ("duplicate id"), a neighbour in `allowed_next` that the registry does not hold ("unknown neighbour"),
 ## and the problems of every template. Empty when it can.
 func problems(lane_width_m: float) -> PackedStringArray
+
+## The reasons of `problems` that lie in the registry itself and in no template: an empty entry, an id that
+## stands twice and a neighbour that the registry does not hold. `TrackAssembler` lists them, each with the
+## prefix "registry: ", among the problems of every assembly, which then has no course (task
+## `03-segment-templates-fix1-1`).
+func entry_problems() -> PackedStringArray
 ```
 
 ```gdscript

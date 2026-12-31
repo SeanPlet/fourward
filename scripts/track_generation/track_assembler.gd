@@ -66,11 +66,14 @@ static func alone_course_id(segment_id: StringName) -> StringName:
 
 ## The course of the segments `layout.segment_ids` of `registry`, in that order. The first must
 ## hold the start lanes and the last the finish gate. `CourseAssembly.problems` names every reason
-## why no race can run on it; without a course if the segments could not be joined at all.
+## why no race can run on it; without a course if the segments could not be joined at all. A
+## registry with a problem of its own (`SegmentRegistry.entry_problems`: an empty entry, an id
+## twice, an unknown neighbour) yields no course, whichever templates the list names.
 static func assemble(layout: SegmentCourseLayout, registry: SegmentRegistry) -> CourseAssembly:
 	if layout == null or registry == null:
 		return _refused(PackedStringArray(["an assembly needs a layout and a registry"]))
 	var found: PackedStringArray = layout.problems()
+	found.append_array(_registry_problems(registry))
 	var definitions: Array[TrackSegmentDefinition] = []
 	for id: StringName in layout.segment_ids:
 		var definition: TrackSegmentDefinition = registry.find(id)
@@ -92,11 +95,11 @@ static func assemble_alone(segment_id: StringName, layout: SegmentCourseLayout,
 		registry: SegmentRegistry) -> CourseAssembly:
 	if layout == null or registry == null:
 		return _refused(PackedStringArray(["an assembly needs a layout and a registry"]))
+	var found: PackedStringArray = _registry_problems(registry)
 	var definition: TrackSegmentDefinition = registry.find(segment_id)
 	if definition == null:
-		return _refused(PackedStringArray([
-			"unknown segment: the registry does not hold '%s'" % segment_id]))
-	var found: PackedStringArray = PackedStringArray()
+		found.append("unknown segment: the registry does not hold '%s'" % segment_id)
+		return _refused(found)
 	for problem: String in definition.problems(layout.lane_width_m):
 		found.append("segment '%s': %s" % [segment_id, problem])
 	if not found.is_empty():
@@ -247,6 +250,15 @@ static func _refused(found: PackedStringArray) -> CourseAssembly:
 	var assembly: CourseAssembly = CourseAssembly.new()
 	assembly.problems = found
 	return assembly
+
+
+## The problems of the registry itself, each named as one of the registry. The problems of its
+## templates are not among them: `_list_problems` names those of the templates of the list.
+static func _registry_problems(registry: SegmentRegistry) -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	for problem: String in registry.entry_problems():
+		found.append("registry: %s" % problem)
+	return found
 
 
 ## Reasons why the list cannot be joined at all. `template_position` is the place of the template

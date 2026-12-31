@@ -400,6 +400,48 @@ func test_a_list_that_is_no_course_is_refused_by_name() -> void:
 			+ " connector 0", "the reason of the course validation")
 
 
+func test_a_registry_with_a_problem_of_its_own_yields_no_course() -> void:
+	var data: SegmentRegistry = Segments.registry()
+	check_eq(data.entry_problems(), PackedStringArray(), "the registry of the data has none")
+	# One id twice: `find` would hand out the first of the two without a word.
+	var twice: SegmentRegistry = SegmentRegistry.new()
+	var doubled: Array[TrackSegmentDefinition] = data.definitions.duplicate()
+	doubled.append(data.find(&"U05").duplicate() as TrackSegmentDefinition)
+	twice.definitions = doubled
+	var duplicate: String = "registry: duplicate id: the segment 'U05' stands twice in the registry"
+	check_eq(refusal_of(Segments.layout(), twice), PackedStringArray([duplicate]),
+			"a registry that holds one id twice")
+	var alone: CourseAssembly = TrackAssembler.assemble_alone(&"S01", Segments.layout(), twice)
+	check(alone.course == null, "no template of that registry is assembled alone either")
+	check_eq(alone.problems, PackedStringArray([duplicate]), "its reason")
+	# An empty entry, and a neighbour that the registry does not hold.
+	var holed: SegmentRegistry = SegmentRegistry.new()
+	var with_hole: Array[TrackSegmentDefinition] = data.definitions.duplicate()
+	with_hole.append(null)
+	holed.definitions = with_hole
+	check_eq(refusal_of(Segments.layout(), holed), PackedStringArray([
+		"registry: entry 8 of the registry is empty"]), "a registry with an empty entry")
+	var lost: TrackSegmentDefinition = data.find(&"F02").duplicate() as TrackSegmentDefinition
+	var unknown: Array[StringName] = [&"X99"]
+	lost.allowed_next = unknown
+	check_eq(lost.problems(Table.LANE_WIDTH_M), PackedStringArray(),
+			"the template itself has no problem")
+	check_eq(refusal_of(Segments.layout(), Segments.registry_with(lost)), PackedStringArray([
+		"registry: unknown neighbour: the segment 'F02' allows 'X99', which the registry does not"
+				+ " hold"]), "a registry whose template names an unknown neighbour")
+	# The problems of a template stand once, with the template, and not again with the registry.
+	var blind: TrackSegmentDefinition = data.find(&"U06").duplicate() as TrackSegmentDefinition
+	var no_previews: Array[BranchPreview] = []
+	blind.previews = no_previews
+	var broken: SegmentRegistry = Segments.registry_with(blind)
+	check_eq(broken.entry_problems(), PackedStringArray(), "a broken template is no entry problem")
+	check_eq(broken.problems(Table.LANE_WIDTH_M), PackedStringArray([
+		"segment 'U06': the fork 0 has no branch preview"]), "the registry names it once")
+	check_eq(refusal_of(Segments.layout(), broken), PackedStringArray([
+		"segment 'U06' at position 2: the fork 0 has no branch preview"]),
+		"and so does the assembly")
+
+
 func test_the_branch_previews_hold_rule_i4_at_the_speed_cap() -> void:
 	var movement: MovementConfig = Segments.Kit.load_movement()
 	check_eq([movement.speed_cap_mps, movement.lane_change_seconds], [CAP_MPS, LANE_CHANGE_SECONDS],

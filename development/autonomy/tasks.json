@@ -21181,7 +21181,11 @@
       "status": "REVIEW",
       "sessions": 7,
       "failures": 0,
-      "fingerprints": {},
+      "fingerprints": {
+        "review:branch-deck-intersects-main-lanes": 1,
+        "review:assembler-ignores-registry-problems": 1,
+        "review:unused-timing-probe-left-in-tests": 1
+      },
       "wait_until": "2026-12-31T08:05:00Z",
       "unknown_waits": 0,
       "transient_retries": 0,
@@ -22651,7 +22655,9 @@
       "title": "Independent review of 03-segment-templates",
       "description": "",
       "class": "F2",
-      "prereqs": [],
+      "prereqs": [
+        "03-segment-templates-fix1-1"
+      ],
       "scope": [],
       "spec_refs": [
         "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md",
@@ -22674,7 +22680,7 @@
       "review_of": "03-segment-templates",
       "root": "03-segment-templates",
       "issues": [],
-      "status": "RUNNING",
+      "status": "PENDING",
       "sessions": 2,
       "failures": 0,
       "fingerprints": {},
@@ -22684,7 +22690,16 @@
       "blocker": null,
       "commit": null,
       "snapshot": null,
-      "verdicts": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "NEEDS_FIX",
+          "valid": true,
+          "at": "2026-12-31T09:54:58Z",
+          "sha": "de24a3e5a3a9225d75166956e3d802f5c8f9274f",
+          "record": "development/autonomy/reviews/REV-03-segment-templates-1.json"
+        }
+      ],
       "history": [
         {
           "at": "2026-12-31T09:24:24Z",
@@ -22703,14 +22718,23 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-31T09:54:58Z",
+          "from": "RUNNING",
+          "to": "PENDING",
+          "note": "NEEDS_FIX: repairs ['03-segment-templates-fix1-1']"
         }
       ],
       "created_by": "supervisor:03-segment-templates",
       "priority": 8,
-      "repair_cycle": 0,
+      "repair_cycle": 1,
       "diagnosed": false,
       "last_failure": null,
       "changed_files": [
+        "development/autonomy/evidence/REV-03-segment-templates/REVIEW.md",
+        "development/autonomy/evidence/REV-03-segment-templates/overlap_probe.gd",
+        "development/autonomy/evidence/REV-03-segment-templates/overlap_probe_output.txt",
         "development/autonomy/handovers/REV-03-segment-templates.md"
       ],
       "id": "REV-03-segment-templates",
@@ -22718,17 +22742,160 @@
       "under_review_sha": "de24a3e5a3a9225d75166956e3d802f5c8f9274f",
       "under_review_tree": "9c5f555af265c1904f39837c549851514a423b32",
       "last_result": {
-        "status": "partial",
+        "status": null,
         "summary": null,
         "tests": null,
         "self_check": null,
-        "next_action": "Start a fresh reviewer session from development/autonomy/handovers/REV-03-segment-templates.md, section 'EXACT NEXT ACTION'. Do not accept or repair the task on this return. The fresh session reads the KI-074 row of docs/KNOWN_ISSUES.md and the TD-057 lines on the world shape of a branch, decides criterion X1, checks the task row in docs/DEVELOPMENT_STATUS.md, writes development/autonomy/evidence/REV-03-segment-templates/REVIEW.md and returns the final verdict: PASS if X1 is an accepted open item (with the minor notes), NEEDS_FIX with fingerprint branch-deck-intersects-main-lanes if it is not.",
+        "next_action": "No fresh reviewer session is needed: the review is finished and the handover (development/autonomy/handovers/REV-03-segment-templates.md) records the final state and this verdict. Schedule a focused repair of 03-segment-templates (same scope and acceptance criteria) for REV-03-segment-templates-1 (major, branch-deck-intersects-main-lanes) with REV-03-segment-templates-2 and -3 (minor) in the same repair, then a fresh independent re-review that can re-run development/autonomy/evidence/REV-03-segment-templates/overlap_probe.gd as the before/after measure. Do not start 03-traversal-validation on this course before the repair passes, since it and 03-route-runs pin the course. Reviewer files: development/autonomy/evidence/REV-03-segment-templates/REVIEW.md, overlap_probe.gd, overlap_probe_output.txt.",
         "commit_message": null,
         "evidence": null,
         "blocker": null,
-        "verdict": "BLOCKED",
-        "reason": "PARTIAL RETURN, not a final verdict. The supervisor told this session at 75 % context to update the handover and return partial so that a fresh session continues. The verdict schema has no partial value; BLOCKED is used only because it neither accepts the task nor sends it to repair. Nothing external is missing.\n\nWhat session 1 established: import exits 0 and the whole default run exits 0 with suites=139 tests=1018 failed=0 in 58733 ms (reviewer's own run). All five acceptance criteria read as PASS on the code, the suites and that run. No confirmed defect was found.\n\nWhat is not decided: one question outside the five criteria (criterion X1). The elevated branch lies directly over main lanes 2 to 4, and the authored data lets main-route racers stand inside the U06 ramp and pass through the deck at the R04 climb. Whether that is an accepted open item of task 03-route-visuals-camera (KI-074) or a major issue of this task depends on KI-074 and TD-057, which were not read yet. One minor candidate is also noted: TrackAssembler.assemble never asks SegmentRegistry.problems()."
+        "verdict": "NEEDS_FIX",
+        "reason": "This review is COMPLETE, not partial: the final verdict was returned in this session before the supervisor's message at 76 % context arrived, and this is the same verdict again; the handover says so and a fresh session has nothing to continue. All five acceptance criteria pass on current evidence (import exit 0; whole default run exit 0 with suites=139 tests=1018 failed=0 in 58961 ms; the four track_generation suites and the architecture suites prove AC1 to AC5 as written). The task is not accepted because the authored course, which the plan says the greybox is drawn from, breaks rules of 03 and 09 that no later task can repair inside its scope: the elevated branch lies exactly over the open main lanes 2 to 4, so a main-route racer runs through the ramp of U06 (204 to 215 m) and through the deck in the climb of R04 (425 to 436 m, on the safe baseline route with no input), a main-route blocker stands 0.84 m out of the ramp in a lane of the branch with its perfect dodge approached inside the ramp, and a baseline jump under the 3.2 m deck reaches 3.3 m. Measured with a reviewer probe on the assembled course at both rates and speeds. The builder treated the vertical layout as a constraint of this task and checked one case of it; no authoring rule or check covers it, KI-077 does not list it, and tasks 03-traversal-validation and 03-route-runs would pin this course before task 03-route-visuals-camera (whose scope holds no map data) draws it. Two minor issues ride along. Not verifiable here: git hash-object on the untracked files was denied. No image exists for this non-visual task."
       }
+    },
+    {
+      "kind": "repair",
+      "title": "Repair review findings for 03-segment-templates (cycle 1)",
+      "description": "Fix the defects found by independent review REV-03-segment-templates of 03-segment-templates. Original objective: Create scripts/track_generation as layer S (no node, clock or unseeded random call). Record its place after scripts/race in the layer order by a TD entry and add it to the architecture scan. It holds three parts. (1) TrackSegmentDefinition, with the fields of 03 'Segment data and assembly' that Phase 03 uses: id, district, entrance and exit lane indices and transforms, length, logical stage range, branch ids, connectors and gates, collision bounds, allowed neighbours, difficulty, traversal time estimate, hazard rows, skill opportunity ids and timings, recovery anchors, rails, max supported speed and validation metadata. The scene field stays empty; the greybox is drawn from data. (2) A segment registry. (3) An assembler that turns an ordered list of segment ids into a multi-route course of task 03-route-graph, with stable ids derived from (segment position, local id). Phase 04 replaces the fixed list with a seeded manifest, so build no generator, manifest or seed sweep. Author the eight templates of docs/plans/PHASE_03.md section 4.6 (S01, U05, U06, R02, R03, R04, F01, F02) as data under resources/maps/segments/, plus the fixed Phase 03 course. The course has: a main route of 45 to 75 s at 12 m/s; the U06 fork into an elevated 3-lane branch through a technical connector, with branch preview data; two rails and one transfer (R02, R03); a marked drop with perfect landing and the merge (R04); a 2-lane risky shortcut with rejoin (F01); a curve (U05, as presentation data); gates on every active route at every stage boundary, at least one of them inside the elevated branch; recovery anchors on every route; a standing hazard that causes a major hit and a sideways placement (KI-050); and skill opportunities with stable ids. Record the plan value of min_reaction_seconds (at least 0.5 s) for the branch-preview rule I4 in a TD entry. Check neighbour compatibility (exit equals entrance: lane count, indices, route, height). Make each template independently playable by wrapping it with a lead-in and a finish. Create docs/TRACK_SEGMENT_GUIDE.md (MASTER 16).",
+      "class": "F2",
+      "prereqs": [],
+      "scope": [
+        "scripts/track_generation/**",
+        "scripts/race/**",
+        "resources/maps/**",
+        "tests/track_generation/**",
+        "tests/architecture/**",
+        "tests/data/**",
+        "tests/race/**",
+        "tests/flow/**",
+        "docs/TRACK_SEGMENT_GUIDE.md",
+        "docs/ARCHITECTURE.md",
+        "docs/TECHNICAL_PLAN.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "resources/maps/segments/f01_skyline_fork.tres",
+        "resources/maps/segments/r02_rail_entry.tres",
+        "resources/maps/segments/r03_rail_transfer.tres",
+        "resources/maps/segments/r04_drop_and_roll.tres",
+        "resources/maps/segments/u06_viaduct_split.tres",
+        "resources/maps/shapes/",
+        "scripts/track_generation/course_assembly.gd",
+        "scripts/track_generation/segment_registry.gd",
+        "scripts/track_generation/track_assembler.gd",
+        "tests/race/setup_cost.gd",
+        "tests/race/setup_cost.gd.uid",
+        "tests/track_generation/segment_table.gd",
+        "tests/track_generation/test_course_assembly.gd",
+        "tests/track_generation/test_phase03_course.gd",
+        "tests/track_generation/test_segment_safe_options.gd"
+      ],
+      "spec_refs": [
+        "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md",
+        "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+        "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+        "docs/plans/PHASE_03.md"
+      ],
+      "acceptance": [
+        "Eight TrackSegmentDefinition data files with the 03 ids and the roles of plan section 4.6 load, and the registry refuses duplicate ids and unknown neighbours (tests)",
+        "The assembler builds the Phase 03 course deterministically (equal bytes or hash on a repeat; stable ids from segment position and local id), the course validation reports no problem, and a neighbour mismatch is refused with a named reason (negative fixture)",
+        "Each template alone (with lead-in and finish) and the assembled course pass the safe-option check of every proxy on every route at 12 and 18 m/s and at 60 and 120 ticks/s",
+        "A data test shows the course holds every element listed in the description: a main route of 45 to 75 s at 12 m/s, the fork, the elevated 3-lane branch with two rails and one transfer, the marked drop and merge, the 2-lane risky shortcut with rejoin, the curve, gates on every active route (one inside the elevated branch), anchors on every route, and the KI-050 standing major hazard",
+        "scripts/track_generation is scanned by the architecture suite; docs/TRACK_SEGMENT_GUIDE.md describes each template, the data fields, the id scheme and the authoring rules; tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
+        "All listed defects are fixed with fresh evidence"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "03-segment-templates",
+      "issues": [
+        {
+          "id": "REV-03-segment-templates-1",
+          "severity": "major",
+          "fingerprint": "branch-deck-intersects-main-lanes",
+          "requirement": "03 'Routes diverge and rejoin visibly without invisible walls or camera clipping'; 09 tier A 'no invisible holes, fake platforms on playable routes'; 03 'Keep all hazards readable'; task description and plan 4.6: 'the greybox is drawn from data'; the builder's own design rule (segment_table.gd:45-47: 'a full blocker of 3.0 m stands under their decks')",
+          "actual_evidence": "overlap_probe_output.txt, at 60 and 120 ticks/s and 12 and 18 m/s on the assembled course: PROBE_PLAN main_lanes=[2, 3, 4] max_dx_m=0.0 max_dz_m=0.0. PROBE_GAP: branch surface nearer than a standing racer (1.8 m) at 204.25 to 215.00 m and 425.00 to 435.75 m, nearer than a jump (3.3 m) from 204.25 to 435.75 m. PROBE_RAMP: a racer that stays on route 0 at the fork and changes to lane 3 has the ramp surface of U06 inside its body for 38 to 112 ticks (204.1 to 215.2 m), hits=0. PROBE_CLIMB: a racer in lane 3 of route 0 with no input has the deck inside its body for 37 to 112 ticks (424.8 to 435.9 m), hits=0: the safe baseline route. PROBE_PROXY id=74: the full blocker of the U06 row 'B...B' (217.5 to 218.5 m, lane 4, top 3.0 m) under a ramp surface of 2.16 m reaches 0.84 m into lane 2 of the branch; PROBE_OPPORTUNITY id=3024 is approached under the ramp (205.5 to 215.0 m). PROBE_JUMP: over the low barricade 92 (272 m, lane 2) feet 1.5 m, head 3.3 m, deck surface 3.2 m, 9 to 19 ticks above it; proxy 122 (gap, 383.5 to 388.5 m, lane 2) asks for the same jump. By arithmetic only: the same pattern at both ends of the F01 shortcut (about 7.6 m in main lane 1, 12.5 m in main lane 0, behind the fork at 544 m and before the merge at 620 m). No rule of guide section 9 and no check covers it; guide section 4 says 'a 3.0 m blocker stands under it'; KI-077 does not list it.",
+          "expected": "No open lane of a route lies inside or under the surface of another route with less room than the jump envelope (apex 1.5 m + standing height 1.8 m, plus the slab), and no proxy of one route reaches through the surface of another: the course can be drawn from its data without a racer clipping through a ramp or a deck and without a platform that one route stands on and another runs through. The rule stands in the authoring rules of the guide and is held by a check with a negative fixture, and the guide describes the templates as they are.",
+          "fix_hypothesis": "Inside the scope of the task (the repair worker chooses the layout): close the lanes of the lower route with solid authored proxies wherever the other surface is nearer than the envelope (a wall shape under resources/maps/shapes/ that spans the stretch: main lanes 2 to 4 behind the U06 fork until the ramp clears, and before the R04 merge so that only the lanes beside the deck climb), or re-lay the ramp of U06 and the climb of R04 so that no open lane lies under them; move the lane-4 blocker of U06 and opportunity 3024 out of the ramp; raise DECK_M above 3.3 m plus a slab or keep jump hazards (the 'L' of R02 and the 'G' of R03 in lane 2) out of the lanes under the deck, and let the drop height, its windows and the stepped drop test follow; treat both ends of the F01 shortcut the same way. Add the rule to guide section 9 and a check (CourseAssembly.problems / TrackAssembler, or a suite of tests/track_generation) that compares route surfaces through the world mapping, with a negative fixture. Write the files from segment_table.gd with write_segments.gd, re-pin the fingerprint and the positions in the same change, run the safe-option suite again, update guide sections 4 and 8, TD-060 and KI-077, and record run_msec (the room under 60 s is about 1 s). The reviewer probe is a ready before/after measure.",
+          "files": [
+            "tests/track_generation/segment_table.gd",
+            "resources/maps/segments/u06_viaduct_split.tres",
+            "resources/maps/segments/r04_drop_and_roll.tres",
+            "resources/maps/segments/r02_rail_entry.tres",
+            "resources/maps/segments/r03_rail_transfer.tres",
+            "resources/maps/segments/f01_skyline_fork.tres",
+            "resources/maps/shapes/",
+            "scripts/track_generation/track_assembler.gd",
+            "scripts/track_generation/course_assembly.gd",
+            "tests/track_generation/test_course_assembly.gd",
+            "tests/track_generation/test_phase03_course.gd",
+            "tests/track_generation/test_segment_safe_options.gd",
+            "docs/TRACK_SEGMENT_GUIDE.md",
+            "docs/TECHNICAL_PLAN.md",
+            "docs/KNOWN_ISSUES.md"
+          ],
+          "reference": "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md ('Route types and tradeoffs'); Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md ('Three environment tiers'); docs/plans/PHASE_03.md sections 4.5, 4.6 and 5"
+        },
+        {
+          "id": "REV-03-segment-templates-2",
+          "severity": "minor",
+          "fingerprint": "assembler-ignores-registry-problems",
+          "requirement": "AC1 'the registry refuses duplicate ids and unknown neighbours'; guide section 6.3: the problems of an assembly list 'every reason why no race can run on it'",
+          "actual_evidence": "scripts/track_generation/track_assembler.gd:70-88: assemble() asks layout.problems(), registry.find(id), the problems of each template and of each pair of neighbours and RaceCourse.problems(), never SegmentRegistry.problems(). A registry file that holds an id twice or names an unknown neighbour assembles without a word; find() returns the first of two templates with one id (scripts/track_generation/segment_registry.gd:31-36). Found by reading; no suite covers it.",
+          "expected": "An assembly from a registry with problems lists them (at least the duplicate id and the empty entry) among its own problems, so that a broken registry file cannot yield a course silently.",
+          "fix_hypothesis": "In TrackAssembler.assemble (and assemble_alone) append the registry-level findings of SegmentRegistry.problems(layout.lane_width_m) to the problems of the assembly without listing template problems twice, and add one negative test to tests/track_generation/test_course_assembly.gd with a registry whose definitions hold one id twice.",
+          "files": [
+            "scripts/track_generation/track_assembler.gd",
+            "scripts/track_generation/segment_registry.gd",
+            "tests/track_generation/test_course_assembly.gd"
+          ]
+        },
+        {
+          "id": "REV-03-segment-templates-3",
+          "severity": "minor",
+          "fingerprint": "unused-timing-probe-left-in-tests",
+          "requirement": "CLAUDE.md engineering conventions (small focused scripts; a clean tree after every task); the builder's own handover lists tests/race/setup_cost.gd and its .uid for deletion as an unused timing probe of this task",
+          "actual_evidence": "git status --short lists '?? tests/race/setup_cost.gd' and '?? tests/race/setup_cost.gd.uid' in the tree under review; a 42-line timing tool that nothing names (grep over tests: only its own header).",
+          "expected": "The tree that is committed for this task holds no unused probe of the task.",
+          "fix_hypothesis": "Delete tests/race/setup_cost.gd and tests/race/setup_cost.gd.uid in the repair (or by the supervisor before the commit) and run tools/dev/import and the hygiene filter again.",
+          "files": [
+            "tests/race/setup_cost.gd",
+            "tests/race/setup_cost.gd.uid"
+          ]
+        }
+      ],
+      "status": "RUNNING",
+      "sessions": 1,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [
+        {
+          "at": "2026-12-31T09:55:04Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        }
+      ],
+      "created_by": "review:REV-03-segment-templates",
+      "priority": 9,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "03-segment-templates-fix1-1",
+      "phase": "03"
     }
   ],
   "phases": {

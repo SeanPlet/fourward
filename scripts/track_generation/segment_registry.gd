@@ -50,6 +50,31 @@ func ids() -> Array[StringName]:
 ## problems of every template. Empty when it can.
 func problems(lane_width_m: float) -> PackedStringArray:
 	var found: PackedStringArray = PackedStringArray()
+	var seen: Dictionary[StringName, bool] = _listed_ids(found)
+	for definition: TrackSegmentDefinition in definitions:
+		if definition == null:
+			continue
+		found.append_array(_neighbour_problems(definition, seen))
+		for problem: String in definition.problems(lane_width_m):
+			found.append("segment '%s': %s" % [definition.id, problem])
+	return found
+
+
+## The reasons of `problems` that lie in the registry itself and in no template: an empty entry, an
+## id that stands twice (`find` returns the first of the two) and a neighbour that the registry does
+## not hold. `TrackAssembler` lists them among the problems of every assembly, so that a broken
+## registry file yields no course; the problems of a template are named with the template.
+func entry_problems() -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	var seen: Dictionary[StringName, bool] = _listed_ids(found)
+	for definition: TrackSegmentDefinition in definitions:
+		if definition != null:
+			found.append_array(_neighbour_problems(definition, seen))
+	return found
+
+
+## The ids that the registry holds; `found` gets the empty entries and the ids that stand twice.
+func _listed_ids(found: PackedStringArray) -> Dictionary[StringName, bool]:
 	var seen: Dictionary[StringName, bool] = {}
 	for index: int in definitions.size():
 		var definition: TrackSegmentDefinition = definitions[index]
@@ -60,13 +85,15 @@ func problems(lane_width_m: float) -> PackedStringArray:
 			found.append("duplicate id: the segment '%s' stands twice in the registry"
 					% definition.id)
 		seen[definition.id] = true
-	for definition: TrackSegmentDefinition in definitions:
-		if definition == null:
-			continue
-		for neighbour: StringName in definition.allowed_next:
-			if not seen.has(neighbour):
-				found.append("unknown neighbour: the segment '%s' allows '%s', which the registry"
-						% [definition.id, neighbour] + " does not hold")
-		for problem: String in definition.problems(lane_width_m):
-			found.append("segment '%s': %s" % [definition.id, problem])
+	return seen
+
+
+## The neighbours of a template that are none of the ids `seen`.
+func _neighbour_problems(definition: TrackSegmentDefinition,
+		seen: Dictionary[StringName, bool]) -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	for neighbour: StringName in definition.allowed_next:
+		if not seen.has(neighbour):
+			found.append("unknown neighbour: the segment '%s' allows '%s', which the registry"
+					% [definition.id, neighbour] + " does not hold")
 	return found

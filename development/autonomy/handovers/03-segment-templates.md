@@ -174,6 +174,12 @@ scope, record before/after per suite in COMMANDS.md; never drop a proof, a rate 
 - If the target cannot be met after a genuine attempt: rule 11 of the contract (blocked / deferrable) with the
   measured values, only when everything else is finished and failed=0.
 
+### AFTER THE PARTIAL RETURN (the supervisor sent a periodic checkpoint and "continue")
+- Work goes on in the same session with step 2 of "EXACT NEXT ACTION": tests/track_generation/
+  test_course_assembly.gd is being written. If that file exists and
+  `tools/dev/run_tests -- --filter=track_generation` shows it with failed=0, it is done; if it exists and was
+  never run, run it and the hygiene filter first.
+
 ### END OF SESSION 3 (returned `partial` on the supervisor's wrap-up at 76 % context)
 - Done and verified at the end: `tools/dev/run_tests -- --filter=hygiene` -> exit 0, `tests=7 failed=0`;
   `tools/dev/run_tests -- --filter=track_generation` -> exit 0, `suites=2 tests=14 failed=0`

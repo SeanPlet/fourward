@@ -21503,7 +21503,7 @@
       "root": "03-traversal-validation",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 2,
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -21531,6 +21531,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-31T19:09:25Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 3: read the handover's 'SESSION 2 PROGRESS' and 'EXACT NEXT ACTION'. First run tools/dev/godot --headless -s res://tests/track_generation/traversal_cost.gd with checker v2, fix runtime errors "
+        },
+        {
+          "at": "2026-12-31T19:09:25Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -21541,8 +21553,13 @@
       "changed_files": [
         "development/autonomy/evidence/03-traversal-validation/COMMANDS.md",
         "development/autonomy/handovers/03-traversal-validation.md",
+        "resources/maps/segments/f01_skyline_fork.tres",
         "scripts/track_generation/traversal_checker.gd",
         "scripts/track_generation/traversal_checker.gd.uid",
+        "scripts/track_generation/traversal_probe.gd",
+        "scripts/track_generation/traversal_probe.gd.uid",
+        "tests/track_generation/segment_table.gd",
+        "tests/track_generation/test_course_assembly.gd",
         "tests/track_generation/traversal_cost.gd",
         "tests/track_generation/traversal_cost.gd.uid"
       ],
@@ -21551,71 +21568,71 @@
       "lineage_started_at": "2026-12-31T18:22:41Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1 of the task: read the plan, the simulation and the test kits; designed the first reachability checker and wrote a first version of it. scripts/track_generation/traversal_checker.gd (`TraversalChecker`) collects the hazard rows of every route from the proxies. It measures the room before each row through the connectors. It builds start states: the start grid; free states in every lane once the lateral and vertical commitment bounds have ended; and, where the room is short and the vertical state matters, the airborne states from jumps and kept re-jump presses. For each start it searches a small set of baseline plans (target lane by early lane presses within the queue cap, plus at most one JUMP or SLIDE) and steps them with the real MovementIntegrator, HazardField, RouteNetwork and launch ramps. A plan counts only if it clears the row from 3 sub-tick offsets of the start position. It records safe paths (start bytes and presses per tick) and named I1 problems. The measuring tool tests/track_generation/traversal_cost.gd ran the checker on the Phase 03 course and on each template alone at 60/120 ticks/s and 12/18 m/s (36 runs, 3628 ms). The checker found one real defect: at 18 m/s, at both rates, the F01 shortcut rows `B.` (20 m) and `.B` (29 m) are 9 m apart. A racer that passes the first row in lane 1 while still committed to a lane change and a queued shift back has no continuation into lane 0. This is to be fixed in the template, with a test, next session. Still missing: the template fix, a checker speed-up (the 36 runs take 3.6 s against about 1 s of room in the default run), the C1-C7 and I1-I7 suites, the I7 and C2 negative fixtures, the C6 fuzz, the traversal_guards tool with --inject, the RaceSimulation replay of the safe paths, the docs and architecture entries, and the run_msec work. The handover holds every gathered fact, the design and the exact next actions.",
+        "summary": "Session 2 of the task, stopped at the supervisor's wrap-up. The checker now steps exactly like the race, and one template defect is fixed. No suite, guard tool, fixture or doc exists yet.\n\n1. **Template fix (F01).** The checker found that the shortcut blockers at 20 m and 29 m were only 9 m apart. At 18 m/s, at both tick rates, a racer leaving the first blocker in lane 1 with a lane change and a queued return could not reach lane 0 before the second. I moved the second blocker to 31 m in `tests/track_generation/segment_table.gd` and rewrote the data files with `write_segments.gd` (exit 0, failures=0). I re-pinned the course fingerprint from 619fb0472b439a79 to 30639968b1b5ace7 in `test_course_assembly.gd`. After the fix the cost tool showed problems=0 in all 36 runs (course and 8 templates, 2 rates, 2 speeds), 3990 ms in total.\n2. **Baseline run.** A whole default run after the fix passed: `suites=140 tests=1025 failed=0`, `run_msec=59296`. That leaves only about 0.7 s under the 60 s limit.\n3. **New `TraversalProbe`** (`scripts/track_generation/traversal_probe.gd`). It moves one racer exactly as `RaceSimulation.step` does for a baseline racer: same rail field, grind state, launch ramps, and the landing penalty that the race applies after a marked launch. This was needed because the session-1 checker had no rails, so its paths would not have replayed the same in the race near the R02/R03 rails. Import passes and the architecture suites pass (33 tests, 0 failed).\n4. **Checker v2** (`scripts/track_generation/traversal_checker.gd`, rewritten on the probe). It adds:\n   - a row's predecessor lines on every path, not just the nearest one;\n   - lines for events other than rows (rail ends, launch lips, drops), found by stepping probes through them;\n   - more start states: airborne and sliding (including a kept second press), states after an event, on a rail, after a fall at a recovery anchor (I6), and the start grid;\n   - separate reasons for an unsolvable row (I1), a sequence that cannot be completed (I2) and an anchor without a continuation (I6).\n\n   It parses (import exit 0) but **has not been run yet**.\n\nThe handover file records the full design, the engine facts gathered this session and the exact next steps.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0; TraversalChecker registered; no error line (COMMANDS.md 1.1)"
+            "evidence": "exit 0 at the end of the session; TraversalChecker and TraversalProbe registered, no error line"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/track_generation/write_segments.gd",
+            "result": "pass",
+            "evidence": "SEGMENTS_SUMMARY segments=8 failures=0; fingerprint=30639968b1b5ace7"
           },
           {
             "command": "tools/dev/godot --headless -s res://tests/track_generation/traversal_cost.gd",
-            "result": "fail",
-            "evidence": "exit 1 by design (the tool exits 1 when the checker names a problem): 4 problems, all the F01 shortcut row 1 at 18 m/s (course and F01 alone, 60 and 120 Hz); 3628.7 ms for 36 runs (COMMANDS.md 1.2)"
+            "result": "pass",
+            "evidence": "Run with the session-1 checker after the F01 fix: problems=0 in all 36 runs, TRAVERSAL_COST_SUMMARY problems=0 msec=3990.0. Not yet run with checker v2."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=140 tests=1025 failed=0, run_msec=59296 (after the F01 fix and re-pin, before the probe and checker v2; those add no test)"
           },
           {
             "command": "tools/dev/run_tests -- --filter=architecture",
             "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=3 tests=33 failed=0"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=hygiene",
-            "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=1 tests=7 failed=0"
-          },
-          {
-            "command": "tools/dev/run_tests",
-            "result": "not_run",
-            "evidence": "no whole default run in session 1; the new files add no test suite"
+            "evidence": "suites=3 tests=33 failed=0 with traversal_probe.gd present"
           }
         ],
         "self_check": [
           {
-            "criterion": "Default-run suites C1-C7 and I1-I7 pass at both rates and speeds on the eight templates alone and the course",
+            "criterion": "Default-run suites C1-C7 and I1-I7 pass at both rates and speeds on each template alone and on the course",
             "status": "fail",
-            "evidence": "not written yet; the checker core exists and runs on all 36 combinations"
+            "evidence": "No suite written yet"
           },
           {
-            "criterion": "traversal_guards.gd tool exits 0 with verdict pass; --inject gate-skipping connector and impossible row exit 1 naming the defect",
+            "criterion": "traversal_guards.gd --out exits 0 with verdict pass; --inject runs exit 1 naming the defect",
             "status": "fail",
-            "evidence": "tool not written yet"
+            "evidence": "Tool not written yet"
           },
           {
-            "criterion": "Each negative fixture of I7 and C2 refused with its named reason",
+            "criterion": "Each I7 and C2 negative fixture refused with its named reason",
             "status": "fail",
-            "evidence": "not written yet; existing named reasons listed in the handover"
+            "evidence": "Fixtures not written; named reasons exist for preview, neighbour, C2 connector and anchor-beyond-gate; checker v2 adds I1 unsolvable, I2 sequence and I6 anchor"
           },
           {
-            "criterion": "C6 fuzz >= 2,000 seeded sequences per rate with independent observer",
+            "criterion": "C6 fuzz >= 2,000 seeded sequences per rate with an independent observer",
             "status": "fail",
-            "evidence": "not written yet"
+            "evidence": "Not written yet"
           },
           {
-            "criterion": "Every safe path of the course replayed in RaceSimulation without a hit",
+            "criterion": "Every course safe path replayed in RaceSimulation without a hit",
             "status": "fail",
-            "evidence": "the checker records paths (start bytes and presses); replay not written yet"
+            "evidence": "Checker v2 records start/end motion bytes and presses for replay; replay not written"
           },
           {
             "criterion": "Regression anchor holds; import and run_tests exit 0 with failed=0; run_msec under 60 s",
             "status": "unverified",
-            "evidence": "import exit 0; architecture and hygiene filters pass; no whole run in session 1; no simulation script changed"
+            "evidence": "Last whole run: failed=0, run_msec=59296, before the probe and checker v2 (which add no test). Import exit 0 after both."
           }
         ],
-        "next_action": "Session 2: follow 'EXACT NEXT ACTION (session 2)' in development/autonomy/handovers/03-traversal-validation.md. (1) Fix the F01 shortcut spacing in tests/track_generation/segment_table.gd (move row 29 `.B` to about 31 m), rewrite the data with write_segments.gd, re-run traversal_cost.gd (expect problems=0) and re-pin the fingerprint and position tests. (2) Speed up the checker: airborne starts from one stepped jump, a shorter lead, the 36 runs side by side in the suites. (3) Write the C1-C7 and I1-I7 suites, the I7 and C2 negative fixtures, the small default C6 fuzz, the traversal_guards.gd tool with --inject and its JSONL evidence, the RaceSimulation replay of the safe paths, then the guide, ARCH, TD-061, KNOWN_ISSUES, DEVELOPMENT_STATUS and run_msec under 60 s.",
-        "commit_message": "feat(track): add the first reachability checker of the traversal validation",
+        "next_action": "Session 3: read the handover's 'SESSION 2 PROGRESS' and 'EXACT NEXT ACTION'. First run tools/dev/godot --headless -s res://tests/track_generation/traversal_cost.gd with checker v2, fix runtime errors until problems=0, and record the output in COMMANDS.md section 3. Then cut the checker's cost. Then write the suites in tests/track_generation: I1/I2 with the replay of every course path in RaceSimulation, rules I3-I6, the I7 and C2 fixtures, C1-C7 and a small C6. Then the guard tool (traversal_guards.gd with --out, --inject and --long, 2,000 fuzz sequences per rate), the time cuts (test_no_tunnelling run side by side, tally unchanged), the docs, and the architecture-test lists. Keep run_msec under 60 s.",
+        "commit_message": "fix(track): move the second F01 shortcut blocker to 31 m and add the traversal probe",
         "evidence": [
-          "development/autonomy/evidence/03-traversal-validation/COMMANDS.md",
-          "development/autonomy/handovers/03-traversal-validation.md"
+          "development/autonomy/evidence/03-traversal-validation/COMMANDS.md (sections 1 and 2: exact commands and outputs)",
+          "development/autonomy/handovers/03-traversal-validation.md (state, design v2, API facts, exact next action)"
         ],
         "blocker": null,
         "verdict": null,

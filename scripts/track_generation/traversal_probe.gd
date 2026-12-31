@@ -5,10 +5,10 @@ extends RefCounted
 ## `MovementIntegrator` with the hazards, the route network, the rails and the ramps of the marked
 ## launches of the course, a `GrindState` on a course with a rail or a technical connector (the race
 ## keeps one there, `GrindJudge.is_active`), and the one effect of the FLOW layer on such a racer:
-## the landing penalty of a marked launch (`LaunchJudge`). A baseline racer never makes the landing
-## press (JUMP_CONTEXT), so a racer that lands from a launch on its eligible landing surface keeps
-## `FlowConfig.landing_penalty_speed_factor` of its forward speed. Without E no boost runs: the speed
-## multiplier is 1. Layer S: no node, no clock, no file.
+## the landing penalty of a marked launch (`LaunchJudge`). A baseline racer never makes the
+## landing press (JUMP_CONTEXT), so a racer that lands from a launch on its eligible landing
+## surface keeps `FlowConfig.landing_penalty_speed_factor` of its forward speed. Without E no boost
+## runs: the speed multiplier is 1. Layer S: no node, no clock, no file.
 
 const HARM: int = (MovementIntegrator.HIT_MINOR | MovementIntegrator.HIT_MAJOR
 		| MovementIntegrator.FELL)
@@ -142,6 +142,18 @@ func _judge_launch(racer: Racer, events: int, s0: float, lateral0: float) -> voi
 		for index: int in launches.size():
 			if launches[index].ramp == ramp:
 				racer.launch = index
+
+
+## True if the body of the racer overlaps a solid proxy, or the racer stands on the ground over a
+## gap: what a protection lets a racer pass without a hit or a fall.
+func overlaps(racer: Racer) -> bool:
+	var motion: MotionState = racer.motion
+	if hazards.overlap_at(motion.route_id, racer.tick, motion.s, motion.lateral, motion.height,
+			0.5 * params.racer_length, 0.5 * params.racer_width,
+			params.body_height(motion.low_profile)) != HazardField.NONE:
+		return true
+	return (motion.mode == MotionState.Mode.GROUNDED and hazards.gap_at(motion.route_id,
+			racer.tick, motion.s, motion.lateral, HazardField.NONE) != HazardField.NONE)
 
 
 ## The lane press of this tick that moves the racer towards `target`, as early as the queue cap

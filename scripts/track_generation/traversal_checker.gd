@@ -14,35 +14,45 @@ extends RefCounted
 ## Shift, no card, no JUMP_CONTEXT.
 ##
 ## - What lies before a row are lines: the line of a row (the first place where the body of a
-##   racer is past its reach) and of the events after which a racer may not be free yet: the end of
-##   a rail, the lip of a marked launch and a drop. An action that a racer started before a line
-##   ends within a bound: `lateral_bound_ticks` (a lane change and the one that waits behind it),
+##   racer is past its reach), the place where the racers of the start grid have their full
+##   speed, and the events after which a racer may not be free yet: the end of a rail, the lip of
+##   a marked launch and a drop. An action that a racer started before a line ends within a
+##   bound: `lateral_bound_ticks` (a lane change and the one that waits behind it),
 ##   `vertical_bound_ticks` (a jump and the one that a kept press starts on its landing) and the
 ##   slide bound (a slide and the one that a kept press starts at its end). The states after an
-##   event are found by probes that the real code steps through it (`_event_line`).
-## - From the line of a row, free starts (on the ground in the centre of a lane, at the base
-##   speed, nothing running) in every lane, from where the lateral bound has run out, stand for
-##   every state; where the room to the row is shorter than the vertical or the slide bound and the
-##   row has a cell that such a state decides, the states that the bound leaves open are added
-##   (`_vertical_starts`). After an event, the free starts begin where every probe is free; where a
-##   probe of a rail end or a drop is not free before the row, its states are added in every lane.
-## - Racers on a rail at the start of a proof (`Start.GRIND`), racers placed at a recovery anchor
-##   after a fall with their protection (`Start.ANCHOR`, rule I6) and the start grid before the
-##   first row of route 0 (`Start.GRID`) are starts of their own.
+##   event are found by probes that the real code steps through it (`_follow`).
+## - From the line of a row or of the grid, free starts (on the ground in the centre of a lane,
+##   at the base speed, nothing running) in every lane, from where the lateral bound has run out,
+##   stand for every state; where the room to the row is shorter than the vertical or the slide
+##   bound and the row has a cell that such a state decides, the states that the bound leaves
+##   open are added (`_vertical_starts`). After an event, the free starts begin where every probe
+##   is free; where a probe of a rail end or a drop is not free before the row, its states are
+##   added in every lane. A row closer to the start than the grid line gets the racers of the
+##   grid at rest (`Start.GRID`).
+## - Racers on a rail at the start of a proof (`Start.GRIND`) and racers placed at a recovery
+##   anchor after a fall with their protection (`Start.ANCHOR`, rule I6) are starts of their own.
 ##
 ## A continuation is a plan: a target lane reached by lane presses as early as the queue cap
 ## allows, and at most one JUMP or SLIDE, pressed in every tick from a trigger position until it
 ## starts. A plan counts only if it clears the row from `PHASES` offsets of the start position, a
 ## third of the travel of one tick apart (the conservative timing buffer: where a racer is at a
-## tick depends on its history); a plan without a press from a free start is the same at every
-## offset and is stepped once. Every proven plan is a safe path (`paths`) that
-## tests/track_generation replays in `RaceSimulation`.
+## tick depends on its history). Two shortcuts keep the proofs short, and neither proves less:
+## a free racer runs on free, so a plan from a free start begins as late as its lane presses
+## and its trigger allow (`_late_start`), and the whole lead is tried only if no late plan
+## clears the row; a plan without a press that keeps a racer in the centre of a lane that no
+## proxy of the row reaches is the same at every offset and is stepped once. A racer placed at
+## an anchor that runs free without a press before the free starts begin is covered by them.
+## Every proven plan is a safe path (`paths`) that tests/track_generation replays in
+## `RaceSimulation`.
 
 ## Offsets of the start position per proof, in thirds of the travel of one tick.
 const PHASES: int = 3
 ## The most room that a proof starts with before the earliest contact with its row, in seconds:
 ## more than the four lane changes across five lanes and a jump.
 const MAX_LEAD_SECONDS: float = 1.0
+## The ticks that a late start keeps before its lane presses must have ended and before the
+## trigger of its action.
+const SPARE_TICKS: int = 4
 ## Where a proof that crosses a connector starts beyond its end, in metres.
 const CONNECTOR_START_M: float = 0.5
 ## How long an event probe is followed until it is free, in seconds.
@@ -55,14 +65,14 @@ enum Start { GRID, FREE, AIRBORNE, SLIDING, GRIND, EVENT, ANCHOR }
 ## A plan's action besides its lane presses.
 enum Action { NONE, JUMP, SLIDE }
 ## The kinds of lines.
-enum Line { ROW, RAIL_END, LAUNCH, DROP }
+enum Line { ROW, RAIL_END, LAUNCH, DROP, GRID }
 
 ## Every reason why a row has no proven continuation; empty when every row has one.
 var problems: PackedStringArray = PackedStringArray()
 ## One entry per proven start class: route, row (`row_key`), lane, start_kind, phases, target,
 ## action, trigger, `start` (the motion bytes of the start of phase 0), `rail` (the rail id of a
-## start on a rail, or -1), `presses` (the bits of each tick of phase 0), `end` (the motion bytes
-## after the last of them) and `end_s`.
+## start on a rail, or -1), `tick` (the tick of the probe at the start), `presses` (the bits of
+## each tick of phase 0), `end` (the motion bytes after the last of them) and `end_s`.
 var paths: Array[Dictionary] = []
 var rows_checked: int = 0
 var classes_checked: int = 0
@@ -110,6 +120,12 @@ func vertical_bound_ticks() -> int:
 	return _vertical_bound
 
 
+## The ticks within which every slide that a racer started before a line, and the one that a
+## kept press starts at its end, has ended.
+func slide_bound_ticks() -> int:
+	return _slide_bound
+
+
 func get_probe() -> TraversalProbe:
 	return _probe
 
@@ -122,6 +138,16 @@ func steps() -> int:
 ## The rows of the course in the order of their routes and positions (copies).
 func rows() -> Array[Dictionary]:
 	return _rows.duplicate(true)
+
+
+## The lines of the course: kind, route, s, name and, for an event or the grid, `settle_s`.
+func lines() -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for line: Dictionary in _lines:
+		var copy: Dictionary = line.duplicate()
+		copy.erase("probes")
+		found.append(copy)
+	return found
 
 
 ## The key of a row in `paths` and in the reasons: "route r row i".
@@ -141,17 +167,30 @@ func _check_row(row: Dictionary) -> void:
 	rows_checked += 1
 	var key: String = row_key(row["route"], row["row"])
 	var from_s: float = row["from_s"]
-	for start: Dictionary in starts_for(row):
+	var starts: Array[Dictionary] = starts_for(row)
+	var free_from: float = INF
+	for start: Dictionary in starts:
+		if int(start["kind"]) == Start.FREE:
+			free_from = minf(free_from, (start["racer"] as TraversalProbe.Racer).motion.s)
+	for start: Dictionary in starts:
 		classes_checked += 1
-		var plan: Dictionary = _solve(row, start)
+		var kind: int = start["kind"]
+		var plan: Dictionary = {}
+		if kind == Start.ANCHOR:
+			plan = _run_free_from_anchor(row, start, free_from)
+		if plan.is_empty():
+			plan = _solve(row, start)
 		if not plan.is_empty():
+			plan["route"] = int(row["route"])
+			plan["row"] = key
+			plan["lane"] = int(start["lane"])
+			plan["start_kind"] = kind
 			paths.append(plan)
 			continue
-		var kind: int = start["kind"]
 		if kind == Start.ANCHOR:
-			problems.append("I6: the anchor of route %d at %.2f m in lane %d has no safe continuation"
-					% [int(row["route"]), float(start["anchor_s"]), int(start["lane"])]
-					+ " through %s at %.2f m" % [key, from_s])
+			problems.append(("I6: the anchor of route %d at %.2f m in lane %d has no safe"
+					+ " continuation through %s at %.2f m") % [int(row["route"]),
+					float(start["anchor_s"]), int(start["lane"]), key, from_s])
 		elif kind == Start.GRID or _solvable_alone(row):
 			problems.append(("I2: %s at %.2f m cannot be completed after %s: no baseline"
 					+ " continuation from %s") % [key, from_s, start.get("after", "the start"),
@@ -168,37 +207,42 @@ func starts_for(row: Dictionary) -> Array[Dictionary]:
 	var route: int = row["route"]
 	var travel: float = _probe.travel()
 	var contact: float = _contact_s(row)
+	var lateral_room: float = float(_lateral_bound) * travel
 	var starts: Array[Dictionary] = []
 	var before: Array[Dictionary] = _lines_before(route, contact, 0)
 	if before.is_empty():
-		if route != 0:
-			problems.append("I1: %s at %.2f m is reached from no line and not from the start grid"
-					% [row_key(route, row["row"]), float(row["from_s"])])
-			return starts
-		var seen: PackedInt32Array = PackedInt32Array()
-		for lane: int in _course.start_lanes:
-			if seen.has(lane):
-				continue
-			seen.append(lane)
-			var grid: TraversalProbe.Racer = _probe.free_racer(0, lane, 0.0, 0.0)
-			starts.append({"kind": Start.GRID, "lane": lane, "racer": grid, "phases": 1})
-		starts.append_array(_anchor_starts(row))
+		# Before the grid line of route 0 only the racers of the grid themselves.
+		if route == 0:
+			return _grid_starts(row)
+		problems.append("I1: %s at %.2f m is reached from no line and not from the start grid"
+				% [row_key(route, row["row"]), float(row["from_s"])])
 		return starts
 	var start_s: float = contact - MAX_LEAD_SECONDS * _params.base_speed
+	var from_grid: bool = false
 	for entry: Dictionary in before:
 		var room: float = entry["room"]
 		var line: Dictionary = entry["line"]
-		if room < float(_lateral_bound) * travel:
+		var kind: int = line["kind"]
+		if kind == Line.GRID and room < lateral_room:
+			from_grid = true
+			continue
+		if room < lateral_room:
 			problems.append(("I2: %s at %.2f m lies %.2f m after %s, less than the %.2f m in which"
 					+ " a lane change and the one queued behind it end") % [row_key(route,
-					row["row"]), float(row["from_s"]), room, line["name"],
-					float(_lateral_bound) * travel])
+					row["row"]), float(row["from_s"]), room, line["name"], lateral_room])
 			return []
-		start_s = maxf(start_s, contact - room + float(_lateral_bound) * travel)
-		if int(line["kind"]) != Line.ROW:
+		start_s = maxf(start_s, contact - room + lateral_room)
+		if kind != Line.ROW and kind != Line.GRID:
 			var settle_at: float = contact - room + float(line["settle_s"]) - float(line["s"])
 			if settle_at <= contact:
 				start_s = maxf(start_s, settle_at)
+	if from_grid:
+		if route != 0 or before.size() > 1:
+			problems.append("I2: %s at %.2f m lies too close to the start grid on a path that"
+					% [row_key(route, row["row"]), float(row["from_s"])]
+					+ " also comes from another line")
+			return []
+		return _grid_starts(row)
 	start_s = _clamp_to_route(route, start_s, contact)
 	for lane: int in _course.lane_count_on(route):
 		var free: TraversalProbe.Racer = _probe.free_racer(route, lane, start_s,
@@ -206,14 +250,15 @@ func starts_for(row: Dictionary) -> Array[Dictionary]:
 		starts.append({"kind": Start.FREE, "lane": lane, "racer": free, "phases": PHASES})
 	for entry: Dictionary in before:
 		var line: Dictionary = entry["line"]
+		var kind: int = line["kind"]
 		var line_at: float = contact - float(entry["room"])
-		if int(line["kind"]) == Line.ROW:
+		if kind == Line.ROW or kind == Line.GRID:
 			starts.append_array(_vertical_starts(row, route, start_s, line_at, line["name"]))
 			continue
 		var settle_at: float = line_at + float(line["settle_s"]) - float(line["s"])
 		if settle_at <= contact:
 			continue
-		if int(line["kind"]) == Line.LAUNCH or int(line["route"]) != route:
+		if kind == Line.LAUNCH or int(line["route"]) != route:
 			problems.append("I1: the states after %s are not free before %s at %.2f m" % [
 					line["name"], row_key(route, row["row"]), float(row["from_s"])])
 			return []
@@ -221,7 +266,22 @@ func starts_for(row: Dictionary) -> Array[Dictionary]:
 	starts.append_array(_grind_starts(route, start_s))
 	starts.append_array(_anchor_starts(row))
 	for start: Dictionary in starts:
-		start["after"] = (before[0]["line"] as Dictionary)["name"]
+		if not start.has("after"):
+			start["after"] = (before[0]["line"] as Dictionary)["name"]
+	return starts
+
+
+## The racers of the start grid at rest, one per start lane, and the anchors before the row.
+func _grid_starts(row: Dictionary) -> Array[Dictionary]:
+	var starts: Array[Dictionary] = []
+	var seen: PackedInt32Array = PackedInt32Array()
+	for lane: int in _course.start_lanes:
+		if seen.has(lane):
+			continue
+		seen.append(lane)
+		starts.append({"kind": Start.GRID, "lane": lane, "phases": 1, "after": "the start",
+				"racer": _probe.free_racer(0, lane, 0.0, 0.0)})
+	starts.append_array(_anchor_starts(row))
 	return starts
 
 
@@ -238,39 +298,54 @@ func _solvable_alone(row: Dictionary) -> bool:
 	return false
 
 
-## The first proven plan for a start, or an empty Dictionary.
+## The first proven plan for a start, or an empty Dictionary. A free start tries late starts
+## first and the whole lead only if none of them clears the row.
 func _solve(row: Dictionary, start: Dictionary) -> Dictionary:
+	var plan: Dictionary = _solve_from(row, start, false)
+	if plan.is_empty() and int(start["kind"]) == Start.FREE:
+		plan = _solve_from(row, start, true)
+	return plan
+
+
+func _solve_from(row: Dictionary, start: Dictionary, whole_lead: bool) -> Dictionary:
 	var cells: PackedInt32Array = row["cells"]
-	var from_lane: int = start["lane"]
-	var order: Array[int] = []
-	for distance: int in cells.size():
-		for lane: int in [from_lane - distance, from_lane + distance]:
-			if lane >= 0 and lane < cells.size() and not order.has(lane):
-				order.append(lane)
-	for lane: int in order:
-		if cells[lane] == Cell.WALL:
-			continue
-		for candidate: Dictionary in _candidates(row, cells[lane]):
-			var proof: Dictionary = _prove(row, start, lane, candidate["action"],
+	var clear: PackedByteArray = row["clear"]
+	var late: bool = int(start["kind"]) == Start.FREE and not whole_lead
+	for lane: int in _lane_order(cells, clear, int(start["lane"])):
+		for candidate: Dictionary in _candidates(row, cells[lane], clear[lane] != 0):
+			var origin: TraversalProbe.Racer = start["racer"]
+			if late:
+				origin = _late_start(row, start, lane, candidate)
+			var proof: Dictionary = _prove(row, start, origin, lane, candidate["action"],
 					candidate["trigger"])
 			if not proof.is_empty():
-				proof["route"] = int(row["route"])
-				proof["row"] = row_key(row["route"], row["row"])
-				proof["lane"] = from_lane
-				proof["start_kind"] = start["kind"]
 				return proof
 	return {}
 
 
+## The lanes to aim for from `from_lane`: those that no proxy of the row reaches first, each
+## group by its distance; a wall is never aimed for.
+static func _lane_order(cells: PackedInt32Array, clear: PackedByteArray,
+		from_lane: int) -> PackedInt32Array:
+	var order: PackedInt32Array = PackedInt32Array()
+	for want_clear: bool in [true, false]:
+		for distance: int in cells.size():
+			for lane: int in [from_lane - distance, from_lane + distance]:
+				if (lane < 0 or lane >= cells.size() or order.has(lane)
+						or cells[lane] == Cell.WALL or (clear[lane] != 0) != want_clear):
+					continue
+				order.append(lane)
+	return order
+
+
 ## The actions to try for a target lane, the likeliest first.
-func _candidates(row: Dictionary, cell: int) -> Array[Dictionary]:
-	var found: Array[Dictionary] = [{"action": Action.NONE, "trigger": 0.0}]
+func _candidates(row: Dictionary, cell: int, clear: bool) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
 	var travel: float = _probe.travel()
 	var from_s: float = row["from_s"]
-	if cell == Cell.FREE:
-		# A free cell needs nothing; a racer still in the air may need to jump a gap beside it.
+	if clear or cell == Cell.FREE:
+		found.append({"action": Action.NONE, "trigger": 0.0})
 		return found
-	found.clear()
 	if cell == Cell.HIGH:
 		for back: int in range(1, 9):
 			found.append({"action": Action.SLIDE,
@@ -284,17 +359,35 @@ func _candidates(row: Dictionary, cell: int) -> Array[Dictionary]:
 	return found
 
 
-## Steps the plan from every phase of the start. Returns the proof, or an empty Dictionary if the
-## plan meets a proxy, falls or leaves the route of the row at one of them.
-func _prove(row: Dictionary, start: Dictionary, target: int, action: int,
-		trigger: float) -> Dictionary:
+## A free racer in the lane of `start` as late as the plan allows: its lane presses end
+## `SPARE_TICKS` before the earliest contact and its trigger lies `SPARE_TICKS` ahead of it; never
+## before the free start itself. A free racer runs on free, so it stands for the free start.
+func _late_start(row: Dictionary, start: Dictionary, target: int,
+		candidate: Dictionary) -> TraversalProbe.Racer:
+	var travel: float = _probe.travel()
+	var origin: TraversalProbe.Racer = start["racer"]
+	var lane: int = start["lane"]
+	var latest: float = _contact_s(row) - float(absi(target - lane) * _params.lane_change_ticks
+			+ SPARE_TICKS) * travel
+	if int(candidate["action"]) != Action.NONE:
+		latest = minf(latest, float(candidate["trigger"]) - float(SPARE_TICKS) * travel)
+	if latest <= origin.motion.s:
+		return origin
+	return _probe.free_racer(origin.motion.route_id, lane, latest, _params.base_speed)
+
+
+## Steps the plan from every phase of `origin`. Returns the proof, or an empty Dictionary if the
+## plan meets a proxy, falls, leaves the route of the row or, under a protection, passes through
+## a proxy or over a gap at one of them.
+func _prove(row: Dictionary, start: Dictionary, origin: TraversalProbe.Racer, target: int,
+		action: int, trigger: float) -> Dictionary:
 	var route: int = row["route"]
 	var travel: float = _probe.travel()
 	var line: float = _line_s_of(row["to_s"])
-	var origin: TraversalProbe.Racer = start["racer"]
 	var phases: int = start["phases"]
-	if (action == Action.NONE and int(start["kind"]) == Start.FREE
-			and target == int(start["lane"])):
+	var clear: PackedByteArray = row["clear"]
+	if (action == Action.NONE and target == int(start["lane"]) and clear[target] != 0
+			and not origin.motion.is_changing_lane() and origin.motion.queued_shift_count == 0):
 		phases = 1
 	var press: int = 0
 	if action == Action.JUMP:
@@ -311,25 +404,53 @@ func _prove(row: Dictionary, start: Dictionary, target: int, action: int,
 		var acted: bool = action == Action.NONE
 		var limit: int = (ceili((line - racer.motion.s) / travel) * 4
 				+ 4 * _params.ticks_per_second)
-		var ticks: int = 0
-		while racer.motion.s < line or racer.motion.route_id != route:
-			if ticks > limit or racer.motion.route_id != route:
+		while racer.motion.s < line:
+			if presses.size() > limit or racer.motion.route_id != route:
+				return {}
+			if racer.motion.protection_ticks_left > 0 and _probe.overlaps(racer):
 				return {}
 			var bits: int = _probe.lane_bits(racer.motion, target)
 			if not acted and racer.motion.s >= trigger:
 				bits |= press
 			var events: int = _probe.step(racer, bits)
-			ticks += 1
-			if phase == 0:
-				presses.append(bits)
+			presses.append(bits)
 			if (events & TraversalProbe.HARM) != 0:
 				return {}
 			acted = acted or (events & started) != 0
+		if racer.motion.route_id != route:
+			return {}
 		if phase == 0:
 			proof = {"phases": phases, "target": target, "action": action, "trigger": trigger,
 					"start": origin.motion.to_bytes(), "rail": origin.grind.rail_id,
-					"presses": presses, "end": racer.motion.to_bytes(), "end_s": racer.motion.s}
+					"tick": origin.tick, "presses": presses, "end": racer.motion.to_bytes(),
+					"end_s": racer.motion.s}
 	return proof
+
+
+## A racer placed at an anchor that runs without a press until it is free, through no proxy and
+## over no gap under its protection, and is free before the free starts of the row begin: the
+## free start of its lane stands for it from there. An empty Dictionary if it is not.
+func _run_free_from_anchor(row: Dictionary, start: Dictionary, free_from: float) -> Dictionary:
+	var origin: TraversalProbe.Racer = start["racer"]
+	var racer: TraversalProbe.Racer = origin.duplicate_racer()
+	var presses: PackedInt32Array = PackedInt32Array()
+	var limit: int = ceili(SETTLE_LIMIT_SECONDS * float(_params.ticks_per_second))
+	while not _probe.is_settled(racer):
+		if (racer.motion.s >= free_from or presses.size() > limit
+				or racer.motion.route_id != int(row["route"])):
+			return {}
+		if racer.motion.protection_ticks_left > 0 and _probe.overlaps(racer):
+			return {}
+		var events: int = _probe.step(racer, 0)
+		presses.append(0)
+		if (events & TraversalProbe.HARM) != 0:
+			return {}
+	if racer.motion.s > free_from:
+		return {}
+	return {"phases": 1, "target": int(start["lane"]), "action": Action.NONE, "trigger": 0.0,
+			"start": origin.motion.to_bytes(), "rail": -1, "tick": origin.tick,
+			"presses": presses, "end": racer.motion.to_bytes(), "end_s": racer.motion.s,
+			"covered_by": "the free start of lane %d" % int(start["lane"])}
 
 
 ## The airborne and sliding states that a short room after the line of a row at `line_at` leaves
@@ -420,7 +541,7 @@ func _anchor_starts(row: Dictionary) -> Array[Dictionary]:
 		var racer: TraversalProbe.Racer = _probe.free_racer(route, anchor.lane, anchor.s, 0.0)
 		racer.motion.protection_ticks_left = _params.protection_ticks
 		found.append({"kind": Start.ANCHOR, "lane": anchor.lane, "racer": racer, "phases": 1,
-				"anchor_s": anchor.s})
+				"anchor_s": anchor.s, "after": "the anchor at %.2f m" % anchor.s})
 	return found
 
 
@@ -449,12 +570,13 @@ func _lines_before(route: int, s: float, depth: int) -> Array[Dictionary]:
 	return found
 
 
-## The lines of the rows and of the events of the course.
+## The lines of the rows, of the start grid and of the events of the course.
 func _collect_lines() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for row: Dictionary in _rows:
 		found.append({"kind": Line.ROW, "route": row["route"], "s": _line_s_of(row["to_s"]),
 				"name": row_key(row["route"], row["row"])})
+	found.append(_grid_line())
 	var rails: RailField = _probe.integrator.get_rails()
 	if rails != null:
 		for index: int in rails.rail_count():
@@ -493,6 +615,26 @@ func _collect_lines() -> Array[Dictionary]:
 					connector.from_s)
 		found.append(line)
 	return found
+
+
+## The line of the start grid: where every racer of the grid that presses nothing has the base
+## speed and is free. Any racer of the grid has that speed there too (the speed of a racer
+## without a hit depends on neither its lane nor its mode), so the grid is the line of a row
+## there; INF if a racer of the grid is not free within `SETTLE_LIMIT_SECONDS`.
+func _grid_line() -> Dictionary:
+	var settle_s: float = 0.0
+	for lane: int in _course.start_lanes:
+		var racer: TraversalProbe.Racer = _probe.free_racer(0, lane, 0.0, 0.0)
+		var free: bool = false
+		for tick: int in ceili(SETTLE_LIMIT_SECONDS * float(_params.ticks_per_second)):
+			if _probe.is_settled(racer):
+				free = true
+				break
+			if (_probe.step(racer, 0) & TraversalProbe.HARM) != 0:
+				break
+		settle_s = maxf(settle_s, racer.motion.s if free else INF)
+	return {"kind": Line.GRID, "route": 0, "s": settle_s, "settle_s": settle_s,
+			"name": "the start grid"}
 
 
 func _event_line(kind: int, route: int, at_s: float, name: String) -> Dictionary:
@@ -635,25 +777,34 @@ func _describe(start: Dictionary) -> String:
 		Start.EVENT:
 			return "lane %d %d ticks beyond %s, at %.2f m" % [int(start["lane"]),
 					int(start["ticks"]), start["after"], motion.s]
+		Start.ANCHOR:
+			return "the anchor at %.2f m in lane %d" % [float(start["anchor_s"]),
+					int(start["lane"])]
 	return "lane %d free at %.2f m" % [int(start["lane"]), motion.s]
 
 
 ## The rows of the course from its proxies: one per row of each route, in the order of the routes
-## and of the positions, with the kind of the proxy in each lane.
+## and of the positions, with the kind of the proxy in each lane (`cells`) and, per lane, whether
+## no proxy of the row reaches into the width of a racer in the centre of the lane (`clear`).
 func _collect_rows(proxies: Array[CollisionProxy]) -> Array[Dictionary]:
 	var by_key: Dictionary[int, Dictionary] = {}
 	var apex: float = (0.25 * _params.jump_speed * float(_params.jump_air_ticks)
 			* _params.tick_seconds)
+	var half_width: float = 0.5 * _params.racer_width
 	for proxy: CollisionProxy in proxies:
 		var route: int = proxy.route_id
 		var row: int = (proxy.id - route * RaceCourse.ROUTE_ID_STEP) / RaceCourse.ROW_ID_STEP - 1
 		var key: int = route * RaceCourse.ROUTE_ID_STEP + row
+		var lanes: int = _course.lane_count_on(route)
 		if not by_key.has(key):
 			var cells: PackedInt32Array = PackedInt32Array()
-			cells.resize(_course.lane_count_on(route))
+			cells.resize(lanes)
 			cells.fill(Cell.FREE)
+			var clear: PackedByteArray = PackedByteArray()
+			clear.resize(lanes)
+			clear.fill(1)
 			by_key[key] = {"route": route, "row": row, "from_s": RaceCourse.reach_start(proxy),
-					"to_s": RaceCourse.reach_end(proxy), "cells": cells}
+					"to_s": RaceCourse.reach_end(proxy), "cells": cells, "clear": clear}
 		var entry: Dictionary = by_key[key]
 		entry["from_s"] = minf(float(entry["from_s"]), RaceCourse.reach_start(proxy))
 		entry["to_s"] = maxf(float(entry["to_s"]), RaceCourse.reach_end(proxy))
@@ -669,6 +820,13 @@ func _collect_rows(proxies: Array[CollisionProxy]) -> Array[Dictionary]:
 		var cells: PackedInt32Array = entry["cells"]
 		cells[lane] = kind
 		entry["cells"] = cells
+		var clear: PackedByteArray = entry["clear"]
+		for other: int in lanes:
+			var center: float = _course.lane_center_on(route, other)
+			if (proxy.lateral_max > center - half_width - EPSILON
+					and proxy.lateral_min < center + half_width + EPSILON):
+				clear[other] = 0
+		entry["clear"] = clear
 	var keys: Array[int] = by_key.keys()
 	keys.sort()
 	var found: Array[Dictionary] = []

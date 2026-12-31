@@ -303,7 +303,7 @@ static func _replay(simulation: RaceSimulation, first: Pass, mark: int) -> Strin
 		frame.pressed = int(first.presses.get(offset, 0))
 		frame.held = E
 		simulation.step(frames)
-		differing += 1 if simulation.snapshot() != first.states[maxi(0, offset - 1)] else 0  # MUTATION
+		differing += 1 if simulation.snapshot() != first.states[offset] else 0
 	var flow: FlowComponent = Kit.read_state(simulation).racers[0].flow
 	var problems: PackedStringArray = PackedStringArray()
 	if differing != 0:

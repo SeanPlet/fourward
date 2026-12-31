@@ -82,14 +82,7 @@ func _init(race_setup: RaceSetup, slot: int) -> void:
 
 ## Looks at the race after one step. `events` is what that step returned. It copies the motion
 ## and the progress of its racer alone (`RaceSimulation.copy_racer_to`), not the whole state.
-func observe(simulation: RaceSimulation, events: Array[RaceEvent]) -> void:  # MUTATION PROBE
-	var started: int = Time.get_ticks_usec()
-	_probed_observe(simulation, events)
-	SimHash.probe[13] += 1
-	SimHash.probe[14] += Time.get_ticks_usec() - started
-
-
-func _probed_observe(simulation: RaceSimulation, events: Array[RaceEvent]) -> void:  # MUTATION PROBE
+func observe(simulation: RaceSimulation, events: Array[RaceEvent]) -> void:
 	if _done:
 		return
 	var racer: RacerState = _racer

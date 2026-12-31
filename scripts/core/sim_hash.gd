@@ -23,26 +23,8 @@ const MIX_B_HIGH: int = 0x94D049BB
 const MIX_B_LOW: int = 0x133111EB
 
 
-static var probe: PackedInt64Array = _probe_slots()  # MUTATION PROBE
-
-
-static func _probe_slots() -> PackedInt64Array:  # MUTATION PROBE
-	var slots: PackedInt64Array = PackedInt64Array()
-	slots.resize(24)
-	return slots
-
-
-static func hash_bytes(bytes: PackedByteArray) -> int:  # MUTATION PROBE
-	var started: int = Time.get_ticks_usec()
-	var value: int = _probed_hash_bytes(bytes)
-	probe[0] += 1
-	probe[1] += bytes.size()
-	probe[2] += Time.get_ticks_usec() - started
-	return value
-
-
 ## The hash of the bytes: 0 to 2^63 - 1. Equal bytes give equal hashes on every run.
-static func _probed_hash_bytes(bytes: PackedByteArray) -> int:  # MUTATION PROBE
+static func hash_bytes(bytes: PackedByteArray) -> int:
 	var limbs: PackedInt64Array = _fnv1a64(bytes)
 	limbs = _mix64(limbs[0], limbs[1])
 	return ((limbs[0] & MASK_31) << 32) | limbs[1]

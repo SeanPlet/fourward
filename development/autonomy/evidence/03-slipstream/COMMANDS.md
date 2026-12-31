@@ -731,4 +731,70 @@ section 9.4 (60356 ms), on the scripts, tests and data that the tree holds again
 | D4 and D5: the combo and its grace never change, a full meter gets nothing, every assignment of the slots gives the same FLOW | met | `tests/flow/test_slipstream_rules.gd` (5, 9, 10.5); bite runs of the skill grant and of the pass inside the loop of the racers (6.1) |
 | D6: a restore or a replay inside an encounter pays nothing twice; solo races keep their hashes; the regression anchor holds; every re-pinned hash with old and new value | met | `tests/flow/test_slipstream_snapshots.gd` (5, 9, 10.5); the solo pins passed unchanged in every whole run (2, 9) and in 10.4; the re-pins in section 3 and in `docs/TESTING_GUIDE.md` section 9.3 |
 | `tools/dev/import` and `tools/dev/run_tests` exit 0 with `failed=0` | met | 9.1, 9.3, 9.4 (whole runs); 10.5 (import and the areas touched by the probe) |
-| `run_msec` recorded under 60 s | **NOT met** | 9.5: 60101, 60149, 60561 and 60356 ms against 58278 before the task; what was tried in 7.2, 8, 9.2 and 10.2 to 10.4 |
+| `run_msec` recorded under 60 s | **NOT met** | 9.5: 60101, 60149, 60561 and 60356 ms against 58278 before the task; what was tried in 7.2, 8, 9.2 and 10.2 to 10.4. Section 12 (session 9): ONE run of 59279 ms on a tree with two cheaper test comparisons; one run is not claimed as the point met |
+
+## 12. Session 9: the whole run counted, two byte comparisons, the first run under 60 s (work in progress)
+
+Session 9 returned `partial`. The head of this file and sections 9.5 and 11 still describe the tree of section 9.4.
+
+### 12.1 One whole default run with a counting probe (taken out again)
+
+Counters marked `MUTATION PROBE` stood in `scripts/core/sim_hash.gd`, `scripts/race/race_simulation.gd`,
+`scripts/race/clean_finish_checker.gd` and `tests/harness/runner.gd` for this run only; the runner wrote one line per
+suite into `whole_run_probe.txt` of this folder (calls / microseconds; for `hash` calls / bytes / microseconds).
+
+`tools/dev/import` -> exit 0. `tools/dev/run_tests` -> exit 1 (the probe's own lines: the interface document test named
+the wrappers), `TESTS_SUMMARY suites=135 tests=983 failed=3`, `TESTS_HELD files=73 changed=0`,
+`TESTS_LONG held_back=19 included=0`, `TESTS_DURATION run_msec=61651` (with the cost of the probe). Last line of the file:
+
+```
+PROBE <run> suite_usec=0 hash=19407/18995409/2418821 solo_step=537790/11053209 multi_step=95210/4572290 snap=17409/1035211 restore=3157/410741 copy=124128/2453160 setup=941/1423633 observe=205429/1872177 state_hash=11065 frames=221
+```
+
+Of one default run: the steps of the races 15.6 s, `copy_state_to` 2.45 s, hashing 2.42 s (19 MB), `CleanFinishChecker.observe`
+1.87 s, the set-ups 1.42 s, `snapshot` 1.04 s, `restore` 0.41 s. Hashing by suite: `test_free_run.gd` 0.82 s (pinned
+hashes of 6.6 MB), `test_skill_guard_repeat.gd` 0.40 s, `test_race_determinism.gd` 0.35 s, `test_recorded_scripts.gd`
+0.23 s, `test_hazard_run.gd` 0.20 s.
+
+### 12.2 Two suites compare the bytes of two states where they compared their hashes
+
+`tests/flow/guard_repeat_kit.gd` (`Pass.states`, `_play`, `_replay`) and `tests/race/test_race_determinism.gd`
+(`states_after`, the replay test): the first run keeps `RaceSimulation.snapshot()` of each tick, the replay compares its
+own bytes with them. Equal bytes have equal hashes; no pinned value, no tolerance and no test count changed.
+
+- `tools/dev/run_tests -- --filter=tests/flow/test_skill_guard_repeat` -> exit 0, `tests=1 failed=0`, suite 950 ms.
+- `tools/dev/run_tests -- --filter=tests/race/test_race_determinism` -> exit 0, `tests=5 failed=0`, suite 1876 ms.
+- Bite run, the kit compares with the bytes of the tick before (`first.states[maxi(0, offset - 1)]`): exit 1,
+  `tests=1 failed=1` ("dodge replayed from 0: 30 ticks with another hash, ..."). Reverted.
+- Bite run, the replay test compares with the tick before (`states_after.get(tick - 1, states_after[tick])`),
+  `-- --filter=test_race_determinism.gd::test_a_snapshot_restored`: exit 1, `tests=1 failed=1` ("replayed ticks with
+  other bytes, pass 0, from tick 0 at 60 ticks per second: expected <0> (int) but got <29> (int)", ...). Reverted.
+
+### 12.3 The probe and the mutations taken out, and the checks after it
+
+A search for `MUTATION|_probed_|probe\[|_probe_line|probe_before|SimHash\.probe` in `scripts/`, `tests/`, `scenes/` and
+`resources/` -> nothing. `git status --short scripts/core scripts/race tests/harness` -> the four files of the task under
+`scripts/race` alone. `tools/dev/import` -> exit 0.
+
+- `tools/dev/run_tests -- --filter=tests/architecture/` -> exit 0, `suites=3 tests=32 failed=0`, `run_msec=8769`.
+- `tools/dev/run_tests -- --filter=tests/hygiene/` -> exit 0, `tests=7 failed=0`, `run_msec=9108`.
+- `tools/dev/run_tests -- --filter=tests/flow/test_skill_guard_repeat` -> exit 0, `tests=1 failed=0`, suite 920 ms.
+- `tools/dev/run_tests -- --filter=tests/race/test_race_determinism` -> exit 0, `tests=5 failed=0`, suite 1839 ms.
+
+`tools/dev/run_tests` (the whole default run on that tree) -> exit 0
+
+```
+TESTS_HELD files=73 changed=0
+TESTS_SLOWEST rank=1 msec=5585 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=4271 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=3541 suite=res://tests/hygiene/test_scripts.gd
+TESTS_LONG held_back=19 included=0
+TESTS_DURATION run_msec=59279 since_engine_start_msec=59507
+TESTS_INFO passed=983 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=135 tests=983 failed=0
+```
+
+In it `test_skill_guard_repeat.gd` took 895 ms and `test_race_determinism.gd` 1785 ms; the three slipstream suites 270,
+343 and 214 ms. **This is ONE run, 721 ms under 60 s, against a spread of 0.46 to 0.87 s between runs of one tree: the
+point is not claimed met by it.** No long run was made in session 9. The documents still say "not met" with the four
+values of section 9.5; the last session takes three whole runs and the long run and writes what they show.

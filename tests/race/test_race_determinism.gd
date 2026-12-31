@@ -151,7 +151,7 @@ func test_a_snapshot_restored_into_a_new_race_replays_every_tick_with_the_same_h
 					events_replayed += events.size()
 					# The bytes of the two states are compared: equal bytes have equal hashes, and
 					# neither side has to be hashed (task 03-slipstream).
-					if fresh.snapshot() != states_after.get(tick - 1, states_after[tick]):  # MUTATION
+					if fresh.snapshot() != states_after[tick]:
 						wrong_states += 1
 					if events_text(events) != str(event_texts[tick]):
 						wrong_events += 1

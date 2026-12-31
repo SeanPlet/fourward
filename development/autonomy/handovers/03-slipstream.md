@@ -9,7 +9,155 @@ races with rivals (docs/TESTING_GUIDE.md 9.3); solo races keep their hashes; doc
 ARCH sections 4 and 5, a TD entry, Phase 03 task log row); `run_msec` under 60 s.
 Evidence folder: development/autonomy/evidence/03-slipstream/ (COMMANDS.md is expected; NOT written yet).
 
-## SESSION 7 ENDED HERE (supervisor wrap-up at 75 % context; returned status partial) - READ THIS FIRST
+## SESSION 8 - LATER: THE PROBE IS REVERTED, THE DECISION IS TAKEN - READ THIS FIRST
+**The temporary probe code is OUT of the tree again** (Grep `MUTATION|_probe_|TESTS_PROBE` in scripts/, tests/,
+scenes/, resources/ finds no line of it; `git status --short scripts/race tests/harness` lists only the four
+files of the task, so race_course.gd, clean_finish_checker.gd and tests/harness/runner.gd are the files of HEAD
+again). After the revert: `tools/dev/import` exit 0; `tools/dev/run_tests -- --filter=tests/architecture/` ->
+exit 0, `suites=3 tests=32 failed=0`; `-- --filter=tests/flow/test_slipstream` -> exit 0, `suites=3 tests=18
+failed=0` (guards 267, rules 329, snapshots 229 ms); `-- --filter=tests/hygiene/` -> exit 0, `tests=7 failed=0`.
+**No whole default run was made in session 8** (context); the last one is the one of session 7 (60356 ms).
+The two runs WITH the probe (step 1 of the list below, done by area instead of a whole run):
+- `tools/dev/run_tests -- --filter=tests/race/` -> exit 0, `suites=18 tests=148 failed=0`, `TESTS_PROBE
+  setups=524 setup_usec=844807 course_problems=670 course_problems_usec=526372 course_rows=7360 checkers=38
+  checker_usec=51062 frames=18`, `run_msec=23523`.
+- `tools/dev/run_tests -- --filter=tests/flow/` -> exit 0, `suites=22 tests=110 failed=0`, `TESTS_PROBE
+  setups=284 setup_usec=182497 course_problems=297 course_problems_usec=97800 course_rows=1527 checkers=6
+  checker_usec=10692 frames=22`, `run_msec=16949`.
+**DECISION (step 2 below): the 808 set-ups of the two areas that step races most cost 1.03 s in all, so a
+cheaper set-up saves about 0.4 to 0.5 s at best: no robust margin. Nothing of the game or of a test is changed
+for the time. The result is `blocked` / `deferrable`; the probes of session 8 go into COMMANDS.md section 10 and
+into the proposed task (they say where the time is).**
+
+### SESSION 8 ENDED HERE (supervisor wrap-up at 75 % context; returned status partial) - EXACT NEXT ACTION
+**State of the tree: green as far as it was run, no probe, no mutation. Scripts, tests and data are the ones of
+the last whole default run of session 7 (60356 ms). Every acceptance point but the time is done and proved.**
+DONE in session 8: the row of `03-slipstream` at the end of "## Phase 03 task log" of
+docs/DEVELOPMENT_STATUS.md (it says: four whole default runs 60101, 60149, 60561, 60356; the rule of 60 s NOT
+met; the probes; "The last whole default run is the one of 60356 ms; after it only documents changed, and a
+counting probe that was put into three scripts and the runner and taken out again").
+STILL TO DO in session 9 (small; read NOTHING large: do NOT read
+development/autonomy/evidence/03-slipstream/test_times_session5.txt (58k tokens) and no whole document):
+1. Recommended, ONE whole default run for the record after the revert: `tools/dev/import`, then
+   `tools/dev/run_tests` (expect exit 0, `suites=135 tests=983 failed=0`, `TESTS_HELD files=73 changed=0`,
+   `TESTS_LONG held_back=19`, about 60.1 to 60.6 s). If it is green: add its `run_msec` as a fifth value in
+   COMMANDS.md (new section 10) and in ONE sentence of the row of docs/DEVELOPMENT_STATUS.md (replace "The
+   last whole default run is the one of 60356 ms; after it only documents changed, and a counting probe ..."
+   by the fact that a fifth run after the removal of the probe gave that value). The other documents may keep
+   their four values (they say "four runs"); if the fifth is UNDER 60000 do not claim the rule met (four of
+   five are over): say so plainly. If it is NOT green, find the cause first (the probe revert: Grep
+   `MUTATION|_probe_` in scripts/ and tests/).
+2. COMMANDS.md (development/autonomy/evidence/03-slipstream/COMMANDS.md):
+   - rewrite its head (lines 1 to 8, still "Work in progress (session 6 ...)"): what each section holds (1
+     baseline; 2 first run after the implementation; 3 re-pins with old and new values; 4 and 5 the suites; 6
+     documents, hygiene and 6.1 the ten bite runs; 7 whole runs and probes of sessions 5 and 6; 8 the loop
+     move; 9 the whole runs of session 7 and the table of every run; 10 session 8) and the final state: green,
+     the time rule NOT met;
+   - replace the last paragraph of section 9.5 ("NOT done when session 7 was told to wrap up ...") by a
+     pointer to section 10;
+   - add "## 10. Session 8": the fresh reading of the judge, the state and the step (no defect); the two
+     probes with their output lines (`TICK_PROBE ...` and both `SETUP_PROBE ...` lines: they stand above in this
+     file) and what they say; the counting probe (four files, marked, reverted) with the two `TESTS_PROBE`
+     lines above; the checks after the revert (Grep, `git status --short scripts/race tests/harness`, import
+     exit 0, architecture `suites=3 tests=32 failed=0` with `run_msec=8804`, slipstream `suites=3 tests=18
+     failed=0`, hygiene `tests=7 failed=0`); the decision; the run of step 1;
+   - add the table of the acceptance criteria with the section that proves each (D1 to D6: sections 5 and 6.1
+     and the runs of 9; the re-pins: section 3 and docs/TESTING_GUIDE.md 9.3; import and tests: 9.1, 9.3, 9.4,
+     10; the time: NOT met, 9.5).
+3. One sentence each for the probes of session 8 (optional but useful, none of these files is read by a test):
+   the bullet "What was tried for the time" of the time note of docs/TESTING_GUIDE.md section 1 (near line
+   408) and the Description cell of KI-066 in docs/KNOWN_ISSUES.md section C: one tick of a recorded race costs
+   33.9 us (movement 6.8, the rest of the step 13.6, the checker 8.0, player and loop 5.6); one set-up on the
+   greybox course 3.8 ms, 808 set-ups in tests/race and tests/flow 1.03 s in all (**SL** section 10).
+4. One Grep each in docs/: `held_back=18` (expect only history sentences) and `7 tests, one of them`.
+5. Update this file, then return `blocked` with `blocker.kind = "deferrable"`: measured 60101 / 60149 / 60561 /
+   60356 ms (and the fifth), target under 60000 ms (rule 5 of docs/TESTING_GUIDE.md section 5; plan section 3
+   convention 5); evidence COMMANDS.md sections 7, 9 (table 9.5) and 10; tried: rule 5 for the task's own long
+   test (0.14 s), the probes hash, time, load, hold, tick, setup, the counting of the set-ups; next concrete
+   fix = a task of its own for the test time. `proposed_tasks`: one task (class O or F1, not major, not
+   visual; scope tests/** + scripts/race/** + scripts/flow/** + docs/TESTING_GUIDE.md + docs/KNOWN_ISSUES.md +
+   docs/DEVELOPMENT_STATUS.md + docs/ARCHITECTURE.md), by the measured facts: (a) the statements of
+   `RaceSimulation.step` outside the movement (13.6 us of a tick of 20.4 us), (b) `CleanFinishChecker.observe`
+   (8.0 us a tick: the copy of the racer 2.5, three getters, the hash every 60th tick), (c) the loop of
+   `RaceKit.run_race` (3.8 us a tick), (d) one build of the proxies per set-up instead of two and packed reaches
+   in `RaceCourse._anchor_problems` (under 0.5 s), (e) rule 5 only for a test of whole-race length whose
+   statement a pin of the default run shows; acceptance: the default run under 58 s in three runs with every
+   proof kept, no pinned value changed, `failed=0`. changed_files = `git status --short` of the task (the list
+   of the task prompt) + docs/DEVELOPMENT_STATUS.md + the evidence folder. Commit header e.g.
+   `feat(flow): add slipstream drafting as passive FLOW with its guards`.
+
+### (older, kept for the revert instructions) SESSION 8 - SUPERVISOR CHECKPOINT AT 66 % CONTEXT
+**(DONE, see above.) The tree held temporary probe code, marked `MUTATION PROBE`, in FOUR files. It is NOT part
+of the deliverable and had to be reverted before anything else is returned**:
+- scripts/race/race_simulation.gd: two `static var _probe_...` lines and a wrapper `func setup` above
+  `func _probed_setup`. REVERT: delete the two static vars and the wrapper (from `static var _probe_setups` to
+  the blank lines before `func _probed_setup`), and rename `func _probed_setup(race_setup: RaceSetup) -> Error:
+  # MUTATION PROBE` back to `func setup(race_setup: RaceSetup) -> Error:`.
+- scripts/race/race_course.gd: three `static var _probe_...` lines and a wrapper `func problems` above
+  `func _probed_problems`. REVERT the same way: `func _probed_problems() -> PackedStringArray:  # MUTATION
+  PROBE` back to `func problems() -> PackedStringArray:`.
+- scripts/race/clean_finish_checker.gd: two static vars and a wrapper `func _init` above `func _probed_init`.
+  REVERT: `func _probed_init(race_setup: RaceSetup, slot: int) -> void:  # MUTATION PROBE` back to
+  `func _init(race_setup: RaceSetup, slot: int) -> void:`.
+- tests/harness/runner.gd: one `_emit("TESTS_PROBE ...` statement (six lines) before the `TESTS_DURATION` line
+  in `run`. REVERT: delete it.
+After the revert: Grep `MUTATION` and `_probe` in scripts/ and tests/ must find nothing; `tools/dev/import`;
+`tools/dev/run_tests -- --filter=tests/harness/` and `-- --filter=tests/race/test_race_simulation` (failed=0).
+
+**What session 8 did (nothing of the deliverable was changed; no document was edited yet):**
+- Verified: `git status --short` equals the list of the task; Grep `MUTATION` found nothing at the start.
+- Read with fresh eyes scripts/flow/slipstream_judge.gd, draft_state.gd and all of
+  scripts/race/race_simulation.gd against plan section 4.4: no defect found (bounds inclusive, verdict
+  independent of the order, the cap per racer and not per pair, `draft_min_gap_m` must be positive so the wall
+  test divides by no zero, reach of a proxy equal to `RaceCourse.reach_start` / `reach_end`).
+- Re-opened the time (session 7 had decided `blocked` / `deferrable`), because a fresh session can measure what
+  sessions 5 to 7 only read. Two new probes in the evidence folder (real outputs, NOT yet in COMMANDS.md):
+  - `tools/dev/godot --headless -s res://development/autonomy/evidence/03-slipstream/tick_probe.gd` -> exit 0,
+    `TICK_PROBE script=clean_01 rate=120 ticks=7590 full_usec=257059 step_usec=168245 move_usec=49118
+    write_usec=13872 copy_usec=19044 observe_usec=60358 race_s=720.093471130038 move_s=720.093471130038`.
+    Per tick of `RaceKit.play`: 33.9 us in all; the movement alone 6.8 us; the rest of `RaceSimulation.step`
+    13.6 us (many small statements, no single waste found); `write_frame` 1.8; `CleanFinishChecker.observe` 8.0
+    (its `copy_racer_to` 2.5, a hash every 60th tick about 1.25); the loop of `run_race` 3.8.
+  - `tools/dev/godot --headless -s res://development/autonomy/evidence/03-slipstream/setup_probe.gd` -> exit 0,
+    `SETUP_PROBE racers=1 rounds=200 make_setup_usec=10470 make_race_usec=763198 setup_problems_usec=396820
+    course_problems_usec=383198 build_proxies_usec=168193 hazard_field_usec=107174 validator_usec=34217
+    read_state_usec=4337 proxies=70` (four racers: make_race 799577, the same parts). **One set-up of a race on
+    the greybox course costs 3.8 ms: `RaceSetup.problems()` 2.0 ms (`RaceCourse.problems()` 1.9 ms, which builds
+    the 70 proxies, 0.84 ms), then `build_proxies()` a second time in `RaceSimulation.setup` (0.84 ms),
+    `HazardField` 0.54 ms, the validator 0.17 ms.**
+  - Looked at and dropped: the sleep of a headless frame (`OS.low_processor_usage_mode_sleep_usec`, 6900 by
+    default = the "145 frames per second" of tests/harness/suite.gd). Few tests wait on frames (Grep `await` in
+    tests/: 21 lines); at most 0.5 to 0.8 s, and a test of the driver in the tree depends on the frame time.
+- IN HAND when the checkpoint came: the probe code above, to count the set-ups of ONE whole default run
+  (`TESTS_PROBE setups=... setup_usec=... course_problems=... course_problems_usec=... course_rows=...
+  checkers=... checker_usec=... frames=...`). **The run with the probe was NOT made yet.**
+
+### EXACT NEXT ACTION (session 8 or 9)
+1. `tools/dev/run_tests` ONCE with the probe (read only the `TESTS_PROBE`, `TESTS_DURATION` and `TESTS_SUMMARY`
+   lines; the architecture and hygiene suites may fail for the probe: that does not matter for this run). Write
+   the line into COMMANDS.md (a new section 10). Then REVERT the probe (list above) and check.
+2. Decide by `setup_usec` and `course_problems_usec` of that line:
+   - **If the set-ups cost about 3 s or more in all** (so that 40 % of it is 1.2 s or more): make the set-up
+     cheaper with the same results, in scripts/race only: (a) build the proxies ONCE per set-up (today
+     `RaceCourse.problems()` builds them and `RaceSimulation.setup` builds them again; e.g. a function of
+     `RaceCourse` that takes the built proxies, used by `RaceSetup.problems`/`RaceSimulation.setup`; every
+     message and its order unchanged); (b) in `RaceCourse._anchor_problems`, `_launch_problems` and
+     `_rail_clearance_problems` read the reach of each proxy from packed arrays filled once instead of four
+     calls per proxy and anchor. Public declarations that change must be written into docs/ARCHITECTURE.md
+     section 4 (`tools/dev/run_tests -- --filter=test_interface_document` prints each difference). Then
+     `tools/dev/import`, `tools/dev/run_tests -- --filter=tests/race/`, `-- --filter=tests/data/`, the whole
+     default run (every pin must hold: nothing of a step changes), and the long run once.
+   - **If they cost less:** change nothing; go to step 3 with the result `blocked` / `deferrable`.
+3. The documents and the result: the list "EXACT NEXT ACTION (session 8)" of the block of session 7 below
+   (docs/DEVELOPMENT_STATUS.md row; COMMANDS.md head, section 9.5 last paragraph, acceptance table; the Greps),
+   with the numbers of the last whole default run. If the default run is then under 60000 ms in every run of
+   the final tree (make two), the time rule is met: rewrite the sentences that say "not met" in
+   docs/TESTING_GUIDE.md (time note of section 1 from line 392, rule 5 of section 5 near line 700),
+   docs/KNOWN_ISSUES.md (KI-066 rows of sections C and I, head note near line 281, row of section J) and
+   COMMANDS.md 9.5 with the old and the new values, and return `complete`. Else `blocked` / `deferrable` as
+   session 7 wrote it, with the two probes added to what was tried.
+
+## SESSION 7 ENDED HERE (supervisor wrap-up at 75 % context; returned status partial)
 **State of the tree: green, imports, no mutation. No script, test or data file was edited in session 7.**
 Every acceptance point but the time is done and proved (D1 to D6, re-pins, data suite, events, log, bytes,
 the documents of the rule). **The time is NOT met: every whole default run of the final code is over 60 s:

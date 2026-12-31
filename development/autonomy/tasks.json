@@ -22869,7 +22869,7 @@
           ]
         }
       ],
-      "status": "RUNNING",
+      "status": "PASSED",
       "sessions": 7,
       "failures": 0,
       "fingerprints": {},
@@ -22958,6 +22958,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 7 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-31T14:37:28Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "checks passed; awaiting lineage re-review"
         }
       ],
       "created_by": "review:REV-03-segment-templates",
@@ -22972,6 +22978,9 @@
         "development/autonomy/evidence/03-segment-templates-fix1-1/check_cost.gd",
         "development/autonomy/handovers/03-segment-templates-fix1-1.md",
         "docs/ARCHITECTURE.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/TECHNICAL_PLAN.md",
         "docs/TRACK_SEGMENT_GUIDE.md",
         "resources/maps/greybox_course.tres",
         "resources/maps/segments/f01_skyline_fork.tres",
@@ -23006,109 +23015,97 @@
       "id": "03-segment-templates-fix1-1",
       "phase": "03",
       "last_result": {
-        "status": "partial",
-        "summary": "Session 6 of the repair, stopped on the supervisor's wrap-up at 75 % context. The code and tests of all three defects are written and pass their filters; the remaining work is documents, the final whole run and the evidence file.\n\nDone this session:\n- Test time: `RaceCourse.centerline_transform` takes a short path for route 0 without knots (the same value as before the repair). The whole run went from 60461 ms to 58752 ms, under the 60 s rule.\n- Last failing test found and fixed: `tests/data/test_course_data.gd` required the greybox course file to list the two new centreline fields. The file now writes both as empty lists and the suite names them.\n- New negative test for the branch-shape rules of a template, which had no test: `tests/track_generation/test_segment_registry.gd` now has 10 tests, failed=0.\n- `docs/TRACK_SEGMENT_GUIDE.md` is rewritten for the repaired layout: the template descriptions (the false sentence \"a 3.0 m blocker stands under it\" is gone), the course positions, the new rule 19 \"room between routes\" with its check, a new section on the world mapping, the registry rule and the limits of the check.\n\nNot done:\n- No whole test run was made after the last two test edits. The last whole run, before them, read `suites=140 tests=1024 failed=1 run_msec=58752`; that one failure is the data test fixed afterwards and passing in its filter.\n- `tools/dev/import`, the architecture filter and the hygiene filter were not run again this session.\n- Documents still to write: `docs/ARCHITECTURE.md` section 4.29 intro, TD-060 in `docs/TECHNICAL_PLAN.md`, KI-074 / KI-077 / KI-066 and the register row in `docs/KNOWN_ISSUES.md`, and the row in `docs/DEVELOPMENT_STATUS.md`.\n- `COMMANDS.md` in the evidence folder has no entries for sessions 5 and 6 yet.\n- Defect 3: the two files of the unused timing probe are listed in `delete_files`; nothing names them.\n\nThe handover lists the remaining steps in order with line numbers.",
+        "status": "complete",
+        "summary": "All three findings of review REV-03-segment-templates are fixed, and the import and the whole test run pass on the final tree (140 suites, 1025 tests, failed=0, run_msec 58911 and 59000). The two files of finding 3 are still on disk because a worker cannot delete; they are listed in delete_files.\n\n**Finding 1 (major, branch-deck-intersects-main-lanes).** Cause: a branch track had no shape seen from above, so the world mapping laid the elevated branch (ramp and 3.2 m deck) on the open main lanes 2 to 4, and both ends of the F01 shortcut on lanes 0 and 1. The fix has three parts (TD-060 item 13):\n- **Shapes:** `RaceCourse` and `CourseRoute` now hold heading knots and `plan_at`; branch tracks have `lane_shift` and their own knots; the assembler writes them into the course. A course without knots maps exactly as before.\n- **Rule and check:** where two routes cover the same ground, their surfaces are one surface or at least 3.6 m apart (jump apex 1.5 + standing 1.8 + slab 0.3); no hazard of one route stands on ground of another inside its room; both sides of a connector coincide. The new class `RouteClearance` checks this and `TrackAssembler` asks it for every course, so a list that breaks the rule is no valid course. Negative fixtures are in `test_route_clearance.gd` and `test_course_assembly.gd`.\n- **Layout:** routes part and join on one level surface and change height only beside each other. U06 forks at 40 m and the main route swings three lanes left; the R02/R03 decks lie beside the main route; in R04 the main route climbs beside the branch and the merge is at 44 m; the F01 shortcut is level. The generated lead-in and finish swing their branch pieces the same way.\n\nCourse positions changed: fork 190 m, merge 454 m, route 1 is 261.69 m, major blocker at 470 m. Length, gates and counts are unchanged. The fingerprint went from `093c39b7f605f596` to `619fb0472b439a79` and is re-pinned. I rejected walls under the deck and a higher deck; TD-060 item 13 records why.\n\nA brute-force probe through `RaceCourse.to_world` (independent of the check) finds no place inside a room on the course or any template alone, and no tick with another route's surface inside a racer's body in 44 stepped runs. It does name the reviewer's layout when that is rebuilt by hand.\n\n**Finding 2 (minor).** A registry with a duplicate id, an empty entry or an unknown neighbour now yields no course: `SegmentRegistry.entry_problems()` is listed by `assemble` and `assemble_alone` as \"registry: ...\", with a negative test.\n\n**Finding 3 (minor).** `tests/race/setup_cost.gd` and its `.uid` are in `delete_files`; nothing names them. I kept `tests/race/case_times.gd`, which the review does not name.\n\n**Regressions of the repair itself, found by its own whole runs and fixed with tests:**\n- `plan_at` returned the origin behind the start line, so the follow camera stood on the line (`tests/app/test_race_screen.gd` failed).\n- The mapping built two lists per call, which pushed the default run to 60461 ms; route 0 without knots takes the direct path again.\n- `greybox_course.tres` and its data test now name the two new lists.\n\n**Not done or not shown:**\n- I did not re-run the reviewer's probe: it overwrites its output file in the review's evidence folder, outside my scope. COMMANDS.md section 7.10 maps each of its measures to my probe.\n- No rendered picture shows the course; the clearance is shown as data only (KI-077 item 8, KI-074).\n- The default run has about 1 s of room under 60 s (KI-066 stays open).\n\nDocuments updated: the segment guide (including new section 6.5 and rule 19), TD-060 and TD-057 item 12, ARCHITECTURE section 4.29, KNOWN_ISSUES (KI-066, KI-074, KI-077; no entry opened or closed) and the status row.",
         "tests": [
           {
-            "command": "tools/dev/run_tests",
-            "result": "fail",
-            "evidence": "Made after the fast path, before the fix of the data test and before the new registry test: TESTS_SUMMARY suites=140 tests=1024 failed=1, TESTS_DURATION run_msec=58752, TESTS_HELD files=84 changed=0. The one failure was tests/data/test_course_data.gd::test_every_exported_value_has_a_row_or_is_a_list_of_the_layout. No whole run was made after its fix."
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=test_course_data",
-            "result": "pass",
-            "evidence": "After the fix: TEST_SUITE res://tests/data/test_course_data.gd tests=9 failed=0; TESTS_SUMMARY suites=1 tests=9 failed=0"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/data/",
-            "result": "fail",
-            "evidence": "Before the fix: suites=8 tests=57 failed=1 ('res://resources/maps/greybox_course.tres writes centerline_s', '... centerline_heading_deg', and the list of exported properties). Not run again as a folder after the fix; the failing suite passes alone."
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=test_race_course",
-            "result": "pass",
-            "evidence": "TEST_SUITE res://tests/race/test_race_course.gd tests=13 failed=0 (with the new check of the short path against plan_at)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=test_segment_registry",
-            "result": "pass",
-            "evidence": "TEST_SUITE res://tests/track_generation/test_segment_registry.gd tests=10 failed=0 (new test of the branch shape rules)"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/project/",
-            "result": "pass",
-            "evidence": "suites=2 tests=10 failed=0"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/harness/",
-            "result": "pass",
-            "evidence": "suites=4 tests=43 failed=0"
-          },
-          {
             "command": "tools/dev/import",
-            "result": "not_run",
-            "evidence": "Not run in session 6 (last run in session 5: exit 0). No new script file was added in session 6."
+            "result": "pass",
+            "evidence": "Exit 0 twice in session 7 (before the runs and after the last document edit); every step ends with [ DONE ], no error line. COMMANDS.md sections 7.1 and 7.9."
           },
           {
-            "command": "tools/dev/run_tests -- --filter=architecture",
-            "result": "not_run",
-            "evidence": "Not run in session 6; in the whole run of this session the three architecture suites read tests=15, 6 and 12 with failed=0."
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "After the last document edit: exit 0, TESTS_SUMMARY suites=140 tests=1025 failed=0, TESTS_DURATION run_msec=59000, engine_warnings=0, TESTS_HELD files=84 changed=0, TESTS_LONG held_back=19 included=0 (COMMANDS.md 7.9). The earlier run on the same code and tests: exit 0, failed=0, run_msec=58911 (7.3). Before the last fix in this session: run_msec=59448 with failed=1, one test line over 100 columns, since wrapped (7.2)."
           },
           {
-            "command": "tools/dev/run_tests -- --filter=hygiene",
+            "command": "tools/dev/run_tests -- --long",
+            "result": "pass",
+            "evidence": "Exit 0, TESTS_SUMMARY suites=140 tests=1044 failed=0, TESTS_LONG held_back=0 included=19, run_msec=102092, TESTS_HELD files=84 changed=0 (COMMANDS.md 7.4)."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-segment-templates-fix1-1/after_probe.gd",
+            "result": "pass",
+            "evidence": "Exit 0 on the final code. Last line: AFTER_SUMMARY phase03_and_alone_places_inside_a_room=0 phase03_ticks_with_a_surface_inside_the_body_or_nearer_than_the_room=0 negative_fixtures_named=2 of 2 points_not_resolved=0. 44 stepped runs with 0 ticks; 0 of 48 proxies on ground of another route. Same as the recorded after_probe_output.txt in every line compared (COMMANDS.md 5.2 and 7.5)."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/track_generation/write_segments.gd",
+            "result": "pass",
+            "evidence": "Exit 0 on the final code: SEGMENTS_SUMMARY segments=8 failures=0, course fingerprint=619fb0472b439a79, the eight alone fingerprints as in COMMANDS.md 3.2 (section 7.6)."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-03-segment-templates/overlap_probe.gd",
             "result": "not_run",
-            "evidence": "Not run after the last test edit of session 6 (tests/track_generation/test_segment_registry.gd)."
+            "evidence": "Not run on purpose: the reviewer's probe writes its output over overlap_probe_output.txt in the review's evidence folder, outside the write scope of this repair. COMMANDS.md 7.10 maps each of its measures to the after-probe."
           }
         ],
         "self_check": [
           {
-            "criterion": "Eight TrackSegmentDefinition data files load with the 03 ids and roles; the registry refuses duplicate ids and unknown neighbours (tests)",
+            "criterion": "Eight TrackSegmentDefinition data files with the 03 ids and the roles of plan section 4.6 load, and the registry refuses duplicate ids and unknown neighbours (tests)",
             "status": "pass",
-            "evidence": "test_segment_registry.gd tests=10 failed=0 in its filter run of session 6"
+            "evidence": "tests/track_generation/test_segment_registry.gd tests=10 failed=0 in the final run; it compares every file with the authoring table. write_segments.gd: segments=8 failures=0."
           },
           {
-            "criterion": "The assembler builds the Phase 03 course deterministically, course validation reports no problem, a neighbour mismatch is refused with a named reason",
+            "criterion": "The assembler builds the Phase 03 course deterministically, the course validation reports no problem, and a neighbour mismatch is refused with a named reason (negative fixture)",
             "status": "pass",
-            "evidence": "test_course_assembly.gd tests=9 failed=0 in the whole run of session 6 (pinned fingerprint 619fb0472b439a79)"
+            "evidence": "tests/track_generation/test_course_assembly.gd tests=9 failed=0: equal bytes on a repeat, pinned fingerprint 619fb0472b439a79, ids from position and local id, named neighbour refusals."
           },
           {
-            "criterion": "Each template alone and the assembled course pass the safe-option check at 12 and 18 m/s and at 60 and 120 ticks/s",
+            "criterion": "Each template alone and the assembled course pass the safe-option check of every proxy on every route at 12 and 18 m/s and at 60 and 120 ticks/s",
             "status": "pass",
-            "evidence": "test_segment_safe_options.gd tests=5 failed=0 in the whole run of session 6"
+            "evidence": "tests/track_generation/test_segment_safe_options.gd tests=5 failed=0 on the new layout, checks unchanged."
           },
           {
-            "criterion": "A data test shows the course holds every listed element",
+            "criterion": "A data test shows the course holds every element listed in the description",
             "status": "pass",
-            "evidence": "test_phase03_course.gd tests=12 failed=0 in the whole run of session 6"
+            "evidence": "tests/track_generation/test_phase03_course.gd tests=12 failed=0, re-pinned to the new positions (fork 190 m, merge 454 m, gate of the branch at 173.85 m, major blocker at 470 m; finish 680 m = 56.7 s at 12 m/s)."
           },
           {
-            "criterion": "Architecture scan covers scripts/track_generation; the guide describes each template, the fields, the id scheme and the authoring rules; import and run_tests exit 0 with failed=0; run_msec under 60 s",
+            "criterion": "scripts/track_generation is scanned by the architecture suite; the guide describes each template, the data fields, the id scheme and the authoring rules; import and run_tests exit 0 with failed=0; run_msec recorded under 60 s",
+            "status": "pass",
+            "evidence": "tests/architecture: 15 + 6 + 12 tests, failed=0, with route_clearance.gd listed and a RouteClearance block. Guide rewritten for the repair. import exit 0; run_tests exit 0, failed=0, run_msec=58911 and 59000."
+          },
+          {
+            "criterion": "Defect REV-03-segment-templates-1 (major) fixed with fresh evidence: no lane under or inside another route's surface with less room than the jump envelope, no proxy through another surface, rule in guide section 9, check with negative fixture, guide describes the templates as they are",
+            "status": "pass",
+            "evidence": "New layout, RouteClearance asked by the assembler, rule 19 in guide section 9, negative fixtures in test_route_clearance.gd and test_course_assembly.gd. After-probe on the final code: 0 places inside a room, 0 ticks with a surface inside the body in 44 runs, 2 of 2 negative fixtures named. Shown as data, not in a rendered race."
+          },
+          {
+            "criterion": "Defect REV-03-segment-templates-2 (minor) fixed: an assembly from a registry with problems lists them",
+            "status": "pass",
+            "evidence": "SegmentRegistry.entry_problems; assemble and assemble_alone list \"registry: ...\" and hand out no course; test_a_registry_with_a_problem_of_its_own_yields_no_course passes."
+          },
+          {
+            "criterion": "Defect REV-03-segment-templates-3 (minor) fixed: the tree holds no unused probe of the task",
             "status": "unverified",
-            "evidence": "The guide is rewritten and the architecture suites passed in the whole run. The last whole run still had failed=1 (run_msec=58752); its one failure is fixed and passes in its filter, but no whole run and no import were made after that."
+            "evidence": "tests/race/setup_cost.gd and its .uid are still on disk: a worker has no delete command, so both are in delete_files for the supervisor. A search finds no other file that names them. Import and hygiene could not be run after the deletion."
           },
           {
-            "criterion": "Defect 1 (branch deck intersects main lanes) fixed with fresh evidence: rule in guide section 9, a check with a negative fixture, guide sections 4 and 8, TD-060 and KI-077 updated",
+            "criterion": "No rendered capture shows the repaired course",
             "status": "unverified",
-            "evidence": "Layout, check (RouteClearance), negative fixtures (test_route_clearance.gd, 5 tests pass), the after-probe and guide sections 4, 8 and 9 are done. TD-060, KI-077 and KI-074 are not written yet."
-          },
-          {
-            "criterion": "Defect 2 (assembler ignores registry problems) fixed with a negative test",
-            "status": "pass",
-            "evidence": "test_a_registry_with_a_problem_of_its_own_yields_no_course in test_course_assembly.gd passes; guide section 5 describes it. The sentence in TD-060 is still to write."
-          },
-          {
-            "criterion": "Defect 3 (unused timing probe left in tests) fixed",
-            "status": "unverified",
-            "evidence": "tests/race/setup_cost.gd and its .uid are listed in delete_files; the worker has no delete tool, and import and hygiene were not run again after a deletion."
+            "evidence": "Nothing draws the Phase 03 course yet (task 03-route-visuals-camera); recorded in KI-077 item (8) and KI-074."
           }
         ],
-        "next_action": "Start a fresh session and follow 'END OF SESSION 6' in the handover: (1) docs/ARCHITECTURE.md section 4.29 intro, three places; (2) TD-060 amendments and new item 13 in docs/TECHNICAL_PLAN.md, one sentence in TD-057 item 12; (3) docs/KNOWN_ISSUES.md head note, KI-074, KI-077, KI-066 and the section J row; (4) a new row in docs/DEVELOPMENT_STATUS.md; (5) tools/dev/import, the architecture and hygiene filters, then the whole tools/dev/run_tests (need failed=0 and run_msec under 60000) and write COMMANDS.md sections 5 and 6; (6) return complete with delete_files tests/race/setup_cost.gd and tests/race/setup_cost.gd.uid.",
-        "commit_message": "fix(track): keep routes clear of each other in the world and refuse a broken registry",
+        "next_action": "Supervisor: delete tests/race/setup_cost.gd and tests/race/setup_cost.gd.uid (finding 3), run tools/dev/import and tools/dev/run_tests (expect suites=140 tests=1025 failed=0, run_msec near 59000), then send the repair to independent review. A reviewer who wants the before/after measure should use after_probe.gd in the repair's evidence folder; the review's own probe compares positions along the routes, not places in the world (COMMANDS.md 7.10).",
+        "commit_message": "fix(segments): lay routes beside each other and check the room between them",
         "evidence": [
-          "development/autonomy/handovers/03-segment-templates-fix1-1.md (section 'END OF SESSION 6': exact state and the ordered list of what is open)",
-          "development/autonomy/evidence/03-segment-templates-fix1-1/after_probe_output.txt (session 5: brute-force probe through RaceCourse.to_world; last line AFTER_SUMMARY phase03_and_alone_places_inside_a_room=0 phase03_ticks_with_a_surface_inside_the_body_or_nearer_than_the_room=0 negative_fixtures_named=2 of 2 points_not_resolved=0)",
-          "development/autonomy/evidence/03-segment-templates-fix1-1/COMMANDS.md (sections 1 to 4 only; sections for sessions 5 and 6 are not written yet)",
-          "Whole run of session 6 (tool output, not yet written to a file): TESTS_SUMMARY suites=140 tests=1024 failed=1, TESTS_DURATION run_msec=58752; track_generation suites in it: test_course_assembly 190 ms, test_phase03_course 231 ms, test_route_clearance 49 ms, test_segment_registry 20 ms, test_segment_safe_options 742 ms, all failed=0"
+          "development/autonomy/evidence/03-segment-templates-fix1-1/COMMANDS.md (sections 1 and 3 to 7: every command and its output; 7.3 and 7.9 hold the two green default runs, 7.4 the long run, 7.8 the three findings and where each is closed, 7.10 why the reviewer's probe was not run)",
+          "development/autonomy/evidence/03-segment-templates-fix1-1/after_probe.gd and after_probe_output.txt (brute-force measure through RaceCourse.to_world: shared ground, proxies, 44 stepped runs, the eight templates alone, two negative fixtures)",
+          "development/autonomy/evidence/03-segment-templates-fix1-1/check_cost.gd (cost of the clearance check: about 2.6 ms for the course, 10.5 ms in its first form; COMMANDS.md 4.1)",
+          "COMMANDS.md 3.1: before-measure, the new check on the old data names the defect (\"course: surface clearance: route 1 from 6.0 m to 234.0 m lies on ground of route 0 with as little as 0.32 m between the two surfaces\")",
+          "tests/track_generation/test_route_clearance.gd (5 tests, negative fixtures), test_course_assembly.gd (9), test_segment_registry.gd (10), test_phase03_course.gd (12), test_segment_safe_options.gd (5), tests/race/test_race_course.gd (13): all failed=0 in the final run",
+          "docs/TECHNICAL_PLAN.md TD-060 item 13; docs/TRACK_SEGMENT_GUIDE.md sections 4, 6.5, 8 and rule 19 of section 9; docs/KNOWN_ISSUES.md KI-077 item (8), KI-074, KI-066",
+          "development/autonomy/handovers/03-segment-templates-fix1-1.md (section END OF SESSION 7)"
         ],
         "blocker": null,
         "verdict": null,

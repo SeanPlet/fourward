@@ -1,0 +1,20 @@
+PROBE_COURSE id=metro_phase03 fork_s=200.0 merge_s=440.0 branch_length_m=240.0 standing_m=1.8 apex_m=1.5 jump_envelope_m=3.3
+PROBE_PLAN main_lanes=[2, 3, 4] samples=961 max_dx_m=0.0 max_dz_m=0.0
+PROBE_GAP branch surface above the main surface by less than standing 1.8 m: main_s=204.25 to 215.00 m, 425.00 to 435.75 m
+PROBE_GAP branch surface above the main surface by less than a jump 3.3 m: main_s=204.25 to 435.75 m
+PROBE_PROXY id=74 kind=blocks s=217.5..218.5 lateral=4.4 top_m=3.0 branch_surface_above_m=2.16 reaches_through_m=0.84 asks_for_a_jump=false
+PROBE_PROXY id=92 kind=low s=271.8..272.2 lateral=0.0 top_m=0.6 branch_surface_above_m=3.2 reaches_through_m=0.0 asks_for_a_jump=true
+PROBE_PROXY id=122 kind=gap s=383.5..388.5 lateral=0.0 top_m=0.0 branch_surface_above_m=3.2 reaches_through_m=0.0 asks_for_a_jump=true
+PROBE_OPPORTUNITY id=3024 lanes=[4] approach_s=205.5 clearance_s=218.5 branch_surface_below_standing_height_at=205.50 to 215.00 m
+PROBE_RAMP rate=60 speed=12.0 routes=[0] highest_lane=3 presses=2 ticks_with_the_ramp_surface_inside_the_body=56 from_s=204.20 to_s=215.20 hits=0 falls=0 end_s=220.199999999999
+PROBE_CLIMB rate=60 speed=12.0 routes=[0] lanes=[3] height_above_its_surface_max_m=0.0 ticks_with_the_deck_inside_the_body=56 from_s=424.80 to_s=435.80 hits=0 falls=0 end_s=440.199999999998
+PROBE_JUMP rate=60 speed=12.0 barricade_id=92 s=271.8..272.2 lane=2 feet_max_m=1.5 head_max_m=3.3 deck_surface_m=3.2 ticks_with_the_head_above_the_deck_surface=9 from_s=271.40 to_s=273.00 hits=0 falls=0
+PROBE_RAMP rate=60 speed=18.0 routes=[0] highest_lane=3 presses=2 ticks_with_the_ramp_surface_inside_the_body=38 from_s=204.10 to_s=215.20 hits=0 falls=0 end_s=220.000000000001
+PROBE_CLIMB rate=60 speed=18.0 routes=[0] lanes=[3] height_above_its_surface_max_m=0.0 ticks_with_the_deck_inside_the_body=37 from_s=425.00 to_s=435.80 hits=0 falls=0 end_s=440.000000000001
+PROBE_JUMP rate=60 speed=18.0 barricade_id=92 s=271.8..272.2 lane=2 feet_max_m=1.5 head_max_m=3.3 deck_surface_m=3.2 ticks_with_the_head_above_the_deck_surface=9 from_s=271.00 to_s=273.40 hits=0 falls=0
+PROBE_RAMP rate=120 speed=12.0 routes=[0] highest_lane=3 presses=2 ticks_with_the_ramp_surface_inside_the_body=112 from_s=204.10 to_s=215.20 hits=0 falls=0 end_s=220.099999999999
+PROBE_CLIMB rate=120 speed=12.0 routes=[0] lanes=[3] height_above_its_surface_max_m=0.0 ticks_with_the_deck_inside_the_body=112 from_s=424.80 to_s=435.90 hits=0 falls=0 end_s=440.000000000007
+PROBE_JUMP rate=120 speed=12.0 barricade_id=92 s=271.8..272.2 lane=2 feet_max_m=1.5 head_max_m=3.3 deck_surface_m=3.2 ticks_with_the_head_above_the_deck_surface=19 from_s=271.10 to_s=272.90 hits=0 falls=0
+PROBE_RAMP rate=120 speed=18.0 routes=[0] highest_lane=3 presses=2 ticks_with_the_ramp_surface_inside_the_body=75 from_s=204.10 to_s=215.20 hits=0 falls=0 end_s=220.000000000001
+PROBE_CLIMB rate=120 speed=18.0 routes=[0] lanes=[3] height_above_its_surface_max_m=0.0 ticks_with_the_deck_inside_the_body=75 from_s=424.85 to_s=435.95 hits=0 falls=0 end_s=440.149999999995
+PROBE_JUMP rate=120 speed=18.0 barricade_id=92 s=271.8..272.2 lane=2 feet_max_m=1.5 head_max_m=3.3 deck_surface_m=3.2 ticks_with_the_head_above_the_deck_surface=19 from_s=270.70 to_s=273.40 hits=0 falls=0

@@ -18,6 +18,8 @@ const Kit := preload("res://tests/movement/hazard_kit.gd")
 
 const SEED: int = 20261223
 const CASES: int = 10000
+## The parts of the cases of a rate that are stepped side by side (`random_case_tally`).
+const PARTS: int = 12
 ## The least number of cases that the task asks for per tick rate.
 const REQUIRED_CASES: int = 10000
 const WINDOW_SECONDS: float = 0.05
@@ -47,6 +49,9 @@ const TALLY_KEYS: PackedStringArray = [
 	"slide_hits", "at_cap", "thin", "fastest", "all_limits", "all_limit_hits", "scheduled",
 	"major_hits", "later_tick_hits", "asked",
 ]
+
+## The counts of the random cases by rate, made once per run (`tally_of`). No test writes them.
+static var _tallies: Dictionary[int, Dictionary] = {}
 
 
 ## 10,000 cases take a few seconds per rate.
@@ -114,58 +119,24 @@ func test_a_thin_plate_at_the_highest_closing_speed_is_hit_in_the_tick_of_the_fo
 	# The racer runs at the speed cap, a plate of 0.05 m comes towards it at 30 m/s. With the
 	# front of the racer `free` metres from the plate at tick 0 and the two closing
 	# c = (cap + 30) * tick length per tick, they meet after free / c ticks: in tick
-	# floor(free / c), after the share frac(free / c) of it.
+	# floor(free / c), after the share frac(free / c) of it. The two rates run side by side, each
+	# with its own fixture and generator (task 03-traversal-validation: the time of the run).
+	var fixtures: Array[Fixture] = []
+	var counted: Array[Array] = []
 	for rate: int in Fixture.RATES:
-		var fx: Fixture = Fixture.new(rate)
-		var generator: RandomNumberGenerator = RandomNumberGenerator.new()
-		generator.seed = SEED + 7 * rate
-		var cap: float = fx.config.speed_cap_mps
-		var racer_step: float = cap * fx.simulation.tick_seconds()
-		var closing: float = (cap + FASTEST) * fx.simulation.tick_seconds()
-		var half_length: float = 0.5 * fx.config.racer_length_m
-		var travel_seconds: float = 2.0
-		var wrong_tick: int = 0
-		var wrong_moment: int = 0
-		var more_hits: int = 0
-		var passed_inside_a_tick: int = 0
-		for case_index: int in FORMULA_CASES:
-			var free: float = 0.0
-			var moment: float = 0.0
-			while true:
-				free = generator.randf_range(1.0, 40.0)
-				moment = free / closing
-				if absf(moment - roundf(moment)) >= WHOLE_TICK_MARGIN:
-					break
-			var plate: CollisionProxy = Kit.box(PROXY_ID, [BLOCKS], [half_length + free,
-					half_length + free + THINNEST, -1.0, 1.0, 0.0, 3.0])
-			plate.schedule = Kit.schedule(0.0, travel_seconds,
-					[-FASTEST * travel_seconds, 0.0, 0.0], false)
-			fx.place(fx.params.middle_lane(), false)
-			fx.hold_speed(cap)
-			fx.tick = 0
-			fx.set_proxies([plate])
-			var hit_tick: int = floori(moment)
-			var hits: int = 0
-			for tick: int in hit_tick + fx.ticks(WINDOW_SECONDS):
-				if (fx.step() & HIT) == 0:
-					continue
-				hits += 1
-				if hits > 1:
-					continue
-				if fx.report.tick != hit_tick or fx.report.proxy_id != PROXY_ID:
-					wrong_tick += 1
-				if (absf(fx.report.contact_fraction - (moment - float(hit_tick))) > EPSILON
-						or absf(fx.report.contact_s - racer_step * moment) > EPSILON):
-					wrong_moment += 1
-			if hits == 0:
-				wrong_tick += 1
-			elif hits > 1:
-				more_hits += 1
-			# After the contact the two close on by the rest of the tick. If that is more than
-			# the racer and the plate are long, the plate is behind the racer when the tick ends.
-			var rest: float = (float(hit_tick + 1) - moment) * closing
-			if rest > fx.config.racer_length_m + THINNEST:
-				passed_inside_a_tick += 1
+		fixtures.append(Fixture.new(rate))
+		counted.append([])
+	var group: int = WorkerThreadPool.add_group_task(func(index: int) -> void:
+			counted[index].append(_formula_counts(fixtures[index])), fixtures.size())
+	WorkerThreadPool.wait_for_group_task_completion(group)
+	for index: int in fixtures.size():
+		var fx: Fixture = fixtures[index]
+		var counts: Dictionary = counted[index][0]
+		var wrong_tick: int = counts["wrong_tick"]
+		var wrong_moment: int = counts["wrong_moment"]
+		var more_hits: int = counts["more_hits"]
+		var passed_inside_a_tick: int = counts["passed_inside_a_tick"]
+		var closing: float = (fx.config.speed_cap_mps + FASTEST) * fx.simulation.tick_seconds()
 		var note: String = fx.label()
 		check_eq(wrong_tick, 0, "cases without a hit in the tick of the formula, %s" % note)
 		check_eq(wrong_moment, 0, "hits at another moment or place than the formula gives, %s"
@@ -182,39 +153,167 @@ func test_a_thin_plate_at_the_highest_closing_speed_is_hit_in_the_tick_of_the_fo
 					"plates that passed the racer inside one tick, %s" % note)
 
 
+## The `FORMULA_CASES` plates of the rate of `fx`, counted: hits in another tick or none, at
+## another moment or place than the formula, second hits, and plates that passed the racer inside
+## one tick. Runs on a worker thread: it writes only its fixture and its own generator.
+func _formula_counts(fx: Fixture) -> Dictionary:
+	var generator: RandomNumberGenerator = RandomNumberGenerator.new()
+	generator.seed = SEED + 7 * fx.simulation.ticks_per_second
+	var cap: float = fx.config.speed_cap_mps
+	var racer_step: float = cap * fx.simulation.tick_seconds()
+	var closing: float = (cap + FASTEST) * fx.simulation.tick_seconds()
+	var half_length: float = 0.5 * fx.config.racer_length_m
+	var travel_seconds: float = 2.0
+	var counts: Dictionary = {"wrong_tick": 0, "wrong_moment": 0, "more_hits": 0,
+			"passed_inside_a_tick": 0}
+	for case_index: int in FORMULA_CASES:
+		var free: float = 0.0
+		var moment: float = 0.0
+		while true:
+			free = generator.randf_range(1.0, 40.0)
+			moment = free / closing
+			if absf(moment - roundf(moment)) >= WHOLE_TICK_MARGIN:
+				break
+		var plate: CollisionProxy = Kit.box(PROXY_ID, [BLOCKS], [half_length + free,
+				half_length + free + THINNEST, -1.0, 1.0, 0.0, 3.0])
+		plate.schedule = Kit.schedule(0.0, travel_seconds,
+				[-FASTEST * travel_seconds, 0.0, 0.0], false)
+		fx.place(fx.params.middle_lane(), false)
+		fx.hold_speed(cap)
+		fx.tick = 0
+		fx.set_proxies([plate])
+		var hit_tick: int = floori(moment)
+		var hits: int = 0
+		for tick: int in hit_tick + fx.ticks(WINDOW_SECONDS):
+			if (fx.step() & HIT) == 0:
+				continue
+			hits += 1
+			if hits > 1:
+				continue
+			if fx.report.tick != hit_tick or fx.report.proxy_id != PROXY_ID:
+				counts["wrong_tick"] += 1
+			if (absf(fx.report.contact_fraction - (moment - float(hit_tick))) > EPSILON
+					or absf(fx.report.contact_s - racer_step * moment) > EPSILON):
+				counts["wrong_moment"] += 1
+		if hits == 0:
+			counts["wrong_tick"] += 1
+		elif hits > 1:
+			counts["more_hits"] += 1
+		# After the contact the two close on by the rest of the tick. If that is more than the
+		# racer and the plate are long, the plate is behind the racer when the tick ends.
+		var rest: float = (float(hit_tick + 1) - moment) * closing
+		if rest > fx.config.racer_length_m + THINNEST:
+			counts["passed_inside_a_tick"] += 1
+	return counts
+
+
 func check_random_cases(rate: int) -> void:
 	var course: Fixture = Fixture.new(rate)
-	var tally: Dictionary[String, int] = random_case_tally(rate)
+	var tally: Dictionary[String, int] = tally_of(rate)
 	_check_tally(course, tally)
 
 
 ## The `CASES` random cases of one rate, counted by `TALLY_KEYS`. Also run by the evidence probe
 ## development/autonomy/evidence/03-test-time-budget/tunnel_tally_probe.gd, which prints the
 ## counts: equal counts before and after a change of this loop or of hazard_kit.gd show that the
-## change left every case as it was (task 03-test-time-budget).
+## change left every case as it was (task 03-test-time-budget). The cases are drawn in their
+## order first and then stepped in `PARTS` parts side by side on the worker threads of the
+## engine, each part with fixtures of its own; the counts of the parts are added (task
+## 03-traversal-validation: the time of the default run; the probe gave the same counts before
+## and after, development/autonomy/evidence/03-traversal-validation/COMMANDS.md).
 func random_case_tally(rate: int) -> Dictionary[String, int]:
-	var course: Fixture = Fixture.new(rate)
-	var free: Fixture = Fixture.new(rate)
+	return random_case_tallies(PackedInt32Array([rate]))[0]
+
+
+## The counts of `random_case_tally` for each of `rates`: the cases of the rates are drawn side by
+## side (each rate has its own generator) and stepped side by side.
+func random_case_tallies(rates: PackedInt32Array) -> Array[Dictionary]:
+	var drawn: Array[Array] = []
+	var draw_fixtures: Array[Fixture] = []
+	for rate: int in rates:
+		drawn.append([])
+		draw_fixtures.append(Fixture.new(rate))
+	var draws: int = WorkerThreadPool.add_group_task(func(index: int) -> void:
+			drawn[index].append(draw_random_cases(draw_fixtures[index])), rates.size())
+	WorkerThreadPool.wait_for_group_task_completion(draws)
+	var counted: Array[Array] = []
+	var fixtures: Array[Array] = []
+	for job: int in rates.size() * PARTS:
+		counted.append([])
+		var rate: int = rates[job / PARTS]
+		fixtures.append([Fixture.new(rate), Fixture.new(rate)])
+	var steps: int = WorkerThreadPool.add_group_task(func(job: int) -> void:
+			var part: int = job % PARTS
+			counted[job].append(_tally_cases(drawn[job / PARTS][0], part * CASES / PARTS,
+					(part + 1) * CASES / PARTS, fixtures[job][0], fixtures[job][1])),
+			rates.size() * PARTS)
+	WorkerThreadPool.wait_for_group_task_completion(steps)
+	var tallies: Array[Dictionary] = []
+	for index: int in rates.size():
+		var tally: Dictionary[String, int] = {}
+		for key: String in TALLY_KEYS:
+			tally[key] = 0
+			for part: int in PARTS:
+				tally[key] += int((counted[index * PARTS + part][0] as Dictionary)[key])
+		tallies.append(tally)
+	return tallies
+
+
+## The counts of the random cases of `rate`, made for both rates of the suites at the first call
+## of the run (`random_case_tallies`): the two tests of the rates read them.
+func tally_of(rate: int) -> Dictionary[String, int]:
+	if _tallies.is_empty():
+		var tallies: Array[Dictionary] = random_case_tallies(Fixture.RATES)
+		for index: int in Fixture.RATES.size():
+			_tallies[Fixture.RATES[index]] = tallies[index]
+	return _tallies[rate]
+
+
+## The `CASES` random cases of the rate of `course` in their order, each with its start, its first
+## tick and its proxy. The start of each case is drawn into the motion of the case before it, as
+## the cases have always been drawn, and kept as a copy. Runs on a worker thread: it reads the
+## fixture and writes only the cases that it makes.
+func draw_random_cases(course: Fixture) -> Array[Dictionary]:
+	var rate: int = course.simulation.ticks_per_second
 	var generator: RandomNumberGenerator = RandomNumberGenerator.new()
 	generator.seed = SEED + rate
 	var window: int = course.ticks(WINDOW_SECONDS)
-	var tally: Dictionary[String, int] = {}
-	for key: String in TALLY_KEYS:
-		tally[key] = 0
 	var start: MotionState = MotionState.new()
-	# The values of `Kit.volume` for the racer of this rate, taken once: the volume of a tick is
-	# written out below with the same sums (task 03-test-time-budget).
-	var half_length: float = 0.5 * free.params.racer_length
-	var half_width: float = 0.5 * free.params.racer_width
-	var standing_height: float = free.params.body_height(false)
-	var low_height: float = free.params.body_height(true)
+	var cases: Array[Dictionary] = []
 	for case_index: int in CASES:
 		# One case in ten has the three limits at once for its whole window: the racer at the
 		# speed cap, the thinnest proxy, and that proxy at its highest speed against the racer.
 		var at_limits: bool = generator.randi_range(0, 9) == 0
 		var case: Dictionary = random_start(course, generator, start, at_limits)
 		var first_tick: int = generator.randi_range(0, course.ticks(LIMIT_TRAVEL_SECONDS) - window)
-		var proxy: CollisionProxy = random_proxy(course, generator, start, first_tick, case)
+		case["proxy"] = random_proxy(course, generator, start, first_tick, case)
+		case["first_tick"] = first_tick
+		var kept: MotionState = MotionState.new()
+		kept.copy_from(start)
+		case["start"] = kept
+		cases.append(case)
+	return cases
+
+
+## The counts of the cases `from` to `to` (exclusive) of `cases`, stepped with the two fixtures.
+## Runs on a worker thread: it reads the cases and writes only its fixtures and its own counts.
+func _tally_cases(cases: Array[Dictionary], from: int, to: int, course: Fixture,
+		free: Fixture) -> Dictionary[String, int]:
+	var window: int = course.ticks(WINDOW_SECONDS)
+	var tally: Dictionary[String, int] = {}
+	for key: String in TALLY_KEYS:
+		tally[key] = 0
+	# The values of `Kit.volume` for the racer of this rate, taken once: the volume of a tick is
+	# written out below with the same sums (task 03-test-time-budget).
+	var half_length: float = 0.5 * free.params.racer_length
+	var half_width: float = 0.5 * free.params.racer_width
+	var standing_height: float = free.params.body_height(false)
+	var low_height: float = free.params.body_height(true)
+	for case_index: int in range(from, to):
+		var case: Dictionary = cases[case_index]
+		var start: MotionState = case["start"]
+		var first_tick: int = case["first_tick"]
+		var proxy: CollisionProxy = case["proxy"]
 		for key: String in ["lane_changes", "jumps", "slides", "at_cap", "thin", "fastest",
 				"all_limits", "scheduled"]:
 			if case[key]:

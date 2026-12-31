@@ -64,6 +64,6 @@ allowed_next = Array[StringName]([&"U05"])
 traversal_seconds = 5.0
 anchors = Array[ExtResource("1_1nbmw")]([SubResource("Resource_2d587")])
 opportunities = Array[ExtResource("4_krx7y")]([SubResource("Resource_odw50"), SubResource("Resource_53sxn")])
-validation_version = 1
+validation_version = 2
 validated_speeds_mps = PackedFloat64Array(12, 18)
 validated_tick_rates = PackedInt32Array(60, 120)

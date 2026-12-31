@@ -2171,3 +2171,29 @@ What the suite and the tool do not show: what a person hears, whether the levels
 against the later music, and whether a cue is pleasant or clear in a race (KI-007). Headless runs use the dummy audio
 driver: a player that "plays" there mixes nothing. The rendered scripted race of section 10.2 runs with the real
 driver of the PC and logs its name (`audio_driver`), but its clean scripts begin no cue.
+
+## 17. Track validation: the reachability checker, the guards and the guard tool (from task `03-traversal-validation`)
+
+_Added by task `03-traversal-validation` on 2026-12-31. Decision: `docs/TECHNICAL_PLAN.md` TD-061; the rules and
+how an author reads a refusal: `docs/TRACK_SEGMENT_GUIDE.md` section 10. **TV** is
+`development/autonomy/evidence/03-traversal-validation/`._
+
+| Tool or suite | Command | Result |
+|---|---|---|
+| The five suites of `tests/track_generation` (`test_traversal_reachability.gd`, `test_traversal_rules.gd`, `test_traversal_windows.gd`, `test_traversal_fixtures.gd`, `test_checkpoint_guards.gd`) | `tools/dev/run_tests -- --filter=track_generation` | Rules I1 to I7 and C1 to C7 of `docs/plans/PHASE_03.md` sections 4.2 and 4.3 on the Phase 03 course and each template alone at 60 and 120 ticks per second and 12 and 18 m/s (guide section 12 lists what each proves). They share one checker run and one rules run per configuration, made side by side once per process (`tests/track_generation/traversal_kit.gd`, `checked()` and `ruled()`): the first of the suites in a run pays for them (about 1.3 s) |
+| The guard tool | `tools/dev/godot --headless -s res://tests/track_generation/traversal_guards.gd -- --out=res://<file>.jsonl [--inject=gate_skip_connector,impossible_row] [--sequences=<n>] [--alone=<n>]` | One JSON line per check and configuration, then `TRAVERSAL_GUARDS_SUMMARY` with the verdict; each failing line is also printed as `TRAVERSAL_GUARDS_FAIL`. `--sequences` (default and gate 2,000) whole races per rate on the course, half at each speed, `--alone` (default 64) per configuration of each template alone. Exit 0 only if every line passes, 1 otherwise (fewer than 2,000 course sequences per rate fail by themselves), 2 for a wrong argument. About ten minutes on the 12 threads of the development machine, nearly all of it the C6 fuzz: it is not part of the default run. The gate run is `TV/traversal_guards.jsonl`, the run with both injections `TV/traversal_guards_injected.jsonl` |
+| The time of each test of a suite (measuring tool, evidence only) | `tools/dev/godot --headless -s res://development/autonomy/evidence/03-traversal-validation/case_times.gd -- res://tests/<suite>.gd ...` | Runs the suites with the runner of the harness, quietly, and prints `CASE_TIME msec=<n> failures=<n> <test>` per test, slowest first, and `CASE_TIMES_SUMMARY run_msec=<n> failed=<n>` |
+
+**Stepping races side by side** (`Kit.run_side_by_side(job, count)` of `tests/race/race_kit.gd`, KI-077 item 7).
+It runs `job(index)` for `count` indices on the worker threads of the engine (`WorkerThreadPool.add_group_task`
+with its default share of the threads, about 3 of 12 here: a group of high priority was slower, TV `COMMANDS.md`
+section 8.3) and waits for all. Rules for a kit that uses it: every job owns its objects (its own
+`RaceSimulation`, checker or fixture; nothing shared but read-only data that every job only reads); everything that
+loads a file, every set-up and every check runs on the calling thread, before or after the jobs (a check inside a
+job would report from a thread, and a first `load` there would race the master copies of the kits); a job only
+steps and stores what it saw in its own entry of a list. Its gain depends on the machine (about a factor of 2
+here), so a suite that uses it still has to fit on one thread.
+
+What the suites and the tool do not show is KI-078: two base speeds and three sub-tick phases, the reachable set
+by bounds (its argument tested on open ground), the C6 fuzz random and not exhaustive, and no person who played a
+course that the checker accepts.

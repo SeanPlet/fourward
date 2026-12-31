@@ -281,49 +281,90 @@ func test_the_state_handed_to_a_caller_is_a_copy() -> void:
 
 
 func test_a_change_of_the_set_up_after_the_set_up_does_not_reach_the_race() -> void:
+	# The race and its control of both rates are stepped side by side (`Kit.run_side_by_side`;
+	# task 03-traversal-validation: the time of the default run), each keeping its events and its
+	# snapshot after every tick; they are compared tick by tick after all four have run.
+	var runs: Array[Dictionary] = []
 	for rate: int in Kit.RATES:
-		var note: String = "at %d ticks per second" % rate
 		var slots: PackedInt32Array = PackedInt32Array([0, 1])
 		var race_setup: RaceSetup = Kit.make_setup(rate, slots)
 		var simulation: RaceSimulation = Kit.make_race(race_setup)
 		var control: RaceSimulation = Kit.make_race(Kit.make_setup(rate, slots))
 		var ticks: int = (simulation.get_start_tick()
 				+ race_setup.config.seconds_to_ticks(SHORT_LIMIT_SECONDS))
-		# Everything that the race was built from is changed.
-		race_setup.movement.base_speed_mps = 3.0
-		race_setup.movement.jump_apex_m = 0.2
-		race_setup.movement.minor_recovery_seconds = 3.0
-		race_setup.config.ticks_per_second = 30
-		race_setup.course.countdown_seconds = 9.0
-		race_setup.course.time_limit_seconds = 1.0
-		race_setup.course.finish_s = 20.0
-		race_setup.course.checkpoints = PackedFloat64Array([5.0, 10.0])
-		race_setup.course.row_s = PackedFloat64Array()
-		race_setup.course.row_cells = PackedStringArray()
-		race_setup.course.opportunity_set = null
-		race_setup.course.anchors.clear()
-		race_setup.course.start_lanes = PackedInt32Array([4, 4, 4, 4])
-		race_setup.racer_slots = PackedInt32Array([3])
-		race_setup.speed_scales = PackedFloat64Array([0.0])
-		race_setup.first_event_id = 900
-		race_setup.match_id = 9
+		change_everything(race_setup)
+		runs.append({"race": simulation, "ticks": ticks})
+		runs.append({"race": control, "ticks": ticks})
+	Kit.run_side_by_side(func(index: int) -> void: _step_with_rare_jumps(runs[index]),
+			runs.size())
+	for rate_index: int in Kit.RATES.size():
+		var note: String = "at %d ticks per second" % Kit.RATES[rate_index]
+		var changed: Dictionary = runs[2 * rate_index]
+		var untouched: Dictionary = runs[2 * rate_index + 1]
+		var ticks: int = changed["ticks"]
+		var counts: PackedInt32Array = changed["counts"]
+		var firsts: PackedInt64Array = changed["first_ids"]
+		var snapshots: Array[PackedByteArray] = changed["snapshots"]
+		var control_counts: PackedInt32Array = untouched["counts"]
+		var control_firsts: PackedInt64Array = untouched["first_ids"]
+		var control_snapshots: Array[PackedByteArray] = untouched["snapshots"]
 		var differing: int = 0
 		var events: int = 0
 		for index: int in ticks:
-			var tick: int = simulation.get_tick()
-			var bits: int = InputFrame.JUMP if index % 97 == 0 else 0
-			var inputs: Array[InputFrame] = [InputFrame.create(tick, bits), null]
-			var of_tick: Array[RaceEvent] = simulation.step(inputs)
-			var of_control: Array[RaceEvent] = control.step(inputs)
-			events += of_tick.size()
-			if of_tick.size() != of_control.size() or (not of_tick.is_empty()
-					and of_tick[0].event_id != of_control[0].event_id):
+			if index >= counts.size() or index >= control_counts.size():
 				differing += 1
-			if simulation.snapshot() != control.snapshot():
+				continue
+			events += counts[index]
+			if counts[index] != control_counts[index] or firsts[index] != control_firsts[index]:
+				differing += 1
+			if snapshots[index] != control_snapshots[index]:
 				differing += 1
 		check_eq(differing, 0, "ticks that differ from a race with an untouched set-up, %s" % note)
 		check(events >= 3, "the race had events: %d, %s" % [events, note])
-		check_eq(simulation.get_tick(), ticks, "the race ran its %d ticks, %s" % [ticks, note])
+		check_eq((changed["race"] as RaceSimulation).get_tick(), ticks,
+				"the race ran its %d ticks, %s" % [ticks, note])
+
+
+## Steps the race of `run` for its ticks with a JUMP of slot 0 in every 97th tick and keeps per
+## tick the number of its events, the id of the first one (-1 if none) and its snapshot. No check
+## here: it runs beside the other races of the test.
+static func _step_with_rare_jumps(run: Dictionary) -> void:
+	var simulation: RaceSimulation = run["race"]
+	var counts: PackedInt32Array = PackedInt32Array()
+	var first_ids: PackedInt64Array = PackedInt64Array()
+	var snapshots: Array[PackedByteArray] = []
+	for index: int in int(run["ticks"]):
+		var tick: int = simulation.get_tick()
+		var bits: int = InputFrame.JUMP if index % 97 == 0 else 0
+		var inputs: Array[InputFrame] = [InputFrame.create(tick, bits), null]
+		var of_tick: Array[RaceEvent] = simulation.step(inputs)
+		counts.append(of_tick.size())
+		first_ids.append(of_tick[0].event_id if not of_tick.is_empty() else -1)
+		snapshots.append(simulation.snapshot())
+	run["counts"] = counts
+	run["first_ids"] = first_ids
+	run["snapshots"] = snapshots
+
+
+## Changes everything that a race was built from (the set-up of the test above).
+static func change_everything(race_setup: RaceSetup) -> void:
+	race_setup.movement.base_speed_mps = 3.0
+	race_setup.movement.jump_apex_m = 0.2
+	race_setup.movement.minor_recovery_seconds = 3.0
+	race_setup.config.ticks_per_second = 30
+	race_setup.course.countdown_seconds = 9.0
+	race_setup.course.time_limit_seconds = 1.0
+	race_setup.course.finish_s = 20.0
+	race_setup.course.checkpoints = PackedFloat64Array([5.0, 10.0])
+	race_setup.course.row_s = PackedFloat64Array()
+	race_setup.course.row_cells = PackedStringArray()
+	race_setup.course.opportunity_set = null
+	race_setup.course.anchors.clear()
+	race_setup.course.start_lanes = PackedInt32Array([4, 4, 4, 4])
+	race_setup.racer_slots = PackedInt32Array([3])
+	race_setup.speed_scales = PackedFloat64Array([0.0])
+	race_setup.first_event_id = 900
+	race_setup.match_id = 9
 
 
 func test_an_input_for_another_tick_or_for_a_slot_without_a_racer_is_no_input() -> void:
@@ -386,6 +427,9 @@ func test_an_input_for_another_tick_or_for_a_slot_without_a_racer_is_no_input() 
 
 
 func test_a_race_without_input_ends_at_the_hard_limit_ranked_and_not_finished() -> void:
+	# The races of the two rates run to their limit side by side (`Kit.run_side_by_side`; task
+	# 03-traversal-validation: the time of the default run); the checks come after both.
+	var runs: Array[Dictionary] = []
 	for rate: int in Kit.RATES:
 		var note: String = "at %d ticks per second" % rate
 		var race_setup: RaceSetup = Kit.make_setup(rate, PackedInt32Array([0, 1, 2, 3]))
@@ -393,28 +437,24 @@ func test_a_race_without_input_ends_at_the_hard_limit_ranked_and_not_finished() 
 		var simulation: RaceSimulation = Kit.make_race(race_setup)
 		if not check_not_null(simulation, "the race is set up, %s" % note):
 			continue
-		var course: RaceCourse = race_setup.course
 		var limit: int = race_setup.config.seconds_to_ticks(SHORT_LIMIT_SECONDS)
 		var start_tick: int = simulation.get_start_tick()
 		check_eq(simulation.get_limit_ticks(), limit, "the limit in ticks, %s" % note)
-		var last_tick: int = start_tick + limit - 1
-		var ended_at: int = -1
-		var last_events: Array[RaceEvent] = []
-		var wrong_rankings: int = 0
-		var early_marks: int = 0
-		var state: RaceState = Kit.read_state(simulation)
-		while simulation.get_tick() <= last_tick + 5:
-			var tick: int = simulation.get_tick()
-			last_events = Kit.step_idle(simulation, 1)
-			state = Kit.read_state(simulation)
-			if state.ranking != Kit.expected_ranking(state, course):
-				wrong_rankings += 1
-			if not Kit.events_of(last_events, RaceEvents.RACE_ENDED).is_empty():
-				ended_at = tick
-				break
-			for racer: RacerState in state.racers:
-				if racer.did_not_finish or state.phase == RaceState.Phase.ENDED:
-					early_marks += 1
+		runs.append({"note": note, "race": simulation, "course": race_setup.course,
+				"limit": limit, "start_tick": start_tick, "last_tick": start_tick + limit - 1})
+	Kit.run_side_by_side(func(index: int) -> void: _run_to_the_limit(runs[index]), runs.size())
+	for run: Dictionary in runs:
+		var note: String = run["note"]
+		var simulation: RaceSimulation = run["race"]
+		var course: RaceCourse = run["course"]
+		var limit: int = run["limit"]
+		var start_tick: int = run["start_tick"]
+		var last_tick: int = run["last_tick"]
+		var ended_at: int = run["ended_at"]
+		var last_events: Array[RaceEvent] = run["last_events"]
+		var wrong_rankings: int = run["wrong_rankings"]
+		var early_marks: int = run["early_marks"]
+		var state: RaceState = run["state"]
 		check_eq(ended_at, last_tick, "the race ends in the last tick of the limit, %s" % note)
 		check_eq(early_marks, 0, "racers marked before the end, %s" % note)
 		check_eq(wrong_rankings, 0, "ticks whose ranking is not the order of progress, %s" % note)
@@ -456,6 +496,38 @@ func test_a_race_without_input_ends_at_the_hard_limit_ranked_and_not_finished() 
 		check_eq(Kit.step_idle(simulation, 3).size(), 0, "nor of later ones, %s" % note)
 		check_eq(simulation.get_tick(), start_tick + limit, "the tick stays, %s" % note)
 		check_eq(simulation.state_hash(), hash_at_end, "the state stays, %s" % note)
+
+
+## Steps the race of `run` without input until it ends (at most five ticks past the last tick of
+## its limit) and keeps what the checks read: the tick of the end, the events of the last tick,
+## the ticks with a ranking other than the order of progress, the marks before the end and the
+## last state. No check here: it runs beside the race of the other rate.
+static func _run_to_the_limit(run: Dictionary) -> void:
+	var simulation: RaceSimulation = run["race"]
+	var course: RaceCourse = run["course"]
+	var last_tick: int = run["last_tick"]
+	var ended_at: int = -1
+	var last_events: Array[RaceEvent] = []
+	var wrong_rankings: int = 0
+	var early_marks: int = 0
+	var state: RaceState = Kit.read_state(simulation)
+	while simulation.get_tick() <= last_tick + 5:
+		var tick: int = simulation.get_tick()
+		last_events = Kit.step_idle(simulation, 1)
+		state = Kit.read_state(simulation)
+		if state.ranking != Kit.expected_ranking(state, course):
+			wrong_rankings += 1
+		if not Kit.events_of(last_events, RaceEvents.RACE_ENDED).is_empty():
+			ended_at = tick
+			break
+		for racer: RacerState in state.racers:
+			if racer.did_not_finish or state.phase == RaceState.Phase.ENDED:
+				early_marks += 1
+	run["ended_at"] = ended_at
+	run["last_events"] = last_events
+	run["wrong_rankings"] = wrong_rankings
+	run["early_marks"] = early_marks
+	run["state"] = state
 
 
 func test_slow_racers_without_input_meet_the_limit_of_the_data_file() -> void:
@@ -554,89 +626,143 @@ func test_the_countdown_and_the_limit_follow_the_data_of_the_course() -> void:
 
 
 func test_four_racers_whose_bodies_overlap_each_run_as_they_do_alone() -> void:
-	for rate: int in Kit.RATES:
-		var end: RaceState = check_shared_race(rate, SHARED_SECONDS)["end"]
+	var results: Array[Dictionary] = check_shared_races(SHARED_SECONDS)
+	check_eq(results.size(), Kit.RATES.size(), "races of four in one place, one per rate")
+	for result: Dictionary in results:
+		var end: RaceState = result["end"]
 		# The shorter run holds the hit of all four, their recovery and their protection.
 		for racer: RacerState in end.racers:
 			check(racer.motion.recovery == MotionState.Recovery.NONE
 					and not racer.motion.is_protected(),
 					"slot %d is neither recovering nor protected at the end, at %d ticks per second"
-					% [racer.slot, rate])
+					% [racer.slot, result["rate"]])
 
 
 ## The long run (`LONG_TESTS`): the same race for `LONG_SHARED_SECONDS`, through two hits.
 func test_four_racers_in_one_place_run_as_they_do_alone_through_two_hits() -> void:
-	for rate: int in Kit.RATES:
-		var hit_ticks: Array[PackedInt32Array] = check_shared_race(rate,
-				LONG_SHARED_SECONDS)["hit_ticks"]
+	var results: Array[Dictionary] = check_shared_races(LONG_SHARED_SECONDS)
+	check_eq(results.size(), Kit.RATES.size(), "races of four in one place, one per rate")
+	for result: Dictionary in results:
+		var hit_ticks: Array[PackedInt32Array] = result["hit_ticks"]
 		check(hit_ticks.size() >= 2, "ticks with a hit: %d, at %d ticks per second"
-				% [hit_ticks.size(), rate])
+				% [hit_ticks.size(), result["rate"]])
 
 
-## Four racers in one place for `seconds` of race time at one rate, each compared after every
-## tick with a race of its own. Returns the last state (`end`) and the slots of each tick with a
-## hit (`hit_ticks`).
-func check_shared_race(rate: int, seconds: float) -> Dictionary:
-	var note: String = "at %d ticks per second" % rate
+## Four racers in one place for `seconds` of race time at each rate, each compared after every
+## tick with a race of its own. The race of four and the four races alone of both rates are
+## stepped side by side (`Kit.run_side_by_side`; task 03-traversal-validation: the time of the
+## default run), each keeping the bytes of its racers after every tick; the comparisons and the
+## checks come after. Returns per rate, in the order of `Kit.RATES`, the rate (`rate`), the last
+## state (`end`) and the slots of each tick with a hit (`hit_ticks`).
+func check_shared_races(seconds: float) -> Array[Dictionary]:
 	var slots: PackedInt32Array = PackedInt32Array([0, 1, 2, 3])
-	var race_setup: RaceSetup = Kit.make_setup(rate, slots)
-	var joint: RaceSimulation = Kit.make_race(race_setup)
-	var solos: Array[RaceSimulation] = []
-	for slot: int in slots:
-		solos.append(Kit.make_race(Kit.make_setup(rate, PackedInt32Array([slot]))))
-	var start_tick: int = joint.get_start_tick()
-	var racing_ticks: int = race_setup.config.seconds_to_ticks(seconds)
-	var differences: PackedStringArray = PackedStringArray()
-	var shared_ticks: int = 0
+	var setups: Array[RaceSetup] = []
+	var parts: Array[Dictionary] = []
+	for rate: int in Kit.RATES:
+		var race_setup: RaceSetup = Kit.make_setup(rate, slots)
+		var joint: RaceSimulation = Kit.make_race(race_setup)
+		var start_tick: int = joint.get_start_tick()
+		var ticks: int = start_tick + race_setup.config.seconds_to_ticks(seconds)
+		setups.append(race_setup)
+		parts.append({"race": joint, "joint": true, "slots": slots, "start_tick": start_tick,
+				"ticks": ticks})
+		for slot: int in slots:
+			parts.append({"race": Kit.make_race(Kit.make_setup(rate, PackedInt32Array([slot]))),
+					"joint": false, "slots": slots, "start_tick": start_tick, "ticks": ticks})
+	Kit.run_side_by_side(func(index: int) -> void: _step_shared_part(parts[index]), parts.size())
+	var results: Array[Dictionary] = []
+	var per_rate: int = 1 + slots.size()
+	for rate_index: int in Kit.RATES.size():
+		var rate: int = Kit.RATES[rate_index]
+		var note: String = "at %d ticks per second" % rate
+		var joint: Dictionary = parts[rate_index * per_rate]
+		var start_tick: int = joint["start_tick"]
+		var racing_ticks: int = int(joint["ticks"]) - start_tick
+		var joint_bytes: Array = joint["bytes"]
+		var joint_ticks: PackedInt64Array = joint["seen_ticks"]
+		var same_places: PackedByteArray = joint["same_place"]
+		var differences: PackedStringArray = PackedStringArray()
+		var shared_ticks: int = 0
+		for index: int in joint_bytes.size():
+			var tick: int = joint_ticks[index]
+			for place: int in slots.size():
+				var alone: Dictionary = parts[rate_index * per_rate + 1 + place]
+				var alone_ticks: PackedInt64Array = alone["seen_ticks"]
+				var alone_bytes: Array = alone["bytes"]
+				if (index >= alone_bytes.size() or alone_ticks[index] != tick
+						or joint_bytes[index][place] != alone_bytes[index][0]):
+					differences.append("tick %d, slot %d" % [tick, slots[place]])
+			if tick >= start_tick and same_places[index] == 1:
+				shared_ticks += 1
+		var hit_ticks: Array[PackedInt32Array] = joint["hit_ticks"]
+		for difference: String in differences.slice(0, 5):
+			fail("a racer differs from its race alone: %s, %s" % [difference, note])
+		check_eq(differences.size(), 0, "racer states that differ from the race alone, %s" % note)
+		check(shared_ticks * 10 > racing_ticks * 9,
+				"ticks in which the four racers share one place: %d of %d, %s"
+				% [shared_ticks, racing_ticks, note])
+		# The first row of the course hits all four of them in one tick, and stops nobody.
+		check(hit_ticks.size() >= 1, "ticks with a hit: %d, %s" % [hit_ticks.size(), note])
+		if hit_ticks.size() >= 1:
+			check_eq(hit_ticks[0], slots, "the racers that the first row hit, %s" % note)
+		var end: RaceState = joint["end"]
+		var metres: float = end.racers[0].motion.s
+		check(metres > setups[rate_index].course.row_s[0], "they ran on: %s m, %s"
+				% [metres, note])
+		check_eq(end.ranking, slots, "equal progress: ranked in slot order, %s" % note)
+		results.append({"rate": rate, "end": end, "hit_ticks": hit_ticks})
+	return results
+
+
+## Steps one race of the overlap test (the race of four, or one racer alone, which reads the
+## frame of its own slot from the same list) for its ticks with the presses of `gathering_press`.
+## Keeps the tick and the bytes of each racer after every tick; the race of four also the slots
+## hit in each tick, whether all four share one place, and its last state. No check here.
+static func _step_shared_part(part: Dictionary) -> void:
+	var race: RaceSimulation = part["race"]
+	var slots: PackedInt32Array = part["slots"]
+	var start_tick: int = part["start_tick"]
+	var joint: bool = part["joint"]
+	var bytes: Array[Array] = []
+	var seen_ticks: PackedInt64Array = PackedInt64Array()
+	var same_place: PackedByteArray = PackedByteArray()
 	var hit_ticks: Array[PackedInt32Array] = []
-	# One state for the joint race and one for each race alone, which every tick is copied into
-	# (`copy_state_to` copies the whole state; task 03-test-time-budget).
+	# One state which every tick is copied into (`copy_state_to` copies the whole state; task
+	# 03-test-time-budget).
 	var state: RaceState = RaceState.new()
-	var solo_states: Array[RaceState] = []
-	for slot: int in slots:
-		solo_states.append(RaceState.new())
-	for index: int in start_tick + racing_ticks:
-		var tick: int = joint.get_tick()
+	for index: int in int(part["ticks"]):
+		var tick: int = race.get_tick()
 		# In the first two racing ticks the racers of the slots 1, 2 and 3 are sent into the
 		# middle lane, where the racer of slot 0 runs: four bodies in one place.
 		var inputs: Array[InputFrame] = []
 		for slot: int in slots:
 			inputs.append(InputFrame.create(tick, gathering_press(slot, tick - start_tick)))
-		var hits: Array[RaceEvent] = Kit.events_of(joint.step(inputs), RaceEvents.HIT)
+		var events: Array[RaceEvent] = race.step(inputs)
+		race.copy_state_to(state)
+		seen_ticks.append(tick)
+		var of_tick: Array[PackedByteArray] = []
+		for racer: RacerState in state.racers:
+			of_tick.append(racer_bytes(racer))
+		bytes.append(of_tick)
+		if not joint:
+			continue
+		var hits: Array[RaceEvent] = Kit.events_of(events, RaceEvents.HIT)
 		if not hits.is_empty():
 			var hit_slots: PackedInt32Array = PackedInt32Array()
 			for hit: RaceEvent in hits:
 				hit_slots.append(hit.actor_slot)
 			hit_ticks.append(hit_slots)
-		joint.copy_state_to(state)
-		var same_place: bool = true
-		for place: int in slots.size():
-			# A race of one racer reads the frame of its own slot from the same list.
-			solos[place].step(inputs)
-			solos[place].copy_state_to(solo_states[place])
-			var alone: RacerState = solo_states[place].racers[0]
-			if racer_bytes(state.racers[place]) != racer_bytes(alone):
-				differences.append("tick %d, slot %d" % [tick, slots[place]])
-			var here: MotionState = state.racers[place].motion
+		var same: bool = true
+		for racer: RacerState in state.racers:
 			var there: MotionState = state.racers[0].motion
-			same_place = same_place and here.s == there.s and here.lateral == there.lateral
-		if tick >= start_tick and same_place:
-			shared_ticks += 1
-	for difference: String in differences.slice(0, 5):
-		fail("a racer differs from its race alone: %s, %s" % [difference, note])
-	check_eq(differences.size(), 0, "racer states that differ from the race alone, %s" % note)
-	check(shared_ticks * 10 > racing_ticks * 9,
-			"ticks in which the four racers share one place: %d of %d, %s"
-			% [shared_ticks, racing_ticks, note])
-	# The first row of the course hits all four of them in one tick, and stops nobody.
-	check(hit_ticks.size() >= 1, "ticks with a hit: %d, %s" % [hit_ticks.size(), note])
-	if hit_ticks.size() >= 1:
-		check_eq(hit_ticks[0], slots, "the racers that the first row hit, %s" % note)
-	var end: RaceState = Kit.read_state(joint)
-	var metres: float = end.racers[0].motion.s
-	check(metres > race_setup.course.row_s[0], "they ran on: %s m, %s" % [metres, note])
-	check_eq(end.ranking, slots, "equal progress: ranked in slot order, %s" % note)
-	return {"end": end, "hit_ticks": hit_ticks}
+			same = same and racer.motion.s == there.s and racer.motion.lateral == there.lateral
+		same_place.append(1 if same else 0)
+	part["bytes"] = bytes
+	part["seen_ticks"] = seen_ticks
+	part["same_place"] = same_place
+	part["hit_ticks"] = hit_ticks
+	if joint:
+		part["end"] = Kit.read_state(race)
 
 
 func test_every_racer_has_its_own_speed() -> void:
@@ -835,7 +961,7 @@ func racers_bytes(simulation: RaceSimulation) -> PackedByteArray:
 	return writer.to_bytes()
 
 
-func racer_bytes(racer: RacerState) -> PackedByteArray:
+static func racer_bytes(racer: RacerState) -> PackedByteArray:
 	var writer: CanonicalWriter = CanonicalWriter.new()
 	racer.write_to(writer)
 	return writer.to_bytes()
@@ -843,7 +969,7 @@ func racer_bytes(racer: RacerState) -> PackedByteArray:
 
 ## What a racer presses to reach the middle lane, where the racer of slot 0 starts: the start
 ## lanes of the slots 0 to 3 are 2, 1, 3 and 0. The second press of slot 3 is queued.
-func gathering_press(slot: int, racing_tick: int) -> int:
+static func gathering_press(slot: int, racing_tick: int) -> int:
 	if racing_tick == 0:
 		match slot:
 			1, 3:

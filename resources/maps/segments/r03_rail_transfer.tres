@@ -140,6 +140,6 @@ anchors = Array[ExtResource("1_nsk4w")]([SubResource("Resource_um0vx"), SubResou
 opportunities = Array[ExtResource("4_jrw5n")]([SubResource("Resource_y8hlg"), SubResource("Resource_w7tvh"), SubResource("Resource_wkkqc")])
 rails = Array[ExtResource("7_s3tdl")]([SubResource("Resource_i1avn"), SubResource("Resource_s4lpx")])
 rail_transfers = Array[ExtResource("6_4cms6")]([SubResource("Resource_j5yru")])
-validation_version = 1
+validation_version = 2
 validated_speeds_mps = PackedFloat64Array(12, 18)
 validated_tick_rates = PackedInt32Array(60, 120)

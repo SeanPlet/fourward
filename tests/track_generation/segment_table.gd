@@ -59,7 +59,10 @@ const DROP_SPEED_MPS: float = 1.0
 ## F01: the main route between the fork and the merge, and the shortcut, the straight chord.
 const DETOUR_M: float = 76.0
 const SHORTCUT_M: float = 64.0
-const VALIDATION_VERSION: int = 1
+## The validation metadata: the version of the checks that the templates pass, and their speeds and
+## tick rates. 1 was the safe-option check of task 03-segment-templates; 2 is the rules I1 to I7
+## and C1 to C7 of task 03-traversal-validation (docs/TRACK_SEGMENT_GUIDE.md section 10).
+const VALIDATION_VERSION: int = 2
 const VALIDATED_SPEEDS_MPS: PackedFloat64Array = [12.0, 18.0]
 const VALIDATED_TICK_RATES: PackedInt32Array = [60, 120]
 ## Local ids of what is no hazard opportunity (those have the local proxy id of their hazard).
@@ -349,16 +352,19 @@ static func _r04() -> TrackSegmentDefinition:
 
 ## F01 Skyline fork: the marker at 2 m, the plain fork of the lanes 0 and 1 at 34 m on to the
 ## shortcut of two lanes, which runs straight on, on the level of the main route, holds two
-## blockers 9 m apart and a gap, and merges at 110 m. The main route swings out to the right and
+## blockers 11 m apart and a gap, and merges at 110 m. The main route swings out to the right and
 ## back between the two (`DETOUR_M`), clear of the shortcut about 14 m behind the fork; the
-## shortcut is the chord (`SHORTCUT_M`). Gate 2 on both routes.
+## shortcut is the chord (`SHORTCUT_M`). Gate 2 on both routes. The blockers stood 9 m apart
+## until the reachability checker of task 03-traversal-validation found that a racer that leaves
+## the first in lane 1 with a lane change and the queued one back cannot reach lane 0 before the
+## second at 18 m/s (`TraversalChecker`, docs/TRACK_SEGMENT_GUIDE.md section 10).
 static func _f01() -> TrackSegmentDefinition:
 	var segment: TrackSegmentDefinition = _definition(&"F01", "Skyline fork", &"finale", 4,
 			[&"F02"])
 	var main: SegmentTrack = _main(120.0, [16.0, 50.0, 80.0, 96.0],
 			["..L..", ".B.B.", "O.L.O", "B...B"])
 	main.gate_s = PackedFloat64Array([70.0])
-	var shortcut: SegmentTrack = _track(SHORTCUT, 2, 0, SHORTCUT_M, [20.0, 29.0, 42.0],
+	var shortcut: SegmentTrack = _track(SHORTCUT, 2, 0, SHORTCUT_M, [20.0, 31.0, 42.0],
 			["B.", ".B", "G."])
 	shortcut.enters = false
 	shortcut.leaves = false

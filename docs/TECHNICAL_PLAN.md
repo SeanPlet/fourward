@@ -4037,6 +4037,123 @@ of the Phase 03 course, a pin of this entry, did (item 8)._
   `docs/TRACK_SEGMENT_GUIDE.md`; `docs/ARCHITECTURE.md` sections 3.1 (R12), 3.3 and 4.29; KI-050, KI-066, KI-073,
   KI-074, KI-077.
 
+### TD-061 The first reachability checker and the guards of no checkpoint skip and no impossible input
+
+_Appended by task `03-traversal-validation` on 2026-12-31 (docs/plans/PHASE_03.md sections 4.2 and 4.3, gate
+criteria G2 and G3, and task 6 of its section 5). It adds three classes to `scripts/track_generation` and test
+kits, suites and one tool to `tests/track_generation`. No class of an earlier entry, no state byte, no snapshot
+version, no pinned hash of a race and no setting of the project file changed. The one change of data is the
+F01 fix of item 8, which changed the fingerprint of the Phase 03 course (a pin of TD-060)._
+
+- **Context.** 03 "Segment data and assembly": "graph connectivity with reachability simulation at baseline
+  movement (ground/air/slide states and transition limits), conservative timing buffers at speed cap, branch
+  exit/rejoin compatibility, ... safe spawn recovery validation". The plan defines C1 to C7 (no checkpoint skip)
+  and I1 to I7 (no impossible input) for every template alone and the Phase 03 course, on every route, at 60
+  and 120 ticks per second and at 12 and 18 m/s, and asks that every safe path the checker reports is replayed
+  in `RaceSimulation` without a hit. The definitions there bind; this entry records how they are checked.
+- **Decision.**
+  1. **Three classes, layer S.** `TraversalProbe` steps racers with the code of the race:
+     `MovementIntegrator.step_on_course` with the hazard field, the route network, the rail field, the ground
+     of the launch ramps and a grind state when the course has a rail or a technical connector, as
+     `RaceSimulation.setup` builds them. The one rule of another layer that changes how a baseline racer moves
+     is modelled beside it: the landing penalty of a marked launch (`LaunchJudge`, x 0.85 of the forward speed
+     on a landing without a press on the eligible surface). `TraversalChecker` proves I1, I2 and the anchors
+     of I6. `TraversalRules` checks I3 widths, I5 and I6 on the probe and checker of one configuration. They
+     name only `RefCounted`, `Resource` and engine-free classes (R1, R2): no threads, so the suites run the 36
+     configurations side by side (`Kit.run_side_by_side`), never the checker itself.
+  2. **The reachable set by bounds, not by enumeration.** For a baseline racer without a hit the forward speed
+     does not depend on lane or mode, so every racer of a path has one pace; its state differs only by lane,
+     mode and timers. What a racer started before a line ends within a bound: `lateral_bound_ticks` = (1 +
+     queue cap) x lane-change ticks, `vertical_bound_ticks` = air ticks + jump buffer, the slide bound = slide
+     ticks + slide buffer. So a free racer in every lane from the lateral bound beyond the line stands for every
+     state there, and the states that the vertical and slide bounds leave open are added where the room is
+     shorter than those bounds and the row has a cell that they decide. Events (rail ends, launch lips, drops)
+     are stepped through in every lane by the real code; a row before the line of the start grid gets the
+     racers of the grid; racers on a rail and racers put back at an anchor with their protection are starts of
+     their own (I6). The argument is stated in the class and in `docs/TRACK_SEGMENT_GUIDE.md` section 10.1 and
+     is tested: the bounds equal the movement, and on open ground a racer with any of eight baseline plans
+     (lanes 0 and 4, a queued lane change, jumps and slides with lane changes, kept presses, a jump and a slide
+     in one tick) has the position and the speed of a free racer of the middle lane in every tick
+     (`test_traversal_reachability.gd`); the GRID and SLIDING start kinds, which no row of the data needs, are
+     solved on fixtures.
+  3. **Plans and the timing buffer.** A continuation is a target lane reached by lane presses as early as the
+     queue allows and at most one JUMP or SLIDE, pressed from a trigger until it starts; never two
+     contradictory presses in a tick, no E, Shift, card or JUMP_CONTEXT. A plan counts only if it clears the row
+     from `PHASES` = 3 offsets of its start position, a third of a tick of travel apart: the "conservative
+     timing buffer" of 03. Shortcuts that prove no less: late starts from free racers (the whole lead of
+     `MAX_LEAD_SECONDS` = 1.0 s only if no late plan clears), one phase for a plan without a press in a lane
+     that no proxy of the row reaches, identical vertical starts kept once.
+  4. **Named reasons** (`problems`): `I1: ... is unsolvable with baseline movement`, `I1: ... has no safe
+     continuation with baseline movement from <state>`, `I2: ... less than the ... m in which a lane change and
+     the one queued behind it end`, `I2: ... too close to the start grid`, `I1: the states after <event> are not
+     free before ...`, `I1: ... is reached from no line and not from the start grid`; and from the rules
+     `I3: the window of transfer %d is zero ticks wide`, `I5: the entry of rail %d at %.2f m is out of the reach
+     of a baseline jump`, `I5: transfer %d needs a lane change faster than ...`, `I6: the anchor at ... lies
+     beyond the gate of stage ...`. With the reasons of earlier classes (`the preview is too short`, `lane count
+     mismatch`, `connector %d leads into another stage`, `anchor %d must lie between the start and the finish
+     gate`) they are the I7 and C2 fixtures of `test_traversal_fixtures.gd`.
+  5. **Every safe path is replayed.** A path holds the start motion, the rail, the presses of each tick and the
+     end motion. `tests/track_generation/traversal_kit.gd` writes four paths at a time into a race after its
+     countdown and steps them: no `hit` and no `fell` during the presses, and the end motion equal to the
+     checker's byte for byte. The course has 181, 183, 229 and 231 paths in its four configurations (824), all
+     36 configurations 1676; the default run replays the course, the tool all.
+  6. **The C guards need no knowledge of the simulation.** `tests/track_generation/gate_judge.gd` knows a course
+     only as numbers of its data (the gates of every route, the connectors, the anchors, the lengths and its own
+     knots of mapped progress) and judges C1 to C5 and C7 for every racer in every tick, and observes the stage
+     for C6. The default run judges placed windows (`gate_windows.gd`: every gate, connector, merge pair, hit,
+     fall, rail entry, hop, transfer and rail exit, and 4 random placements per configuration);
+     `gate_fuzz.gd` runs whole races of four racers with seeded random presses (E, Shift and JUMP_CONTEXT
+     included) for the tool. The FLOW bound of C6 is 40 for each distinct reward group that a run reached
+     (Phase 02 E4) plus the draft encounter cap (12) for each draft that it started.
+  7. **The tool** `tests/track_generation/traversal_guards.gd -- --out=<file> [--inject=gate_skip_connector,
+     impossible_row] [--sequences=<n>] [--alone=<n>]` writes one JSON line per check and configuration and a
+     summary with the verdict; exit 0 only if every line passes, 1 otherwise, 2 for a wrong argument. Fewer
+     than 2,000 course sequences per rate fail by themselves. The gate run: 198 lines, all pass, 2,000 course
+     sequences per rate (3,024 with 64 per configuration of each template alone), every route taken, 1676
+     paths replayed, about 597 s (`development/autonomy/evidence/03-traversal-validation/COMMANDS.md` section
+     7.2). The run with both injections exits 1 with the verdict fail: the same 198 lines pass, and the five
+     added lines fail with their named reasons (the course with the merge of the shortcut before its last gate:
+     `connector 3 leads into another stage`, and the judge `connector 3 joins stage 3 to stage 2`; S01 with row
+     1 `BBBBB` at the four configurations: `I1: route 0 row 1 at 45.50 m is unsolvable with baseline
+     movement`; section 9 of the same file).
+  8. **Defect found and fixed.** The F01 shortcut held its rows `B.` and `.B` 9 m apart: at 18 m/s a racer
+     that leaves the first in lane 1, still bound by a lane change and the queued one back, cannot be in lane 0
+     before the second (I1, both rates). The second blocker moved from 29 to 31 m
+     (`tests/track_generation/segment_table.gd`; course fingerprint `619fb0472b439a79` to `30639968b1b5ace7`).
+     The rail-entry rule had a gap of its own (a snap needs a racer that is not rising, so the jump starts
+     about a jump before the entry volume; the first version tried only later triggers): fixed in the rule.
+     The validation metadata of the eight templates (TD-060 item 11) now reads version 2, the rules of this
+     entry at the same speeds and tick rates; version 1 named the safe-option check that they replace. The
+     fingerprints do not cover that field and are unchanged.
+  9. **Route-transition windows.** A take-off in the tick of the crossing is inside the window:
+     `MovementIntegrator` takes `was_airborne` after the inputs of the tick, and `GrindJudge` sets the jump tick
+     before it judges the crossing, so the window is the `seconds_to_ticks` ticks up to and including the tick
+     of the crossing (`docs/FLOW_SYSTEM.md` section 20.6). Tested on the course and on U06 alone.
+  10. **Test time.** The default run had about 1 s of room when the task began. The pilot runs of
+      `test_segment_safe_options.gd` were retired (guide rule 18; the checker proves more), and the rates or
+      cases of `test_no_tunnelling.gd`, `test_recovery.gd`, `test_race_determinism.gd`, `test_race_progress.gd`,
+      `test_race_simulation.gd`, `test_hazard_field.gd`, `test_hazard_run.gd` and `test_route_progress.gd` run
+      side by side on worker threads, set up on the calling thread, with every check made after the jobs and
+      every pin unchanged; the new suites share one checker run and one rules run per configuration
+      (`traversal_kit.gd`). Run times in KI-066.
+- **Alternatives.** Intervals of position and time per lane computed by formula: rejected, only the real
+  integrator agrees with the race on sweeps, buffers, the queue and the sub-tick contacts, and the replay
+  proves the agreement. Enumerating every reachable state tick by tick: rejected, millions of states for no
+  more proof than the bounds give. The checker inside `RaceSimulation`: rejected, a template must be checkable
+  without a race, and the replay closes the loop. The whole C6 fuzz in the default run: rejected, about ten
+  minutes on this machine; a seeded sample stays in the default run.
+- **Consequences.** A template or a course that breaks a rule fails `tools/dev/run_tests` with a named reason
+  (`docs/TRACK_SEGMENT_GUIDE.md` section 10.6 says what an author does). Phase 04 can run the checker per
+  manifest; one configuration of the course costs 150 to 450 ms on one thread. What the checker does not cover
+  is KI-078.
+- **Status.** Decided; implemented by task `03-traversal-validation`. Tested by
+  `tests/track_generation/test_traversal_reachability.gd`, `test_traversal_rules.gd`,
+  `test_traversal_windows.gd`, `test_traversal_fixtures.gd` and `test_checkpoint_guards.gd`, and by the tool.
+  Evidence: `development/autonomy/evidence/03-traversal-validation/COMMANDS.md`, `traversal_guards.jsonl` and
+  `traversal_guards_injected.jsonl`.
+- **Links.** TD-005, TD-057, TD-058, TD-060; `docs/plans/PHASE_03.md` sections 4.2 and 4.3;
+  `docs/TRACK_SEGMENT_GUIDE.md` section 10; `docs/ARCHITECTURE.md` section 4.30; KI-066, KI-077, KI-078.
+
 ## 3. Technical approach per phase, mapped to the gates of 05
 
 The gate text is quoted from `05_IMPLEMENTATION_PHASES.md`. Every phase also carries the performance regression

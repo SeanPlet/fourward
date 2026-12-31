@@ -109,6 +109,6 @@ traversal_seconds = 8.333333333333334
 anchors = Array[ExtResource("1_vswji")]([SubResource("Resource_4ynt8"), SubResource("Resource_nkiow"), SubResource("Resource_gylof")])
 opportunities = Array[ExtResource("5_025yc")]([SubResource("Resource_dhpsb")])
 launches = Array[ExtResource("3_06qqw")]([SubResource("Resource_p6ljy")])
-validation_version = 1
+validation_version = 2
 validated_speeds_mps = PackedFloat64Array(12, 18)
 validated_tick_rates = PackedInt32Array(60, 120)

@@ -297,6 +297,11 @@ func test_a_resting_volume_overlaps_solid_boxes_by_volume_and_gaps_by_its_point(
 
 
 func test_the_queries_give_the_answers_of_a_search_through_all_proxies() -> void:
+	# The fields of both rates are made here, their queries are asked side by side
+	# (`side_by_side`; task 03-traversal-validation: the time of the default run) and judged
+	# after that. Each rate keeps its own generator, proxies, fields and search, so its draws and
+	# its answers are the ones of a run alone.
+	var runs: Array[Dictionary] = []
 	for rate: int in Fixture.RATES:
 		var fx: Fixture = Fixture.new(rate)
 		var generator: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -307,9 +312,8 @@ func test_the_queries_give_the_answers_of_a_search_through_all_proxies() -> void
 		# The same proxies in another order: the answers name the same proxies.
 		var turned: Array[CollisionProxy] = proxies.duplicate()
 		turned.reverse()
-		var turned_field: HazardField = HazardField.new(turned, fx.simulation)
-		# The search below visits every proxy of the route of a query, in the order of the list.
-		# The proxies of each route and the boxes of those without a schedule are listed once.
+		# The search visits every proxy of the route of a query, in the order of the list. The
+		# proxies of each route and the boxes of those without a schedule are listed once.
 		var search: Dictionary = _search_lists(proxies, fx.simulation)
 		var visited: int = 0
 		for route: int in 2:
@@ -320,60 +324,98 @@ func test_the_queries_give_the_answers_of_a_search_through_all_proxies() -> void
 					"solid proxies and gaps of route %d" % route)
 			visited += route_proxies.size()
 		check_eq(visited, proxies.size(), "proxies that the search visits")
-		var wrong_hits: int = 0
-		var wrong_gaps: int = 0
-		var wrong_overlaps: int = 0
-		var wrong_order: int = 0
-		var hits: int = 0
-		var gaps: int = 0
-		var overlaps: int = 0
-		# The boxes of a route at a tick, made at the first query of that route and tick.
-		var boxes_by_tick: Dictionary[int, PackedFloat64Array] = {}
-		for query: int in 1500:
-			var tick: int = generator.randi_range(0, fx.ticks(6.0))
-			var route: int = generator.randi_range(0, 1)
-			var from: PackedFloat64Array = [generator.randf_range(-5.0, 305.0),
-					generator.randf_range(-5.0, 5.0), generator.randf_range(-0.2, 1.6)]
-			var to: PackedFloat64Array = [from[0] + generator.randf_range(-0.2, 0.9),
-					from[1] + generator.randf_range(-0.3, 0.3),
-					from[2] + generator.randf_range(-0.2, 0.2)]
-			var tall: float = TALL if generator.randi_range(0, 3) > 0 else LOW
-			var skip: int = generator.randi_range(-1, 60)
-			var hit: int = field.first_solid_hit(route, tick, from[0], from[1], from[2], to[0],
-					to[1], to[2], HALF, HALF, tall, skip)
-			if hit != _searched_hit(field, search, route, tick, from, to, tall, skip):
-				wrong_hits += 1
-			hits += 1 if hit != HazardField.NONE else 0
-			var key: int = 2 * tick + route
-			if not boxes_by_tick.has(key):
-				boxes_by_tick[key] = _boxes_at(proxies, search, fx.simulation, route, tick)
-			var boxes: PackedFloat64Array = boxes_by_tick[key]
-			var gap: int = field.gap_at(route, tick, to[0], to[1], skip)
-			if gap != _searched_gap(search, boxes, route, to, skip):
-				wrong_gaps += 1
-			gaps += 1 if gap != HazardField.NONE else 0
-			var overlap: int = field.overlap_at(route, tick, to[0], to[1], to[2], HALF, HALF,
-					tall)
-			if overlap != _searched_overlap(search, boxes, route, to, tall):
-				wrong_overlaps += 1
-			overlaps += 1 if overlap != HazardField.NONE else 0
-			# In the turned list the volume is met at the same moment. (Which of two boxes
-			# that are met at one moment is named depends on the order, by the rule.)
-			var turned_hit: int = turned_field.first_solid_hit(route, tick, from[0], from[1],
-					from[2], to[0], to[1], to[2], HALF, HALF, tall, skip)
-			if _moment(field, hit, tick, from, to, tall) != _moment(turned_field, turned_hit,
-					tick, from, to, tall):
-				wrong_order += 1
-		var note: String = fx.label()
-		check_eq(wrong_hits, 0, "first hits that differ from the search, %s" % note)
-		check_eq(wrong_gaps, 0, "gaps that differ from the search, %s" % note)
-		check_eq(wrong_overlaps, 0, "overlaps that differ from the search, %s" % note)
-		check_eq(wrong_order, 0, "first hits whose moment depends on the order of the list, %s"
-				% note)
-		check(hits >= 100, "queries that met a solid box: %d, %s" % [hits, note])
-		check(gaps >= 30, "queries whose point lay in a gap: %d, %s" % [gaps, note])
-		check(overlaps >= 100, "queries whose resting volume overlapped: %d, %s"
-				% [overlaps, note])
+		runs.append({"fx": fx, "generator": generator, "proxies": proxies, "field": field,
+				"turned_field": HazardField.new(turned, fx.simulation), "search": search,
+				"counts": {}})
+	side_by_side(func(index: int) -> void: _ask_queries(runs[index]), runs.size())
+	for run: Dictionary in runs:
+		var counts: Dictionary = run["counts"]
+		var note: String = (run["fx"] as Fixture).label()
+		check_eq(counts["wrong_hits"], 0, "first hits that differ from the search, %s" % note)
+		check_eq(counts["wrong_gaps"], 0, "gaps that differ from the search, %s" % note)
+		check_eq(counts["wrong_overlaps"], 0, "overlaps that differ from the search, %s" % note)
+		check_eq(counts["wrong_order"], 0,
+				"first hits whose moment depends on the order of the list, %s" % note)
+		check(counts["hits"] >= 100, "queries that met a solid box: %d, %s"
+				% [counts["hits"], note])
+		check(counts["gaps"] >= 30, "queries whose point lay in a gap: %d, %s"
+				% [counts["gaps"], note])
+		check(counts["overlaps"] >= 100, "queries whose resting volume overlapped: %d, %s"
+				% [counts["overlaps"], note])
+
+
+## The 1500 random queries of one rate of the test above (`fx`, `generator`, `proxies`,
+## `field`, `turned_field` and `search` of `run`), each compared with the search through all
+## proxies; the tallies go into `run["counts"]`. It calls no check and loads no file, so that
+## the rates can be asked side by side.
+func _ask_queries(run: Dictionary) -> void:
+	var fx: Fixture = run["fx"]
+	var generator: RandomNumberGenerator = run["generator"]
+	var proxies: Array[CollisionProxy] = run["proxies"]
+	var field: HazardField = run["field"]
+	var turned_field: HazardField = run["turned_field"]
+	var search: Dictionary = run["search"]
+	var wrong_hits: int = 0
+	var wrong_gaps: int = 0
+	var wrong_overlaps: int = 0
+	var wrong_order: int = 0
+	var hits: int = 0
+	var gaps: int = 0
+	var overlaps: int = 0
+	# The boxes of a route at a tick, made at the first query of that route and tick.
+	var boxes_by_tick: Dictionary[int, PackedFloat64Array] = {}
+	for query: int in 1500:
+		var tick: int = generator.randi_range(0, fx.ticks(6.0))
+		var route: int = generator.randi_range(0, 1)
+		var from: PackedFloat64Array = [generator.randf_range(-5.0, 305.0),
+				generator.randf_range(-5.0, 5.0), generator.randf_range(-0.2, 1.6)]
+		var to: PackedFloat64Array = [from[0] + generator.randf_range(-0.2, 0.9),
+				from[1] + generator.randf_range(-0.3, 0.3),
+				from[2] + generator.randf_range(-0.2, 0.2)]
+		var tall: float = TALL if generator.randi_range(0, 3) > 0 else LOW
+		var skip: int = generator.randi_range(-1, 60)
+		var hit: int = field.first_solid_hit(route, tick, from[0], from[1], from[2], to[0],
+				to[1], to[2], HALF, HALF, tall, skip)
+		if hit != _searched_hit(field, search, route, tick, from, to, tall, skip):
+			wrong_hits += 1
+		hits += 1 if hit != HazardField.NONE else 0
+		var key: int = 2 * tick + route
+		if not boxes_by_tick.has(key):
+			boxes_by_tick[key] = _boxes_at(proxies, search, fx.simulation, route, tick)
+		var boxes: PackedFloat64Array = boxes_by_tick[key]
+		var gap: int = field.gap_at(route, tick, to[0], to[1], skip)
+		if gap != _searched_gap(search, boxes, route, to, skip):
+			wrong_gaps += 1
+		gaps += 1 if gap != HazardField.NONE else 0
+		var overlap: int = field.overlap_at(route, tick, to[0], to[1], to[2], HALF, HALF, tall)
+		if overlap != _searched_overlap(search, boxes, route, to, tall):
+			wrong_overlaps += 1
+		overlaps += 1 if overlap != HazardField.NONE else 0
+		# In the turned list the volume is met at the same moment. (Which of two boxes that are
+		# met at one moment is named depends on the order, by the rule.)
+		var turned_hit: int = turned_field.first_solid_hit(route, tick, from[0], from[1],
+				from[2], to[0], to[1], to[2], HALF, HALF, tall, skip)
+		if _moment(field, hit, tick, from, to, tall) != _moment(turned_field, turned_hit, tick,
+				from, to, tall):
+			wrong_order += 1
+	var counts: Dictionary = run["counts"]
+	counts["wrong_hits"] = wrong_hits
+	counts["wrong_gaps"] = wrong_gaps
+	counts["wrong_overlaps"] = wrong_overlaps
+	counts["wrong_order"] = wrong_order
+	counts["hits"] = hits
+	counts["gaps"] = gaps
+	counts["overlaps"] = overlaps
+
+
+## Calls `job` once with each number from 0 to `count - 1`, side by side on the worker threads of
+## the engine, and returns when every call has returned (as in tests/movement/test_recovery.gd:
+## a job reads and writes the objects of its own number alone, loads no file and calls no check).
+func side_by_side(job: Callable, count: int) -> void:
+	if count <= 0:
+		return
+	var group: int = WorkerThreadPool.add_group_task(job, count)
+	WorkerThreadPool.wait_for_group_task_completion(group)
 
 
 func _field_of(proxies: Array) -> HazardField:

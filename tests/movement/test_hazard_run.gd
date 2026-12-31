@@ -195,6 +195,22 @@ func test_a_second_run_on_the_course_gives_the_same_hashes_and_trace() -> void:
 
 func test_the_bytes_of_a_state_inside_each_recovery_carry_the_run_on() -> void:
 	var script: Array[Dictionary] = build_script()
+	# The runs from the bytes of each state are made here, each with a fixture and a course of
+	# its own, stepped side by side (`side_by_side`; task 03-traversal-validation: the time of
+	# the default run) and judged below, one by one.
+	var resumed_runs: Dictionary[String, Dictionary] = {}
+	var jobs: Array[Dictionary] = []
+	for rate: int in Fixture.RATES:
+		var found: Dictionary = plain_run(rate)["snapshots"]
+		for label: String in INSIDE:
+			if found.has(label):
+				var job: Dictionary = {"prepared": prepare_run(rate, script, build_course(),
+						found[label]), "result": {}}
+				jobs.append(job)
+				resumed_runs["%d %s" % [rate, label]] = job
+	side_by_side(func(index: int) -> void:
+			var job: Dictionary = jobs[index]
+			job["result"] = step_run(job["prepared"]), jobs.size())
 	for rate: int in Fixture.RATES:
 		var whole: Dictionary = plain_run(rate)
 		var whole_trace: PackedByteArray = whole["trace_bytes"]
@@ -228,7 +244,7 @@ func test_the_bytes_of_a_state_inside_each_recovery_carry_the_run_on() -> void:
 			check(restored.spent_proxy_id >= FIRST_ID, "the spent proxy is kept: %d, state %s"
 					% [restored.spent_proxy_id, note])
 			# A run that starts from these bytes goes on exactly as the first one did.
-			var resumed: Dictionary = run_once(rate, script, build_course(), snapshot)
+			var resumed: Dictionary = resumed_runs["%d %s" % [rate, label]]["result"]
 			var resumed_trace: PackedByteArray = resumed["trace_bytes"]
 			var tail: PackedByteArray = whole_trace.slice(int(snapshot["trace_size"]))
 			check(tail.size() > 0 and int(snapshot["tick"]) < int(whole["ticks"]),
@@ -255,23 +271,37 @@ func test_another_script_or_another_course_gives_another_trace() -> void:
 	check_eq(changed_entries, 1, "presses of the script that were changed")
 	# The first wall across the whole track stands half a metre further on: no input avoids it.
 	# (Only the traces are compared: two runs that differ for a while can meet again, because
-	# a fall puts the racer at an anchor at rest, whatever happened before it.)
-	var changed_course: Dictionary = build_course()
-	var changed_labels: Dictionary = changed_course["labels"]
-	var changed_proxies: Array[CollisionProxy] = changed_course["proxies"]
-	var moved: int = 0
-	for proxy: CollisionProxy in changed_proxies:
-		if changed_labels[proxy.id] == "wall":
-			proxy.s_min += MOVED_BY
-			proxy.s_max += MOVED_BY
-			moved += 1
-			break
-	check_eq(moved, 1, "proxies of the course that were moved")
+	# a fall puts the racer at an anchor at rest, whatever happened before it.) The runs of both
+	# rates are made here, each on a course of its own (the changed course is built for each
+	# rate), stepped side by side (`side_by_side`; task 03-traversal-validation: the time of the
+	# default run) and judged after that.
+	var runs: Array[Dictionary] = []
 	for rate: int in Fixture.RATES:
+		var changed_course: Dictionary = build_course()
+		var changed_labels: Dictionary = changed_course["labels"]
+		var changed_proxies: Array[CollisionProxy] = changed_course["proxies"]
+		var moved: int = 0
+		for proxy: CollisionProxy in changed_proxies:
+			if changed_labels[proxy.id] == "wall":
+				proxy.s_min += MOVED_BY
+				proxy.s_max += MOVED_BY
+				moved += 1
+				break
+		check_eq(moved, 1, "proxies of the course that were moved, at %d ticks per second"
+				% rate)
+		runs.append({"prepared": prepare_run(rate, changed_script, build_course()),
+				"result": {}})
+		runs.append({"prepared": prepare_run(rate, build_script(), changed_course),
+				"result": {}})
+	side_by_side(func(index: int) -> void:
+			var run: Dictionary = runs[index]
+			run["result"] = step_run(run["prepared"]), runs.size())
+	for rate_index: int in Fixture.RATES.size():
+		var rate: int = Fixture.RATES[rate_index]
 		var plain: Dictionary = plain_run(rate)
 		var plain_trace: PackedByteArray = plain["trace_bytes"]
-		var other_script: Dictionary = run_once(rate, changed_script, build_course())
-		var other_course: Dictionary = run_once(rate, build_script(), changed_course)
+		var other_script: Dictionary = runs[2 * rate_index]["result"]
+		var other_course: Dictionary = runs[2 * rate_index + 1]["result"]
 		var script_trace: PackedByteArray = other_script["trace_bytes"]
 		var course_trace: PackedByteArray = other_course["trace_bytes"]
 		check_eq(script_trace.size(), plain_trace.size(), "bytes of the traces")
@@ -474,6 +504,16 @@ func course_text(course: Dictionary) -> PackedStringArray:
 ## metres covered.
 func run_once(rate: int, script: Array[Dictionary], course: Dictionary,
 		from: Dictionary = {}) -> Dictionary:
+	return step_run(prepare_run(rate, script, course, from))
+
+
+## What `step_run` needs for the run of `run_once`, made on the calling thread (the fixture reads
+## the tunables from their files): the fixture, placed and with the course or the state of
+## `from`, the presses and multipliers by tick, the proxies by id and the labels of the course.
+## Empty if the bytes of `from` cannot be read. Task 03-traversal-validation split `run_once`
+## into this and `step_run`, with the same steps, so that runs can be stepped side by side.
+func prepare_run(rate: int, script: Array[Dictionary], course: Dictionary,
+		from: Dictionary = {}) -> Dictionary:
 	var fx: Fixture = Fixture.new(rate)
 	fx.place(fx.params.middle_lane(), false)
 	var proxies: Array[CollisionProxy] = course["proxies"]
@@ -499,6 +539,21 @@ func run_once(rate: int, script: Array[Dictionary], course: Dictionary,
 			return {}
 		fx.tick = from["tick"]
 		fx.multiplier = from["multiplier"]
+	return {"fx": fx, "presses": presses, "multipliers": multipliers, "by_id": by_id,
+			"labels": labels}
+
+
+## Steps a run that `prepare_run` made to the end of `RUN_SECONDS` and returns what `run_once`
+## returns (empty for an empty `prepared`). It loads no file and calls no check: each run keeps
+## its whole state in its own fixture.
+func step_run(prepared: Dictionary) -> Dictionary:
+	if prepared.is_empty():
+		return {}
+	var fx: Fixture = prepared["fx"]
+	var presses: Dictionary[int, int] = prepared["presses"]
+	var multipliers: Dictionary[int, float] = prepared["multipliers"]
+	var by_id: Dictionary[int, CollisionProxy] = prepared["by_id"]
+	var labels: Dictionary = prepared["labels"]
 	# Written out by task 03-test-time-budget, with the same values: the events of each bit are
 	# counted in a list and put into `counts` after the run, every tick writes its trace into one
 	# writer for the whole run (the bytes of the trace are the same as when each tick wrote its
@@ -564,6 +619,16 @@ func run_once(rate: int, script: Array[Dictionary], course: Dictionary,
 		"highest_speed": highest_speed,
 		"s": fx.state.s,
 	}
+
+
+## Calls `job` once with each number from 0 to `count - 1`, side by side on the worker threads of
+## the engine, and returns when every call has returned (as in tests/movement/test_recovery.gd:
+## a job reads and writes the objects of its own number alone, loads no file and calls no check).
+func side_by_side(job: Callable, count: int) -> void:
+	if count <= 0:
+		return
+	var group: int = WorkerThreadPool.add_group_task(job, count)
+	WorkerThreadPool.wait_for_group_task_completion(group)
 
 
 ## True if the racer is in the second half of the recovery `label`, or of a protection.

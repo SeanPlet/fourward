@@ -133,7 +133,7 @@ enters = false
 leaves = false
 elevation_s = PackedFloat64Array()
 elevation_m = PackedFloat64Array()
-row_s = PackedFloat64Array(20, 29, 42)
+row_s = PackedFloat64Array(20, 31, 42)
 row_cells = PackedStringArray("B.", ".B", "G.")
 gate_s = PackedFloat64Array(24)
 
@@ -157,6 +157,6 @@ difficulty = 4
 traversal_seconds = 10.0
 anchors = Array[ExtResource("1_dxrv7")]([SubResource("Resource_sy1jc"), SubResource("Resource_rux44"), SubResource("Resource_jf5gm"), SubResource("Resource_vey8f")])
 opportunities = Array[ExtResource("4_u5g01")]([SubResource("Resource_dg5ce"), SubResource("Resource_4o01s"), SubResource("Resource_d3jj7"), SubResource("Resource_vil3u"), SubResource("Resource_6228r"), SubResource("Resource_lclho")])
-validation_version = 1
+validation_version = 2
 validated_speeds_mps = PackedFloat64Array(12, 18)
 validated_tick_rates = PackedInt32Array(60, 120)

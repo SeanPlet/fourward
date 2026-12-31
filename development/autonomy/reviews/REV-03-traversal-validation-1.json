@@ -1,0 +1,134 @@
+{
+  "recorded_at": "2026-12-31T23:05:24Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-03-traversal-validation",
+    "reviewed_task_id": "03-traversal-validation",
+    "reviewed_sha": "c44c1042f3251373e5f7ccf31074d2d23f2bb442",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "Default-run suites for C1 to C7 and I1 to I7 pass at 60 and 120 ticks/s and at 12 and 18 m/s on each of the eight templates alone and on the Phase 03 course",
+        "status": "PASS",
+        "evidence": [
+          "tools/dev/run_tests (reviewer, twice): exit 0, TESTS_SUMMARY suites=145 tests=1045 failed=0 (run_msec 59529 and 58057)",
+          "tests/track_generation/test_traversal_reachability.gd (6 pass): I1/I2 on all 36 configurations",
+          "tests/track_generation/test_traversal_rules.gd (4 pass): I3 widths, I4, I5, I6 on 36 configurations",
+          "tests/track_generation/test_traversal_windows.gd (3 pass): I3 perfect windows and route transitions",
+          "tests/track_generation/test_traversal_fixtures.gd (6 pass): I7 + C2 fixtures",
+          "tests/track_generation/test_checkpoint_guards.gd (5 pass): C1-C5, C7 placed windows + C6 sample on 36 configurations, judged every tick by gate_judge.gd",
+          "development/autonomy/evidence/REV-03-traversal-validation/REVIEW_NOTES.md"
+        ],
+        "notes": "Each rule maps to a default-run test at all 36 configurations, except I7, which runs at the four rate/speed configurations on fixture copies. For trick and landing windows on the course, this task checks width and that the trick window fits inside the flight. That inputs inside the window succeed and inputs outside get no bonus rests on test_phase03_course.gd and the Phase 02 test_trick_landing.gd (same LaunchJudge code). I accept that as covered."
+      },
+      {
+        "id": "AC2",
+        "requirement": "tools/dev/godot --headless -s res://tests/track_generation/traversal_guards.gd -- --out=<file> exits 0 with a summary verdict pass; with --inject for a gate-skipping connector and for an impossible row it exits 1 and names the defect (both runs recorded)",
+        "status": "PASS",
+        "evidence": [
+          "Reviewer gate run -> development/autonomy/evidence/REV-03-traversal-validation/traversal_guards_review.jsonl: exit 0, verdict pass, 198/198",
+          "Reviewer injected run (--inject=gate_skip_connector,impossible_row) -> development/autonomy/evidence/REV-03-traversal-validation/traversal_guards_injected_review.jsonl: exit 1, verdict fail, 203 lines, 198 pass, 5 fail naming 'connector 3 leads into another stage', 'connector 3 joins stage 3 to stage 2', 'the race refuses the course', 'I1: route 0 row 1 at 45.50 m is unsolvable with baseline movement' (4 configs)",
+          "Builder records: development/autonomy/evidence/03-traversal-validation/COMMANDS.md 7.2, 9.2, 11.2, 11.3 and the four jsonl files"
+        ],
+        "notes": "Both runs reproduced, with counts identical to the builder's final-tree runs."
+      },
+      {
+        "id": "AC3",
+        "requirement": "Each negative fixture of I7 and C2 is refused by the checker or by the course validation with its named reason",
+        "status": "PASS",
+        "evidence": [
+          "tests/track_generation/test_traversal_fixtures.gd passes in both reviewer runs: unsolvable row (I1), I2 sequence, zero-tick window (I3), rail out of jump reach (I5), transfer needing a faster lane change (I5), anchor beyond a gate (course + I6), short preview (BranchPreview), neighbour mismatch (TrackAssembler), C2 merge into another stage (RouteGraph + RaceCourse)"
+        ],
+        "notes": "All nine I7 fixture kinds and the C2 connector are present, each refused with its named reason."
+      },
+      {
+        "id": "AC4",
+        "requirement": "The C6 fuzz runs at least 2,000 seeded sequences per rate over every route: the independent observer agrees with the simulated stage in every tick, no run finishes without every checkpoint, and FLOW stays within the bound of distinct opportunities",
+        "status": "PASS",
+        "evidence": [
+          "traversal_guards_review.jsonl summary: c6_course_sequences_per_rate {60:2000,120:2000}; routes 60: 2000/1260/759, 120: 2000/1260/756; all 36 c6_fuzz lines pass",
+          "tests/track_generation/gate_fuzz.gd (E, Shift and JUMP_CONTEXT included; finish and FLOW-bound checks)",
+          "tests/track_generation/gate_judge.gd (stage observer from gate data only, compared every tick)"
+        ],
+        "notes": "The 2,000 sequences per rate are split 1,000 at each speed, which satisfies 'at least 2,000 per rate'. Every route was taken and the observer reported zero violations."
+      },
+      {
+        "id": "AC5",
+        "requirement": "Every safe path that the checker reports for the Phase 03 course is replayed in RaceSimulation and clears its section without a hit (cross-check recorded)",
+        "status": "PASS",
+        "evidence": [
+          "test_traversal_reachability.gd::test_every_safe_path_of_the_course_replays_in_the_race_without_a_hit passes (824 course paths, no HIT/FELL, end motion byte-equal)",
+          "Reviewer gate run i1_replay: all 1676 paths replayed, course 824"
+        ],
+        "notes": "Byte-equal end motion shows the checker's probe steps exactly as RaceSimulation does."
+      },
+      {
+        "id": "AC6",
+        "requirement": "The regression anchor of plan section 3 item 4 holds; tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
+        "status": "PASS",
+        "evidence": [
+          "tools/dev/import exit 0",
+          "tools/dev/run_tests exit 0 failed=0, run_msec 59529 and 58057 (builder 58834, COMMANDS.md 11.4)",
+          "development/autonomy/evidence/REV-03-traversal-validation/diff_modified_tests.txt: no pinned constant changed, no check dropped",
+          "No production script changed except the three new scripts/track_generation classes; pin suites (free run, hazard run, recorded scripts, skilled vs safe, determinism) pass"
+        ],
+        "notes": "The only re-pin is the course fingerprint for the documented F01 fix. The margin under 60 s is small and recorded in KI-066 / KI-078."
+      }
+    ],
+    "issues": [
+      {
+        "id": "REV-03-traversal-validation-1",
+        "severity": "minor",
+        "fingerprint": "status-row-cites-superseded-final-run",
+        "requirement": "docs/DEVELOPMENT_STATUS.md accurate (plan G7, convention 6)",
+        "actual_evidence": "The status row (docs/DEVELOPMENT_STATUS.md line 534) calls the session-10 run 57865 ms 'the final run' ('2.1 s under 60 s') and lists only the session-7/9 tool files. Session 11 re-ran both tool runs (traversal_guards_session11.jsonl, traversal_guards_injected_session11.jsonl) and its final default run read 58834 ms. KI-078 item (5) quotes the same older numbers.",
+        "expected": "The row and KI-078 (5) cite the last recorded runs and files",
+        "fix_hypothesis": "Update the result and evidence columns and KI-078 (5) to the session-11 numbers when 03-status-docs rewrites the status. Docs only.",
+        "files": [
+          "docs/DEVELOPMENT_STATUS.md",
+          "docs/KNOWN_ISSUES.md"
+        ],
+        "reference": "development/autonomy/evidence/03-traversal-validation/COMMANDS.md 11.2-11.4"
+      }
+    ],
+    "images_inspected": [],
+    "commands_run": [
+      {
+        "command": "tools/dev/import",
+        "outcome": "exit 0, no error line"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "exit 0, suites=145 tests=1045 failed=0, run_msec=59529"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/track_generation/traversal_guards.gd -- --out=res://development/autonomy/evidence/REV-03-traversal-validation/traversal_guards_review.jsonl",
+        "outcome": "exit 0, verdict pass, 198/198, 2000 course sequences per rate, routes all taken, 1676 replayed (824 course), 1584 placements"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/track_generation/traversal_guards.gd -- --out=res://development/autonomy/evidence/REV-03-traversal-validation/traversal_guards_injected_review.jsonl --inject=gate_skip_connector,impossible_row",
+        "outcome": "exit 1, verdict fail, 203 lines, 198 pass, 5 fail with named defects"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-traversal-validation/wait_for_summary.gd -- <file> 540",
+        "outcome": "gate file found after 340091 ms; injected file: first call timed out (exit 1), second found after 50015 ms"
+      },
+      {
+        "command": "git status; git diff HEAD --stat; git diff HEAD -- <files>; git diff HEAD --output=development/autonomy/evidence/REV-03-traversal-validation/diff_modified_tests.txt -- tests/movement tests/race tests/architecture",
+        "outcome": "Only the three new layer-S scripts are production code. No check dropped, no pin changed. F01 row 29 -> 31 m with fingerprint re-pin and reason. Pilot runs retired as guide rule 18 at HEAD specified."
+      },
+      {
+        "command": "tools/dev/run_tests (second sample)",
+        "outcome": "exit 0, suites=145 tests=1045 failed=0, run_msec=58057"
+      }
+    ],
+    "reason": "The review was complete, and this verdict already returned, before the supervisor's 76% wrap-up arrived. No partial state exists: no unit in progress, no background job running, handover marked final. The schema has no 'partial' status; the true verdict is PASS. All six acceptance criteria pass on reproduced evidence: default run green twice under 60 s, guard-tool gate run pass and injected run exit 1 with named defects, all fixtures refused by name, C6 at 2,000 sequences per rate over every route with zero observer violations, 824 course paths replayed byte-exact, regression anchor intact. One minor docs-only issue.",
+    "next_action": "None for a fresh session: accept 03-traversal-validation. Route minor issue status-row-cites-superseded-final-run to 03-status-docs. If a fresh session is started anyway, it should return the verdict recorded in development/autonomy/evidence/REV-03-traversal-validation/REVIEW_NOTES.md and rerun nothing."
+  },
+  "reviewer": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  }
+}

@@ -333,14 +333,22 @@ func test_two_racers_that_reach_a_merge_in_one_tick_rank_by_their_progress() -> 
 							"the lead changed inside the tick, %s" % note)
 
 
-## The tour of one tick rate and speed, run at its first use.
+## The tour of one tick rate and speed. At the first use of any of them the tours of every rate
+## and speed are set up here and their races stepped side by side (`Kit.run_side_by_side`; task
+## 03-traversal-validation: the time of the default run): a tour keeps its whole state in its
+## own objects, so each race is the one that it is alone, and the tests judge them after that.
 func tour_of(rate: int, speed: float) -> Tour:
-	var key: String = "%d/%s" % [rate, speed]
-	if not _tours.has(key):
-		var tour: Tour = Tour.new(rate, speed)
-		tour.run()
-		_tours[key] = tour
-	return _tours[key]
+	if _tours.is_empty():
+		var tours: Array[Tour] = []
+		for each_rate: int in Kit.RATES:
+			for each_speed: float in Routes.SPEEDS:
+				var tour: Tour = Tour.new(each_rate, each_speed)
+				tour.prepare()
+				tours.append(tour)
+		Kit.run_side_by_side(func(index: int) -> void: tours[index].step_to_end(), tours.size())
+		for tour: Tour in tours:
+			_tours["%d/%s" % [tour.rate, tour.speed]] = tour
+	return _tours["%d/%s" % [rate, speed]]
 
 
 ## Fails for the first three findings of a list and checks that it is empty.

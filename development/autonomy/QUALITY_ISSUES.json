@@ -1150,6 +1150,26 @@
       "status": "CLOSED_BY_PASSING_REVIEW",
       "recorded_at": "2026-12-31T18:22:36Z",
       "closed_at": "2026-12-31T18:22:36Z"
+    },
+    {
+      "review": "REV-03-traversal-validation",
+      "root": "03-traversal-validation",
+      "phase": "03",
+      "id": "REV-03-traversal-validation-1",
+      "fingerprint": "status-row-cites-superseded-final-run",
+      "severity": "minor",
+      "requirement": "docs/DEVELOPMENT_STATUS.md accurate (plan G7, convention 6)",
+      "reference": "development/autonomy/evidence/03-traversal-validation/COMMANDS.md 11.2-11.4",
+      "actual_evidence": "The status row (docs/DEVELOPMENT_STATUS.md line 534) calls the session-10 run 57865 ms 'the final run' ('2.1 s under 60 s') and lists only the session-7/9 tool files. Session 11 re-ran both tool runs (traversal_guards_session11.jsonl, traversal_guards_injected_session11.jsonl) and its final default run read 58834 ms. KI-078 item (5) quotes the same older numbers.",
+      "expected": "The row and KI-078 (5) cite the last recorded runs and files",
+      "fix_hypothesis": "Update the result and evidence columns and KI-078 (5) to the session-11 numbers when 03-status-docs rewrites the status. Docs only.",
+      "files": [
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-31T23:05:24Z",
+      "closed_at": "2026-12-31T23:05:24Z"
     }
   ]
 }

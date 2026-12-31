@@ -68,7 +68,7 @@ and assembly" that the property stands for.
 | `launches` | `Array[LaunchOpportunity]` | The marked launches and drops with their trick, landing id and landing surface, on track 0 (KI-073) |
 | `rails`, `rail_transfers` | `Array[GrindRail]`, `Array[RailTransfer]` | The rails (`route_id` is the track index) and the transfers between them |
 | `max_supported_speed_mps` | `float` | "max supported speed": 18.0, the speed cap of 01 |
-| `validation_version`, `validated_speeds_mps`, `validated_tick_rates` | `int`, packed | "validation metadata": the version of the checks that the template passed (1), and the speeds (12, 18 m/s) and tick rates (60, 120) of that check |
+| `validation_version`, `validated_speeds_mps`, `validated_tick_rates` | `int`, packed | "validation metadata": the version of the checks that the template passed (2: rules I1 to I7 and C1 to C7 of section 10, task `03-traversal-validation`; 1 was the safe-option check of task `03-segment-templates`), and the speeds (12, 18 m/s) and tick rates (60, 120) of those checks |
 
 Not built: "pickup slots" (pickups are Phase 06; the task that builds them adds the field).
 
@@ -436,12 +436,15 @@ Checked by `TrackSegmentDefinition.problems` (a template that breaks one cannot 
 
 Rules of the course that an author keeps from the start. Where a rule names its check, a course that breaks it
 is refused (`RaceCourse.problems` of the assembled course: the rules of TD-034, TD-057 and TD-058) or fails a
-suite of section 11; a rule marked *convention* is what the authored set does and no check enforces yet:
+suite of section 12; a rule marked *convention* is what the authored set does and no check enforces yet:
 
 10. **A free lane in every row**, and **room between rows**: from the end of the reach of one row to the start of
     the next at least two lane changes at the speed cap and the length of the racer
-    (`2 x 0.16 s x 18 m/s + 0.6 m = 6.36 m`). Check: `test_segment_safe_options.gd`. The authored rows are 9 m
-    apart or more.
+    (`2 x 0.16 s x 18 m/s + 0.6 m = 6.36 m`). Check: `test_segment_safe_options.gd`. That is the least: the
+    checker of section 10 asks for the lateral bound beyond the line of a row and then the lane changes that the
+    next row needs, so a row that needs a lane change out of the lane that the row before it leaves needs more
+    (the F01 shortcut: `B.` and `.B` 9 m apart failed at 18 m/s; now 11 m). The authored rows are 11 m apart or
+    more.
 11. **Around a connector**: no proxy, anchor or gate within 1 m of an end of a connector (`RaceCourse.problems`).
     *Convention:* the first row of a branch lies at least 18 m beyond its fork, one second at the speed cap, so
     that a racer which has just arrived can react.
@@ -466,10 +469,10 @@ suite of section 11; a rule marked *convention* is what the authored set does an
 16. **A fork's preview** holds rule I4 at 18 m/s (section 3.3): move the marker towards the entrance, or the fork
     away from it, until `preview_problems(18.0, 0.16)` is empty.
 17. **Neighbours**: the exit ports equal the entrance ports of every template in `allowed_next` (section 6.2).
-18. **Safe options**: every proxy of every route has a safe option for the plain pilot at 12 and 18 m/s and at 60
-    and 120 ticks per second, in the template alone and in the course (`test_segment_safe_options.gd`). The
-    reachability checker of task `03-traversal-validation` replaces this check with the rules I1 to I7 of the
-    plan.
+18. **Safe options**: every row of every route has a safe continuation with baseline movement from every state
+    of the reachable set at 12 and 18 m/s and at 60 and 120 ticks per second, in the template alone and in the
+    course: rules I1 to I7, section 10. The checker replaced the pilot runs of `test_segment_safe_options.gd`
+    (task `03-traversal-validation`), which keeps the check of rule 10.
 19. **Room between routes** (03: "Routes diverge and rejoin visibly without invisible walls or camera clipping";
     09 tier A: no "fake platforms on playable routes"). The simulation keeps routes apart by their ids, so it
     lets a racer of one route run through the ramp, the deck or a hazard of another; the world must not. Check:
@@ -495,7 +498,135 @@ suite of section 11; a rule marked *convention* is what the authored set does an
     3.2 m of the elevated branch) can never lie over a route; a bridge over one needs 3.6 m of room and ramps
     that rise beside it.
 
-## 10. Changing or adding a template
+## 10. Validation: rules I1 to I7 and C1 to C7
+
+Task `03-traversal-validation` validates the Phase 03 course and every template alone (section 6.4) at 60 and 120
+ticks per second and at 12 and 18 m/s, 36 configurations, against `docs/plans/PHASE_03.md` sections 4.2 (C1 to
+C7, gate criterion G2) and 4.3 (I1 to I7, G3). The definitions there bind; this section says how they are
+checked. A template that breaks a rule is a defect of the template: it is fixed in the table (section 11) with a
+test, never by a looser check. Found so far: the F01 shortcut, whose second blocker stood 9 m behind the first
+and is now 11 m behind it (rule 10 below).
+
+### 10.1 The reachability checker (`TraversalChecker`; rules I1, I2 and I6)
+
+`scripts/track_generation/traversal_checker.gd`, layer S. It moves racers with `TraversalProbe`
+(`traversal_probe.gd`): `MovementIntegrator.step_on_course` with the hazard field, the route network, the rail
+field, the launch ramps and the grind state of the course, as `RaceSimulation` steps them, and the landing
+penalty of a marked launch (x 0.85) as `LaunchJudge` applies it.
+
+- **Rows and lines.** The proxies of a route grouped by row. The *contact* of a row is where the swept front of a
+  racer can first touch it (reach start, less half a body and one tick at the cap); its *line* is where no part of
+  the body is past its reach (reach end, plus half a body and one tick at the cap). Rail ends, launch lips, drops
+  and the start grid (where its racers reach the base speed) are lines too.
+- **The reachable set before a row**, from the last line of every path that leads to it (through connectors):
+  free racers in every lane from the *lateral bound* beyond the line ((1 + queue cap) x lane-change ticks: a lane
+  change and the one queued behind it); racers in the air from a jump or a buffered re-jump started before the
+  line (the *vertical bound*: air time + jump buffer) and in a slide or a buffered re-slide (the *slide bound*);
+  the states after an event, stepped through it in every lane; racers on a rail that spans the stretch; racers
+  put back at every anchor after a fall, with their protection; before the grid line, the racers of the grid.
+- **Plans** of baseline movement only (lane presses, JUMP, SLIDE; never two contradictory presses in a tick): a
+  target lane and nothing, a jump or a slide, pressed from a position until it starts. A plan counts only if it
+  clears the row at three sub-tick phases of its start (the conservative timing buffer at the speed cap of 03).
+- **Paths.** Every proven start class leaves a safe path (start motion, rail, presses, end motion). Every path is
+  replayed in `RaceSimulation` (`tests/track_generation/traversal_kit.gd`): no hit, no fall during its presses,
+  and the end motion of the checker byte for byte.
+- **Named reasons** in `problems`: `I1: route r row i at x m is unsolvable with baseline movement` (no plan even
+  from free racers with all the room they want), `I1: ... has no safe continuation with baseline movement from
+  <state>`, `I2: ... lies d m after <line>, less than the m m in which a lane change and the one queued behind
+  it end`, `I2: ... lies too close to the start grid ...`, `I1: the states after <event> are not free before
+  ...`, `I1: ... is reached from no line and not from the start grid`.
+
+### 10.2 The rules that are not proven row by row (`TraversalRules`; I3 to I6)
+
+`scripts/track_generation/traversal_rules.gd`, layer S, on the probe and the checker of the same configuration:
+
+- **I3 widths.** Every window kept in seconds (perfect, trick, landing, route transition, rail transfer) is at
+  least one tick (`SimulationConfig.seconds_to_ticks`); a window along the route holds that many ticks at its
+  fastest speed (the stretch of a transfer at the cap of its rail; the entry volume of a rail one tick at the
+  cap). `I3: the window of transfer %d is zero ticks wide`.
+- **I3 perfect windows** (`tests/track_generation/test_traversal_windows.gd`): for every opportunity of a perfect
+  dodge or slide and each lane of its hazard, the validator's window closes at the last safe initiation of the
+  formula of `tests/flow/perfect_kit.gd`, opens after the approach trigger and where the whole reachable set is
+  free (`TraversalChecker.free_from`), and the movement clears the hazard from its first and last tick and hits
+  it one tick later; on the course a race pays the first and the last tick, pays nothing one tick early
+  (`outside_window`, safe) and hits one tick late.
+- **I3 route transitions** (same suite): on the course and on U06 alone, from every lane of the technical fork,
+  a race pays the perfect route transition (20 FLOW) for a jump that takes off on the first tick of the window
+  (window - 1 ticks before the tick of the crossing) and on its last, the tick of the crossing itself
+  (`docs/FLOW_SYSTEM.md` section 20.6), pays nothing for a take-off one tick before it (`outside_window`) or
+  for a crossing on the ground (`not_airborne`), and every one lands on the branch without a hit.
+- **I4** is `CourseAssembly.preview_problems(18, 0.16)` (section 3.3).
+- **I5.** From a free racer in the lane of each rail a baseline jump snaps on (`I5: the entry of rail %d at %.2f
+  m is out of the reach of a baseline jump`); a lane press in the first and the last tick of a transfer window
+  transfers before the other rail ends, one tick before or after it is missed (`I5: transfer %d needs a lane
+  change faster than ...`); every rail end lands on a surface or falls into an I6 recovery; no solid proxy stands
+  in the clearance of a rail; every technical connector leaves a route that goes on past it.
+- **I6.** Every gap has an anchor of its route at or behind it that its stage may use; every anchor can be used
+  in its stage (`I6: the anchor at ... of route r lies beyond the gate of stage k`). The checker adds the anchor
+  starts: a racer put back there is not hit during its protection and has a safe continuation before the next
+  row.
+
+### 10.3 The checkpoint guards (C1 to C7)
+
+The judge `tests/track_generation/gate_judge.gd` knows a course only as the numbers of its data: the gates of
+every route, the connectors, the anchors and the route lengths. It computes the stage of every position and its
+own mapped progress, observes every racer in every tick and counts every violation of C1 to C5 and C7 by rule.
+`tests/track_generation/test_checkpoint_guards.gd` runs it over placed windows (`gate_windows.gd`): every gate
+of every route, the same gate a stage behind, a gate of another route, every connector and the lanes beside each
+fork, two racers into every merge in one tick, a hit on every route, a fall into every gap, every rail (a gate
+under it, its end, the jump on to it, a hop, every transfer), and a seeded sample of random inputs (C6). The
+data side of C2: a connector that joins two stages is refused by `RouteGraph` and `RaceCourse.problems`
+(`connector %d leads into another stage`).
+
+### 10.4 Negative fixtures (I7 and C2)
+
+`tests/track_generation/test_traversal_fixtures.gd`, each a copy of a course with one value changed, at the four
+configurations:
+
+| Fixture | Refused by, with |
+|---|---|
+| S01 row 1 made `BBBBB` | the checker: `I1: route 0 row 1 at ... is unsolvable with baseline movement` |
+| S01 rows `BB.BB` and `BBB.B` 3.2 m apart | the checker: `I2: route 0 row 1 at ... less than the ...` |
+| The transfer window of R03 0.005 s | the rules: `I3: the window of transfer %d is zero ticks wide` |
+| The rail of R02 at 2.5 m | the rules: `I5: the entry of rail %d ... is out of the reach of a baseline jump` |
+| The second rail of R03 ends 0.5 m after the window | the rules: `I5: transfer %d needs a lane change faster than` |
+| An anchor of F02 5 m beyond its finish gate | the course (`anchor %d must lie between the start and the finish gate`) and the rules (I6) |
+| A preview marker 2 m before the fork (course, U06) | `BranchPreview`: `the preview is too short` |
+| R02 with an elevated piece of two lanes after U06 | `TrackAssembler`: `lane count mismatch on the route 'elevated'` |
+| The merge of the shortcut 10 m before the last gate | `RouteGraph` and the course: `connector %d leads into another stage` (C2) |
+
+Two more copies give the checker the start kinds that no row of the data needs, and both are solved: a row
+before the grid line (grid starts) and an overhead row closer behind another than the slide bound (slide starts).
+
+### 10.5 The guard tool
+
+```
+tools/dev/godot --headless -s res://tests/track_generation/traversal_guards.gd -- --out=<file>
+    [--inject=gate_skip_connector,impossible_row] [--sequences=<n>] [--alone=<n>]
+```
+
+One JSON line per check and configuration, then a summary line with the verdict: `i1_i2_reachability`,
+`i1_replay` (every safe path of every configuration), `i3_i5_i6_rules`, `i4_preview`, `c2_c5_course_data` (the
+validation of the course, its graph and the race, and the judge's own reading: every connector joins one stage,
+the finish gate spans every route that reaches it), `c1_c7_windows` (with 32 random placements per
+configuration) and `c6_fuzz`: whole races of four racers from the grid with seeded random inputs (E, Shift and
+JUMP_CONTEXT included; `gate_fuzz.gd`), judged in every tick, `--sequences` per rate on the course (default and
+gate 2,000, half at each speed) and `--alone` per configuration of each template (default 64); every route must be
+taken, no run may finish without every checkpoint, and the FLOW of a run stays at or below 40 for each distinct
+reward group that it reached plus the encounter cap for each draft. Fewer than 2,000 course sequences per rate
+fail. `--inject=gate_skip_connector` adds the course with the merge of the shortcut moved before its last gate,
+`--inject=impossible_row` S01 with row 1 `BBBBB`; their lines fail with the named reasons and the tool exits 1.
+Exit 0 only if every line passes, 2 for a wrong argument. The evidence of the task holds the runs
+(`development/autonomy/evidence/03-traversal-validation/`).
+
+### 10.6 What an author does with a refusal
+
+Read the named reason: it names the route, the row, the line before it or the rail, transfer, anchor or
+connector. Move the row (more room behind the line before it), free a lane, lower a rail, widen a window, move an
+anchor behind its gap, or move a connector into one stage; write the files again (section 11), and rerun
+`tools/dev/run_tests -- --filter=track_generation` and the tool.
+
+## 11. Changing or adding a template
 
 The `.tres` files are written from one table; do not edit them by hand.
 
@@ -510,13 +641,18 @@ The `.tres` files are written from one table; do not edit them by hand.
    positions of section 8: a deliberate change of the course changes those pins in the same commit.
 4. Update sections 4 and 8 of this guide.
 
-## 11. Tests
+## 12. Tests
 
 | Suite | What it proves |
 |---|---|
 | `tests/track_generation/test_segment_registry.gd` | The eight files load with the ids, names and districts of 03 and the roles of plan section 4.6; the files equal the authoring table; the registry refuses a duplicate id and names an unknown neighbour; six broken templates name their problem |
 | `tests/track_generation/test_course_assembly.gd` | The course is assembled without a problem; a repeat gives equal bytes and the pinned fingerprint, for the course and for each template alone; ids come from the segment position and the local id; every neighbour mismatch is refused by name (negative fixtures); lists that are no course are refused; rule I4 holds and a short preview is refused; each template alone is wrapped by its lead-in and finish |
-| `tests/track_generation/test_segment_safe_options.gd` | Every proxy of every route of the course and of each template alone has a safe option at 12 and 18 m/s, at 60 and 120 ticks per second, and every lane of the drop deck takes off and lands; every row leaves a lane free with room for two lane changes at the cap |
+| `tests/track_generation/test_segment_safe_options.gd` | Rule 10: every row leaves a lane free with room for two lane changes at the cap. Its pilot runs were retired by task `03-traversal-validation`: the checker of section 10 proves every row from every reachable state, and the launch test of `test_traversal_rules.gd` every lane of the drop deck |
+| `tests/track_generation/test_traversal_reachability.gd` | Rules I1 and I2 (section 10.1) on the course and each template alone at 60 and 120 ticks per second and 12 and 18 m/s: no problem, every row checked, one safe path per start class; the bounds of the checker are those of the movement; on open ground a baseline racer has the pace of a free racer whatever its lane and its presses (the argument of section 10.1); no path presses anything but baseline movement; every safe path of the course is replayed in `RaceSimulation` without a hit or a fall, ending in the motion of the checker byte for byte |
+| `tests/track_generation/test_traversal_rules.gd` | Rules I3 (widths), I4, I5 and I6 (section 10.2) on the 36 configurations; the rails, transfer, technical connector and gaps of the course are each checked; every lane of every launch takes off without a press and lands without a hit |
+| `tests/track_generation/test_traversal_windows.gd` | Rule I3 for the perfect windows: each closes at the last safe initiation, opens after its approach where the reachable set is free, and the first and last tick clear while one tick later hits; on the course a race pays inside, nothing before and hits after. Rule I3 for the route transitions: a take-off on the first or the last tick of the window (the tick of the crossing) is paid, one a tick early or a crossing on the ground is not, and each lands on the branch |
+| `tests/track_generation/test_traversal_fixtures.gd` | Rule I7 and the C2 fixture (section 10.4): each broken copy is refused with its named reason; the GRID and SLIDING start kinds are solved |
+| `tests/track_generation/test_checkpoint_guards.gd` | Rules C1 to C5 and C7 (section 10.3) by placed windows on the 36 configurations, judged tick by tick by `gate_judge.gd` from course data alone, and a seeded C6 sample; the full C6 fuzz is the tool `traversal_guards.gd` (section 10.5) |
 | `tests/track_generation/test_phase03_course.gd` | Every element of the course as data (section 8), and three stepped checks at both rates: the crash into the major blocker of R04 with the sideways placement (KI-050), the marked drop with its trick and perfect landing at 12 and 18 m/s, and a run through the fork, the gate of the elevated branch and the merge |
 | `tests/track_generation/test_route_clearance.gd` | Rule 19: the course and each template alone keep the room between their routes; `headroom_m` is the apex of a jump, a standing racer and a slab of the movement tunables. Negative fixtures, small courses made by hand: the layout that the review found (a branch that climbs straight over the lanes that it forked from, also on a main route that has turned), the threshold of 3.6 m, a blocker and a gap on ground that two routes share, a branch that does not end where its merge joins, and U06 with its climb 12 m earlier, refused by the assembler in the course and alone |
 | `tests/architecture/` | `scripts/track_generation` is scanned as layer S (R1, R2), stands after `scripts/race` in the order of R12 (with a fixture tree), and every public declaration of its ten classes is in `docs/ARCHITECTURE.md` section 4.29 |
@@ -524,12 +660,15 @@ The `.tres` files are written from one table; do not edit them by hand.
 Since the repair, `test_segment_registry.gd` also names a branch track whose shape does not fit its lanes (rule
 8), `test_course_assembly.gd` a registry with a problem of its own (section 5) and a hazard on shared ground,
 and `test_phase03_course.gd` checks that both sides of every connector of the course coincide in the world.
+Task `03-traversal-validation` adds the three classes of `docs/ARCHITECTURE.md` section 4.30 to the scan and to
+the interface document.
 
-## 12. What is open
+## 13. What is open
 
-Listed in `docs/KNOWN_ISSUES.md` as KI-077 (segments), KI-050 (the placement is not yet captured in a rendered
-race), KI-073 (skill opportunities and launches on route 0 only) and KI-074 (the world mapping of a course with
-branches is data that a check reads; nothing draws it yet):
+Listed in `docs/KNOWN_ISSUES.md` as KI-077 (segments), KI-078 (what the reachability checker and the guards do
+not cover), KI-050 (the placement is not yet captured in a rendered race), KI-073 (skill opportunities and
+launches on route 0 only) and KI-074 (the world mapping of a course with branches is data that a check reads;
+nothing draws it yet):
 
 - Nothing draws a template yet and the application does not play the Phase 03 course: task
   `03-route-visuals-camera`. The curves, the swings, the previews and the bounds are data that no picture has
@@ -539,14 +678,16 @@ branches is data that a check reads; nothing draws it yet):
   hazard proxies. A route that crosses itself is not looked for; rails, launch ramps, anchors and gates are not
   compared with another route; it resolves 1 m along a route and 1 cm across it; strips that touch edge to edge
   share no ground, so the side of the deck stands directly beside lane 4 of the main route.
-- The safe-option check is not the reachability checker: rules I1 to I7 of the plan are task
-  `03-traversal-validation`, which may change rows or anchors of a template that it finds too tight.
+- Rules I1 to I7 and C1 to C7 are checked (section 10, task `03-traversal-validation`; it moved the second
+  blocker of the F01 shortcut from 29 m to 31 m, the one defect that the checker found). What the checker does
+  not cover (KI-078): it proves baseline movement in the lanes and modes that the movement has, at the base
+  speeds 12 and 18 m/s and at three sub-tick phases, not every speed between; the C6 fuzz is random, not
+  exhaustive.
 - No recorded script runs the course from start to finish yet (task `03-route-runs`); the stepped tests place a
-  racer before the element that they test.
-- No test of this task grinds a rail of the course or pays its route transition: the three rails, the transfer
-  and the technical fork are checked as data (`RaceCourse.problems` and the data tests), and their rules are
-  proven on the fixture courses of task `03-rail-grinding`. Their reachability on this course is rule I5, task
-  `03-traversal-validation`.
+  racer before the element that they test, and the fuzz of the tool runs whole races with random presses.
+- The rails, the transfer and the technical fork of the course are reached and left by baseline movement (rule
+  I5, `test_traversal_rules.gd`) and crossed by the placed windows of `test_checkpoint_guards.gd`; their FLOW
+  rules are proven on the fixture courses of task `03-rail-grinding`.
 - `difficulty`, `traversal_seconds`, `min_reaction_seconds` (1.0 s), the lengths and the rows are plan values that
   no person has played (KI-007).
 - The `DROP` connector is used by no template (TD-060 item 6).

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "written_at": "2026-12-30T22:56:20Z",
+  "written_at": "2026-12-31T05:07:32Z",
   "mission_status": "RUNNING",
   "expiry": "2027-01-03T21:59:00Z",
   "current_task": null,
@@ -81,11 +81,6 @@
       "wait_until": null
     },
     {
-      "id": "03-slipstream",
-      "status": "PENDING",
-      "wait_until": null
-    },
-    {
       "id": "03-segment-templates",
       "status": "PENDING",
       "wait_until": null
@@ -127,14 +122,14 @@
     }
   ],
   "next_eligible": [
-    "03-slipstream",
-    "03-segment-templates"
+    "03-segment-templates",
+    "03-traversal-audio-cues"
   ],
   "usage_exhausted": {},
-  "previous_green_commit": "9935af8d95feb6afac69117a79e4b83e23bb3111",
+  "previous_green_commit": "fc17aa11aed7ccd3b70d82eb1943769ab51c464d",
   "remote_verified": {
-    "green": "9935af8d95feb6afac69117a79e4b83e23bb3111",
-    "wip": "eae2d56dd356c14b94d6ec706e86b67e909d7167"
+    "green": "fc17aa11aed7ccd3b70d82eb1943769ab51c464d",
+    "wip": "34f7a47b58161708f5e5ad3bd05d1aeb71b29ddc"
   },
   "config_ref": "development/autonomy/config.json",
   "note": "Sanitized recovery manifest. Runtime state (state.json, runtime/) is local-only and not committed."

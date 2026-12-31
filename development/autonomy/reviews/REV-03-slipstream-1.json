@@ -1,0 +1,167 @@
+{
+  "recorded_at": "2026-12-31T05:07:32Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-03-slipstream",
+    "reviewed_task_id": "03-slipstream",
+    "reviewed_sha": "34f7a47b58161708f5e5ad3bd05d1aeb71b29ddc",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "D1: no FLOW in the first 0.5 s of draft, then 3 FLOW/s and exactly 12 per continuous encounter at 60 and 120 ticks/s, with the boundaries tested on both sides (gaps of 2 and 8 m, lateral offset of 0.8 m)",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_slipstream_rules.gd: test_d1_a_draft_pays_nothing_for_half_a_second_then_three_per_second_and_twelve, test_each_bound_of_the_range_belongs_to_it_and_the_next_number_does_not, test_d1_both_sides_of_each_bound_decide_a_race (7 tests, failed=0 in the reviewer's whole run of tools/dev/run_tests)",
+          "scripts/flow/slipstream_judge.gd lines 114-135 (range, bounds inclusive) and 199-237 (delay, integer accrual, cap)",
+          "development/autonomy/evidence/REV-03-slipstream/observer_probe.txt and observer_routes.txt: OBSERVER_SUMMARY differences=0 errors=0",
+          "development/autonomy/evidence/REV-03-slipstream/REVIEW_NOTES.md"
+        ],
+        "notes": "Read and reproduced. A pair held at 2.0 m and 0.8 m to the bit pays nothing in ticks 1-30 / 1-60, starts in tick 30 / 60, pays its twelve points in ticks 50..270 / 100..540 (0.5 s + 1/3 s, then one per 1/3 s), ends 'capped 12' and pays no thirteenth point. Both sides of each bound are tested twice: in the judge at the next double beyond 2, 8 and 0.8, and through a race at 2^-30 m beyond 2 m, 8 m, +0.8 m and -0.8 m at both rates. Independently, my own model of 01 (written from the pack text, not the code) agreed with the race in every tick of four-racer races with random inputs at both rates: 2,910 draft points, 138 encounters that reached 12 and paid nothing more, 0 differences."
+      },
+      {
+        "id": "AC2",
+        "requirement": "D2: no new encounter before 2 s outside the eligible range; a leader-swapping loop over 60 s pays at most 12 per encounter so separated",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_slipstream_guards.gd: test_d2_an_encounter_is_renewed_after_two_seconds_outside_the_range_and_no_tick_earlier (both rates) and test_d2_leaders_who_swap_for_one_round_earn_twelve_per_separated_encounter_at_60, failed=0 in the reviewer's whole default run",
+          "tools/dev/run_tests -- --long --filter=tests/flow/test_slipstream: exit 0, suites=3 tests=20 failed=0, TESTS_LONG included=2 (the two 60 s loops at 60 and 120 ticks/s)",
+          "scripts/flow/slipstream_judge.gd lines 147-170 (outside ticks, renewal)",
+          "development/autonomy/evidence/REV-03-slipstream/observer_probe.txt: 354 encounters closed after 2 s outside and 135 capped encounters with 0 differences, including a pack with 69 boosts started from FLOW"
+        ],
+        "notes": "Renewal is exact to the tick: 119 / 239 ticks outside leave the capped encounter open (a returning draft earns nothing and is recorded 'capped'), 120 / 240 ticks close it and the next draft opens a new one. The 60 s leader-swapping loop is in the long run only (LONG_TESTS, allowed by rule 5 of docs/TESTING_GUIDE.md section 5 for a test of whole-race length); I ran it and it passes at both rates (58 and 36 FLOW in the minute, no encounter above 12). The default run keeps one 14 s round with every kind of stint. The loop swaps the leaders by a restore, which docs/FLOW_SYSTEM.md 21.9 states; my probe adds input-driven overtakes with the same result."
+      },
+      {
+        "id": "AC3",
+        "requirement": "D3: zero FLOW across routes or levels at overlapping track-local positions, through a solid proxy between the racers, and behind a hazard",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_slipstream_guards.gd: test_d3_a_rival_on_another_route_at_the_same_track_local_place_gives_nothing, test_d3_a_rival_on_another_level_gives_nothing, test_d3_a_solid_proxy_between_the_two_and_a_hazard_ahead_give_nothing, test_a_wall_is_a_solid_proxy_of_the_route_that_the_line_between_the_two_meets (19 cases), failed=0",
+          "scripts/flow/slipstream_judge.gd lines 114-135 and 244-276; scripts/race/race_simulation.gd lines 361-365 (only motions of racers that still race are sources)",
+          "development/autonomy/evidence/REV-03-slipstream/observer_routes.txt: 11,450 pair-ticks inside gap and lateral on two routes, 537 on two levels, 1,683 with a solid proxy between, 0 differences",
+          "development/autonomy/evidence/REV-03-slipstream/observer_probe.txt: 6,515 pair-ticks with a solid proxy between on the greybox course, 0 differences"
+        ],
+        "notes": "Each builder test has a control that pays with the same numbers on one route, one level or beside the wall. My observer has its own segment-against-open-box test on HazardField.box_at at the end of the tick and agreed with the race in every tick on the greybox course (moving and standing proxies) and the route fixture. Only racers are sources by construction, and on the hazard courses the race never paid a point that my racer-only model did not expect. The wall test ignores the height of a proxy (a low barricade or overhead sign also breaks the draft): this follows the plan text 'a solid proxy between them' and is listed in KI-076 for tuning."
+      },
+      {
+        "id": "AC4",
+        "requirement": "D4 and D5: drafting never changes the combo or its grace, a full meter gets nothing, and permuting the slots gives every racer the same FLOW",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_slipstream_rules.gd: test_d4_a_draft_changes_neither_the_combo_nor_its_grace_nor_the_speed, test_d4_a_full_meter_gets_nothing, test_d5_every_assignment_of_the_roles_to_the_slots_gives_each_role_the_same_flow, test_two_drafts_and_a_grant_of_one_tick_are_published_in_the_order_of_the_slots, failed=0",
+          "scripts/flow/flow_economy.gd lines 556-565 (_grant_passive: clipped at the meter maximum, no combo, no grace); scripts/race/race_simulation.gd lines 373-374 and 614-633 (one pass after every racer has moved)",
+          "development/autonomy/evidence/REV-03-slipstream/observer_probe.txt and observer_routes.txt: 426 draft points of 0 FLOW, each at a meter of 100; 768 of 768 role traces equal under other slot assignments; 874,388 racer-ticks with motion equal to the race of that racer alone"
+        ],
+        "notes": "In my probes, on courses without skill opportunities no racer ever held a combo or a grace while 2,000+ draft points were paid, and the meter equalled the sum of its FLOW events in every tick. A draft point paid 0 only at a full meter and still counted in its encounter. The same four roles (start lane, speed scale, inputs) in three slot assignments gave every role the same motion, meter and draft in every tick (192 + 576 comparisons, all equal), and without BOOST presses every racer's motion was byte-equal to its solo race, so a draft adds no speed."
+      },
+      {
+        "id": "AC5",
+        "requirement": "D6: a snapshot restore or replay inside an encounter pays nothing twice; solo races keep their hashes and the regression anchor of plan section 3 item 4 holds; every re-pinned hash is listed with old and new value",
+        "status": "PASS",
+        "evidence": [
+          "tests/flow/test_slipstream_snapshots.gd (5 tests, failed=0): test_d6_a_restore_and_a_replay_inside_an_encounter_pay_nothing_twice, test_a_race_with_rivals_has_version_8_and_a_race_of_one_racer_keeps_version_7, test_restore_refuses_a_slipstream_that_the_rule_cannot_reach_in_the_race",
+          "git diff HEAD --stat / git status --short: tests/race/test_recorded_scripts.gd, tests/flow/test_skilled_vs_safe.gd, tests/flow/test_recovery_with_flow.gd, tests/app/test_scripted_race_runs.gd and tests/movement/ are unmodified, and all pass in the reviewer's whole run",
+          "docs/TESTING_GUIDE.md section 9.3, 'The re-pin of task 03-slipstream' (table of old and new values)",
+          "git diff HEAD -- tests/race/test_race_determinism.gd (the four hashes of the table: 25ea6927bd11a702 -> 1f58328b814cf10e, 1b5edbdaf01d9d5c -> 3a55d4f8ad2af7e4, 3134b5c6635a4a9e -> 6671992cda86baf3, 0ba689f426150d4c -> 0571c7e7857367d2)",
+          "scripts/race/race_simulation.gd lines 34-40, 438-506; scripts/race/race_state.gd; scripts/flow/draft_state.gd"
+        ],
+        "notes": "A restore into the same race, into another race and a replay from the start give the same bytes and events in every tick: three points and three keys, not five; a slipstream rolled back alone is refused 'duplicate' by the ledger. DraftState (41 bytes per racer) is written after the ranking for races of more than one racer under version 8; a race of one racer keeps version 7 and its 512 bytes, so no solo pin changed and the finishes of the 14 Phase 01 scripts and of the safe and skilled scripts pass unedited. I accept the two-version layout as a faithful way to hold both 'version raised' and 'solo races keep their hashes'; each kind refuses the other's version. The only re-pinned hashes are the four of the four-racer determinism race, listed old and new; the other changed values in that table are sizes, versions and counts. Two earlier suites now compare snapshot bytes instead of hashes, which is equal or stronger."
+      },
+      {
+        "id": "AC6",
+        "requirement": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
+        "status": "PASS",
+        "evidence": [
+          "tools/dev/import (reviewer): exit 0, both progress blocks end [ DONE ], no error line",
+          "tools/dev/run_tests (reviewer): exit 0, TESTS_SUMMARY suites=135 tests=983 failed=0, TESTS_HELD files=73 changed=0, TESTS_LONG held_back=19 included=0, engine_warnings=0, TESTS_DURATION run_msec=59220",
+          "development/autonomy/evidence/REV-03-slipstream/REVIEW_NOTES.md",
+          "docs/KNOWN_ISSUES.md KI-066 (OPEN) and docs/TESTING_GUIDE.md section 1, time note of 03-slipstream (builder's runs 59279, 59247, 59940, 59950 ms)"
+        ],
+        "notes": "Met in every recorded run of the final tree, with almost no headroom: my one whole run read 59220 ms (780 ms under), the builder's four read 59279 to 59950 ms. I made one whole run only, not the three I had planned, because the supervisor asked me to wrap up at 76 % of the context window and a whole run prints about 15k tokens. Runs of one tree spread by 0.5 to 0.9 s, so a further run can read over 60 s; the documents say so and KI-066 stays OPEN. No test was removed to get there: the count went from 965 to 983, and the one test moved to the long run is the 60 s loop of D2."
+      }
+    ],
+    "issues": [],
+    "images_inspected": [],
+    "commands_run": [
+      {
+        "command": "git status --short",
+        "outcome": "27 tracked files modified and the new files of the task untracked, as listed in the task"
+      },
+      {
+        "command": "git rev-parse HEAD",
+        "outcome": "fc17aa11aed7ccd3b70d82eb1943769ab51c464d"
+      },
+      {
+        "command": "git diff HEAD --stat",
+        "outcome": "27 files changed, 1712 insertions, 149 deletions"
+      },
+      {
+        "command": "git cat-file -t 34f7a47b58161708f5e5ad3bd05d1aeb71b29ddc",
+        "outcome": "commit"
+      },
+      {
+        "command": "git log -3 --format=%H%n%P%n%s%n%ad 34f7a47b58161708f5e5ad3bd05d1aeb71b29ddc",
+        "outcome": "chore(wip): checkpoint mission snapshot for REV-03-slipstream, 2026-12-31 06:46:30 +0200"
+      },
+      {
+        "command": "git diff 34f7a47b58161708f5e5ad3bd05d1aeb71b29ddc --stat",
+        "outcome": "Tracked files differ from the snapshot only in the supervisor's RUN_LOG.jsonl and tasks.json; the untracked task files appear as deletions with line counts equal to the files I read"
+      },
+      {
+        "command": "git diff HEAD -- scripts/race/race_simulation.gd scripts/race/race_state.gd scripts/race/racer_state.gd scripts/race/race_events.gd",
+        "outcome": "Read whole"
+      },
+      {
+        "command": "git diff HEAD -- scripts/flow/flow_change.gd scripts/flow/flow_config.gd scripts/flow/skill_log.gd resources/flow/flow_config.tres",
+        "outcome": "Read whole"
+      },
+      {
+        "command": "git diff HEAD -- tests/flow/guard_repeat_kit.gd tests/race/test_race_determinism.gd tests/race/race_kit.gd tests/race/test_race_events.gd tests/race/test_rail_snapshots.gd tests/race/test_route_connectors.gd tests/race/test_route_snapshots.gd tests/architecture/test_interface_document.gd",
+        "outcome": "Read whole: byte comparisons replace hash comparisons, four hashes re-pinned, versions and counts updated, no check removed"
+      },
+      {
+        "command": "git diff HEAD -- tests/data/test_flow_defaults.gd tests/flow/test_flow_state.gd",
+        "outcome": "Read whole"
+      },
+      {
+        "command": "git diff HEAD -- docs/TESTING_GUIDE.md",
+        "outcome": "Read whole: re-pin table with old and new values in section 9.3"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "exit 0; both blocks end [ DONE ]; no error line"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "exit 0; suites=135 tests=983 failed=0; TESTS_HELD files=73 changed=0; TESTS_LONG held_back=19 included=0; engine_warnings=0; run_msec=59220"
+      },
+      {
+        "command": "tools/dev/run_tests -- --long --filter=tests/flow/test_slipstream",
+        "outcome": "exit 0; suites=3 tests=20 failed=0; TESTS_LONG held_back=0 included=2; guards suite 8 tests in 818 ms"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-03-slipstream/observer_probe.gd -- --out=res://development/autonomy/evidence/REV-03-slipstream/observer_probe.txt --seeds=2",
+        "outcome": "exit 0; OBSERVER_SUMMARY differences=0 errors=0; 2,637 draft points, 135 capped encounters, 354 renewals, 6,515 wall pair-ticks, 192 of 192 role traces equal"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-03-slipstream/observer_routes.gd -- --out=res://development/autonomy/evidence/REV-03-slipstream/observer_routes.txt --seeds=12",
+        "outcome": "exit 0; OBSERVER_SUMMARY differences=0 errors=0; 11,450 pair-ticks on two routes, 537 on two levels, 576 of 576 role traces equal"
+      },
+      {
+        "command": "git ls-tree 34f7a47b58161708f5e5ad3bd05d1aeb71b29ddc <the six new script and test files>",
+        "outcome": "Six blobs listed in the snapshot"
+      },
+      {
+        "command": "git hash-object <the six new script and test files>",
+        "outcome": "DENIED by the permission layer; not run. Identity of the untracked files with the snapshot blobs rests on equal line counts only"
+      }
+    ],
+    "reason": "All six acceptance criteria pass on current evidence that I reproduced. Import exits 0 and the whole default run is green (135 suites, 983 tests, failed=0, TESTS_HELD changed=0) at run_msec=59220; the long run of the slipstream suites passes, including the two 60 s leader-swapping loops. The implementation follows plan section 4.4 and pack 01: range 2 to 8 m and 0.8 m inclusive, same route, same level, no solid proxy between; 0.5 s delay, 3 FLOW/s, 12 per encounter, 2 s outside before renewal; decided after all racers have moved; paid through the passive grant path; state in the canonical bytes under version 8 with solo races unchanged under version 7. Beyond the builder's suites, my own observer model written from the 01 text agreed with the race in every tick of four-racer random-input races on three courses at both rates (0 differences over 2,910 draft points, 138 capped encounters, 441 renewals, route, level and wall cases, full-meter points, motion equal to the solo race, and all 768 role traces equal under other slot assignments). Two things I could not do: `git hash-object` on the six new files was denied, so their identity with the snapshot rests on matching line counts; and I made one whole timing run instead of three. The supervisor asked at 76 % of the context window for a partial result; every criterion was already verified and the verdict schema has no partial status, so this is the complete verdict.",
+    "next_action": "Supervisor: accept 03-slipstream against snapshot 34f7a47b58161708f5e5ad3bd05d1aeb71b29ddc and commit it. The default run has no headroom (59.2 to 60.0 s in five recorded runs, KI-066 OPEN), so schedule the test-time task the builder proposed before the next Phase 03 task that adds a suite; a single run of this tree can read just over 60 s."
+  },
+  "reviewer": {
+    "model": "claude-fable-5-2",
+    "effort": "max"
+  }
+}

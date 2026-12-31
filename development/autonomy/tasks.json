@@ -22674,8 +22674,8 @@
       "review_of": "03-segment-templates",
       "root": "03-segment-templates",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -22685,7 +22685,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-31T09:24:24Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-fable-5-2/max"
+        }
+      ],
       "created_by": "supervisor:03-segment-templates",
       "priority": 8,
       "repair_cycle": 0,
@@ -22693,7 +22700,9 @@
       "last_failure": null,
       "changed_files": [],
       "id": "REV-03-segment-templates",
-      "phase": "03"
+      "phase": "03",
+      "under_review_sha": "234fd4e44df9ebdbd4446dafc3cf60a457560143",
+      "under_review_tree": "9c5f555af265c1904f39837c549851514a423b32"
     }
   ],
   "phases": {

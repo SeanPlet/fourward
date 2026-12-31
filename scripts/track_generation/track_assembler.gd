@@ -367,7 +367,8 @@ func _place(position: int, definition: TrackSegmentDefinition, stage: int, entra
 			draft.row_cells.append(track.row_cells[row])
 		_add_knot(draft, offset, base_height + track.height_at(0.0))
 		for knot: int in track.elevation_s.size():
-			_add_knot(draft, offset + track.elevation_s[knot], base_height + track.elevation_m[knot])
+			_add_knot(draft, offset + track.elevation_s[knot],
+					base_height + track.elevation_m[knot])
 		_add_knot(draft, offset + track.length_m, base_height + track.height_at(track.length_m))
 		for gate: int in track.gate_s.size():
 			if track.gate_s[gate] == SegmentTrack.NO_GATE:

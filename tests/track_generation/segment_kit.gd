@@ -22,6 +22,12 @@ const HARM: int = (MovementIntegrator.HIT_MINOR | MovementIntegrator.HIT_MAJOR
 		| MovementIntegrator.FELL)
 ## A run that has not passed its proxy after this many times the expected ticks has failed.
 const PATIENCE: int = 3
+## The stored properties of a resource: what its script declares and its data file holds.
+const STORED: int = PROPERTY_USAGE_STORAGE | PROPERTY_USAGE_SCRIPT_VARIABLE
+const LIST_TYPES: PackedInt32Array = [
+	TYPE_ARRAY, TYPE_PACKED_INT32_ARRAY, TYPE_PACKED_INT64_ARRAY, TYPE_PACKED_FLOAT64_ARRAY,
+	TYPE_PACKED_STRING_ARRAY,
+]
 
 static var _course: CourseAssembly = null
 static var _alone: Dictionary[StringName, CourseAssembly] = {}
@@ -70,6 +76,46 @@ static func copy_with_track(definition: TrackSegmentDefinition,
 	tracks[index] = track
 	copy.tracks = tracks
 	return copy
+
+
+## Where two values differ, each place with its path: resources by their stored script properties,
+## lists element by element, frames and boxes as the engine compares them (they hold single
+## precision), everything else by `==`. Empty when the two hold the same data.
+static func differences(first: Variant, second: Variant, path: String) -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	var type: int = typeof(first)
+	if type != typeof(second):
+		found.append("%s: the types differ" % path)
+	elif type == TYPE_OBJECT:
+		if first == null or second == null:
+			if first != second:
+				found.append("%s: one of the two is missing" % path)
+			return found
+		for property: Dictionary in (first as Object).get_property_list():
+			if (int(property["usage"]) & STORED) == STORED:
+				var field: String = str(property["name"])
+				found.append_array(differences(first.get(field), second.get(field),
+						"%s.%s" % [path, field]))
+	elif LIST_TYPES.has(type):
+		if first.size() != second.size():
+			found.append("%s: %d and %d entries" % [path, first.size(), second.size()])
+			return found
+		for index: int in first.size():
+			found.append_array(differences(first[index], second[index],
+					"%s[%d]" % [path, index]))
+	elif type == TYPE_TRANSFORM3D or type == TYPE_AABB:
+		if not first.is_equal_approx(second):
+			found.append("%s: %s and %s" % [path, first, second])
+	elif first != second:
+		found.append("%s: %s and %s" % [path, first, second])
+	return found
+
+
+## The templates of the authoring table, as tests/track_generation/write_segments.gd builds them.
+static func table_definitions() -> Array[TrackSegmentDefinition]:
+	var shapes: Array[CollisionProxy] = Table.load_shapes(
+			load(Table.MAJOR_SHAPE_PATH) as CollisionProxy)
+	return Table.build_all(shapes, Kit.load_movement().base_speed_mps)
 
 
 ## The set-up of a race on `course` at `rate` ticks per second for all four slots.

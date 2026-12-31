@@ -4,7 +4,8 @@ extends RefCounted
 ## docs/TRACK_SEGMENT_GUIDE.md section 6; docs/TECHNICAL_PLAN.md TD-060): the course of a race, or
 ## the reasons why there is none, with the place of every segment in it and the presentation data
 ## that a `RaceCourse` does not hold (the branch previews and the knots of the centreline). Equal
-## inputs give equal `to_bytes`: Phase 04 puts the fingerprint into its manifest (03 "version/hash").
+## inputs give equal `to_bytes`: Phase 04 puts the fingerprint into its manifest (03
+## "version/hash").
 
 ## The stored properties of a resource: what its script declares and its data file holds.
 const _STORED: int = PROPERTY_USAGE_STORAGE | PROPERTY_USAGE_SCRIPT_VARIABLE

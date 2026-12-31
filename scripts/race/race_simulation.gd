@@ -100,7 +100,15 @@ var _pending_count: int = 0
 
 ## Builds the race. Returns `ERR_INVALID_PARAMETER` and stays unusable if the set-up has a
 ## problem (`get_setup_problems`).
-func setup(race_setup: RaceSetup) -> Error:
+func setup(race_setup: RaceSetup) -> Error:  # MUTATION PROBE
+	var started: int = Time.get_ticks_usec()
+	var outcome: Error = _probed_setup(race_setup)
+	SimHash.probe[11] += 1
+	SimHash.probe[12] += Time.get_ticks_usec() - started
+	return outcome
+
+
+func _probed_setup(race_setup: RaceSetup) -> Error:  # MUTATION PROBE
 	_is_set_up = false
 	_setup_problems = PackedStringArray(["the set-up is missing"])
 	if race_setup == null:
@@ -241,7 +249,16 @@ func submit_skill_event(slot: int, event: SkillEvent) -> void:
 ## Advances exactly one tick. `inputs[slot]` is the input of that racer for the tick being
 ## simulated; a missing entry, null, or a frame of another tick is no input. Returns the
 ## events of this tick in the order of `RaceEvents.ORDER`.
-func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
+func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:  # MUTATION PROBE
+	var started: int = Time.get_ticks_usec()
+	var stepped: Array[RaceEvent] = _probed_step(inputs)
+	var slot: int = 3 if _state.racers.size() == 1 else 18
+	SimHash.probe[slot] += 1
+	SimHash.probe[slot + 1] += Time.get_ticks_usec() - started
+	return stepped
+
+
+func _probed_step(inputs: Array[InputFrame]) -> Array[RaceEvent]:  # MUTATION PROBE
 	var events: Array[RaceEvent] = []
 	if not _is_set_up:
 		return events
@@ -410,7 +427,10 @@ func step(inputs: Array[InputFrame]) -> Array[RaceEvent]:
 
 ## Copies the state after the last step into an object that the caller owns.
 func copy_state_to(target: RaceState) -> void:
+	var started: int = Time.get_ticks_usec()  # MUTATION PROBE
 	target.copy_from(_state)
+	SimHash.probe[9] += 1  # MUTATION PROBE
+	SimHash.probe[10] += Time.get_ticks_usec() - started  # MUTATION PROBE
 
 
 ## Copies the slot, the motion and the progress of the racer of `slot` after the last step into
@@ -436,10 +456,14 @@ func get_phase() -> RaceState.Phase:
 ## whose bytes end with the slipstream of each racer; `SOLO_SNAPSHOT_VERSION` for a race of one
 ## racer (`snapshot_version_of`).
 func snapshot() -> PackedByteArray:
+	var started: int = Time.get_ticks_usec()  # MUTATION PROBE
 	var writer: CanonicalWriter = CanonicalWriter.new()
 	writer.write_s32(_version)
 	_state.write_to(writer)
-	return writer.to_bytes()
+	var written: PackedByteArray = writer.to_bytes()  # MUTATION PROBE
+	SimHash.probe[5] += 1  # MUTATION PROBE
+	SimHash.probe[6] += Time.get_ticks_usec() - started  # MUTATION PROBE
+	return written  # MUTATION PROBE (was: return writer.to_bytes())
 
 
 ## Takes the state of a snapshot of a race with the same set-up. Returns `ERR_UNCONFIGURED`
@@ -461,7 +485,15 @@ func snapshot() -> PackedByteArray:
 ## or bytes that end early or go on. The state is then unchanged. The motion of a racer is taken
 ## as it is (section 4.10 of the architecture). The skill log drops its records of the restored
 ## tick and later.
-func restore(snapshot_bytes: PackedByteArray) -> Error:
+func restore(snapshot_bytes: PackedByteArray) -> Error:  # MUTATION PROBE
+	var started: int = Time.get_ticks_usec()
+	var outcome: Error = _probed_restore(snapshot_bytes)
+	SimHash.probe[7] += 1
+	SimHash.probe[8] += Time.get_ticks_usec() - started
+	return outcome
+
+
+func _probed_restore(snapshot_bytes: PackedByteArray) -> Error:  # MUTATION PROBE
 	if not _is_set_up:
 		return ERR_UNCONFIGURED
 	var reader: CanonicalReader = CanonicalReader.new(snapshot_bytes)
@@ -508,6 +540,7 @@ func restore(snapshot_bytes: PackedByteArray) -> Error:
 
 ## Project-owned integer hash of the bytes of `snapshot()`; the determinism tests compare it.
 func state_hash() -> int:
+	SimHash.probe[17] += 1  # MUTATION PROBE
 	return SimHash.hash_bytes(snapshot())
 
 

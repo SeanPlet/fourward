@@ -9,7 +9,35 @@ races with rivals (docs/TESTING_GUIDE.md 9.3); solo races keep their hashes; doc
 ARCH sections 4 and 5, a TD entry, Phase 03 task log row); `run_msec` under 60 s.
 Evidence folder: development/autonomy/evidence/03-slipstream/ (COMMANDS.md is expected; NOT written yet).
 
-## SESSION 8 - LATER: THE PROBE IS REVERTED, THE DECISION IS TAKEN - READ THIS FIRST
+## SESSION 9 - READ THIS FIRST
+**A TEMPORARY COUNTING PROBE IS IN THE TREE (marked `MUTATION PROBE`, in FOUR files). It is NOT part of the
+deliverable: revert it before anything is returned.** Found at the start of session 9: COMMANDS.md already has its
+final head, section 10 (session 8) and section 11 (the acceptance table); the documents already say "not met"
+with the four values; so the list "STILL TO DO in session 9" below is done except its step 1 (one whole run).
+Session 9 re-opened the time once more with ONE whole default run that counts, per suite, the calls and the
+microseconds of `SimHash.hash_bytes`, `RaceSimulation.step` (one racer / more), `snapshot`, `restore`,
+`copy_state_to`, `setup`, `state_hash` and `CleanFinishChecker.observe`; the runner writes
+development/autonomy/evidence/03-slipstream/whole_run_probe.txt (one `PROBE` line per suite and a `<run>` line).
+REVERT LIST:
+- scripts/core/sim_hash.gd (NOT a file of the task: after the revert `git status --short scripts/core` must be
+  empty): delete from `static var probe` to the blank lines before `## The hash of the bytes`, and rename
+  `static func _probed_hash_bytes(bytes: PackedByteArray) -> int:  # MUTATION PROBE` back to
+  `static func hash_bytes(bytes: PackedByteArray) -> int:`.
+- scripts/race/clean_finish_checker.gd (NOT a file of the task; `git status --short scripts/race` must list the
+  four files of the task alone): delete the wrapper `func observe` and rename `func _probed_observe(simulation:
+  RaceSimulation, events: Array[RaceEvent]) -> void:  # MUTATION PROBE` back to `func observe(...) -> void:`.
+- tests/harness/runner.gd (NOT a file of the task; `git status --short tests/harness` must be empty): the block
+  `if not quiet:  # MUTATION PROBE` with the blank line after it in `run`; the line `var probe_before` in
+  `_run_suite`; the line `_probe_lines.append(...)` after the suite time line, `var _probe_lines` and
+  `func _probe_line` with the two blank lines before each.
+- scripts/race/race_simulation.gd (a file of the task: revert by hand): the wrappers `func setup`, `func step`,
+  `func restore` (delete each wrapper and rename `_probed_setup` / `_probed_step` / `_probed_restore` back,
+  without the comment); in `copy_state_to` the three marked lines; in `snapshot` the four marked lines, its last
+  line back to `return writer.to_bytes()`; in `state_hash` the marked line.
+After the revert: Grep `MUTATION|_probe|probe\[` in scripts/ and tests/ must find no line of it;
+`tools/dev/import`; `tools/dev/run_tests -- --filter=tests/architecture/` (failed=0) and the whole default run.
+
+## SESSION 8 - LATER: THE PROBE IS REVERTED, THE DECISION IS TAKEN
 **The temporary probe code is OUT of the tree again** (Grep `MUTATION|_probe_|TESTS_PROBE` in scripts/, tests/,
 scenes/, resources/ finds no line of it; `git status --short scripts/race tests/harness` lists only the four
 files of the task, so race_course.gd, clean_finish_checker.gd and tests/harness/runner.gd are the files of HEAD

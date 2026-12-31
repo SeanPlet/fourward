@@ -20825,7 +20825,7 @@
       "root": "03-slipstream",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 8,
+      "sessions": 9,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-31T03:05:00Z",
@@ -20925,6 +20925,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 8 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-31T04:06:14Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 9: read the block 'SESSION 8 ENDED HERE' at the top of development/autonomy/handovers/03-slipstream.md and do its five small steps: (1) tools/dev/import and ONE whole tools/dev/run_tests for t"
+        },
+        {
+          "at": "2026-12-31T04:06:15Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 9 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -20937,10 +20949,13 @@
         "development/autonomy/evidence/03-slipstream/hash_probe.gd",
         "development/autonomy/evidence/03-slipstream/hold_probe.gd",
         "development/autonomy/evidence/03-slipstream/load_probe.gd",
+        "development/autonomy/evidence/03-slipstream/setup_probe.gd",
         "development/autonomy/evidence/03-slipstream/test_times_session5.txt",
+        "development/autonomy/evidence/03-slipstream/tick_probe.gd",
         "development/autonomy/evidence/03-slipstream/time_probe.gd",
         "development/autonomy/handovers/03-slipstream.md",
         "docs/ARCHITECTURE.md",
+        "docs/DEVELOPMENT_STATUS.md",
         "docs/FLOW_SYSTEM.md",
         "docs/KNOWN_ISSUES.md",
         "docs/TECHNICAL_PLAN.md",
@@ -20980,79 +20995,109 @@
       "lineage_started_at": "2026-12-30T22:56:25Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 7 (stopped by the supervisor wrap-up at 75 % context). The slipstream deliverable is finished and green; the one acceptance point that is NOT met is the time of the default run. No script, test or data file was edited in this session. Runs of this session: tools/dev/import exit 0; default run exit 0 with suites=135 tests=983 failed=0, TESTS_LONG held_back=19, TESTS_HELD files=73 changed=0, but run_msec=60561; long run exit 0 with tests=1002 failed=0, included=19, run_msec=102854; final default run (after the last edit of a file that a test reads) exit 0 with tests=983 failed=0, but run_msec=60356. All four whole default runs of the final code are over 60 s (60101, 60149 before the minute loop at 60 ticks/s moved to the long run; 60561, 60356 after it; 58278 before the task). A new probe (hold_probe.gd) shows the 2.5 s outside the suites are first loads/compiles that the suites would pay otherwise (fingerprints 0.09 s); a second reading of the harness, SimHash, CleanFinishChecker, RaceSimulation.step, FlowEconomy and RaceProgressTracker found nothing avoidable of a size that matters. Decision recorded in the handover: no more test or game change for the time, no test of another task moved; the gap is written as OPEN in KI-066 and the final result will be blocked/deferrable. Documents written this session with the measured values: docs/FLOW_SYSTEM.md 21.8 (D2 loop row), docs/TESTING_GUIDE.md (head note, time note of section 1, rule 5, 9.1, 9.3), docs/KNOWN_ISSUES.md (head note, KI-066 row, section J row), COMMANDS.md section 9 with the real output lines. Still to do (small, no run needed): the row of the task in the Phase 03 task log of docs/DEVELOPMENT_STATUS.md, the head and acceptance table of COMMANDS.md, a last Grep for stale counts, then the final return.",
+        "summary": "Session 8 (wrap-up at 75 % context). The deliverable is unchanged and finished: slipstream drafting as passive FLOW (DraftState, SlipstreamJudge, the pass in RaceSimulation.step after all racers moved, eight FlowConfig tunables, two events, skill-log reasons, snapshot version 8 with rivals and 7 solo, three suites, re-pins, TD-059, FLOW_SYSTEM section 21, ARCH 4.28). D1 to D6 are proved by the suites and ten bite runs of earlier sessions; the three slipstream suites passed again in this session (18 tests, failed=0). The ONE open acceptance point is the time: every whole default run of the final code is green but over 60 s (60101, 60149, 60561, 60356 ms; target under 60000). This session re-opened the time with measurements instead of reading: a fresh review of the judge, the state and the step against plan section 4.4 found no defect; tick_probe.gd shows one tick of a recorded race costs 33.9 us (movement 6.8, rest of the step 13.6, CleanFinishChecker.observe 8.0, player and loop 5.6); setup_probe.gd shows one race set-up on the greybox course costs 3.8 ms; a temporary counting probe (four files, marked, fully reverted and verified) showed 808 set-ups in tests/race and tests/flow cost 1.03 s in all, so a cheaper set-up would save under 0.5 s: no robust margin, nothing of the game or a test was changed for the time. Written this session: the row of 03-slipstream in the Phase 03 task log of docs/DEVELOPMENT_STATUS.md (it states plainly that the 60 s rule is NOT met) and the handover. No whole default run was made in this session (context); the last one is session 7's (exit 0, suites=135 tests=983 failed=0, run_msec=60356). Left for session 9 (small, listed exactly in the handover): one whole default run for the record after the probe revert, COMMANDS.md head + section 10 + acceptance table, one sentence each in TESTING_GUIDE/KI-066 for the new probes, two Greps, then the result blocked/deferrable for the time rule with a proposed test-time task built on the measured facts.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0; registered SlipstreamJudge, no error line (COMMANDS.md section 9.1)"
+            "evidence": "Run after the temporary probe was reverted: exit 0, no error line; it registered CleanFinishChecker, RaceCourse and RaceSimulation again."
           },
           {
             "command": "tools/dev/run_tests",
-            "result": "pass",
-            "evidence": "First run of the session: exit 0, TESTS_SUMMARY suites=135 tests=983 failed=0, TESTS_LONG held_back=19 included=0, TESTS_HELD files=73 changed=0, TESTS_DURATION run_msec=60561 (561 ms OVER the 60 s rule). Final run after the last edit of a file that a test reads: exit 0, suites=135 tests=983 failed=0, held_back=19, TESTS_INFO passed=983 skipped=0 engine_warnings=0, run_msec=60356 (356 ms OVER). The check passes (exit 0, failed=0); the time rule does not (COMMANDS.md sections 9.1, 9.4, 9.5)."
+            "result": "not_run",
+            "evidence": "No whole default run in session 8 (context). Last whole run, session 7, same scripts/tests/data: exit 0, TESTS_SUMMARY suites=135 tests=983 failed=0, TESTS_HELD files=73 changed=0, TESTS_LONG held_back=19, but TESTS_DURATION run_msec=60356 (over the 60 s rule; earlier runs 60101, 60149, 60561)."
           },
           {
             "command": "tools/dev/run_tests -- --long",
-            "result": "pass",
-            "evidence": "exit 0, TESTS_SUMMARY suites=135 tests=1002 failed=0, TESTS_LONG held_back=0 included=19, TESTS_HELD files=73 changed=0, run_msec=102854; both 60 s leader loops passed (guard suite 8 tests, 806 ms) (COMMANDS.md section 9.3)"
+            "result": "not_run",
+            "evidence": "Not run in session 8. Session 7: exit 0, suites=135 tests=1002 failed=0, TESTS_LONG held_back=0 included=19, run_msec=102854."
           },
           {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-slipstream/hold_probe.gd",
+            "command": "tools/dev/run_tests -- --filter=tests/flow/test_slipstream",
             "result": "pass",
-            "evidence": "exit 0; HOLD_PROBE files=73 find_usec=15829 load_usec=2081058 fingerprint_usec=44602 second_pass_usec=42730 (a timing probe, not a suite; COMMANDS.md section 9.2)"
+            "evidence": "After the probe revert: exit 0, TESTS_SUMMARY suites=3 tests=18 failed=0 (guards 267 ms, rules 329 ms, snapshots 229 ms), TESTS_LONG held_back=2."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/architecture/",
+            "result": "pass",
+            "evidence": "After the probe revert: exit 0, TESTS_SUMMARY suites=3 tests=32 failed=0, run_msec=8804 (the interface document suite confirms the public declarations equal ARCH section 4 again)."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/hygiene/",
+            "result": "pass",
+            "evidence": "After the probe revert: exit 0, TESTS_SUMMARY suites=1 tests=7 failed=0."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/race/",
+            "result": "pass",
+            "evidence": "With the temporary counting probe in place: exit 0, suites=18 tests=148 failed=0; TESTS_PROBE setups=524 setup_usec=844807 course_problems=670 course_problems_usec=526372 course_rows=7360 checkers=38 checker_usec=51062 frames=18; run_msec=23523."
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/flow/",
+            "result": "pass",
+            "evidence": "With the temporary counting probe in place: exit 0, suites=22 tests=110 failed=0; TESTS_PROBE setups=284 setup_usec=182497 course_problems=297 course_problems_usec=97800 course_rows=1527 checkers=6 checker_usec=10692 frames=22; run_msec=16949."
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-slipstream/tick_probe.gd",
+            "result": "pass",
+            "evidence": "exit 0: TICK_PROBE script=clean_01 rate=120 ticks=7590 full_usec=257059 step_usec=168245 move_usec=49118 write_usec=13872 copy_usec=19044 observe_usec=60358 race_s=720.093471130038 move_s=720.093471130038"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-slipstream/setup_probe.gd",
+            "result": "pass",
+            "evidence": "exit 0: SETUP_PROBE racers=1 rounds=200 make_setup_usec=10470 make_race_usec=763198 setup_problems_usec=396820 course_problems_usec=383198 build_proxies_usec=168193 hazard_field_usec=107174 validator_usec=34217 read_state_usec=4337 proxies=70 (racers=4: make_race_usec=799577)."
           }
         ],
         "self_check": [
           {
-            "criterion": "D1: no FLOW in the first 0.5 s of draft, then 3 FLOW/s and exactly 12 per continuous encounter at 60 and 120 ticks/s, boundaries tested on both sides (gaps of 2 and 8 m, lateral offset of 0.8 m)",
+            "criterion": "D1: no FLOW in the first 0.5 s, then 3 FLOW/s and exactly 12 per encounter at 60 and 120 ticks/s, boundaries on both sides (gaps 2 and 8 m, lateral 0.8 m)",
             "status": "pass",
-            "evidence": "tests/flow/test_slipstream_rules.gd (7 tests) passed in both whole default runs and the long run of this session (failed=0); bite runs of earlier sessions in COMMANDS.md section 6.1"
+            "evidence": "tests/flow/test_slipstream_rules.gd (7 tests) passed again in session 8 (filtered run, 18 tests failed=0); bite runs of the delay, the cap and the gap pre-check were caught in sessions 4 to 6 (COMMANDS.md 6.1)."
           },
           {
-            "criterion": "D2: no new encounter before 2 s outside the eligible range; a leader-swapping loop over 60 s pays at most 12 per encounter so separated",
+            "criterion": "D2: no new encounter before 2 s outside the range; a leader-swapping loop over 60 s pays at most 12 per separated encounter",
             "status": "pass",
-            "evidence": "Renewal to the tick at both rates and one round (14 s) of the loop at 60 ticks/s in the default run; the 60 s loop at 60 and at 120 ticks/s in the long run by rule 5 of docs/TESTING_GUIDE.md section 5 (long run exit 0, tests=1002 failed=0, included=19). Note: the 60 s loops are not part of the default run that the supervisor checks."
+            "evidence": "tests/flow/test_slipstream_guards.gd: renewal to the tick at both rates and one round of the loop in the default run (passed in session 8); both minute loops are in the long run, which was not re-run in session 8 (session 7: 1002 tests failed=0)."
           },
           {
-            "criterion": "D3: zero FLOW across routes or levels at overlapping track-local positions, through a solid proxy between the racers, and behind a hazard",
+            "criterion": "D3: zero FLOW across routes or levels, through a solid proxy, and behind a hazard",
             "status": "pass",
-            "evidence": "tests/flow/test_slipstream_guards.gd D3 tests and the 19 wall cases passed in every run of this session"
+            "evidence": "tests/flow/test_slipstream_guards.gd D3 tests passed in session 8; route, level and wall bite runs caught earlier (COMMANDS.md 6.1)."
           },
           {
-            "criterion": "D4 and D5: drafting never changes the combo or its grace, a full meter gets nothing, and permuting the slots gives every racer the same FLOW",
+            "criterion": "D4 and D5: drafting never changes the combo or its grace, a full meter gets nothing, permuting the slots gives every racer the same FLOW",
             "status": "pass",
-            "evidence": "tests/flow/test_slipstream_rules.gd D4 twin, D4 full meter and D5 six assignments passed in every run of this session"
+            "evidence": "tests/flow/test_slipstream_rules.gd D4 and D5 tests passed in session 8; bite runs (skill grant instead of passive, pass inside the racer loop) caught earlier."
           },
           {
-            "criterion": "D6: a snapshot restore or replay inside an encounter pays nothing twice; solo races keep their hashes and the regression anchor holds; every re-pinned hash is listed with old and new value",
+            "criterion": "D6: restore or replay inside an encounter pays nothing twice; solo races keep their hashes; regression anchor holds; every re-pinned hash listed with old and new value",
             "status": "pass",
-            "evidence": "tests/flow/test_slipstream_snapshots.gd passed; solo pins (test_recorded_scripts, test_skilled_vs_safe, test_recovery_with_flow) pass unedited; re-pin table in docs/TESTING_GUIDE.md section 9.3 and COMMANDS.md section 3"
+            "evidence": "tests/flow/test_slipstream_snapshots.gd passed in session 8; tests/race/ (148 tests, incl. the 28 solo pins and FINISHES of test_recorded_scripts.gd) passed in session 8; re-pin table in docs/TESTING_GUIDE.md 9.3 and COMMANDS.md section 3."
           },
           {
             "criterion": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0",
-            "status": "pass",
-            "evidence": "import exit 0; default runs exit 0 with suites=135 tests=983 failed=0 (twice this session)"
+            "status": "unverified",
+            "evidence": "Import exit 0 in session 8. No whole default run in session 8; the last whole run (session 7, same scripts, tests and data) was exit 0 with suites=135 tests=983 failed=0. Filtered runs of race, flow, architecture, hygiene passed in session 8."
           },
           {
             "criterion": "run_msec recorded under 60 s",
             "status": "fail",
-            "evidence": "Every whole default run of the final code is over 60000 ms: 60101, 60149, 60561, 60356 (58278 before the task). Recorded as OPEN in KI-066; to be returned as a deferrable measured target in the final session."
+            "evidence": "Every whole default run of the final code is over: 60101, 60149, 60561, 60356 ms (baseline before the task 58278). Recorded as OPEN (KI-066); to be returned as a deferrable target by session 9."
           },
           {
-            "criterion": "Documents: docs/FLOW_SYSTEM.md, ARCH sections 4 and 5, a TD entry and the Phase 03 task log",
-            "status": "unverified",
-            "evidence": "FLOW_SYSTEM section 21, ARCH 4.28 and section 5, TD-059 are written (earlier sessions; the interface-document and data suites pass). The row of the task in the Phase 03 task log of docs/DEVELOPMENT_STATUS.md is NOT written yet."
+            "criterion": "Documents: FLOW_SYSTEM.md, ARCH sections 4 and 5, a TD entry, the Phase 03 task log",
+            "status": "pass",
+            "evidence": "FLOW_SYSTEM section 21, ARCH 4.28 and section 5, TD-059 written in sessions 3 and 4 (interface document suite green in session 8); the task log row written in session 8. COMMANDS.md head, section 10 and the acceptance table are still to write."
           }
         ],
-        "next_action": "Session 8, by the block 'SESSION 7 ENDED HERE' of development/autonomy/handovers/03-slipstream.md (no test run is needed unless a script, test, data file or one of ARCHITECTURE.md, TECHNICAL_PLAN.md, FLOW_SYSTEM.md is edited): (1) add the row of 03-slipstream at the end of the Phase 03 task log of docs/DEVELOPMENT_STATUS.md (green, 983/1002 tests, run_msec 58278 before and 60101, 60149, 60561, 60356 after: the rule of 60 s NOT met, KI-066 OPEN); (2) optionally one sentence in the KI-066 row of section I of docs/KNOWN_ISSUES.md; (3) rewrite the head of COMMANDS.md, replace the 'NOT done' paragraph of its section 9.5 and add the acceptance table; (4) Grep docs/ for stale counts (held_back=18, '7 tests, one of them'); (5) return blocked with blocker.kind = deferrable (measured 60101/60149/60561/60356 ms against the target of under 60000 ms; evidence COMMANDS.md sections 7 and 9; tried: rule 5 for the minute loop at 60 ticks/s, the four probes, the reading of the hot paths; next fix: a task of its own for the test time) and propose that test-time task in proposed_tasks.",
-        "commit_message": "feat(flow): add slipstream drafting as passive FLOW with its exploit guards",
+        "next_action": "Session 9: read the block 'SESSION 8 ENDED HERE' at the top of development/autonomy/handovers/03-slipstream.md and do its five small steps: (1) tools/dev/import and ONE whole tools/dev/run_tests for the record after the probe revert (expect 983 tests, failed=0, about 60.1 to 60.6 s); (2) COMMANDS.md: rewrite the head, replace the last paragraph of 9.5, add section 10 (session 8: review, the two probes, the counting probe and its revert checks, the decision, the run of step 1) and the acceptance table; (3) one sentence each for the new probes in the time note of docs/TESTING_GUIDE.md section 1 and in KI-066; (4) Grep docs/ for 'held_back=18' and '7 tests, one of them'; (5) return blocked with blocker.kind=deferrable for the 60 s rule (measured values, target, evidence sections 7, 9, 10, what was tried, next fix) and propose the test-time task described there. Do not read test_times_session5.txt (58k tokens) or whole documents.",
+        "commit_message": "feat(flow): add slipstream drafting as passive FLOW with its guards",
         "evidence": [
-          "development/autonomy/evidence/03-slipstream/COMMANDS.md (sections 1 to 9; section 9 holds this session's runs and the table of every whole default run in 9.5; its head still says 'work in progress' and the acceptance table is not written yet)",
-          "development/autonomy/evidence/03-slipstream/hold_probe.gd (new probe of this session)",
-          "development/autonomy/handovers/03-slipstream.md (block 'SESSION 7 ENDED HERE' with the exact next action)",
-          "docs/TESTING_GUIDE.md section 1, last time note (the rule of 60 s is not met: 60101, 60149, 60561, 60356 ms)",
-          "docs/KNOWN_ISSUES.md KI-066 (section C) and the row of 03-slipstream in section J"
+          "development/autonomy/evidence/03-slipstream/COMMANDS.md sections 1 to 9 (sessions 2 to 7: baseline 58278 ms, re-pins with old and new values, the three suites, ten bite runs, whole runs, table 9.5 of every whole run). Its head still says 'work in progress' and section 10 (session 8) is NOT written yet: the outputs of session 8 stand verbatim in development/autonomy/handovers/03-slipstream.md.",
+          "Probe revert verified: Grep 'MUTATION|_probe|TESTS_PROBE' over scripts/, tests/, scenes/, resources/ finds no line of the probe; 'git status --short scripts/race tests/harness' lists only race_events.gd, race_simulation.gd, race_state.gd, racer_state.gd (the task's files), so race_course.gd, clean_finish_checker.gd and tests/harness/runner.gd are the files of HEAD again.",
+          "New probes of session 8: development/autonomy/evidence/03-slipstream/tick_probe.gd and setup_probe.gd (outputs in the tests list above).",
+          "docs/DEVELOPMENT_STATUS.md, Phase 03 task log: new row '03-slipstream' (states the four run times and that the 60 s rule is NOT met).",
+          "Time rule: measured 60101, 60149, 60561, 60356 ms against the target of under 60000 ms; recorded as OPEN in KI-066 (docs/KNOWN_ISSUES.md) and in the time note of docs/TESTING_GUIDE.md section 1 by session 7."
         ],
         "blocker": null,
         "verdict": null,

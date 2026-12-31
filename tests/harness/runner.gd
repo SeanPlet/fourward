@@ -91,6 +91,16 @@ func run(suite_paths: PackedStringArray) -> Report:
 		report.run_problems.append("no test was selected")
 	for problem: String in report.run_problems:
 		_emit("TEST_FAIL <run>::<harness> -- %s" % problem)
+	if not quiet:  # MUTATION PROBE (to the next blank line)
+		_probe_lines.append(_probe_line("<run>", PackedInt64Array(), 0)
+				+ " frames=%d" % Engine.get_process_frames())
+		var probe_file: FileAccess = FileAccess.open(
+				"res://development/autonomy/evidence/03-slipstream/%s.txt" % (
+				"probe_filtered" if filter != "" else "whole_run_probe_after"), FileAccess.WRITE)
+		for probe_line: String in _probe_lines:
+			probe_file.store_line(probe_line)
+		probe_file.close()
+
 	report.run_usec = Time.get_ticks_usec() - started_usec
 	_emit("TESTS_DURATION run_msec=%d since_engine_start_msec=%d"
 			% [_to_msec(report.run_usec), Time.get_ticks_msec()])
@@ -105,6 +115,7 @@ func run(suite_paths: PackedStringArray) -> Report:
 ## Prints `TEST_SUITE` and, after it, `TEST_SUITE_TIME` for a suite that ran at least one test.
 func _run_suite(path: String, report: Report) -> void:
 	var started_usec: int = Time.get_ticks_usec()
+	var probe_before: PackedInt64Array = SimHash.probe.duplicate()  # MUTATION PROBE
 	var script: GDScript = _load_suite(path, report)
 	if script == null:
 		return
@@ -168,6 +179,21 @@ func _run_suite(path: String, report: Report) -> void:
 	var suite_usec: int = Time.get_ticks_usec() - started_usec
 	report.add_suite_time(path, suite_usec)
 	_emit(Report.suite_time_line(path, suite_usec))
+	_probe_lines.append(_probe_line(path, probe_before, suite_usec))  # MUTATION PROBE
+
+
+var _probe_lines: PackedStringArray = PackedStringArray()  # MUTATION PROBE
+
+
+func _probe_line(path: String, before: PackedInt64Array, usec: int) -> String:  # MUTATION PROBE
+	var now: PackedInt64Array = SimHash.probe.duplicate()
+	if not before.is_empty():
+		for index: int in now.size():
+			now[index] -= before[index]
+	return ("PROBE %s suite_usec=%d hash=%d/%d/%d solo_step=%d/%d multi_step=%d/%d snap=%d/%d"
+			+ " restore=%d/%d copy=%d/%d setup=%d/%d observe=%d/%d state_hash=%d") % [path, usec,
+			now[0], now[1], now[2], now[3], now[4], now[18], now[19], now[5], now[6], now[7],
+			now[8], now[9], now[10], now[11], now[12], now[13], now[14], now[17]]
 
 
 func _load_suite(path: String, report: Report) -> GDScript:

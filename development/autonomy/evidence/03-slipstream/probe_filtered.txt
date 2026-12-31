@@ -1,0 +1,2 @@
+PROBE res://tests/race/test_race_determinism.gd suite_usec=1606269 hash=217/563154/68679 solo_step=0/0 multi_step=12049/1055908 snap=1211/179983 restore=36/17222 copy=2/166 setup=14/56256 observe=0/0 state_hash=203
+PROBE <run> suite_usec=0 hash=217/563154/68679 solo_step=0/0 multi_step=12049/1055908 snap=1211/179983 restore=36/17222 copy=2/166 setup=14/56256 observe=0/0 state_hash=203 frames=1

@@ -9,7 +9,84 @@ races with rivals (docs/TESTING_GUIDE.md 9.3); solo races keep their hashes; doc
 ARCH sections 4 and 5, a TD entry, Phase 03 task log row); `run_msec` under 60 s.
 Evidence folder: development/autonomy/evidence/03-slipstream/ (COMMANDS.md is expected; NOT written yet).
 
-## SESSION 6 PROGRESS (newest; read this first)
+## SESSION 6: STATE AT THE SUPERVISOR CHECKPOINT OF 66 % CONTEXT - READ THIS FIRST, IT IS THE PLAN
+**State of the tree:** green and clean. `tools/dev/import` exit 0; default run exit 0, `suites=135 tests=983
+failed=0`, `TESTS_LONG held_back=18`, `TESTS_HELD files=73 changed=0`; long run exit 0, `tests=1001 failed=0`,
+`included=18`, `run_msec=102713`; ten bite runs caught and reverted (Grep `MUTATION` finds nothing). All of it is
+in COMMANDS.md (sections 6.1 and 7; its head is rewritten for session 6). **The ONE open acceptance point: the
+default run takes `run_msec=60149` (session 5: 60101), 0.10 to 0.15 s OVER the rule of 60 s.** D1 to D6, the
+re-pins, the data suite, the events, the log, the bytes and the documents of the rule are done.
+**Proved useless for the time (probes in the evidence folder, outputs in COMMANDS.md 7.2; do not repeat):** a
+faster FNV loop in `SimHash` (no gain); holding scripts so that they are not compiled twice (`load_probe.gd`:
+the engine keeps every script once loaded, `cached_after_drop=true`, second load 6 to 10 us). The pass, `step`,
+`CleanFinishChecker.observe` and `RaceProgressTracker.rank` hold no avoidable work of a size that matters.
+**NOT to do:** a cache of `RaceSimulation.state_hash()` (tests such as "the state handed to a caller is a copy"
+prove their statement by that hash: a cache would weaken them); moving a test of another task to the long run.
+
+### SESSION 6 ENDED HERE (supervisor wrap-up at 75 % context; returned status partial)
+**Step 1 of the list below is DONE and verified by filtered runs only (COMMANDS.md section 8):**
+tests/flow/test_slipstream_guards.gd has `_swap_loop(rate, seconds)`, `LOOP_ROUND_SECONDS` 14, the table
+`LOOP_TOTALS` (14: 4 stints, FLOW [12, 9], started [1, 2], ended [1, 1, 0, 2]; 60: 17, [58, 36], [5, 8],
+[4, 4, 4, 12]), the new default test
+`test_d2_leaders_who_swap_for_one_round_earn_twelve_per_separated_encounter_at_60`, and BOTH minute loops in
+`LONG_TESTS`. `tools/dev/run_tests -- --filter=test_slipstream_guards --long` -> exit 0, `tests=8 failed=0`,
+835 ms, `included=2`; without `--long` -> exit 0, `tests=6 failed=0`, **277 ms** (409 to 418 before),
+`held_back=2`. The new test bites (cap 13: `tests=1 failed=1`); the mutation is reverted and Grep `MUTATION`
+finds nothing.
+**NOT done after that move (do these first in session 7, then steps 2 to 6 below):** `tools/dev/import`; the
+whole default run (expect 983 tests, `TESTS_LONG held_back=19`, about 135 ms less than 60149: the time is NOT
+known yet) and the whole long run (expect 1002 tests, `included=19`).
+**The documents are NOT yet changed for the move and say the old state in exactly these places** (Grep of
+session 6): docs/TESTING_GUIDE.md lines 648 to 651 (rule 5: "Task `03-slipstream` added one (`TESTS_LONG
+held_back=18`, **SL** section 7): `test_d2_leaders_who_swap_for_a_minute_..._at_120` ... the default run shows
+the same loop at 60 ticks per second and the renewal to the tick at both rates." -> two long tests, 19, the
+default run shows one round of the loop at 60 ticks/s with the new test and the renewal at both rates; cite the
+COMMANDS.md section that holds the final runs), line 914 (section 9.1: "two leaders who swap for 60 s earn at
+most 12 per ..." -> say which run holds the minute and which the round); docs/FLOW_SYSTEM.md line 2057 (one
+long line of section 21 that names `swap_for_a_minute`: the test table of D2; check 21.8 too). Other
+documents may give counts ("983 tests", "18" long tests, "1001"): Grep `held_back=18`, `1001` and
+`included=18` in docs/ once the whole runs are made.
+
+### EXACT NEXT ACTION (session 7), in this order (step 1 is DONE, see the block above)
+1. Rule 5 of docs/TESTING_GUIDE.md section 5 for the loop of the leaders at 60 ticks/s (196 ms of the default
+   run; "a test of whole-race length ... may leave the default run for the long run"), with ONE period of the
+   same loop kept in the default run. In tests/flow/test_slipstream_guards.gd: `_swap_loop(rate)` (line 287)
+   gets a second parameter, the seconds (60 for the two long tests; 14 = one period of the stints 5 s, 1.5 s,
+   5 s, 2.5 s of `LOOP_HALF_SECONDS` for the new default test; read how it uses `LOOP_SECONDS` 60 and
+   `LOOP_LAST_PAID` 10: the last 4 s of the minute are a part stint, a run of 14 s ends on a whole period with
+   the totals of ONE period: racer 0 gets 12 + 0 = 12, racer 1 gets 3 + 6 = 9; verify them by the run, do not
+   trust this line); add `test_d2_leaders_who_swap_for_one_period_earn_twelve_per_separated_encounter_at_60`
+   (name it as you like, keep it under 100 columns) and put
+   `test_d2_leaders_who_swap_for_a_minute_earn_twelve_per_separated_encounter_at_60` into `LONG_TESTS` beside
+   the one at 120, with the comment where the default run still shows the statement (the period at 60 ticks/s
+   and the renewal to the tick at both rates). Then `tools/dev/run_tests -- --filter=test_slipstream_guards
+   --long` (8 tests, failed=0) and without `--long` (6 tests, `held_back=2`). Expect about -150 ms.
+   The default run then has 983 tests still (one out, one in), `TESTS_LONG held_back=19`; the long run 1002.
+2. The documents that name the loop or the counts (one Grep each for
+   `swap_for_a_minute` and `held_back=18` in docs/): docs/TESTING_GUIDE.md rule 5 of section 5 (the paragraph
+   "Task `03-slipstream` added one (`TESTS_LONG held_back=18`, **SL** section 7)" -> two long tests, 19, and
+   what the default run still shows), section 9.1 (the slipstream bullet near line 914), docs/FLOW_SYSTEM.md
+   section 21 (the test table of D2; 21.8), docs/KNOWN_ISSUES.md if KI-076 names it.
+3. `tools/dev/import`, `tools/dev/run_tests` (the measurement), `tools/dev/run_tests -- --long` (1002 tests).
+4. With the numbers: the time note of docs/TESTING_GUIDE.md section 1 (a paragraph after the one of
+   `03-rail-grinding-fix1-1`, which ends "...COMMANDS.md` (sections 7 and 8)."), one sentence at the end of the
+   Description cell of KI-066 in docs/KNOWN_ISSUES.md section C (anchor: "its long run has 982 tests and took
+   100758 ms"), a row for `03-slipstream` at the end of the table of section J there (opened KI-076, changed
+   KI-066), a row at the end of "## Phase 03 task log" of docs/DEVELOPMENT_STATUS.md (columns: Task id, Date,
+   What now exists, Exact verification commands, Result, Evidence path, Unverified items; `run_msec` before
+   58278 and after). Say every measured value (60101, 60149 before the move; the new ones after it).
+5. The last `tools/dev/run_tests` after the last edit; COMMANDS.md section 8 (the move, its runs, the final
+   runs) and its head; check that the documents say what the runs printed (TESTING_GUIDE 9.3 "What did not
+   change", FLOW_SYSTEM 21.8, rule 5 "**SL** section 7" -> the section that holds the final runs).
+6. THE RESULT: if the last default run is under 60000 ms: `complete` (say the margin and every measured value;
+   KI-066 stays OPEN for the target of 50 s). If it is 60000 or more: do NOT move more proofs; record the gap in
+   KI-066 as OPEN (measured value, the rule of 60 s, COMMANDS.md sections 7 and 8, what was tried: the probes,
+   rule 5 for the loop; the next concrete fix: a task of its own for the test time, e.g. byte comparisons
+   instead of second hashes in the suites of recorded scripts, or one hash per tick shared by the checkers of a
+   race) and return `blocked` with `blocker.kind = "deferrable"` and the same facts. In both cases propose a
+   task for the test time in `proposed_tasks` (the next Phase 03 tasks add suites; the margin is gone).
+
+## SESSION 6 PROGRESS (older notes of session 6; the block above is newer)
 - Tree at the start: as session 5 left it (`git status --short` equals the list of the task prompt; no
   `scripts/core` change). The default run is green; its ONE open point is the time (60101 ms in session 5).
 - TIME, what was tried and measured (do NOT try again):
@@ -40,6 +117,33 @@ Evidence folder: development/autonomy/evidence/03-slipstream/ (COMMANDS.md is ex
   `TESTS_LONG held_back=0 included=18`, `TESTS_HELD files=73 changed=0`, `TESTS_DURATION run_msec=102713`
   (guards 765 ms with the long loop, rules 343, snapshots 231; no pin of a long test failed). NOT yet in
   COMMANDS.md (write it as section 7). NEXT: (3) `tools/dev/import` and default run A.
+- DONE (3): `tools/dev/import` -> exit 0 (it registered `SlipstreamJudge` and `RaceSimulation` again after the
+  reverts; no error line). Default run A, `tools/dev/run_tests` -> exit 0, `TESTS_SUMMARY suites=135 tests=983
+  failed=0`, `TESTS_LONG held_back=18 included=0`, `TESTS_HELD files=73 changed=0`, BUT `TESTS_DURATION
+  run_msec=60149` (149 ms OVER; session 5 had 60101: the tree stands at about 60.1 s). In run A: guards 413,
+  rules 330, snapshots 213 (956 ms); hygiene 3490; test_recorded_scripts 5650; test_no_tunnelling 4348;
+  test_recovery 2222; test_race_simulation 2181; test_race_progress 2113; test_race_determinism 1964.
+  NOT yet in COMMANDS.md (section 7).
+- SUPERVISOR CHECKPOINT (session 6) WAS HERE. IN HAND, NOTHING EDITED YET FOR IT: one more idea for the time,
+  with every proof kept. `tests/hygiene/test_scripts.gd::test_every_script_loads_without_an_error` (3.26 s)
+  loads every script of scripts/, scenes/ and tests/ with `load(path)` into a local variable and lets it go, so
+  a suite or kit that no one else holds is compiled there and compiled AGAIN when `tests/harness/runner.gd`
+  line 177 (`ResourceLoader.load(path)`, which reuses the cache) loads it for its own run. If the scripts that
+  the hygiene test loaded stay referenced to the end of the run, the suites after `hygiene` (input, movement,
+  project, race, racers, ui: about 50 suites and their kits) are not compiled a second time. To check first:
+  (a) who can hold them to the end of the run (a `static var` of the hygiene suite dies with the suite script
+  unless something keeps that script; `tests/harness/data_hold.gd` holds resources for the runner: `hold`,
+  `release`, and it takes a fingerprint of each, which a script must not get); (b) that a held suite script
+  changes no test (static variables of a suite would be shared with the copy that the hygiene test loaded: it
+  is the same object then, loaded once). Measure with ONE default run. If it gives less than about 0.5 s or
+  any risk shows, drop it and go the way of "DECISION" above (TIME PLAN, rule 5 for the loop at 60, then
+  `blocked` / `deferrable`).
+- STILL TO DO AFTER THE TIME: the documents of step 2 of "SESSION 4 ENDED HERE" (TESTING_GUIDE section 1 time
+  note, KI-066 sentence, KNOWN_ISSUES section J row, DEVELOPMENT_STATUS Phase 03 task log row) with the final
+  numbers; the last default run; COMMANDS.md section 7 (long run of DONE (2), run A, the probes
+  `hash_probe.gd` / `time_probe.gd` with their outputs, the final runs) and its head (still says "work in
+  progress"); check that the documents say what the runs printed (TESTING_GUIDE 9.3 "What did not change",
+  FLOW_SYSTEM 21.8, rule 5 of section 5 "`TESTS_LONG held_back=18`, **SL** section 7").
 - ORDER OF WORK NOW: (1) the nine bite runs of step 3 below, (2) `tools/dev/run_tests -- --long`, (3)
   `tools/dev/import` + default run A, (4) the documents of step 2 below with the numbers of run A, (5) the last
   default run B, (6) COMMANDS.md sections 6.1 (rows), 7 and its head, this file.

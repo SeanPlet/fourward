@@ -35,11 +35,23 @@ const LOOP_ENCOUNTER: PackedInt32Array = [12, 3, 12, 6]
 ## The loop lasts 60 s: four rounds of 14 s and 4 s of a fifth, in which slot 0 earns 10 FLOW.
 const LOOP_SECONDS: int = 60
 const LOOP_LAST_PAID: int = 10
-## The loop at 120 ticks per second steps 7200 ticks of a pair, a whole race in length: it runs
-## in the long run (`tools/dev/run_tests -- --long`). The default run shows the statement with
-## the loop at 60 ticks per second, the test above it, and the renewal to the tick at both rates
-## with `test_d2_an_encounter_is_renewed_after_two_seconds_outside_the_range_and_no_tick_earlier`.
+## One round of the loop: its four stints, in which every kind of stint occurs once.
+const LOOP_ROUND_SECONDS: int = 14
+## What a loop gives in the end, by its length in seconds: its stints; the FLOW of the two
+## slots; the drafts that started for each; the drafts that ended at the cap (slot 0), by the
+## swap after 1.5 s and by the swap after 2.5 s (slot 1), and all of them. The last draft of a
+## round ends with the swap that starts the next round, which a loop of one round does not make.
+const LOOP_TOTALS: Dictionary[int, Array] = {
+	14: [4, [12, 9], [1, 2], [1, 1, 0, 2]],
+	60: [17, [58, 36], [5, 8], [4, 4, 4, 12]],
+}
+## The loop of a minute steps 3600 ticks of a pair at 60 ticks per second and 7200 at 120, a
+## whole race in length: both run in the long run (`tools/dev/run_tests -- --long`). The default
+## run shows the statement with one round of the same loop at 60 ticks per second, the test
+## above them, and the renewal to the tick at both rates with
+## `test_d2_an_encounter_is_renewed_after_two_seconds_outside_the_range_and_no_tick_earlier`.
 const LONG_TESTS: PackedStringArray = [
+	"test_d2_leaders_who_swap_for_a_minute_earn_twelve_per_separated_encounter_at_60",
 	"test_d2_leaders_who_swap_for_a_minute_earn_twelve_per_separated_encounter_at_120",
 ]
 
@@ -110,12 +122,16 @@ func test_d2_an_encounter_is_renewed_after_two_seconds_outside_the_range_and_no_
 		]), "with the next key, %s" % note)
 
 
+func test_d2_leaders_who_swap_for_one_round_earn_twelve_per_separated_encounter_at_60() -> void:
+	_swap_loop(60, LOOP_ROUND_SECONDS)
+
+
 func test_d2_leaders_who_swap_for_a_minute_earn_twelve_per_separated_encounter_at_60() -> void:
-	_swap_loop(60)
+	_swap_loop(60, LOOP_SECONDS)
 
 
 func test_d2_leaders_who_swap_for_a_minute_earn_twelve_per_separated_encounter_at_120() -> void:
-	_swap_loop(120)
+	_swap_loop(120, LOOP_SECONDS)
 
 
 func test_d3_a_rival_on_another_route_at_the_same_track_local_place_gives_nothing() -> void:
@@ -283,12 +299,14 @@ func test_a_wall_is_a_solid_proxy_of_the_route_that_the_line_between_the_two_mee
 		check_eq(int(judge.verdict_among(racer, sources, case[5])), int(case[6]), String(case[7]))
 
 
-## The loop of the leaders at a tick rate: `LOOP_SECONDS` of the stints of `LOOP_BEHIND`.
-func _swap_loop(rate: int) -> void:
-	var note: String = "at %d ticks per second" % rate
+## The loop of the leaders at a tick rate: `seconds` of the stints of `LOOP_BEHIND`, a length
+## that `LOOP_TOTALS` holds.
+func _swap_loop(rate: int, seconds: int) -> void:
+	var note: String = "%d s at %d ticks per second" % [seconds, rate]
+	var totals: Array = LOOP_TOTALS[seconds]
 	var simulation: RaceSimulation = Draft.pair(rate, 5.0)
 	var behind: int = 0
-	var left: int = LOOP_SECONDS * rate
+	var left: int = seconds * rate
 	var stint: int = 0
 	var paid: PackedInt32Array = PackedInt32Array([0, 0])
 	var started: PackedInt32Array = PackedInt32Array([0, 0])
@@ -324,17 +342,18 @@ func _swap_loop(rate: int) -> void:
 		paid[0] += stint_paid[0]
 		paid[1] += stint_paid[1]
 		stint += 1
-	check_eq(stint, 17, "four rounds of four stints and a last stint, %s" % note)
+	# In the minute: four rounds of four stints and a last stint.
+	check_eq(stint, int(totals[0]), "the stints of the loop, %s" % note)
 	check_eq(most, 12, "no encounter held more than 12 FLOW, %s" % note)
-	# Slot 0 drafts for 44 of the 60 s and earns 12 per round, 10 in the last 4 s; slot 1 opens
-	# a new encounter with every stint.
-	check_eq(paid, PackedInt32Array([58, 36]), "FLOW of the two in the minute, %s" % note)
-	check_eq(started, PackedInt32Array([5, 8]), "drafts that started, %s" % note)
+	# In the minute slot 0 drafts for 44 of the 60 s and earns 12 per round, 10 in the last 4 s;
+	# slot 1 opens a new encounter with every stint.
+	check_eq(Array(paid), totals[1], "FLOW of the two in the loop, %s" % note)
+	check_eq(Array(started), totals[2], "drafts that started, %s" % note)
 	check_eq([ended.count("0 capped 12"), ended.count("1 out_of_range 3"),
-			ended.count("1 out_of_range 6"), ended.size()], [4, 4, 4, 12],
+			ended.count("1 out_of_range 6"), ended.size()], totals[3],
 			"drafts that ended: at the cap, and by the swap, %s" % note)
 	var last: RaceState = Kit.read_state(simulation)
-	check_eq([last.racers[0].flow.meter, last.racers[1].flow.meter], [58, 36],
+	check_eq([last.racers[0].flow.meter, last.racers[1].flow.meter], totals[1],
 			"the meters, %s" % note)
 	check_eq([last.racers[0].flow.combo_count, last.racers[1].flow.combo_count], [0, 0],
 			"no combo, %s" % note)

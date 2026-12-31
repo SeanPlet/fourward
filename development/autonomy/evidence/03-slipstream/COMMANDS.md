@@ -1,8 +1,10 @@
 # 03-slipstream: commands and their outputs
 
-Work in progress (session 2 returned `partial`). Every line below is a command that was run and what it
-printed; nothing here is a final result. Final runs (`tools/dev/import`, `tools/dev/run_tests`,
-`tools/dev/run_tests -- --long`) are NOT made yet.
+Work in progress (session 6 returned `partial`). Every line below is a command that was run and what it
+printed. State after session 6 (section 7): `tools/dev/import` exit 0; the default run exit 0 with
+`TESTS_SUMMARY suites=135 tests=983 failed=0` but `run_msec=60149`, **149 ms over the rule of 60 s** (60101 in
+session 5); the long run exit 0 with `tests=1001 failed=0`; ten bite runs caught (section 6.1). The acceptance
+criterion "run_msec recorded under 60 s" is NOT met yet; no run of this file is a final run.
 
 ## 1. Baseline before any edit (HEAD fc17aa1, session 2)
 
@@ -275,3 +277,168 @@ TESTS_SUMMARY suites=3 tests=18 failed=0
 ```
 
 NOT run in session 4: the whole default run, the long run, the other nine bite runs, the last `tools/dev/import`.
+
+## 7. Sessions 5 and 6: the whole runs and the time of the default run (work in progress)
+
+### 7.1 Session 5: the first whole default run since the re-pins
+
+`tools/dev/import` -> exit 0. `tools/dev/run_tests` -> exit 0
+
+```
+TESTS_HELD files=73 changed=0
+TESTS_LONG held_back=18 included=0
+TESTS_DURATION run_msec=60101
+TESTS_SUMMARY suites=135 tests=983 failed=0
+```
+
+The time of every test of that run, sorted: `test_times_session5.txt` in this folder (guards 393 ms, rules 334 ms,
+snapshots 207 ms; `tests/hygiene/test_scripts.gd` 3512 ms).
+
+### 7.2 Session 6: three probes for the time (none is a suite; nothing of the game or of a test was changed for them)
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/03-slipstream/hash_probe.gd` -> exit 0 (a
+FNV-1a 64 loop that splits the value at bit 40, against `SimHash`: equal values, no reliable gain)
+
+```
+HASH_PROBE_TIME bytes=512 rounds=2000 fnv_now_usec=110280 candidate_usec=109874 hash_bytes_usec=120594
+HASH_PROBE_TIME bytes=1053 rounds=2000 fnv_now_usec=255403 candidate_usec=234056 hash_bytes_usec=214380
+HASH_PROBE_TIME bytes=2053 rounds=2000 fnv_now_usec=447158 candidate_usec=364010 hash_bytes_usec=455780
+HASH_PROBE compared=2106 failures=0
+```
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/03-slipstream/time_probe.gd` -> exit 0 (a
+tick, the bytes and the hash of a state at 60 ticks per second, 1000 rounds each; the loop of `SimHash` against
+one byte and two bytes per pass with the split at bit 40, best of five)
+
+```
+TIME_PROBE racers=1 bytes=512 rounds=1000 step_usec=16172 snapshot_usec=21936 state_hash_usec=74903 fnv_now_usec=37009 fnv_single_usec=42357 fnv_paired_usec=41402
+TIME_PROBE racers=4 bytes=2053 rounds=1000 step_usec=81658 snapshot_usec=101216 state_hash_usec=296658 fnv_now_usec=207922 fnv_single_usec=189154 fnv_paired_usec=207424
+TIME_PROBE compared=2105 failures=0
+```
+
+So `scripts/core/sim_hash.gd` stays as it is: the other loops give the same values and are not faster.
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/03-slipstream/load_probe.gd` -> exit 0 (is a
+test script compiled again when it is loaded after its only reference was dropped? No: the engine keeps it)
+
+```
+LOAD_PROBE res://tests/movement/test_no_tunnelling.gd loaded=true first_usec=195489 cached_after_drop=true second_usec=9 while_held_usec=4 same=true
+LOAD_PROBE res://tests/race/test_race_simulation.gd loaded=true first_usec=465751 cached_after_drop=true second_usec=7 while_held_usec=3 same=true
+LOAD_PROBE res://tests/race/race_kit.gd loaded=true first_usec=8 cached_after_drop=true second_usec=3 while_held_usec=5 same=true
+LOAD_PROBE res://tests/flow/test_slipstream_rules.gd loaded=true first_usec=80938 cached_after_drop=true second_usec=10 while_held_usec=7 same=true
+LOAD_PROBE res://tests/ui/test_race_hud.gd loaded=true first_usec=259135 cached_after_drop=true second_usec=6 while_held_usec=4 same=true
+LOAD_PROBE res://tests/input/test_race_input_sampler.gd loaded=true first_usec=61159 cached_after_drop=true second_usec=6 while_held_usec=3 same=true
+```
+
+So holding the scripts that the hygiene suite loads would save nothing: every script is compiled once per run.
+
+### 7.3 Session 6: the long run (after the ten bite runs were reverted)
+
+`tools/dev/run_tests -- --long` -> exit 0
+
+```
+TEST_SUITE res://tests/flow/test_slipstream_guards.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_guards.gd msec=765
+TEST_SUITE res://tests/flow/test_slipstream_rules.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_rules.gd msec=343
+TEST_SUITE res://tests/flow/test_slipstream_snapshots.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_snapshots.gd msec=231
+TESTS_HELD files=73 changed=0
+TESTS_SLOWEST rank=1 msec=14206 suite=res://tests/flow/test_flow_speed.gd
+TESTS_SLOWEST rank=2 msec=9765 suite=res://tests/flow/test_skilled_vs_safe.gd
+TESTS_SLOWEST rank=3 msec=8998 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=4 msec=4887 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=5 msec=4702 suite=res://tests/capture/test_flow_capture.gd
+TESTS_SLOWEST rank=6 msec=4301 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=7 msec=4095 suite=res://tests/flow/test_recovery_with_flow.gd
+TESTS_SLOWEST rank=8 msec=3495 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=9 msec=3459 suite=res://tests/flow/test_perfect_windows.gd
+TESTS_SLOWEST rank=10 msec=3382 suite=res://tests/race/test_race_determinism.gd
+TESTS_LONG held_back=0 included=18
+TESTS_DURATION run_msec=102713 since_engine_start_msec=102932
+TESTS_INFO passed=1001 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=135 tests=1001 failed=0
+```
+
+No pin of a long test failed in that run (`failed=0`), so the long run needed no re-pin beyond those of section 3.
+
+### 7.4 Session 6: import and the default run A (the tree of sections 1 to 6, no mutation in it)
+
+`tools/dev/import` -> exit 0 (it registered `SlipstreamJudge` and `RaceSimulation` again; no error line).
+
+`tools/dev/run_tests` -> exit 0, but 149 ms over the rule of 60 s
+
+```
+TEST_SUITE res://tests/flow/test_slipstream_guards.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_guards.gd msec=413
+TEST_SUITE res://tests/flow/test_slipstream_rules.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_rules.gd msec=330
+TEST_SUITE res://tests/flow/test_slipstream_snapshots.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_snapshots.gd msec=213
+TESTS_HELD files=73 changed=0
+TESTS_SLOWEST rank=1 msec=5650 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=4348 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=3490 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=4 msec=2222 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=5 msec=2181 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=6 msec=2113 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=7 msec=1964 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=8 msec=1379 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=9 msec=1349 suite=res://tests/capture/test_camera_capture.gd
+TESTS_SLOWEST rank=10 msec=1338 suite=res://tests/movement/test_hazard_run.gd
+TESTS_LONG held_back=18 included=0
+TESTS_DURATION run_msec=60149 since_engine_start_msec=60366
+TESTS_INFO passed=983 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=135 tests=983 failed=0
+```
+
+Where the time over the baseline of section 1 (58278 ms) is, against the suite times of the runs before this
+task (`development/autonomy/evidence/03-rail-grinding-fix1-1/COMMANDS.md`, the `TESTS_SLOWEST` lines at its lines
+165 to 174 and 240 to 249): the three new suites 956 ms; `tests/hygiene/test_scripts.gd` 3490 against 3439 to 3470; the suites
+of races with rivals, whose states are 8.7 % longer and whose ticks hold the pass of the slipstream:
+`test_race_progress.gd` 2113 against 1925 to 1982, `test_race_simulation.gd` 2181 against 2014 to 2130,
+`test_race_determinism.gd` 1964 against 1844 to 2011. The runs before this task varied by 0.87 s (57949 to 58820).
+
+## 8. Session 6: the loop of a minute at 60 ticks per second moves to the long run (work in progress)
+
+Rule 5 of docs/TESTING_GUIDE.md section 5 ("a test of whole-race length ... may leave the default run for the long
+run"), applied to a test of this task because the default run of section 7.4 is over 60 s. In
+`tests/flow/test_slipstream_guards.gd`: `_swap_loop(rate, seconds)` with the table `LOOP_TOTALS`;
+`test_d2_leaders_who_swap_for_a_minute_earn_twelve_per_separated_encounter_at_60` is now in `LONG_TESTS` beside
+the one at 120; new in the default run: `test_d2_leaders_who_swap_for_one_round_earn_twelve_per_separated_encounter_at_60`
+(one round of the same loop, 14 s: the stints of 5 s, 1.5 s, 5 s and 2.5 s pay 12, 3, 0 and 6; totals 12 and 9;
+drafts started 1 and 2; ended once at the cap and once by the swap). No other file was changed for it.
+
+`tools/dev/run_tests -- --filter=test_slipstream_guards --long` -> exit 0
+
+```
+TEST_SUITE res://tests/flow/test_slipstream_guards.gd tests=8 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_guards.gd msec=835
+TESTS_LONG held_back=0 included=2
+TESTS_SUMMARY suites=1 tests=8 failed=0
+```
+
+`tools/dev/run_tests -- --filter=test_slipstream_guards` -> exit 0 (what the default run selects: 277 ms, against
+409 to 418 ms before the move)
+
+```
+TEST_SUITE res://tests/flow/test_slipstream_guards.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/flow/test_slipstream_guards.gd msec=277
+TESTS_LONG held_back=2 included=0
+TESTS_SUMMARY suites=1 tests=6 failed=0
+```
+
+Bite run of the new test (the cap 13, `_cap = config.draft_encounter_cap_flow + 1` in `SlipstreamJudge._init`,
+marked `MUTATION`): `tools/dev/run_tests -- --filter=test_slipstream_guards.gd::test_d2_leaders_who_swap_for_one_round`
+-> exit 1, `tests=1 failed=1`: `FLOW of the racer behind, stint 1, 14 s at 60 ticks per second: expected <12> (int)
+but got <13> (int)`; `FLOW of the two in the loop, 14 s at 60 ticks per second: expected <[12, 9]> (Array) but got
+<[13, 9]> (Array)`; `drafts that ended: at the cap, and by the swap, 14 s at 60 ticks per second: expected
+<[1, 1, 0, 2]> (Array) but got <[0, 1, 0, 2]> (Array)`. Reverted; a search for `MUTATION` in `scripts/`, `tests/`,
+`scenes/` and `resources/` finds nothing.
+
+NOT done in session 6 (the handover holds the steps): the whole default run and the whole long run AFTER this move
+(the three suites were not run together after the revert of that last mutation; the reverted line is the line of
+the green runs above); `tools/dev/import` after it; the documents that name the loop and the count of long tests
+(docs/TESTING_GUIDE.md rule 5 of section 5 and section 9.1, docs/FLOW_SYSTEM.md section 21) and those that cite the
+final runs (docs/TESTING_GUIDE.md section 1, KI-066 and section J of docs/KNOWN_ISSUES.md, the Phase 03 task log of
+docs/DEVELOPMENT_STATUS.md). The acceptance criterion "run_msec recorded under 60 s" is NOT met yet.

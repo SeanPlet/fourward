@@ -8,7 +8,8 @@ Every line below is a command that was run and what it printed, in the order of 
 - Section 6: documents, hygiene, and in 6.1 the ten bite runs (each caught, each reverted).
 - Section 7: the whole runs and the probes of sessions 5 and 6. Section 8: the loop of a minute at 60 ticks per
   second moves to the long run.
-- Section 9: the whole runs of session 7 on the final code, the long run, and in 9.5 the table of every whole
+- Section 9: the whole runs of session 7 (its headings say "final": it is the tree before the two comparisons
+  of section 12, whose game code is the final one), the long run of that tree, and in 9.5 the table of every whole
   default run. Section 10: session 8 (a fresh reading of the code, two more probes, a counting probe that was
   taken out again). Section 11: the acceptance criteria and where each is proved.
 - Section 12: sessions 9 and 10. One whole run counted by a probe (taken out again), two suites of earlier tasks
@@ -588,7 +589,7 @@ TESTS_INFO passed=983 skipped=0 engine_warnings=0 filter=<none>
 TESTS_SUMMARY suites=135 tests=983 failed=0
 ```
 
-### 9.5 The time of the default run: every whole run of the final code
+### 9.5 The time of the default run: every whole run of the task since the re-pins
 
 | Run | `run_msec` | `TESTS_LONG held_back` | The three suites | Section |
 |---|---|---|---|---|
@@ -809,6 +810,193 @@ TESTS_SUMMARY suites=135 tests=983 failed=0
 ```
 
 In it `test_skill_guard_repeat.gd` took 895 ms and `test_race_determinism.gd` 1785 ms; the three slipstream suites 270,
-343 and 214 ms. **This is ONE run, 721 ms under 60 s, against a spread of 0.46 to 0.87 s between runs of one tree: the
-point is not claimed met by it.** No long run was made in session 9. The documents still say "not met" with the four
-values of section 9.5; the last session takes three whole runs and the long run and writes what they show.
+343 and 214 ms. This is one run, 721 ms under 60 s, against a spread of 0.46 to 0.87 s between runs of one tree:
+session 9 did not claim the point met by it and made no long run; session 10 took three more whole runs and the long
+run on the same tree (12.5 and 12.6).
+
+### 12.4 Session 10: a write cursor in `CanonicalWriter`, tried and not kept
+
+`git status --short` at the start: the list of the task, as at the end of session 9. A search for
+`MUTATION|_probed_|probe\[|_probe_line|probe_before|SimHash\.probe` in `scripts/`, `tests/`, `scenes/` and
+`resources/` -> nothing.
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/03-slipstream/time_probe.gd` -> exit 0, twice,
+on the tree as it was (one timing of 1000 rounds each; `snapshot_usec` is the one that the writer decides):
+
+```
+TIME_PROBE racers=1 bytes=512 rounds=1000 step_usec=18681 snapshot_usec=36352 state_hash_usec=86935 fnv_now_usec=43836 fnv_single_usec=47322 fnv_paired_usec=36884
+TIME_PROBE racers=4 bytes=2053 rounds=1000 step_usec=79134 snapshot_usec=111553 state_hash_usec=341671 fnv_now_usec=179111 fnv_single_usec=182614 fnv_paired_usec=194188
+TIME_PROBE compared=2105 failures=0
+TIME_PROBE racers=1 bytes=512 rounds=1000 step_usec=15910 snapshot_usec=27342 state_hash_usec=100698 fnv_now_usec=44308 fnv_single_usec=30735 fnv_paired_usec=40007
+TIME_PROBE racers=4 bytes=2053 rounds=1000 step_usec=78664 snapshot_usec=120822 state_hash_usec=344969 fnv_now_usec=195831 fnv_single_usec=153041 fnv_paired_usec=158690
+TIME_PROBE compared=2105 failures=0
+```
+
+`scripts/core/canonical_writer.gd` was then written with a write cursor (a buffer that doubles from 256 bytes, each
+`write_*` encoding at the cursor, `to_bytes()` a slice up to it; the public declarations unchanged), and the same
+probe ran twice more -> exit 0:
+
+```
+TIME_PROBE racers=1 bytes=512 rounds=1000 step_usec=17923 snapshot_usec=35979 state_hash_usec=96963 fnv_now_usec=41492 fnv_single_usec=37366 fnv_paired_usec=49494
+TIME_PROBE racers=4 bytes=2053 rounds=1000 step_usec=83613 snapshot_usec=131304 state_hash_usec=371693 fnv_now_usec=221182 fnv_single_usec=185336 fnv_paired_usec=167526
+TIME_PROBE compared=2105 failures=0
+TIME_PROBE racers=1 bytes=512 rounds=1000 step_usec=19654 snapshot_usec=33413 state_hash_usec=78053 fnv_now_usec=46385 fnv_single_usec=31304 fnv_paired_usec=41828
+TIME_PROBE racers=4 bytes=2053 rounds=1000 step_usec=76026 snapshot_usec=109916 state_hash_usec=372033 fnv_now_usec=207915 fnv_single_usec=143590 fnv_paired_usec=183112
+TIME_PROBE compared=2105 failures=0
+```
+
+One timing per value does not separate the two writers (the values of one writer differ by more than the two
+writers do), so `writer_probe.gd` was written: the best of nine timings of 1000 rounds, the same 330 values through
+both writers, their bytes compared.
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/03-slipstream/writer_probe.gd` -> exit 0. First
+run, with the cursor writer in `scripts/core` (`cursor_usec` is that writer, the snapshots are taken with it):
+
+```
+WRITER_PROBE values=330 bytes=2100 rounds=1000 best_of=9 cursor_usec=97891 resizing_usec=102197
+WRITER_PROBE racers=1 bytes=512 rounds=1000 best_of=9 snapshot_usec=20672 hash=b1bd168388ff9ce0
+WRITER_PROBE racers=4 bytes=2053 rounds=1000 best_of=9 snapshot_usec=82369 hash=a079c2dda9df7174
+WRITER_PROBE failures=0
+```
+
+`scripts/core/canonical_writer.gd` was then written back to its text of HEAD (`git status --short scripts/core
+tests/harness` -> no line), and the probe was given the cursor writer as a class of its own (`CursorWriter`), so
+that the file in this folder repeats the comparison on the tree as it is. Second run, after the three whole default
+runs of 12.5 (the snapshots are taken with the writer of the tree, the one of HEAD) -> exit 0:
+
+```
+WRITER_PROBE values=330 bytes=2100 rounds=1000 best_of=9 cursor_usec=91161 resizing_usec=102265
+WRITER_PROBE racers=1 bytes=512 rounds=1000 best_of=9 snapshot_usec=21052 hash=b1bd168388ff9ce0
+WRITER_PROBE racers=4 bytes=2053 rounds=1000 best_of=9 snapshot_usec=99461 hash=a079c2dda9df7174
+WRITER_PROBE failures=0
+```
+
+Equal bytes and equal hashes with both writers. The cursor is 4 % and 11 % faster over the 330 values; a snapshot of
+a race of four took 82.4 us with it against 99.5 us, of one racer 20.7 against 21.1 us. A default run takes 17409
+snapshots (1.04 s) and 11065 state hashes (12.1), most of them of one racer, so the gain is 0.1 to 0.3 s of a run at
+most, inside the spread between two runs of one tree. **Not kept:** every pinned hash goes through that writer, the
+file belongs to an earlier task, and a change of it would have needed its own whole runs before and after. It is
+named as a candidate for the task for the test time. The other two candidates of the plan of session 9 (no
+`duplicate()` of empty arrays in `SkillState.copy_from` and `FlowComponent.copy_from`; one build of the proxies per
+set-up) were not tried: 0.1 to 0.3 s each by the counts of 12.1, in files of other tasks.
+
+### 12.5 Session 10: the import and three whole default runs of the final tree, one after the other
+
+The tree is the one of 12.3 (between the runs nothing but the handover was written; `writer_probe.gd` of this folder
+was rewritten after run 3).
+
+`tools/dev/import` -> exit 0 (the two progress blocks `first_scan_filesystem` and `loading_editor_layout`, each
+ending in `[ DONE ]`; no error line).
+
+`tools/dev/run_tests` -> exit 0 (run 1)
+
+```
+TESTS_HELD files=73 changed=0
+TESTS_SLOWEST rank=1 msec=5635 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=4274 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=3448 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=4 msec=2344 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=5 msec=2167 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=6 msec=2078 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=7 msec=1752 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=8 msec=1399 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=9 msec=1391 suite=res://tests/capture/test_camera_capture.gd
+TESTS_SLOWEST rank=10 msec=1314 suite=res://tests/capture/test_race_capture.gd
+TESTS_LONG held_back=19 included=0
+TESTS_DURATION run_msec=59247 since_engine_start_msec=59469
+TESTS_INFO passed=983 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=135 tests=983 failed=0
+```
+
+In it: `test_slipstream_guards.gd` 6 tests 268 ms, `test_slipstream_rules.gd` 7 tests 336 ms,
+`test_slipstream_snapshots.gd` 5 tests 211 ms; `test_skill_guard_repeat.gd` 931 ms.
+
+`tools/dev/run_tests` -> exit 0 (run 2)
+
+```
+TESTS_HELD files=73 changed=0
+TESTS_SLOWEST rank=1 msec=5700 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=4327 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=3481 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=4 msec=2344 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=5 msec=2191 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=6 msec=2166 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=7 msec=1816 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=8 msec=1441 suite=res://tests/movement/test_hazard_field.gd
+TESTS_SLOWEST rank=9 msec=1434 suite=res://tests/capture/test_camera_capture.gd
+TESTS_SLOWEST rank=10 msec=1412 suite=res://tests/movement/test_hazard_run.gd
+TESTS_LONG held_back=19 included=0
+TESTS_DURATION run_msec=59940 since_engine_start_msec=60163
+TESTS_INFO passed=983 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=135 tests=983 failed=0
+```
+
+In it: the three slipstream suites 266, 339 and 229 ms; `test_skill_guard_repeat.gd` 885 ms.
+
+`tools/dev/run_tests` -> exit 0 (run 3)
+
+```
+TESTS_HELD files=73 changed=0
+TESTS_SLOWEST rank=1 msec=5860 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=2 msec=4213 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=3 msec=3479 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=4 msec=2269 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=5 msec=2234 suite=res://tests/movement/test_recovery.gd
+TESTS_SLOWEST rank=6 msec=2154 suite=res://tests/race/test_race_progress.gd
+TESTS_SLOWEST rank=7 msec=1786 suite=res://tests/race/test_race_determinism.gd
+TESTS_SLOWEST rank=8 msec=1392 suite=res://tests/movement/test_hazard_run.gd
+TESTS_SLOWEST rank=9 msec=1324 suite=res://tests/capture/test_camera_capture.gd
+TESTS_SLOWEST rank=10 msec=1304 suite=res://tests/movement/test_hazard_field.gd
+TESTS_LONG held_back=19 included=0
+TESTS_DURATION run_msec=59950 since_engine_start_msec=60171
+TESTS_INFO passed=983 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=135 tests=983 failed=0
+```
+
+In it: the three slipstream suites 269, 326 and 223 ms; `test_skill_guard_repeat.gd` 894 ms.
+
+Every suite line of the three runs reads `failed=0 skipped=0`. The only `ERROR:` lines are the three that tests log
+on purpose and count themselves (two probe errors of `tests/app/test_scripted_race_runs.gd`, the missing model scene
+of `tests/racers/test_racer_visual.gd`); `engine_warnings=0`.
+
+**With the run of 12.3 the final tree has four whole default runs: 59279, 59247, 59940 and 59950 ms. Each is under
+60000 ms, by 721, 753, 60 and 50 ms.** Their mean is 59604 ms (60292 ms for the four runs of 9.5, so the two
+comparisons of 12.2 saved about 0.7 s), and they spread over 703 ms. Two of the four are within 60 ms of the rule: the
+point is met in every recorded run and a further run of the same tree can pass 60 s.
+
+### 12.6 Session 10: the long run of the final tree
+
+`tools/dev/run_tests -- --long` -> exit 0
+
+```
+TESTS_HELD files=73 changed=0
+TESTS_SLOWEST rank=1 msec=14269 suite=res://tests/flow/test_flow_speed.gd
+TESTS_SLOWEST rank=2 msec=10114 suite=res://tests/flow/test_skilled_vs_safe.gd
+TESTS_SLOWEST rank=3 msec=9071 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=4 msec=4844 suite=res://tests/race/test_race_simulation.gd
+TESTS_SLOWEST rank=5 msec=4792 suite=res://tests/capture/test_flow_capture.gd
+TESTS_SLOWEST rank=6 msec=4318 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_SLOWEST rank=7 msec=4167 suite=res://tests/flow/test_recovery_with_flow.gd
+TESTS_SLOWEST rank=8 msec=3612 suite=res://tests/flow/test_perfect_windows.gd
+TESTS_SLOWEST rank=9 msec=3544 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=10 msec=2962 suite=res://tests/race/test_race_determinism.gd
+TESTS_LONG held_back=0 included=19
+TESTS_DURATION run_msec=102931 since_engine_start_msec=103151
+TESTS_INFO passed=1002 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=135 tests=1002 failed=0
+```
+
+In it: `test_slipstream_guards.gd` 8 tests 818 ms (the minute of the leaders at both rates), `test_slipstream_rules.gd`
+7 tests 349 ms, `test_slipstream_snapshots.gd` 5 tests 234 ms; the two suites of 12.2 with their long tests:
+`test_skill_guard_repeat.gd` 1 test 904 ms, `test_race_determinism.gd` 6 tests 2962 ms (the second run of the
+four-racer race is its long test).
+
+### 12.7 Session 10: the documents, and the checks after them
+
+Rewritten for the four runs of the final tree: the time note of `03-slipstream` and the last sentence of rule 5 in
+`docs/TESTING_GUIDE.md` (sections 1 and 5; the row of `test_skill_guard_repeat.gd` in its table of the guard suites now
+says "equal bytes of the state"), the head note, the row of KI-066 and the row of section J in `docs/KNOWN_ISSUES.md`
+(KI-066 stays OPEN: no headroom, and the target of 50 s), the row of the task in `docs/DEVELOPMENT_STATUS.md`, and the
+head, the table of 9.5 and section 11 of this file. No test reads one of those three documents (the suites read
+`docs/ARCHITECTURE.md`, `docs/TECHNICAL_PLAN.md` and `docs/FLOW_SYSTEM.md`, which session 10 did not change), and no
+file under `scripts/`, `tests/`, `resources/` or `scenes/` was changed after the runs of 12.5 and 12.6.

@@ -413,9 +413,9 @@ The runs, in the order of the work:
   `test_skill_guard_repeat.gd` took 1.35 s in the run with the probe and takes 0.89 to 0.93 s;
   `test_race_determinism.gd` took 1.96 to 2.09 s and takes 1.75 to 1.82 s.
 - **The final tree: `run_msec=59279`, `59247`, `59940` and `59950`** (`TESTS_LONG held_back=19`, **SL** sections
-  12.3 and 12.4; the last three are the last whole default runs of the task, one after the other). The three
+  12.3 and 12.5; the last three are the last whole default runs of the task, one after the other). The three
   slipstream suites took 827, 815, 834 and 818 ms together. The long run has 1002 tests and took
-  `run_msec=102931` (exit 0, `TESTS_LONG held_back=0 included=19`, **SL** section 12.5; `102854` before the two
+  `run_msec=102931` (exit 0, `TESTS_LONG held_back=0 included=19`, **SL** section 12.6; `102854` before the two
   comparisons, **SL** section 9).
 
 - **Where the 1.8 to 2.3 s over the run before the task were.** The three suites (0.8 s); the suites of races with

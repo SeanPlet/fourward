@@ -270,7 +270,199 @@ TESTS_SUMMARY suites=140 tests=1024 failed=2
 - `run_msec=60461` is over the rule of 60000 ms. Not repaired in session 5 (the handover names the next fix).
 No whole run was made after the hygiene fix.
 
-## 2. Open at the end of session 1
+## 6. Session 6 (2026-12-31): the run time, the second failure of the whole run, a test of the branch shapes
+
+Outputs are copied from the tool results of session 6 as its handover recorded them.
+
+### 6.1 The run time: a fast path of the world mapping (`scripts/race/race_course.gd`)
+Cause of the 60461 ms of section 5.4: since session 2 `RaceCourse.centerline_transform` went through `plan_at`
+for every course, which builds two packed arrays per call, and the camera, the racer visuals and the stand-ins
+call it every frame on the greybox course (a course without knots). Fix: for route 0 of a course without knots
+`centerline_transform` returns `Transform3D(Basis.IDENTITY, Vector3(0.0, height, -s))` directly, the value
+that HEAD returned; `plan_at` is unchanged. `tests/race/test_race_course.gd` compares the fast path with
+`plan_at` at five places.
+`tools/dev/run_tests -- --filter=test_race_course` -> exit 0:
+```
+TEST_SUITE res://tests/race/test_race_course.gd tests=13 failed=0 skipped=0
+TESTS_SUMMARY suites=1 tests=13 failed=0
+```
+The whole `tools/dev/run_tests` after it -> exit 1 (one failure left, section 6.2), under 60000 ms:
+```
+TESTS_DURATION run_msec=58752
+TESTS_SUMMARY suites=140 tests=1024 failed=1
+```
+(The suites of `tests/track_generation` in that run: 190 + 231 + 49 + 20 + 742 ms.)
+
+### 6.2 Failure B of section 5.4, found and fixed
+`tests/data/test_course_data.gd::test_every_exported_value_has_a_row_or_is_a_list_of_the_layout`: "greybox_course.tres
+writes centerline_s", "... centerline_heading_deg", and the list of the exported properties of `RaceCourse`
+(the two knot lists are new exported properties of session 2). Fix: `resources/maps/greybox_course.tres` writes
+both lists, empty (the greybox course is straight), and `LAYOUT_PROPERTIES` of the suite names both.
+`tools/dev/run_tests -- --filter=test_course_data` -> exit 0:
+```
+TEST_SUITE res://tests/data/test_course_data.gd tests=9 failed=0 skipped=0
+TESTS_SUMMARY suites=1 tests=9 failed=0
+```
+Also run with failed=0 while looking for it: `--filter=tests/project/` (10 tests), `--filter=tests/harness/`
+(43 tests).
+
+### 6.3 A test of the shape of a branch track (`tests/track_generation/test_segment_registry.gd`)
+`_branch_shape_problems` of `TrackSegmentDefinition` (session 2) had no test. New:
+`test_a_branch_track_whose_shape_does_not_fit_its_lanes_names_it` (U06 with `lane_shift` 0: "... ends 6.600 m
+from there"; R04 with a branch of 44 m: "... ends 1.153 m from there"; a branch that turns away, one that starts
+askew, knots backwards, a knot without a heading).
+`tools/dev/run_tests -- --filter=test_segment_registry` -> exit 0:
+```
+TEST_SUITE res://tests/track_generation/test_segment_registry.gd tests=10 failed=0 skipped=0
+TESTS_SUMMARY suites=1 tests=10 failed=0
+```
+
+### 6.4 Documents of session 6
+`docs/TRACK_SEGMENT_GUIDE.md` rewritten for the repair (sections 1 to 6, the new section 6.5, 8, 9 with the new
+rule 19, 11 and 12). No whole run was made in session 6 after sections 6.2 and 6.3.
+
+## 7. Session 7 (2026-12-31): the documents, the last hygiene line, the final runs
+
+Outputs are copied from the tool results of session 7.
+
+### 7.1 `tools/dev/import` -> exit 0
+The three steps `first_scan_filesystem`, `update_scripts_classes` (it lists `CourseRoute`, `RaceCourse`,
+`RouteClearance`) and `loading_editor_layout` end with `[ DONE ]`; no error line.
+
+### 7.2 Whole `tools/dev/run_tests` before the last fix -> exit 1 (one hygiene line)
+The first whole run after sections 6.2 and 6.3:
+```
+TEST_FAIL res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/track_generation/test_segment_registry.gd:368 has 104 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- findings (the first 30 are listed): expected <0> (int) but got <1> (int)
+TESTS_DURATION run_msec=59448 since_engine_start_msec=59665
+TESTS_INFO passed=1024 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=140 tests=1025 failed=1
+```
+The line belonged to the test of section 6.3; it was wrapped (no check changed).
+
+### 7.3 Whole `tools/dev/run_tests` on the final code and tests -> exit 0
+Made after the fix of 7.2 and after the edits of `docs/ARCHITECTURE.md` (section 4.29) and
+`docs/TECHNICAL_PLAN.md` (TD-060, TD-057 item 12), the two documents of this repair that a test reads.
+```
+TEST_SUITE_TIME res://tests/hygiene/test_scripts.gd msec=4057
+TEST_SUITE_TIME res://tests/track_generation/test_course_assembly.gd msec=212
+TEST_SUITE_TIME res://tests/track_generation/test_phase03_course.gd msec=228
+TEST_SUITE_TIME res://tests/track_generation/test_route_clearance.gd msec=55
+TEST_SUITE_TIME res://tests/track_generation/test_segment_registry.gd msec=24
+TEST_SUITE_TIME res://tests/track_generation/test_segment_safe_options.gd msec=736
+TESTS_HELD files=84 changed=0
+TESTS_LONG held_back=19 included=0
+TESTS_DURATION run_msec=58911 since_engine_start_msec=59128
+TESTS_INFO passed=1025 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=140 tests=1025 failed=0
+```
+`run_msec=58911`: 1.09 s under the rule of 60 s. The five suites of `tests/track_generation` take 1255 ms of
+it. The tree under review had 139 suites and 1018 tests in 58961 ms (REVIEW.md section 2): the repair added one
+suite and seven tests.
+
+### 7.4 `tools/dev/run_tests -- --long` on the final code and tests -> exit 0
+```
+TESTS_HELD files=84 changed=0
+TESTS_LONG held_back=0 included=19
+TESTS_DURATION run_msec=102092 since_engine_start_msec=102314
+TESTS_INFO passed=1044 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=140 tests=1044 failed=0
+```
+
+### 7.5 The after-probe again, on the final code -> exit 0
+`tools/dev/godot --headless -s res://development/autonomy/evidence/03-segment-templates-fix1-1/after_probe.gd`,
+run after the fixes of sections 5.3, 6.1 and 6.2 (the output of section 5.2 was made before them). Its lines
+agree with `after_probe_output.txt` in everything that was compared: the first lines and the last line,
+```
+AFTER_COURSE id=metro_phase03 fingerprint=619fb0472b439a79 routes=3 lengths_m=[700.0, 261.6945, 64.0] fork_s=190.0 merge_s=454.0 shortcut_fork_s=544.0 shortcut_merge_s=620.0 headroom_m=3.6 standing_m=1.8 apex_m=1.5 body_width_m=0.6 deck_m=3.2
+AFTER_CHECK RouteClearance.problems of the course: []
+AFTER_GROUND course=metro_phase03 route=0 on_ground_of_route=1 samples=114841 shared=2530 where_on_route_0=190.00 to 214.75 m, 429.25 to 454.00 m one_surface=2530 largest_difference_m=0.0 a_room_apart=0 least_m=none inside_the_room=0 where=none least_m=none
+AFTER_GROUND course=metro_phase03 route=0 on_ground_of_route=2 samples=114841 shared=1076 where_on_route_0=544.00 to 555.50 m, 608.50 to 620.00 m one_surface=1076 largest_difference_m=0.0 a_room_apart=0 least_m=none inside_the_room=0 where=none least_m=none
+AFTER_PROXIES course=metro_phase03 proxies=48 on_ground_of_another_route=0 ids=[] inside_the_room_of_that_route=0 ids=[]
+AFTER_FIXTURE review_layout RouteClearance.problems=["surface clearance: route 1 from 5.0 m to 95.0 m lies on ground of route 0 with as little as 0.27 m between the two surfaces: they must be one surface or at least 3.6 m apart", "proxy clearance: proxy 14 of route 0 stands on ground of route 1, at 9.5 m of it, inside its room: from its surface to 3.6 m above it"]
+AFTER_FIXTURE review_layout samples_inside_the_room=17983 proxies_inside_a_room=1 ticks_with_a_surface_inside_the_body_or_nearer_than_the_room=698
+AFTER_FIXTURE early_climb the assembler: course=true valid=false problems=["course: surface clearance: route 1 from 14.1 m to 24.1 m lies on ground of route 0 with as little as 0.02 m between the two surfaces: they must be one surface or at least 3.6 m apart"]
+AFTER_SUMMARY phase03_and_alone_places_inside_a_room=0 phase03_ticks_with_a_surface_inside_the_body_or_nearer_than_the_room=0 negative_fixtures_named=2 of 2 points_not_resolved=0
+```
+and 44 lines of stepped runs with `ticks_with_a_surface_of_another_route_inside_the_body=0` in both (counted with
+a search in each). The whole output of this second run was not copied line by line; `after_probe_output.txt`
+stays the record of the first.
+
+### 7.6 The data files from the table, on the final code -> exit 0
+`tools/dev/godot --headless -s res://tests/track_generation/write_segments.gd`: the 18 lines of section 3.2
+again, value for value (`SEGMENTS_COURSE ... fingerprint=619fb0472b439a79`, the eight `SEGMENTS_PLACED`, the
+eight `SEGMENTS_ALONE` with the fingerprints of section 3.2), ending with
+```
+SEGMENTS_SUMMARY segments=8 failures=0 registry=res://resources/maps/segments/registry.tres layout=res://resources/maps/phase03_course.tres
+```
+
+### 7.7 Documents of session 7
+`docs/ARCHITECTURE.md` section 4.29 (ten classes; the row "Room between routes"; the row "Result"; the paragraph
+"Presentation data"), `docs/TECHNICAL_PLAN.md` (TD-060: a second head note, amendments in the items 1, 2, 3, 6, 7,
+8, 9 and 12, the new item 13, Status, Links; TD-057 item 12), `docs/KNOWN_ISSUES.md` (head note; KI-066, KI-074,
+KI-077 with the new item (8); the row of section J), `docs/DEVELOPMENT_STATUS.md` (the row of the repair).
+
+### 7.8 The three defects of the review, and where each is closed
+| Finding | Fix | Check |
+|---|---|---|
+| REV-03-segment-templates-1 (major) | The layout (sections 3.2 and 7.6), the world mapping with shapes, `RouteClearance` asked by the assembler; guide sections 4, 6.5, 8 and rule 19 of section 9; TD-060 item 13; KI-077 item (8) | `tests/track_generation/test_route_clearance.gd` (negative fixtures), `test_course_assembly.gd`, `test_phase03_course.gd`; the probe of sections 5.2 and 7.5; before-measure in section 3.1 |
+| REV-03-segment-templates-2 (minor) | `SegmentRegistry.entry_problems`, listed by `assemble` and `assemble_alone` (section 1) | `test_a_registry_with_a_problem_of_its_own_yields_no_course` |
+| REV-03-segment-templates-3 (minor) | `tests/race/setup_cost.gd` and `tests/race/setup_cost.gd.uid` are named in `delete_files` of the task result: a worker has no delete command, so both are still on disk when the session ends | A search for `setup_cost` over `tests/`, `scripts/`, `scenes/`, `tools/` and `resources/` finds two lines: the header of the file itself (`tests/race/setup_cost.gd:5`) and the header of `tests/race/setup_cost_probe.gd`, a tracked file of an earlier task that names itself and not this one. `tests/race/case_times.gd`, the other timing tool of the task, is kept: the review does not name it, and its header documents it as the tool for the time of each test of a suite |
+
+### 7.9 After the last document edit: `tools/dev/import` -> exit 0, whole `tools/dev/run_tests` -> exit 0
+Made after section 7.6 (the data files written again) and after the last edit of every document of section 7.7.
+No file of `scripts/`, `tests/`, `resources/` or `docs/` was changed after this run; this file and the handover
+were (they are read by no test).
+`tools/dev/import`: `first_scan_filesystem` and `loading_editor_layout` end with `[ DONE ]`, no error line, no
+class registered anew.
+`tools/dev/run_tests`:
+```
+TEST_SUITE res://tests/architecture/test_architecture_scan.gd tests=15 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_layer_rules.gd tests=12 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_course_data.gd tests=9 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/hygiene/test_scripts.gd msec=4082
+TEST_SUITE res://tests/race/test_race_course.gd tests=13 failed=0 skipped=0
+TEST_SUITE res://tests/track_generation/test_course_assembly.gd tests=9 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/track_generation/test_course_assembly.gd msec=225
+TEST_SUITE res://tests/track_generation/test_phase03_course.gd tests=12 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/track_generation/test_phase03_course.gd msec=217
+TEST_SUITE res://tests/track_generation/test_route_clearance.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/track_generation/test_route_clearance.gd msec=56
+TEST_SUITE res://tests/track_generation/test_segment_registry.gd tests=10 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/track_generation/test_segment_registry.gd msec=18
+TEST_SUITE res://tests/track_generation/test_segment_safe_options.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/track_generation/test_segment_safe_options.gd msec=718
+TESTS_HELD files=84 changed=0
+TESTS_LONG held_back=19 included=0
+TESTS_DURATION run_msec=59000 since_engine_start_msec=59224
+TESTS_INFO passed=1025 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=140 tests=1025 failed=0
+```
+The two green default runs on the final code read `58911` (section 7.3) and `59000` ms: 1.00 to 1.09 s under
+the rule of 60 s. The room is as small as KI-066 says: the runs of this repair on one machine spread over
+0.7 s (58752 to 59448), so a slower run of the same tree can come close to 60 s.
+
+### 7.10 The probe of the review was NOT run again, and why
+`development/autonomy/evidence/REV-03-segment-templates/overlap_probe.gd` writes its output over
+`overlap_probe_output.txt` beside itself (its `OUT_PATH`), in the evidence folder of the review: outside the write
+scope of this repair, and a run would replace the record of the review. It is therefore not run here, and its
+"before" output stands as the reviewer wrote it. Its measures, and where `after_probe.gd` of this folder takes
+each of them in the world (sections 5.2 and 7.5):
+
+| Measure of the review (before) | The same question after the repair |
+|---|---|
+| `PROBE_PLAN max_dx_m=0.0 max_dz_m=0.0`: the lanes of the branch lie exactly on the main lanes that the fork took | `AFTER_GROUND`: the routes share ground only at 190.00 to 214.75 m and 429.25 to 454.00 m (and at both ends of the shortcut), one surface everywhere there |
+| `PROBE_GAP`: the branch surface less than 1.8 m and less than 3.3 m above the main surface, by positions along the routes | The same comparison along the routes is no measure any more: the deck is still 3.2 m above the level of the main route, and it lies beside it. `AFTER_GROUND ... inside_the_room=0` asks the question on shared ground |
+| `PROBE_PROXY id=74`, `PROBE_OPPORTUNITY id=3024` | `AFTER_PROXIES ... on_ground_of_another_route=0 ... inside_the_room_of_that_route=0` |
+| `PROBE_RAMP`, `PROBE_CLIMB`, `PROBE_JUMP`: 38 to 112, 37 to 112 and 9 to 19 ticks | The same runs among the 44 of section 3 of the probe: 0 ticks each, `hits=0 falls=0` |
+| (the layout of the review itself) | Made by hand as fixture 1 of the probe: named, with 17983 samples inside the room |
+
+A reviewer who runs the probe of the review again on this tree reads its `PROBE_GAP` and its three runs through
+`_gap`, which compares positions along the two routes and not places in the world; `PROBE_PLAN max_dx_m` is the
+figure of that probe that shows the change.
+
+## 2. Open at the end of session 1 (superseded by the sections 3 to 7)
 - Defect 1 (`branch-deck-intersects-main-lanes`): not started in code. The layout and the check are decided and
   written down in `development/autonomy/handovers/03-segment-templates-fix1-1.md`.
 - Defect 3 (`unused-timing-probe-left-in-tests`): `tests/race/setup_cost.gd` and its `.uid` are still on disk; a

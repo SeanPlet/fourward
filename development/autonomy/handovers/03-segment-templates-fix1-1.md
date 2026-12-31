@@ -9,9 +9,81 @@ Fix the three defects of the review `development/autonomy/evidence/REV-03-segmen
 2. **minor `assembler-ignores-registry-problems`**: DONE in session 1 (see below).
 3. **minor `unused-timing-probe-left-in-tests`**: tests/race/setup_cost.gd and its `.uid` go (no delete tool:
    list both in `delete_files` of the structured output). Nothing names them.
-Evidence folder: development/autonomy/evidence/03-segment-templates-fix1-1/ (COMMANDS.md holds session 1 only).
+Evidence folder: development/autonomy/evidence/03-segment-templates-fix1-1/ (COMMANDS.md holds the sessions 1
+and 3 to 7; after_probe.gd with after_probe_output.txt; check_cost.gd).
 
-## END OF SESSION 6 (returned `partial` on the supervisor's wrap-up at 75 % context; THIS IS THE TRUTH, it
+## END OF SESSION 7: ALL WORK OF THE TASK IS DONE (this is the truth; everything below is history)
+- All three defects are fixed in code, tests and documents; every step of the lists below is DONE.
+- Documents written in session 7: docs/ARCHITECTURE.md 4.29 intro; docs/TECHNICAL_PLAN.md TD-060 (second head
+  note, amendments in items 1, 2, 3, 6, 7, 8, 9, 12, NEW item 13, Status, Links) and TD-057 item 12;
+  docs/KNOWN_ISSUES.md (head note, KI-066, KI-074, KI-077 item (8), section J row; counts unchanged: 77
+  entries); docs/DEVELOPMENT_STATUS.md (row `03-segment-templates-fix1-1`).
+- One code edit in session 7: tests/track_generation/test_segment_registry.gd line 367 wrapped (104 columns,
+  the hygiene failure of the first whole run of the session, 59448 ms, failed=1).
+- Runs on the final code and tests (COMMANDS.md section 7): `tools/dev/import` exit 0 (twice);
+  `tools/dev/run_tests` exit 0, `suites=140 tests=1025 failed=0`, `run_msec=58911`, `TESTS_HELD files=84
+  changed=0`; `tools/dev/run_tests -- --long` exit 0, `suites=140 tests=1044 failed=0`, `run_msec=102092`,
+  `TESTS_LONG held_back=0 included=19`; after_probe.gd again, exit 0, the same `AFTER_SUMMARY` line (0 places,
+  0 ticks, 2 of 2 fixtures named); write_segments.gd again, exit 0, `failures=0`, fingerprint
+  `619fb0472b439a79`, every line as in COMMANDS.md 3.2.
+- FINAL RUN (after the last document edit, after a second `tools/dev/import` exit 0 and after
+  write_segments.gd): `tools/dev/run_tests` EXIT 0, `TESTS_SUMMARY suites=140 tests=1025 failed=0`,
+  `TESTS_DURATION run_msec=59000 since_engine_start_msec=59224`, `TESTS_INFO passed=1025 skipped=0
+  engine_warnings=0`, `TESTS_HELD files=84 changed=0`, `TESTS_LONG held_back=19 included=0` (COMMANDS.md
+  section 7.9). Nothing under scripts/, tests/, resources/ or docs/ was changed after it. The structured
+  output `complete` is the only thing left; the checkpoint note below is answered by this line.
+- Defect 3: tests/race/setup_cost.gd and tests/race/setup_cost.gd.uid are still on disk (no delete command);
+  both go into `delete_files` of the structured output. tests/race/case_times.gd stays (the review does not
+  name it; a documented tool).
+- SUPERVISOR CHECKPOINT at 66 % context (session 7). EXACT STATE: every deliverable is written and verified;
+  the last command that changed anything a test reads ran BEFORE the "FINAL RUN" above; since then only this
+  handover and COMMANDS.md (sections 7.9 and 7.10) were written. A last sweep of docs/ARCHITECTURE.md for
+  stale prose about the world mapping (its lines ~412 and ~2405, outside the gdscript blocks) ENDED WITHOUT
+  A CHANGE: both passages still hold (the mapping is the one place of core / movement / race that names
+  `Transform3D`; `plan_at` hands out packed numbers). So the "FINAL RUN" above is the run of the final tree.
+  NEXT ACTION: the structured output `complete` with `delete_files` tests/race/setup_cost.gd and
+  tests/race/setup_cost.gd.uid. Nothing else is open.
+- SUPERVISOR CHECKPOINT (session 7, periodic): answered. At the checkpoint the last default run was still
+  running; it has ended (the "FINAL RUN" line above) and COMMANDS.md section 7.9 holds it.
+- NOT RUN, ON PURPOSE: the probe of the review (development/autonomy/evidence/REV-03-segment-templates/
+  overlap_probe.gd) writes its output file into the evidence folder of the review, outside the scope of the
+  repair, and would replace the record of the review; COMMANDS.md section 7.10 maps each of its measures to
+  the after-probe of this folder.
+- EXACT NEXT ACTION: none for a worker of this task: return the structured output `complete` with
+  `delete_files` tests/race/setup_cost.gd and tests/race/setup_cost.gd.uid. If a session is started again
+  (a review of the repair): verify with `tools/dev/import` and `tools/dev/run_tests` (expect `suites=140
+  tests=1025 failed=0`, `run_msec` near 59000 and under 60000; `suites` and `tests` stay the same after the
+  supervisor deletes the two files, which hold no test) and read COMMANDS.md sections 7.3 to 7.10.
+- Run-time room, for whoever adds tests next: the default runs of this repair on one machine read 58752,
+  59448, 58911 and 59000 ms; the rule is 60000 (KI-066, OPEN for the room and the deferred target of 50 s).
+
+## SESSION 7 PROGRESS (it supersedes the list "OPEN, IN THIS ORDER" of session 6 where it says DONE)
+- Step 1 DONE: docs/ARCHITECTURE.md section 4.29 intro (ten classes; a table row "Room between routes" for
+  `RouteClearance`; the row "Result"; the paragraph "Presentation data (R4)"). No gdscript block touched.
+- `tools/dev/import` exit 0. Whole `tools/dev/run_tests` (before the documents of steps 2 to 4):
+  `TESTS_SUMMARY suites=140 tests=1025 failed=1`, `TESTS_DURATION run_msec=59448`. The one failure: hygiene,
+  tests/track_generation/test_segment_registry.gd:368 had 104 columns (the test of session 6): FIXED (the line
+  is wrapped); `--filter=hygiene` and `--filter=test_segment_registry` NOT yet run again after the fix.
+- Step 2 DONE: docs/TECHNICAL_PLAN.md TD-060 (a second head note; amendments in items 1, 2, 3, 6, 7, 8, 9, 12;
+  NEW item 13; Status; Links) and TD-057 item 12 (one amended sentence).
+- WHOLE RUN ON THE FINAL CODE AND TESTS (after the hygiene fix and after the edits of ARCHITECTURE.md and
+  TECHNICAL_PLAN.md, the only documents that a test reads): `tools/dev/run_tests` EXIT 0, `TESTS_SUMMARY
+  suites=140 tests=1025 failed=0`, `TESTS_DURATION run_msec=58911 since_engine_start_msec=59128`, `TESTS_INFO
+  passed=1025 skipped=0 engine_warnings=0`, `TESTS_HELD files=84 changed=0`, `TESTS_LONG held_back=19
+  included=0`; track_generation suites 212 + 228 + 55 + 24 + 736 ms; hygiene 4057 ms.
+- Step 3 (ALL OF IT IS DONE NOW, see the section above; this entry is the state at that time): docs/KNOWN_ISSUES.md
+  rows KI-074 (an "Updated by repair task" passage) and KI-077 (item
+  (1) wording, NEW item (8), next-action column) are written. STILL TO WRITE there: the head note after the
+  note of `03-segment-templates` (line ~305), one sentence in KI-066 (line 388, before "The register of
+  section I is the present one"; and its impact column "**Since task `03-segment-templates` the default
+  run takes ..."), the section J row after the row of `03-segment-templates` (line ~604).
+- COMMANDS.md of the evidence folder has section 6 (session 6). Section 7 (session 7: the runs above and the
+  final ones) is NOT written yet.
+- NEXT: step 3 (docs/KNOWN_ISSUES.md: head note, KI-074, KI-077, KI-066, section J row), step 4
+  (docs/DEVELOPMENT_STATUS.md row), then the filters `hygiene`, `architecture`, `track_generation`, the whole
+  run, COMMANDS.md section 7, the numbers into KI-066 and the status row, structured output (step 6 below).
+
+## END OF SESSION 6 (returned `partial` on the supervisor's wrap-up at 75 % context; it
 ## supersedes every list below)
 STATE OF THE TREE: all code and tests of the three defects are written and pass their filters. The two
 failures of the whole run of session 5 are FIXED (fast path of `centerline_transform`; greybox_course.tres and

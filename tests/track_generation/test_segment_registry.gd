@@ -364,8 +364,9 @@ func test_a_branch_track_whose_shape_does_not_fit_its_lanes_names_it() -> void:
 	check_contains(found, "track 1 does not end in the direction of its lanes of the exit",
 			"and its direction")
 	turned.tracks[1].centerline_heading_deg = PackedFloat64Array([5.0, 0.0])
-	check_contains("\n".join(turned.problems(Table.LANE_WIDTH_M)), "track 1 must start in the"
-			+ " direction of the entrance or of the track that it leaves", "a branch that starts askew")
+	found = "\n".join(turned.problems(Table.LANE_WIDTH_M))
+	check_contains(found, "track 1 must start in the direction of the entrance or of the track"
+			+ " that it leaves", "a branch that starts askew")
 	# The knots themselves: on the track, in rising order, one heading each.
 	turned.tracks[1].centerline_s = PackedFloat64Array([10.0, 5.0])
 	check_eq(turned.problems(Table.LANE_WIDTH_M), PackedStringArray([

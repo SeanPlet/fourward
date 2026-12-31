@@ -4812,7 +4812,8 @@ What the task changed in classes of earlier sections:
 The decision is TD-060 (the folder and its place in the layer order, the data model, the ids, the neighbour rule,
 the marked drop, the branch preview and its plan value, what is left to Phase 04). The guide for authors is
 [`docs/TRACK_SEGMENT_GUIDE.md`](TRACK_SEGMENT_GUIDE.md): the fields, the eight templates, the id scheme and the
-authoring rules. The nine classes live in `scripts/track_generation` (layer S) and refer to `scripts/core`,
+authoring rules. The ten classes (nine of the task and `RouteClearance` of its repair
+`03-segment-templates-fix1-1`) live in `scripts/track_generation` (layer S) and refer to `scripts/core`,
 `scripts/movement`, `scripts/flow` and `scripts/race`; no script of those four folders refers to them (R12 as
 refined by TD-060: `track_generation` stands after `race`). None is a node, reads a clock or draws a random
 number, and none loads a file: the registry and the layout are `Resource` files that the caller loads and hands to
@@ -4829,7 +4830,8 @@ race on an assembled course is a race like any other, and no state byte, hash or
 | List | `SegmentCourseLayout` | The ordered segment ids of a course, the course id, the lane width, the race times and the proxy shapes that the cells of the hazard rows name. Phase 04 replaces the fixed list by the list of a seeded manifest |
 | Neighbours | `SegmentPort`, `TrackAssembler.neighbour_problems` | Every route that leaves a segment must enter the next one: the same branch id, lane count, lane indices and height. Each mismatch has a named reason |
 | Assembly | `TrackAssembler.assemble`, `assemble_alone` | The pieces of the main route follow each other on route 0. A branch track that starts at a fork opens a route of the course, and the tracks of the same branch in the segments after it go on on that route until a merge or a drop. Local ids become ids of the course |
-| Result | `CourseAssembly` with one `SegmentPlacement` per segment | The course, or the reasons why there is none; where every segment lies; the previews and the centreline in the coordinates of the course; the canonical bytes and the fingerprint of all of it |
+| Room between routes | `RouteClearance.problems` (repair `03-segment-templates-fix1-1`) | For every course that the assembler builds, read from the one world mapping of the course seen from above (`RaceCourse.plan_at`): where two routes cover the same ground their surfaces are one surface or lie at least `SegmentCourseLayout.headroom_m` (3.6 m) apart; no hazard of one route stands on ground of another inside its room; the lanes that a connector joins coincide in the world and run in one direction there. A finding is a problem of the assembly ("course: route closure:", "course: surface clearance:", "course: proxy clearance:") |
+| Result | `CourseAssembly` with one `SegmentPlacement` per segment | The course, or the reasons why there is none (those of the layout, of the registry itself, of the templates, of the neighbours, of the course and of the room between its routes); where every segment lies; the previews in the coordinates of the course; the canonical bytes and the fingerprint of all of it. The knots of the centrelines are data of the course (`RaceCourse.centerline_s`, `CourseRoute.centerline_s`), written by the assembler |
 
 **Ids.** `TrackAssembler.course_id_of(position, local_id)` is `(position + 1) * 1000 + local_id`, with local ids
 from 1 to 999 in one name space per template: skill opportunities, the trick and the landing of a launch, rails,
@@ -4839,10 +4841,14 @@ stay those of the course (`RaceCourse.proxy_id_on`, by the row of the route); `S
 the one of a row of a track.
 
 **Presentation data (R4).** `TrackSegmentDefinition.entrance_transform`, `exit_transform`, the knots of the
-centreline, `collision_bounds`, `centerline_transform` and `derived_bounds`, `SegmentPlacement.entrance` and the
-centreline of a `CourseAssembly` are data for the presentation, required by 03 ("entrance/exit transforms",
+centreline of every track, `collision_bounds`, `centerline_transform` and `derived_bounds` and
+`SegmentPlacement.entrance` are data for the presentation, required by 03 ("entrance/exit transforms",
 "collision bounds"). The assembler writes them and no step reads them: `scripts/race` cannot name a class of this
-folder (R12), and a `RaceCourse` holds none of them.
+folder (R12). Since the repair `03-segment-templates-fix1-1` the knots of the centrelines of an assembled course
+are data of the course itself (`RaceCourse.centerline_s` and `centerline_heading_deg` for route 0,
+`CourseRoute.centerline_s` and `centerline_heading_deg` for a branch; sections 4.16 and 4.26): the course has one
+world mapping, `RaceCourse.centerline_transform` and `plan_at`, which the presentation and `RouteClearance` read
+and no step of the simulation does. A course without knots maps as it did before the repair.
 
 ```gdscript
 class_name SegmentTrack

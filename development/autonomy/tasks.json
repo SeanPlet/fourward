@@ -21857,7 +21857,7 @@
       "root": "03-route-runs",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -21873,6 +21873,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-31T23:16:46Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 2: run tools/dev/import, then tools/dev/run_tests for the baseline run_msec, and record both in development/autonomy/evidence/03-route-runs/COMMANDS.md. Then write tests/track_generation/route"
+        },
+        {
+          "at": "2026-12-31T23:16:46Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -21880,10 +21892,63 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/handovers/03-route-runs.md"
+      ],
       "id": "03-route-runs",
       "phase": "03",
-      "lineage_started_at": "2026-12-31T23:05:34Z"
+      "lineage_started_at": "2026-12-31T23:05:34Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 was spent reading and designing, and stopped at the supervisor's 79 % wrap-up message. Nothing is built: the only file changed is the handover. No scripts, tools, tests or evidence files exist yet. Next session's first commands: tools/dev/import and tools/dev/run_tests (baseline run_msec).\n\nWhat I found and recorded in development/autonomy/handovers/03-route-runs.md:\n- The Phase 02 pilots (tests/flow/skill_run_pilot.gd, tests/race/recording_pilot.gd) ignore routes. They read every proxy's lane from the 5-lane main route, so a new pilot that knows about routes is needed.\n- The Phase 02 effective-speed measure, (to.s - from.s) x rate, breaks at a merge, where route 1 at 261.69 m becomes main at 454 m. A tick that changes route must measure its distance across the connector instead.\n- The race kit only loads the greybox course and greybox_scripts, so a setup on the Phase 03 course and a loader for its own scripts folder are needed.\n- FLOW by source can be summed from the skill log's granted records by action code (1 to 9). Code 8 covers both the rail transfer 5851 and the route transition 3871, so the two are told apart by id. The log holds 512 records, and none may be dropped.\n- Exact rules are recorded for timing the rail-entry jump, the transfer press inside its window, the transition jump at the U06 fork, and the ranking order.\n- Recorded course facts: route 1 is 2.31 m shorter than the main route beside it, and the shortcut is 64 m against 76 m. Together that is about 14.3 m, roughly 1.19 s at 12 m/s. This should let the technical finish beat the safe one strictly. The 03 illustrative timings are main 30 s, technical 24 s clean, high-risk 21 s perfect and 30+ s with a crash.\n\nDesign decided (the plan for session 2):\n- One pilot that knows about routes, with four kinds: safe, technical, recovery and shortcut.\n- The recovery run is the technical run without the transfer press and ignoring the low barricade at 190.85 m on route 1. It takes one minor hit on the elevated branch, recovers and finishes.\n- The risky-shortcut runs (clean and with a crash) are measured inside the comparison tool and not committed.\n- Four-racer race: technical, safe, shortcut and a plain elevated racer. The plain racer merges 2.31 m ahead of the safe one in the same lane, which gives a draft on the shared main route. Every rank change will be checked against the ranking rule (RaceProgressTracker.is_ahead).\n\nRisk: the default test run has only about 1.2 s of room (last runs 58435 and 58834 ms against the 60 s rule). The replay test must play its 8 races side by side and be timed.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "not_run",
+            "evidence": "No project file changed in session 1; first command of session 2."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "not_run",
+            "evidence": "No project file changed in session 1; baseline run planned at the start of session 2 (last known whole run 58435-58834 ms, failed=0, from 03-traversal-validation session 11)."
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "route_comparison.gd exits 0 with verdict pass (safe and technical clean at 60/120 with equal repeat hashes; safe cap clean at 18 m/s)",
+            "status": "fail",
+            "evidence": "Not written yet."
+          },
+          {
+            "criterion": "Technical clean finish strictly earlier than safe at both rates; effective forward speed <= 18 m/s",
+            "status": "unverified",
+            "evidence": "Expected from the route lengths (about 1.19 s shorter at 12 m/s), not measured."
+          },
+          {
+            "criterion": "Recovery script reaches a validated finish after a crash on the elevated branch",
+            "status": "fail",
+            "evidence": "Not written yet; plan in the handover."
+          },
+          {
+            "criterion": "Four-racer run: draft only on a shared route, no unexplained rank change at a merge (table in evidence)",
+            "status": "fail",
+            "evidence": "Not written yet; design in the handover."
+          },
+          {
+            "criterion": "Default-run replay test; BALANCE_NOTES route table and findings; import and run_tests exit 0, run_msec < 60 s",
+            "status": "fail",
+            "evidence": "Not written yet."
+          }
+        ],
+        "next_action": "Session 2: run tools/dev/import, then tools/dev/run_tests for the baseline run_msec, and record both in development/autonomy/evidence/03-route-runs/COMMANDS.md. Then write tests/track_generation/route_run_pilot.gd, route_run_kit.gd and record_route_runs.gd by the \"PILOT PLAN\" of the handover. Run the recorder with tools/dev/godot --headless -s res://tests/track_generation/record_route_runs.gd and fix the pilot until the safe, safe-cap and technical scripts are clean and the recovery script reaches a validated finish at 60 and 120 ticks/s. After that: route_comparison.gd, test_route_runs.gd (timed against the 60 s rule), the four-racer table, the docs, and the final import and whole test run.",
+        "commit_message": "docs(handover): record the design of the Phase 03 route runs",
+        "evidence": [
+          "development/autonomy/handovers/03-route-runs.md (facts gathered, design decided, exact next action)"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

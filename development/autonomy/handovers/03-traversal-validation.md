@@ -1,4 +1,51 @@
-# Handover: 03-traversal-validation (session 6 in progress; read "SESSION 6" first, then older blocks)
+# Handover: 03-traversal-validation (session 7 in progress; read "SESSION 7" first, then older blocks)
+
+## SESSION 7 (newest; THE TRUTH)
+- Start: import exit 0; whole run exit 0 `suites=144 tests=1041 failed=0 run_msec=58979` (COMMANDS 7.1).
+- DONE: tool tests/track_generation/traversal_guards.gd (+ tests/track_generation/gate_fuzz.gd: whole
+  races, 4 random racers, judge every tick). Options --out, --inject=gate_skip_connector,impossible_row
+  (comma list), --sequences (course per rate, default 2000), --alone (per template config, default 64).
+  Sizing runs pass everything but c6_count/F01 route coverage at tiny counts (COMMANDS 7.2).
+- RUNNING (background task bzdlxuatx, started ~mid-session): full gate run `tools/dev/godot --headless -s
+  res://tests/track_generation/traversal_guards.gd -- --out=res://development/autonomy/evidence/
+  03-traversal-validation/traversal_guards.jsonl` (expect ~10-15 min; check the file's last line =
+  summary; record in COMMANDS 7.3 with msec_by_part, c6 counts per rate, routes taken, replayed paths).
+- AT 66 % CONTEXT (supervisor checkpoint). EXACT NEXT ACTIONS, in order:
+  (1) when bzdlxuatx ends: record 7.3; if every line passes, run the injected run in the background:
+      `... traversal_guards.gd -- --out=res://development/autonomy/evidence/03-traversal-validation/
+      traversal_guards_injected.jsonl --inject=gate_skip_connector,impossible_row` (expect exit 1, only
+      the injected lines fail: `c2_c5_course_data` course+gate_skip_connector "connector 3 leads into
+      another stage" + judge "joins stage 3 to stage 2"; 4 `i1_i2_reachability` S01+impossible_row
+      lines "I1: route 0 row 1 ... is unsolvable"); record 7.4. If time allows also each injection
+      alone (files ..._injected_gate_skip_connector.jsonl / ..._injected_impossible_row.jsonl).
+  (2) write tests/track_generation/test_traversal_windows.gd (I3 perfect windows; NOT written yet):
+      per config (36) validator = SkillActionValidator.new(course.opportunity_set,
+      HazardField.new(course.build_proxies(), config), PerfectKit.params_of(rate),
+      FlowKit.economy(rate), config, Kit.RACE_ID) built on the main thread; in side-by-side jobs per
+      opportunity x PerfectKit.lane_pairs: s0 = approach_s + OFFSET*step, tick0 = floori(s0/step),
+      last = validator.last_safe_offset(id, tick0, s0, speed, lane, target, 100000) == PerfectKit.last_safe
+      (own[0] = first proxy of opportunity.proxy_ids order), window = validator.window_ticks(),
+      last - window + 1 >= 0, s0 + step*(last-window+1) >= Traversal.checked()[key].free_from(route,
+      reach_start(own[0]) - 0.5*racer_length - cap*dt), PerfectKit.sweep (field of own proxies, lead =
+      max(0,last-window-1)) at first/last: no HARM, last+1: HARM. Plus a race sample on the course
+      (like tests/flow/test_perfect_windows.gd `_check_hand_window`: first, last -> PERFECT_ACTION +
+      granted; first-1 -> outside_window, no FLOW; last+1 -> hit) for one dodge + one slide per rate x
+      speed. Keep it cheap (room ~1.0 s; last whole run 58979 ms).
+  (3) ROUTE TRANSITION I3 QUESTION (open, unverified): GrindJudge._judge_crossing needs
+      `report.airborne` (= mode AIRBORNE at the START of the tick) and `tick - jump_tick < window`, so a
+      take-off in the crossing tick gives not_airborne: only window-1 take-off ticks pay, while
+      docs/FLOW_SYSTEM.md 20.6 says "the last seconds_to_ticks(...) ticks up to and including the tick
+      of the crossing". Verify with a probe (place a racer in a fork lane of technical connector of
+      U06 alone / course, JUMP k ticks before the crossing, k = 0, 1, window-1, window) BEFORE calling
+      it a defect; if real: fix in scripts/flow/grind_judge.gd (e.g. count from the crossing tick - 1
+      or accept a take-off in the crossing tick) + test + FLOW_SYSTEM note, or record as OPEN KI.
+  (4) docs: guide new section 10 "Validation" (I1-I7, C1-C7, checker, rules, judge, tool; renumber
+      old 10-12 -> 11-13; line 438 "suite of section 11" -> 12; rule 10 text: room needed by the
+      checker; rule 18: pilot runs retired); ARCH 4.x blocks TraversalChecker/TraversalProbe/
+      TraversalRules + KNOWN_SIMULATION_SCRIPTS (tests/architecture/test_layer_rules.gd) + IMPLEMENTED
+      (tests/architecture/test_interface_document.gd); TESTING_GUIDE tool section; KNOWN_ISSUES;
+      DEVELOPMENT_STATUS row; TECHNICAL_PLAN TD entry (next free TD-061?, KI-078?: grep first).
+  (5) final: tools/dev/import, tools/dev/run_tests (record run_msec < 60 s), COMMANDS.md, handover.
 
 ## SESSION 6 END STATE (newest; THE TRUTH; supersedes the session-6 lines below it)
 - Tree: last whole run `suites=144 tests=1041 failed=1 run_msec=59374` (COMMANDS 6.4); the 1 failure

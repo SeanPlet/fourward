@@ -21503,7 +21503,7 @@
       "root": "03-traversal-validation",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 6,
+      "sessions": 7,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -21579,6 +21579,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 6 claude-opus-5-5/max"
+        },
+        {
+          "at": "2026-12-31T20:47:18Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 7: (1) Run tools/dev/run_tests and confirm failed=0 (expect about 59.4 s). (2) Free at least 1.5 s of default-run time: run both rates of test_race_simulation's hard-limit and slow-racers test"
+        },
+        {
+          "at": "2026-12-31T20:47:19Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 7 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -21597,8 +21609,14 @@
         "scripts/track_generation/traversal_rules.gd",
         "scripts/track_generation/traversal_rules.gd.uid",
         "tests/movement/test_no_tunnelling.gd",
+        "tests/movement/test_recovery.gd",
         "tests/race/test_race_determinism.gd",
+        "tests/track_generation/gate_judge.gd",
+        "tests/track_generation/gate_judge.gd.uid",
+        "tests/track_generation/gate_windows.gd",
+        "tests/track_generation/gate_windows.gd.uid",
         "tests/track_generation/segment_table.gd",
+        "tests/track_generation/test_checkpoint_guards.gd",
         "tests/track_generation/test_course_assembly.gd",
         "tests/track_generation/test_segment_safe_options.gd",
         "tests/track_generation/test_traversal_fixtures.gd",
@@ -21617,81 +21635,71 @@
       "lineage_started_at": "2026-12-31T18:22:41Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 5 of 10. The tree is green: tools/dev/import exits 0, and tools/dev/run_tests exits 0 with suites=143 tests=1036 failed=0 run_msec=59232.\n\nAdded tests/track_generation/test_traversal_fixtures.gd (6 tests, all pass). It builds broken copies of the templates and of the Phase 03 course and shows each is refused with its named reason, at 60/120 ticks/s and 12/18 m/s:\n- I1: a row of five blockers is unsolvable (checker).\n- I2: two blocker rows too close for a lane change (checker).\n- I3: a transfer window of zero ticks (TraversalRules).\n- I5: a rail entry out of jump reach, and a transfer that needs a lane change faster than 0.16 s (TraversalRules).\n- I6: an anchor beyond the finish gate (course validation and TraversalRules).\n- I4: a preview that is too short (BranchPreview).\n- Neighbour: a lane count mismatch (TrackAssembler).\n- C2: a merge into another stage (RouteGraph and the course).\n\nThe suite also gives the checker the two start kinds that no row of the data needs, and both are solved without a problem: GRID at all four configurations, and SLIDING at 60 Hz / 12 m/s only, to keep the default run under 60 s.\n\nTo free time, tests/race/test_race_determinism.gd now runs its 60 and 120 ticks/s races side by side. Every pinned hash and end tick is unchanged, and the suite dropped from 1784 to 1366 ms.\n\nRoom left in the default run is only about 0.77 s. Still to do:\n- the C1–C5 and C7 suites, with a judge that knows only the course data (design is in the handover);\n- a small default-run C6, and the guard tool traversal_guards.gd with --out and --inject plus the full C6 of at least 2,000 sequences per rate;\n- the I3 perfect-window test;\n- the docs (the guide still says F01 has a blocker at 29 m; it is now at 31 m).",
+        "summary": "Session 6 of the traversal validation task, stopped at the supervisor's 75 % context wrap-up. Done this session:\n(1) Freed default-run time in tests/movement/test_recovery.gd. The head-on test (360 cases) and the ten-quiet-seconds test (26 runs) now build their cases on the main thread, run them side by side and do every unchanged check afterwards. Suite time went from 2368 to 1941 ms filtered (1832 ms in the whole run).\n(2) New gate judge, tests/track_generation/gate_judge.gd. It knows the course only as data: gates, connectors, anchors and route lengths, from which it computes its own entry stages, progress knots and anchor rule. It checks every racer in every tick for C1 to C5 and C7 and is also the observer for C6.\n(3) New placed windows, tests/track_generation/gate_windows.gd. Racers are placed before: every gate of every route, the same gate one stage behind, a gate of another route, every connector, the lanes beside each fork, two racers into every merge or drop in the same tick, a hit on every route, a fall into every gap, and on every rail (a gate under it, its end, the jump on to it, a grind hop, every transfer). Seeded random-input racers are added as the small default-run C6 sample, and each window also has a FLOW bound check.\n(4) New suite, tests/track_generation/test_checkpoint_guards.gd: 5 tests over 36 configurations (the course and the eight templates alone, 60/120 ticks/s, 12/18 m/s), run side by side. All 5 pass: zero judge violations, every gate and connector crossed, and every hit, fall, rail entry, transfer, hop and exit seen. Two defects of my own placement code were found and fixed: the hop has to press JUMP_CONTEXT, and the merge-tie pairs are now grouped so both racers share one window.\n(5) The rules cache moved into traversal_kit.gd (`ruled()`, plus `rail_entries()`), shared with test_traversal_rules.gd.\nLast whole run: suites=144, tests=1041, failed=1, run_msec=59374. The one failure was two lines over 100 columns; both are fixed and the line-length test passes alone. The whole run has not been repeated since the fix. Only about 0.6 s of room is left under the 60 s limit.\nStill open: freeing about 1.5 s more test time; the tool traversal_guards.gd (`--out`, `--inject`, the full C6 fuzz of at least 2,000 sequences per rate, replay of every course safe path) with its two JSONL evidence files; the I3 perfect-windows test; and the docs and architecture entries.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0 at session start and after the new test file (no error line); COMMANDS.md 5.1, 5.4"
+            "evidence": "exit 0, no error line (start of session 6 and after the new scripts)"
           },
           {
-            "command": "tools/dev/run_tests (session start)",
+            "command": "tools/dev/run_tests -- --filter=movement/test_recovery",
             "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=142 tests=1030 failed=0, run_msec=58695 (COMMANDS.md 5.1)"
+            "evidence": "TESTS_SUMMARY suites=1 tests=14 failed=0; suite 1941 ms (2368 ms before the change)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=test_traversal_fixtures",
+            "command": "tools/dev/run_tests -- --filter=test_checkpoint_guards",
             "result": "pass",
-            "evidence": "tests=6 failed=0 (COMMANDS.md 5.2)"
+            "evidence": "TESTS_SUMMARY suites=1 tests=5 failed=0 (suite 2471 ms filtered, including the 36 shared checker and rules runs)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=test_race_determinism",
-            "result": "pass",
-            "evidence": "tests=5 failed=0, pinned hashes and end ticks 3794/7589 unchanged, 1479 ms filtered (COMMANDS.md 5.3)"
-          },
-          {
-            "command": "tools/dev/run_tests (first whole run after the changes)",
+            "command": "tools/dev/run_tests",
             "result": "fail",
-            "evidence": "suites=143 tests=1036 failed=1 run_msec=59317: test_traversal_fixtures.gd:72 had 101 columns; fixed (COMMANDS.md 5.4)"
+            "evidence": "TESTS_SUMMARY suites=144 tests=1041 failed=1, run_msec=59374. The failure was hygiene: gate_windows.gd:235 had 104 columns and test_checkpoint_guards.gd:102 had 101. Both fixed after the run; the whole run was not repeated."
           },
           {
-            "command": "tools/dev/run_tests (final whole run)",
+            "command": "tools/dev/run_tests -- --filter=test_scripts.gd::test_scripts_are_indented",
             "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=143 tests=1036 failed=0, TESTS_DURATION run_msec=59232, passed=1036 engine_warnings=0 (COMMANDS.md 5.4)"
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://tests/track_generation/traversal_guards.gd -- --out=<file>",
-            "result": "not_run",
-            "evidence": "the tool is not written yet"
+            "evidence": "TESTS_SUMMARY suites=1 tests=1 failed=0 after the two line fixes"
           }
         ],
         "self_check": [
           {
-            "criterion": "Default-run suites for C1 to C7 and I1 to I7 pass at both rates and speeds on each template alone and on the Phase 03 course",
-            "status": "fail",
-            "evidence": "I1/I2 (reachability), I3-I6 (rules), I4 previews and the I7 fixtures pass; the C1-C7 suites and the I3 perfect-window test are not written yet"
+            "criterion": "Default-run suites for C1 to C7 and I1 to I7 pass at both rates and speeds on each template alone and on the course",
+            "status": "unverified",
+            "evidence": "C1-C5 and C7 plus the C6 sample pass (test_checkpoint_guards 5/5); I1, I2, I4, I5, I6 and I7 pass from earlier sessions; the I3 perfect-windows test is not yet written"
           },
           {
-            "criterion": "traversal_guards.gd -- --out exits 0 with verdict pass; --inject runs exit 1 naming the defect",
+            "criterion": "traversal_guards.gd tool exits 0 with verdict pass, and exits 1 under --inject",
             "status": "fail",
-            "evidence": "tool not written yet"
+            "evidence": "tool not yet written"
           },
           {
             "criterion": "Each negative fixture of I7 and C2 is refused with its named reason",
             "status": "pass",
-            "evidence": "test_traversal_fixtures.gd 6/6 pass; COMMANDS.md 5.2 lists each fixture and reason"
+            "evidence": "test_traversal_fixtures.gd 6/6 (session 5, COMMANDS 5.2), still passing in the whole run of 6.4"
           },
           {
-            "criterion": "C6 fuzz at least 2,000 seeded sequences per rate with an independent observer",
+            "criterion": "C6 fuzz of at least 2,000 seeded sequences per rate",
             "status": "fail",
-            "evidence": "not written yet (design in handover)"
+            "evidence": "only the default-run sample of 144 sequences exists; the full fuzz goes into the tool"
           },
           {
-            "criterion": "Every safe path of the Phase 03 course replayed in RaceSimulation without a hit",
+            "criterion": "Every course safe path is replayed in RaceSimulation without a hit",
             "status": "pass",
-            "evidence": "test_traversal_reachability.gd replay test passes in the whole run (824 paths, 4 configurations); the cross-check record in the tool's evidence is still to come"
+            "evidence": "test_traversal_reachability replay test passes in the whole run (824 paths, session 4 COMMANDS 4.2); the tool's recorded cross-check is still to come"
           },
           {
             "criterion": "Regression anchor holds; import and run_tests exit 0 with failed=0; run_msec under 60 s",
-            "status": "pass",
-            "evidence": "suites=143 tests=1036 failed=0 run_msec=59232; determinism pins and end ticks 3794/7589 unchanged"
+            "status": "unverified",
+            "evidence": "last whole run failed=1 (two long lines, since fixed) at run_msec=59374; not rerun; determinism pins passed in that run"
           }
         ],
-        "next_action": "Session 6: (1) free about 2 s of the default run first (room is about 0.77 s): run the cases of test_recovery.gd test_ten_quiet_seconds_after_every_hazard_and_recovery side by side (fixtures, proxies and presses built on the main thread, watch in jobs, checks after), then test_race_simulation and test_race_progress by rate if needed; (2) write tests/track_generation/gate_judge.gd and test_checkpoint_guards.gd (C1-C5 and C7 over placed windows on all 36 configurations, plus a small C6) to the design in the handover; (3) write the tool tests/track_generation/traversal_guards.gd (--out JSONL plus summary verdict, --inject=gate_skip_connector|impossible_row exiting 1, full C6 of at least 2,000 sequences per rate, replay of every course path) and record traversal_guards.jsonl and traversal_guards_injected.jsonl; (4) the I3 perfect-window test; (5) docs (guide validation section, F01 row at 31 m, ARCH 4.x, KNOWN_SIMULATION_SCRIPTS/IMPLEMENTED, TESTING_GUIDE, KNOWN_ISSUES, DEVELOPMENT_STATUS).",
-        "commit_message": "feat(track): add the reachability checker, traversal rules and the I1-I7 suites",
+        "next_action": "Session 7: (1) Run tools/dev/run_tests and confirm failed=0 (expect about 59.4 s). (2) Free at least 1.5 s of default-run time: run both rates of test_race_simulation's hard-limit and slow-racers tests side by side (prepare on the main thread, step in a job, check after), then test_race_progress, test_hazard_run and test_camera_capture; and cut the per-tick copy cost of the gate windows (670 ms). (3) Write the tool tests/track_generation/traversal_guards.gd: JSONL output, the full C6 fuzz with whole races from the grid (4 random racers per race, at least 1,000 sequences per speed per rate on the course plus some per template, GateJudge on every tick, FLOW within Windows.flow_bound), replay of every course safe path, and --inject=gate_skip_connector|impossible_row exiting 1 with the named defect. Run it in the background and record traversal_guards.jsonl and traversal_guards_injected.jsonl. (4) Add the I3 perfect-windows test. (5) Update the docs (TRACK_SEGMENT_GUIDE validation rules, ARCH 4.x plus KNOWN_SIMULATION_SCRIPTS and IMPLEMENTED for TraversalChecker/Probe/Rules, TESTING_GUIDE, KNOWN_ISSUES, DEVELOPMENT_STATUS row, TD entry).",
+        "commit_message": "test(track): add the gate judge and placed-window checkpoint guards for C1 to C7",
         "evidence": [
-          "development/autonomy/evidence/03-traversal-validation/COMMANDS.md sections 5.1-5.4 (session 5 commands and outputs)",
-          "development/autonomy/handovers/03-traversal-validation.md block 'SESSION 5' (state, C-judge design, exact next action)"
+          "development/autonomy/evidence/03-traversal-validation/COMMANDS.md sections 6.1-6.4: import, test_recovery before/after times, checkpoint guard runs with phase times (GUARD_TIME rules_msec=1253 setup_msec=63 windows_msec=1286 ticks=11683 placements=720, then windows_msec=670 ticks=5457 placements=576 after the cuts), whole run run_msec=59374 with its one failure",
+          "development/autonomy/handovers/03-traversal-validation.md: SESSION 6 END STATE block with the exact next action"
         ],
         "blocker": null,
         "verdict": null,

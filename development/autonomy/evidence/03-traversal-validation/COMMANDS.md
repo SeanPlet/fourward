@@ -342,3 +342,30 @@ traversal_kit.gd (`ruled()`, shared with test_traversal_rules.gd), `rail_entries
 test_scripts_are_indented` -> exit 0, 1/1). Suite times: test_checkpoint_guards 1969 (it now makes the
 shared checker and rules runs), test_traversal_reachability 818 (was 2047), test_traversal_rules 69,
 test_recovery 1832 ms. Room: only about 0.6 s; more time must be freed before the I3 windows test.
+
+## 7. Session 7 (2026-12-31)
+
+### 7.1 Start (tree as left by session 6, after its two line fixes)
+- `tools/dev/import` -> exit 0, no error line.
+- `tools/dev/run_tests` -> exit 0: `TESTS_SUMMARY suites=144 tests=1041 failed=0`,
+  `TESTS_DURATION run_msec=58979` (`TESTS_INFO passed=1041 skipped=0 engine_warnings=0`,
+  `TESTS_LONG held_back=19 included=0`). Slowest: hygiene/test_scripts 4593, race/test_recorded_scripts
+  3075, race/test_race_progress 2124, movement/test_no_tunnelling 2124, race/test_race_simulation 2118,
+  track_generation/test_checkpoint_guards 1895, movement/test_recovery 1762, race/test_race_determinism
+  1375 ms; test_traversal_fixtures 820, test_traversal_reachability 832, test_traversal_rules 77 ms.
+
+### 7.2 The guard tool tests/track_generation/traversal_guards.gd (with tests/track_generation/gate_fuzz.gd)
+`tools/dev/import` -> exit 0. Two sizing runs with small fuzz counts (the file
+`traversal_guards_sizing.jsonl` holds the second; both exit 1 by design, since fewer than 2,000 course
+sequences per rate add a failing `c6_count` line):
+- `tools/dev/godot --headless -s res://tests/track_generation/traversal_guards.gd -- --out=res://development/autonomy/evidence/03-traversal-validation/traversal_guards_sizing.jsonl --sequences=40 --alone=4`
+  -> exit 1, 200 lines, 195 pass. Failing: the two `c6_count` lines, and `c6_fuzz` of F01 alone at
+  120/12, 120/18 and 60/12: `route 1 is taken by no sequence` (4 random sequences each; the shortcut
+  was taken at 60/18). Every reachability, replay (1676 paths, 824 of the course), rules, preview,
+  course-data and window line (1584 placements) passes; no judge violation in any fuzz race.
+  `msec_by_part` reachability 1309, replay 1595, rules/previews/data 54, windows 2030, fuzz 15139.
+- The same with `--sequences=40 --alone=8` (after the fuzz was made to set up its races in waves of 24
+  jobs) -> exit 1, 200 lines, 197 pass: `c6_count` twice and F01 alone at 120/18 (8 sequences, all
+  on route 0); `msec` 25621, fuzz 20561. The 4 sequences added per configuration took the shortcut in
+  3 of the 4 configurations that had missed it: chance, not a defect; the default per template is
+  now 64 sequences per configuration.

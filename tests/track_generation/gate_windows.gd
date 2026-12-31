@@ -22,8 +22,9 @@ extends RefCounted
 ##   snap. `hop`: on a rail, jumping off it. `transfer`: on the rail that a transfer leaves, with a
 ##   lane press where its window opens.
 ## - `random`: at a seeded random place of a random route, pressing seeded random inputs
-##   (`guard_fuzz_kit.gd` `random_press`, the hold of Shift turned over one tick in ten): the
-##   small sample of rule C6 in the default run.
+##   (`guard_fuzz_kit.gd` `random_press`, with Shift (BOOST) and E (POWERSTEP) among its actions,
+##   and the hold of E turned over one tick in ten): the small sample of rule C6 in the default
+##   run.
 ## Every window starts from the state of the race after its countdown, so no window inherits the
 ## FLOW, the stage or the finish of another; a racer of the race that no placement uses stays on
 ## the grid and is judged as well.

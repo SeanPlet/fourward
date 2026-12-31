@@ -21179,7 +21179,7 @@
       "root": "03-segment-templates",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -21195,6 +21195,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-31T05:21:40Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Start a fresh session from development/autonomy/handovers/03-segment-templates.md: read only the three items of 'STILL TO READ' (R12 order constant of the architecture suites and ARCH sections 1.2/3; "
+        },
+        {
+          "at": "2026-12-31T05:21:40Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -21202,10 +21214,65 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/03-segment-templates/COMMANDS.md",
+        "development/autonomy/handovers/03-segment-templates.md"
+      ],
       "id": "03-segment-templates",
       "phase": "03",
-      "lineage_started_at": "2026-12-31T05:07:42Z"
+      "lineage_started_at": "2026-12-31T05:07:42Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 was reading and design only: no script, test, resource or document of the deliverable exists yet. Written: the handover (complete decided design, code facts, exact next action) and evidence COMMANDS.md section 1 (the baseline default run as printed).\n\nBaseline on the unchanged tree (HEAD dda06cf): `tools/dev/run_tests` exit 0, suites=135 tests=983 failed=0, run_msec=59474. The default run therefore has only about 0.5 s of room under the 60 s rule, so the next session must first cut time inside the write scope (tests/race, tests/flow, tests/data, tests/architecture, scripts/race) before adding suites; candidates and per-suite times are in the handover and COMMANDS.md.\n\nDesign decisions recorded in the handover (to go into TD-060):\n- Classes of scripts/track_generation: TrackSegmentDefinition, SegmentTrack, BranchPreview, SegmentRegistry, SegmentCourseLayout, TrackAssembler, CourseAssembly; segment content in local coordinates and local ids, reusing the existing Resource classes; global ids = (position + 1) * 1000 + local id; generated lead-in and finish for a template alone; neighbour check on branch, lane count, lane offset and height with named reasons.\n- min_reaction_seconds plan value 1.0 s (twice the plan floor of 0.5 s), with the I4 rule checked by problems().\n- R04's marked drop: the perfect landing is paid only by LaunchJudge (scripts/flow, read-only here), which opens a launch only from a LaunchRamp on route 0 (KI-073); a DROP connector opens none. So R04 holds a level MERGE of the elevated branch on a terrace that the main route climbs to, then a marked drop built from a LaunchRamp over a falling elevation profile, with trick window, perfect landing and landing penalty by the existing rules and no simulation change. The DROP connector kind stays unused by this course; that is a deliberate reading of 'marked drop back to the main route' and should be checked by the reviewer.\n- The course would hold three rails (one in R02, two in R03) and one transfer.\n\nFound after the checkpoint: tests/architecture/test_layer_rules.gd already lists track_generation as layer S; only the R12 order (track_generation after race) still has to be added. OPPORTUNITY_ID_BITS is 32, so the id scheme fits.",
+        "tests": [
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Baseline on the unchanged tree: exit 0, TESTS_SUMMARY suites=135 tests=983 failed=0, TESTS_DURATION run_msec=59474, TESTS_HELD files=73 changed=0, TESTS_LONG held_back=19 included=0, engine_warnings=0 (development/autonomy/evidence/03-segment-templates/COMMANDS.md section 1.1)"
+          },
+          {
+            "command": "tools/dev/import",
+            "result": "not_run",
+            "evidence": "No project file was changed in session 1"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "Eight TrackSegmentDefinition data files with the 03 ids and roles load; the registry refuses duplicate ids and unknown neighbours (tests)",
+            "status": "fail",
+            "evidence": "Not started: design only (handover sections B to D)"
+          },
+          {
+            "criterion": "The assembler builds the Phase 03 course deterministically, the course validation reports no problem, and a neighbour mismatch is refused with a named reason",
+            "status": "fail",
+            "evidence": "Not started"
+          },
+          {
+            "criterion": "Each template alone and the assembled course pass the safe-option check of every proxy on every route at 12 and 18 m/s and at 60 and 120 ticks/s",
+            "status": "fail",
+            "evidence": "Not started; the method is decided (per-route view course with the existing recording pilot)"
+          },
+          {
+            "criterion": "A data test shows the course holds every element of the description",
+            "status": "fail",
+            "evidence": "Not started; the course layout is decided (handover section C)"
+          },
+          {
+            "criterion": "scripts/track_generation scanned by the architecture suite; docs/TRACK_SEGMENT_GUIDE.md; import and run_tests exit 0 with failed=0; run_msec under 60 s",
+            "status": "fail",
+            "evidence": "Only the baseline exists: run_msec=59474 before the task, failed=0. The layer table of the scan already names track_generation as S; the R12 order, the guide and the final runs are open"
+          }
+        ],
+        "next_action": "Start a fresh session from development/autonomy/handovers/03-segment-templates.md: read only the three items of 'STILL TO READ' (R12 order constant of the architecture suites and ARCH sections 1.2/3; greybox course .tres format, obstacle shapes and KI-050; the data-suite and .tres writer-tool patterns). Then write scripts/track_generation (section B), run tools/dev/import, author the eight templates and the Phase 03 layout through a writer tool, add the four suites with filtered runs, cut at least 1.5 s from the default run inside the write scope, write TD-060, the guide, ARCH, KNOWN_ISSUES and DEVELOPMENT_STATUS, and finish with tools/dev/import and a whole tools/dev/run_tests under 60000 ms.",
+        "commit_message": "docs(track): record the design and the baseline run of the segment templates task",
+        "evidence": [
+          "development/autonomy/evidence/03-segment-templates/COMMANDS.md (section 1: baseline run as printed, suite times inside the write scope)",
+          "development/autonomy/handovers/03-segment-templates.md (decided design, code facts, exact next action)"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

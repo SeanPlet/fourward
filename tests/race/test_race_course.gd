@@ -170,6 +170,33 @@ func test_the_world_mapping_goes_through_the_one_centreline_function() -> void:
 			"10 m along, 2.2 m to the right, 1.5 m up")
 	check_eq(course.to_world(0, 720.0, -4.4, 0.0), Vector3(-4.4, 0.0, -720.0),
 			"the left lane at the finish gate")
+	# Behind the start line the centreline runs on backwards: the follow camera stands there at
+	# the start of a race (repair 03-segment-templates-fix1-1: a mapping that stopped at 0 m put
+	# that camera on the start line).
+	check_eq(course.centerline_transform(0, -6.5), Transform3D(Basis.IDENTITY,
+			Vector3(0.0, 0.0, 6.5)), "the frame 6.5 m behind the start line")
+	check_eq(course.to_world(0, -6.5, 2.2, 1.5), Vector3(2.2, 1.5, 6.5),
+			"6.5 m behind the start line, 2.2 m to the right, 1.5 m up")
+	check_eq(course.plan_at(0, -6.5), PackedFloat64Array([0.0, -6.5, 0.0]),
+			"the same place seen from above")
+	# A route 0 without knots takes a short way that builds no list: the place of `plan_at`.
+	check(course.centerline_s.is_empty(), "this course has no knots")
+	for s: float in [-6.5, 0.0, 10.0, 250.0, 720.0]:
+		var plan: PackedFloat64Array = course.plan_at(0, s)
+		var height: float = CourseRoute.profile_at(course.elevation_s, course.elevation_m, s)
+		check_eq(course.centerline_transform(0, s), Transform3D(Basis.IDENTITY,
+				Vector3(plan[0], height, -plan[1])), "the short way at %s m" % s)
+	# A line with knots: backwards in its first heading, and beyond its last knot in its last.
+	var knots_s: PackedFloat64Array = PackedFloat64Array([0.0, 20.0])
+	var behind: PackedFloat64Array = CourseRoute.plan_at(knots_s,
+			PackedFloat64Array([90.0, 90.0]), -4.0)
+	check_near(behind[0], -4.0, 0.000001, "a line that starts to the right: 4 m to the left")
+	check_near(behind[1], 0.0, 0.000001, "and no way along")
+	check_near(behind[2], 0.5 * PI, 0.000001, "in its first heading")
+	var beyond: PackedFloat64Array = CourseRoute.plan_at(knots_s,
+			PackedFloat64Array([0.0, 90.0]), 30.0)
+	check_near(beyond[0], 40.0 / PI + 10.0, 0.000001, "a quarter turn of 20 m, then 10 m across")
+	check_near(beyond[1], 40.0 / PI, 0.000001, "the way along of the quarter turn alone")
 	# A course with another centreline moves every mapped point with it.
 	var turned: TurnedCourse = TurnedCourse.new()
 	var frame: Transform3D = turned.centerline_transform(0, 10.0)

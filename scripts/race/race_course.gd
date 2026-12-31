@@ -12,7 +12,8 @@ extends Resource
 ## (resources/obstacles/) in that lane, with the id `proxy_id(row, lane)`.
 ##
 ## Track-local coordinates become world coordinates in `centerline_transform` and nowhere
-## else, so a curved route changes that one function. The simulation never calls it (R4).
+## else: it alone reads the knots of the centrelines (`centerline_s`, and those of each branch).
+## The simulation never calls it (R4).
 ##
 ## Routes (TD-057; docs/plans/PHASE_03.md section 4.5): the fields above describe route 0, the
 ## main route. `routes` adds branches (route i + 1 is `routes[i]`) and `connectors` the forks,
@@ -70,6 +71,12 @@ const RAIL_CLEARANCE_M: float = 1.0
 ## section 20). Empty: a course without a rail.
 @export var rails: Array[GrindRail] = []
 @export var rail_transfers: Array[RailTransfer] = []
+## Knots of the heading of route 0 seen from above, in degrees to the right of the direction of
+## the start: linear between the knots, constant beyond them (`CourseRoute.plan_at`). Empty: a
+## straight route. Presentation data that `centerline_transform` alone reads (ARCHITECTURE R4):
+## no step of the simulation and no problem of the course depends on it.
+@export var centerline_s: PackedFloat64Array = PackedFloat64Array()
+@export var centerline_heading_deg: PackedFloat64Array = PackedFloat64Array()
 
 
 ## Metres from the centreline to the centre of the lane; positive is to the right.
@@ -180,36 +187,60 @@ func _place_rows(proxies: Array[CollisionProxy], route_id: int, positions: Packe
 
 ## Where the centreline of a route is in the world after `s` metres, and how it is turned:
 ## the basis points to the right (x), up (y) and against the direction of travel (z). The one
-## place where track-local coordinates become world coordinates. This course is straight and
-## runs along the negative z axis, at the height of its elevation profile. A branch is, until task
-## 03-route-visuals-camera gives routes their shapes, a straight line beside its parent route from
-## the point of its fork, placed so that every lane of the fork goes on where it was.
+## place where track-local coordinates become world coordinates. Route 0 starts at the origin
+## along the negative z axis and follows the knots of its heading (`centerline_s`; straight
+## without them), at the height of its elevation profile. A branch starts at the point of its
+## fork in the direction of the route that it leaves there, placed so that every lane of the fork
+## goes on where it was, and follows its own knots (`CourseRoute.centerline_s`; straight on
+## without them).
 func centerline_transform(route_id: int, s: float) -> Transform3D:
-	if route_id <= 0 or route_id > routes.size():
+	# A straight route 0 (every course without knots) costs no list: the camera, the visuals and
+	# the stand-ins ask for it every frame. The same values as the general path below.
+	if ((route_id <= 0 or route_id > routes.size())
+			and (centerline_s.is_empty() or centerline_heading_deg.is_empty())):
 		return Transform3D(Basis.IDENTITY,
 				Vector3(0.0, CourseRoute.profile_at(elevation_s, elevation_m, s), -s))
-	var origin: Vector3 = _branch_origin(route_id, 0)
+	var plan: PackedFloat64Array = plan_at(route_id, s)
+	var height: float = CourseRoute.profile_at(elevation_s, elevation_m, s)
+	if route_id > 0 and route_id <= routes.size():
+		var route: CourseRoute = routes[route_id - 1]
+		height = (CourseRoute.profile_at(route.elevation_s, route.elevation_m, s)
+				if route != null else 0.0)
+	var basis: Basis = Basis.IDENTITY if plan[2] == 0.0 else Basis(Vector3.UP, -plan[2])
+	return Transform3D(basis, Vector3(plan[0], height, -plan[1]))
+
+
+## The centreline of `centerline_transform` seen from above, in full precision: where the
+## centreline of a route is after `s` metres, as the metres to the right of the start of route 0,
+## the metres along the direction of that start, and the heading in radians to the right of it.
+## Presentation data, like `centerline_transform` (R4).
+func plan_at(route_id: int, s: float) -> PackedFloat64Array:
+	return _plan_at(route_id, s, 0)
+
+
+## `plan_at`. A branch starts at its fork, moved across by the shift of the lane map. `depth`
+## stops a chain of forks that does not end (a course with problems).
+func _plan_at(route_id: int, s: float, depth: int) -> PackedFloat64Array:
+	if route_id <= 0 or route_id > routes.size():
+		return CourseRoute.plan_at(centerline_s, centerline_heading_deg, s)
 	var route: CourseRoute = routes[route_id - 1]
-	var height: float = (CourseRoute.profile_at(route.elevation_s, route.elevation_m, s)
-			if route != null else 0.0)
-	return Transform3D(Basis.IDENTITY, Vector3(origin.x, height, origin.z - s))
-
-
-## Where a branch starts in the world: at its fork, moved across by the shift of the lane map.
-## `depth` stops a chain of forks that does not end (a course with problems).
-func _branch_origin(route_id: int, depth: int) -> Vector3:
+	var own: PackedFloat64Array = PackedFloat64Array([0.0, s, 0.0])
+	if route != null:
+		own = CourseRoute.plan_at(route.centerline_s, route.centerline_heading_deg, s)
 	for connector: RouteConnector in connectors:
 		if (connector == null or connector.kind != RouteConnector.Kind.FORK
 				or connector.to_route != route_id or connector.from_lanes.is_empty()
 				or connector.to_lanes.is_empty() or depth > routes.size()):
 			continue
-		var parent: Vector3 = Vector3.ZERO
-		if connector.from_route > 0 and connector.from_route <= routes.size():
-			parent = _branch_origin(connector.from_route, depth + 1)
-		var across: float = (lane_center_on(connector.from_route, connector.from_lanes[0])
-				- lane_center_on(route_id, connector.to_lanes[0]))
-		return Vector3(parent.x + across, 0.0, parent.z - connector.from_s)
-	return Vector3.ZERO
+		var fork: PackedFloat64Array = _plan_at(connector.from_route, connector.from_s, depth + 1)
+		var right: float = (lane_center_on(connector.from_route, connector.from_lanes[0])
+				- lane_center_on(route_id, connector.to_lanes[0]) + own[0])
+		return PackedFloat64Array([
+			fork[0] + right * cos(fork[2]) + own[1] * sin(fork[2]),
+			fork[1] - right * sin(fork[2]) + own[1] * cos(fork[2]),
+			fork[2] + own[2],
+		])
+	return own
 
 
 ## The world position of a track-local position (TD-005), for the presentation only.

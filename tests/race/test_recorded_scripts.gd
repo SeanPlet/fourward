@@ -219,10 +219,16 @@ func test_a_second_run_of_each_clean_script_gives_the_same_hashes() -> void:
 					% [checker.get_hashes().size(), note])
 
 
+## The six races (three scripts, two rates) are set up one after the other, stepped side by side
+## (`Kit.run_side_by_side`) and then judged one by one.
 func test_the_three_recovery_scripts_reach_a_validated_finish() -> void:
+	var runs: Array[Dictionary] = []
 	for rate: int in Kit.RATES:
 		for script_name: String in Kit.RECOVERY_SCRIPTS:
-			check_recovery_script(script_name, rate)
+			runs.append(prepare_recovery_run(script_name, rate))
+	Kit.run_side_by_side(step_recovery_run.bind(runs), runs.size())
+	for run: Dictionary in runs:
+		check_recovery_run(run)
 
 
 func test_the_checker_refuses_what_is_not_a_clean_finish() -> void:
@@ -417,13 +423,19 @@ func check_clean_scripts(rate: int, script_names: PackedStringArray) -> CleanFin
 	var checker: CleanFinishChecker = null
 	var pinned: Dictionary = PINNED.get(rate, {})
 	var races: Dictionary[int, String] = {}
+	# The races of the scripts are stepped side by side (`Kit.play_all`) and judged one by one
+	# below; an error that the engine logged during any of them counts against each of them.
+	var recordings: Array[RaceInputScript] = []
 	for script_name: String in script_names:
+		recordings.append(Kit.load_recording(script_name))
+	var plays: Array[Dictionary] = Kit.play_all(recordings, rate)
+	var engine_errors: PackedStringArray = take_engine_errors()
+	for index: int in script_names.size():
+		var script_name: String = script_names[index]
 		var note: String = "%s at %d ticks per second" % [script_name, rate]
-		var recording: RaceInputScript = Kit.load_recording(script_name)
-		var first: Dictionary = Kit.play(recording, rate)
+		var first: Dictionary = plays[index]
 		checker = first["checker"]
 		_first_runs[run_key(script_name, rate)] = checker
-		var engine_errors: PackedStringArray = take_engine_errors()
 		# The verdict of `CleanFinishChecker.verdict` without its second run.
 		var verdict: PackedStringArray = checker.problems()
 		if engine_errors.size() != 0:
@@ -499,24 +511,39 @@ func first_run(script_name: String, rate: int) -> CleanFinishChecker:
 	return _first_runs[key]
 
 
-## One race of a recovery scenario: it runs into its proxy once, recovers, and finishes after
-## every checkpoint. Nothing puts the racer ahead of where it was.
-func check_recovery_script(script_name: String, rate: int) -> void:
-	var note: String = "%s at %d ticks per second" % [script_name, rate]
-	var expected: Dictionary = RECOVERIES[script_name]
-	var proxy_id: int = expected["proxy"]
+## The race of a recovery scenario at one rate, set up and not yet stepped: the script, the rate,
+## the set-up, the race, its checker and its player, and the three things that
+## `step_recovery_run` fills.
+func prepare_recovery_run(script_name: String, rate: int) -> Dictionary:
 	var recording: RaceInputScript = Kit.load_recording(script_name)
 	var race_setup: RaceSetup = Kit.setup_for(recording, rate)
 	var simulation: RaceSimulation = Kit.make_race(race_setup)
+	var all_events: Array[RaceEvent] = []
+	return {
+		"script": script_name, "rate": rate, "slot": recording.slot, "setup": race_setup,
+		"simulation": simulation,
+		"checker": CleanFinishChecker.new(race_setup, recording.slot),
+		"player": InputScriptPlayer.new(recording, race_setup.config, simulation.get_start_tick()),
+		"events": all_events, "largest_step": 0.0, "misplaced": PackedStringArray(),
+	}
+
+
+## Steps the prepared race `runs[index]` to its end under its checker, and keeps every event, the
+## longest way of one tick and the falls that put the racer ahead (`events`, `largest_step`,
+## `misplaced`). It reads and writes the objects of its own run alone and calls no check: it is
+## the job of `Kit.run_side_by_side`.
+static func step_recovery_run(index: int, runs: Array[Dictionary]) -> void:
+	var run: Dictionary = runs[index]
+	var slot: int = run["slot"]
+	var race_setup: RaceSetup = run["setup"]
+	var simulation: RaceSimulation = run["simulation"]
+	var checker: CleanFinishChecker = run["checker"]
+	var player: InputScriptPlayer = run["player"]
 	var course: RaceCourse = race_setup.course
-	var params: MovementParams = simulation.get_params()
-	var checker: CleanFinishChecker = CleanFinishChecker.new(race_setup, recording.slot)
-	var player: InputScriptPlayer = InputScriptPlayer.new(recording, race_setup.config,
-			simulation.get_start_tick())
 	var inputs: Array[InputFrame] = []
 	# The motion and the progress of the racer after each step (the whole state is not needed).
 	var racer: RacerState = RacerState.new()
-	var all_events: Array[RaceEvent] = []
+	var all_events: Array[RaceEvent] = run["events"]
 	var s_before: float = 0.0
 	var largest_step: float = 0.0
 	var misplaced: PackedStringArray = PackedStringArray()
@@ -525,7 +552,7 @@ func check_recovery_script(script_name: String, rate: int) -> void:
 		player.write_frame(simulation.get_tick(), inputs)
 		var events: Array[RaceEvent] = simulation.step(inputs)
 		checker.observe(simulation, events)
-		simulation.copy_racer_to(recording.slot, racer)
+		simulation.copy_racer_to(slot, racer)
 		var s_after: float = racer.motion.s
 		largest_step = maxf(largest_step, s_after - s_before)
 		for event: RaceEvent in events:
@@ -535,6 +562,26 @@ func check_recovery_script(script_name: String, rate: int) -> void:
 				misplaced.append("tick %d: from %s m to %s m" % [event.tick, s_before, s_after])
 		s_before = s_after
 		all_events.append_array(events)
+	run["largest_step"] = largest_step
+	run["misplaced"] = misplaced
+
+
+## One race of a recovery scenario, stepped by `step_recovery_run`: it runs into its proxy once,
+## recovers, and finishes after every checkpoint. Nothing puts the racer ahead of where it was.
+func check_recovery_run(run: Dictionary) -> void:
+	var script_name: String = run["script"]
+	var rate: int = run["rate"]
+	var note: String = "%s at %d ticks per second" % [script_name, rate]
+	var expected: Dictionary = RECOVERIES[script_name]
+	var proxy_id: int = expected["proxy"]
+	var race_setup: RaceSetup = run["setup"]
+	var simulation: RaceSimulation = run["simulation"]
+	var course: RaceCourse = race_setup.course
+	var params: MovementParams = simulation.get_params()
+	var checker: CleanFinishChecker = run["checker"]
+	var all_events: Array[RaceEvent] = run["events"]
+	var largest_step: float = run["largest_step"]
+	var misplaced: PackedStringArray = run["misplaced"]
 	var summary: Dictionary = checker.summary()
 	check(checker.has_finished(), "the racer of %s crossed the finish gate" % note)
 	check_eq(summary["checkpoints"], course.checkpoints.size(), "checkpoints of %s" % note)

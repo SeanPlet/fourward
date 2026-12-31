@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="TrackSegmentDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/movement/recovery_anchor.gd" id="1_1nbmw"]
+[ext_resource type="Script" path="res://scripts/movement/route_connector.gd" id="2_xi2r4"]
+[ext_resource type="Script" path="res://scripts/flow/launch_opportunity.gd" id="3_hdlvs"]
+[ext_resource type="Script" path="res://scripts/flow/skill_opportunity.gd" id="4_krx7y"]
+[ext_resource type="Script" path="res://scripts/track_generation/branch_preview.gd" id="5_sff78"]
+[ext_resource type="Script" path="res://scripts/movement/rail_transfer.gd" id="6_0wl5h"]
+[ext_resource type="Script" path="res://scripts/movement/grind_rail.gd" id="7_3dvil"]
+[ext_resource type="Script" path="res://scripts/track_generation/track_segment_definition.gd" id="8_5u3ug"]
+[ext_resource type="Script" path="res://scripts/track_generation/segment_track.gd" id="9_v571g"]
+
+[sub_resource type="Resource" id="Resource_2d587"]
+script = ExtResource("1_1nbmw")
+s = 8.0
+lane = 2
+
+[sub_resource type="Resource" id="Resource_odw50"]
+script = ExtResource("4_krx7y")
+id = 21
+action = 1
+approach_s = 33.8
+clearance_s = 46.2
+lanes = PackedInt32Array(1)
+target_lanes = PackedInt32Array()
+proxy_ids = PackedInt32Array(21)
+group_id = 21
+
+[sub_resource type="Resource" id="Resource_53sxn"]
+script = ExtResource("4_krx7y")
+id = 23
+action = 1
+approach_s = 33.8
+clearance_s = 46.2
+lanes = PackedInt32Array(3)
+target_lanes = PackedInt32Array()
+proxy_ids = PackedInt32Array(23)
+group_id = 23
+
+[sub_resource type="Resource" id="Resource_hqa72"]
+script = ExtResource("9_v571g")
+centerline_s = PackedFloat64Array()
+centerline_heading_deg = PackedFloat64Array()
+length_m = 60.0
+elevation_s = PackedFloat64Array()
+elevation_m = PackedFloat64Array()
+row_s = PackedFloat64Array(28, 46)
+row_cells = PackedStringArray("..L..", ".O.O.")
+gate_s = PackedFloat64Array()
+
+[resource]
+script = ExtResource("8_5u3ug")
+id = &"S01"
+title = "Start platform"
+district = &"station"
+exit_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -60)
+centerline_s = PackedFloat64Array()
+centerline_heading_deg = PackedFloat64Array()
+length_m = 60.0
+start_lanes = PackedInt32Array(2, 1, 3, 0)
+tracks = Array[ExtResource("9_v571g")]([SubResource("Resource_hqa72")])
+collision_bounds = AABB(-6, -0.5, -60.5, 12, 4, 61)
+allowed_next = Array[StringName]([&"U05"])
+traversal_seconds = 5.0
+anchors = Array[ExtResource("1_1nbmw")]([SubResource("Resource_2d587")])
+opportunities = Array[ExtResource("4_krx7y")]([SubResource("Resource_odw50"), SubResource("Resource_53sxn")])
+validation_version = 1
+validated_speeds_mps = PackedFloat64Array(12, 18)
+validated_tick_rates = PackedInt32Array(60, 120)

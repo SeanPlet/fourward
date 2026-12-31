@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SegmentCourseLayout" format=3]
+
+[ext_resource type="Script" path="res://scripts/track_generation/segment_course_layout.gd" id="1_cg3mr"]
+[ext_resource type="Script" path="res://scripts/movement/collision_proxy.gd" id="2_47lsf"]
+[ext_resource type="Resource" path="res://resources/obstacles/low_barricade.tres" id="3_fe5l8"]
+[ext_resource type="Resource" path="res://resources/obstacles/overhead_sign.tres" id="4_miant"]
+[ext_resource type="Resource" path="res://resources/obstacles/full_blocker.tres" id="5_an5gp"]
+[ext_resource type="Resource" path="res://resources/obstacles/gap.tres" id="6_l3hkx"]
+[ext_resource type="Resource" path="res://resources/maps/shapes/major_blocker.tres" id="7_ry3ih"]
+
+[resource]
+script = ExtResource("1_cg3mr")
+course_id = &"metro_phase03"
+segment_ids = Array[StringName]([&"S01", &"U05", &"U06", &"R02", &"R03", &"R04", &"F01", &"F02"])
+shape_keys = PackedStringArray("L", "O", "B", "G", "M")
+shapes = Array[ExtResource("2_47lsf")]([ExtResource("3_fe5l8"), ExtResource("4_miant"), ExtResource("5_an5gp"), ExtResource("6_l3hkx"), ExtResource("7_ry3ih")])

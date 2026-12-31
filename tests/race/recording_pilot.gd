@@ -48,6 +48,11 @@ var _kinds: Array[StringName] = []
 var _starts: PackedFloat64Array = PackedFloat64Array()
 var _ends: PackedFloat64Array = PackedFloat64Array()
 var _centers: PackedFloat64Array = PackedFloat64Array()
+## Per place of the typed lists: the largest `_ends` of that place and of every place before it.
+## It never falls, so `_first_reaching` finds by a binary search where a scan of the lists may
+## start (task 03-segment-templates: the searches of every tick no longer read every proxy that
+## lies behind the racer).
+var _ends_so_far: PackedFloat64Array = PackedFloat64Array()
 var _answers: Dictionary[int, Answer] = {}
 var _cleared: Dictionary[int, bool] = {}
 var _generator: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -77,6 +82,9 @@ func _init(course: RaceCourse, params: MovementParams, pilot_seed: int) -> void:
 		_starts.append(float(hazard["start"]))
 		_ends.append(float(hazard["end"]))
 		_centers.append(float(hazard["center"]))
+		var last: int = _ends_so_far.size() - 1
+		_ends_so_far.append(float(hazard["end"]) if last < 0
+				else maxf(_ends_so_far[last], float(hazard["end"])))
 
 
 ## Forgets every answer of an earlier run and starts the random stream again: the pilot then
@@ -151,9 +159,10 @@ func _answer(next: int, motion: MotionState, speed: float) -> int:
 ## The place in the typed lists of the first proxy of a lane that the racer has not passed and
 ## that the pilot has not answered yet; -1 if there is none. (Before task 03-test-time-budget
 ## the dictionary of that proxy, or an empty one; the same proxy, found by the same comparisons.)
+## The scan starts at `_first_reaching`: no place before it can be the answer.
 func _next_in_lane(lane: int, s: float) -> int:
 	var behind: float = s - 0.5 * _params.racer_length
-	for index: int in _ids.size():
+	for index: int in range(_first_reaching(behind), _ids.size()):
 		if _lanes[index] == lane and _ends[index] > behind:
 			var id: int = _ids[index]
 			if not ignored.has(id) and not _cleared.has(id):
@@ -161,15 +170,25 @@ func _next_in_lane(lane: int, s: float) -> int:
 	return -1
 
 
+## The first place of the typed lists whose proxy, or one before it, ends beyond `behind`: every
+## place before it holds a proxy with `_ends <= behind`, which no search of the pilot looks for.
+func _first_reaching(behind: float) -> int:
+	return _ends_so_far.bsearch(behind, false)
+
+
 ## True if the lane exists and no proxy stands in it from just behind the racer to `ahead`
-## metres ahead of it.
+## metres ahead of it. The scan starts at `_first_reaching` and ends at the first proxy that
+## starts at or beyond the front: the lists are in the order of the starts, so no later proxy
+## starts before it.
 func _is_free(lane: int, s: float, ahead: float) -> bool:
 	if not _params.is_lane(lane):
 		return false
 	var behind: float = s - BEHIND_M
 	var front: float = s + ahead
-	for index: int in _ids.size():
-		if (_lanes[index] == lane and _ends[index] > behind and _starts[index] < front
+	for index: int in range(_first_reaching(behind), _ids.size()):
+		if _starts[index] >= front:
+			break
+		if (_lanes[index] == lane and _ends[index] > behind
 				and not ignored.has(_ids[index])):
 			return false
 	return true

@@ -3390,7 +3390,12 @@ setting of the project file._
       is, until task `03-route-visuals-camera` gives routes their shapes, a straight line beside its parent from
       its fork point, placed so that every lane of the fork goes on where it was, at the height of its profile
       (KI-074). The proxies of a branch have the ids `route * 100000 + (row + 1) * 10 + lane`. Every caller of
-      `RaceCourse` of Phase 01 and 02 compiles and behaves unchanged.
+      `RaceCourse` of Phase 01 and 02 compiles and behaves unchanged. **Amended by repair task
+      `03-segment-templates-fix1-1` (2026-12-31; review finding REV-03-segment-templates-1):** routes have
+      shapes since TD-060 item 13. A course may hold heading knots for route 0 and for every branch
+      (`centerline_s`, `centerline_heading_deg`), `centerline_transform` follows them (`plan_at`), and a
+      course without knots, like every course of this entry, is mapped exactly as described here: a branch of
+      it still lies over the lanes that it left. What stays open is the drawing (KI-074).
 - **Alternatives.** Choosing the route by the lateral position at the fork point: rejected, the choice would
   depend on the tick in which a lane change crosses the lane border, so on the tick rate. Choosing it by
   `lane_from`: rejected, a racer that has almost left the lane range would be sent on to the branch it is leaving.
@@ -3743,6 +3748,294 @@ keeps its bytes and its version 7. Changes no other entry and no setting of the 
 - **Links.** TD-005, TD-007, TD-033, TD-044, TD-057, TD-058; `docs/plans/PHASE_03.md` sections 3 and 4.4;
   `docs/FLOW_SYSTEM.md` section 21; `docs/ARCHITECTURE.md` section 4.28; `docs/TESTING_GUIDE.md` sections 9.1 and
   9.3; KI-066, KI-076; `tests/flow/draft_kit.gd`.
+
+### TD-060 Segment templates: `scripts/track_generation` after `scripts/race`, tracks and ports, ids from position and local id, the branch preview and its reaction time
+
+_Appended by task `03-segment-templates` on 2026-12-31 (docs/plans/PHASE_03.md sections 4.3 rule I4, 4.5 and 4.6,
+and task 5 of its section 5). It refines rule R12 of `docs/ARCHITECTURE.md` (the place of `scripts/track_generation`
+in the order of the simulation folders) and records the plan value `min_reaction_seconds`. It adds classes and data
+only: no class of an earlier entry, no state byte, no snapshot version, no pinned hash and no setting of the
+project file changed._
+
+_Amended by repair task `03-segment-templates-fix1-1` on 2026-12-31 (review `REV-03-segment-templates`): items 1,
+2, 3, 6, 7, 8, 9 and 12 carry an amendment each and item 13 is new. The repair did change two classes of an
+earlier entry: `RaceCourse` and `CourseRoute` of TD-057 gained the heading knots of their centrelines and `plan_at`
+(presentation data, item 13), and `resources/maps/greybox_course.tres` writes the two lists, empty. No state byte,
+no snapshot version, no setting of the project file and no pinned hash of an earlier task changed; the fingerprint
+of the Phase 03 course, a pin of this entry, did (item 8)._
+
+- **Context.** 03 "Segment data and assembly": "Each TrackSegmentDefinition includes ID, district, scene,
+  entrance/exit transforms and lane indices, length, logical stage range, branch IDs, branch exit/rejoin
+  compatibility, checkpoint gates, collision bounds, allowed neighbours, difficulty, traversal time estimate,
+  hazard slots, pickup slots, skill opportunity IDs and timings, recovery anchors, max supported speed and
+  validation metadata", "Manifest includes ordered segment IDs, transforms, [...] stable IDs, [...] branch mapping
+  and version/hash", "Every template independently playable", "Branch preview arrows [...] provide enough reaction
+  time at maximum speed". The plan (section 4.6) picks eight of the 28 templates, keeps the scene field empty
+  ("the greybox is drawn from data") and leaves the generator, the manifest and the seed sweep to Phase 04; its
+  rule I4 asks task 5 to record the plan value of `min_reaction_seconds`, "at least 0.5 s", with its reason. The
+  course model that a template must feed is the route graph of TD-057 with the rails of TD-058.
+- **Decision.**
+  1. **The folder and its place.** `scripts/track_generation` is layer S (no node, no clock, no random call, no
+     file access). In the order of R12 it stands **after `scripts/race`**: `core`, `movement`, `flow`, `race`,
+     `track_generation`. A template holds `RouteConnector`, `GrindRail`, `RailTransfer`, `RecoveryAnchor` and
+     `CollisionProxy` of `scripts/movement` and `SkillOpportunity` and `LaunchOpportunity` of `scripts/flow`, and
+     its assembler builds a `RaceCourse` with its `CourseRoute`s (`scripts/race`): a segment names the race, and
+     the race never names a segment. `docs/ARCHITECTURE.md` said that the data types of `track_generation` "sit
+     below `race`" and that phase plans may refine the order; this is that refinement. The architecture suite
+     holds it: `SIMULATION_ORDER` of `tests/architecture/test_layer_rules.gd` ends with `track_generation`, the
+     ten scripts are in its list of known simulation scripts, R1 and R2 scan them like every S folder, and the
+     fixture tree `tests/architecture/fixtures/track_layer` proves that a script of `scripts/race` which names a
+     class of `scripts/track_generation` is a finding and that the other direction is none. **Amended by repair
+     task `03-segment-templates-fix1-1` (2026-12-31; review finding REV-03-segment-templates-1):** the folder
+     held nine scripts; the tenth is `route_clearance.gd` of item 13.
+  2. **A template is tracks, connectors and content, all local.** `TrackSegmentDefinition` holds one
+     `SegmentTrack` per piece of a route: track 0 is the piece of the main route (five lanes, the lane grid),
+     every other track the piece of a branch with its branch id, lane count, `lane_offset` in the lane grid of
+     the main route, length, elevation knots, hazard rows and one gate position per gate of the segment. A branch
+     piece either `enters` the segment or starts at a fork of it, and either `leaves` it or ends at a merge or
+     a drop of it; the connectors of the template say where. Positions are metres along a track, heights metres
+     above the entrance of the main track, `route_id` of an anchor, a rail, a connector or an opportunity is the
+     index of its track. The fields of 03 map as `docs/TRACK_SEGMENT_GUIDE.md` section 2 lists them; three are
+     worth a line here. **Scene:** `scene_path`, a `String` that stays empty in Phase 03, because layer S may not
+     name `PackedScene` (R2) and only the presentation loads a scene. **Pickup slots:** none, pickups are Phase 06
+     (the field is added by the task that builds them). **Transforms and bounds:** `entrance_transform`,
+     `exit_transform`, the knots of the centreline (heading of the main track in degrees to the right, linear
+     between knots) and `collision_bounds` are presentation data (R4); `problems()` checks that the exit transform
+     is the end of the centreline and that the bounds enclose `derived_bounds`, and no step reads them. A curve
+     (U05, the detour of F01) therefore changes nothing in a race, as plan section 4.5 says. **Amended by repair
+     task `03-segment-templates-fix1-1` (2026-12-31; review finding REV-03-segment-templates-1):** a branch
+     track had no shape of its own, so in the world it lay on the lanes that it forked from (item 13). A branch
+     track now has `lane_shift` (the whole lanes by which its lanes move across the lane grid of the main track
+     between its start and its end) and heading knots of its own (`centerline_s`, `centerline_heading_deg`,
+     counted from the direction of its entrance), and `problems()` names a branch whose shape does not carry it
+     from `lane_offset` to `lane_offset + lane_shift` beside the main track ("... ends 6.600 m from there"), one
+     that starts or ends askew, and one whose knots are out of order. `derived_bounds` covers every track. All
+     of it stays presentation data: no step reads a knot or a shift.
+  3. **The registry is data.** `SegmentRegistry` is a `Resource` with the list of the templates
+     (`resources/maps/segments/registry.tres`); the caller loads it, since no simulation script loads a file. It
+     refuses a second template with an id that it holds ("duplicate id") and names a neighbour in `allowed_next`
+     that it does not hold ("unknown neighbour"). **Amended by repair task `03-segment-templates-fix1-1`
+     (2026-12-31; review finding REV-03-segment-templates-2):** the assembler asked the registry for templates
+     and never for its problems, so a registry file with one id twice assembled without a word (`find` gives the
+     first of the two). `SegmentRegistry.entry_problems()` gives the findings of the registry itself (an empty
+     entry, a duplicate id, an unknown neighbour; `problems()` is those and the problems of every template, in
+     the order that it had), and `TrackAssembler.assemble` and `assemble_alone` list them as "registry: ..."
+     and hand out **no course** for such a registry: a registry with two templates of one id does not say
+     which of them a list means. A problem of a template is still named once. Rejected: assembling with the
+     first template of an id and a warning, because a course that depends on the order of a broken file is
+     the silent result that the finding names.
+  4. **Ids.** Inside a template, ids are local, 1 to 999, in one name space for skill opportunities, the trick and
+     the landing of a launch, rails, rail transfers, route transitions and reward groups. In a course the id is
+     `TrackAssembler.course_id_of(position, local_id) = (position + 1) * 1000 + local_id`, where `position` is
+     the index of the segment in the ordered list: the id depends on the segment position and the local id
+     alone, so editing one segment moves no id of another, and two copies of one template in a list (Phase 04) get
+     different ids. Proxy ids stay those of `RaceCourse` (route, row of the route, lane); a skill opportunity
+     names its proxies by local row and the assembler rewrites them. The authored data uses the local proxy id
+     of the hazard for a hazard opportunity (below 800), 801 and 802 for rails, 851 for the transfer, 871 for a
+     route transition and 900 to 902 for the drop; that is a convention of the authoring table, not a rule of the
+     class.
+  5. **Neighbours.** `SegmentPort` is one route at the entrance or the exit of a template: branch id, lane count,
+     lane offset, and height relative to the main route on the same side. `B` may follow `A` only if `A` allows
+     it (`allowed_next`) and every exit port of `A` has an entrance port of `B` with the same branch and no
+     difference. Each refusal has a named reason: "neighbour not allowed", "route mismatch", "lane count
+     mismatch", "lane index mismatch", "height mismatch"; a segment with start lanes can follow nothing and
+     nothing can follow the finish gate. The main route may climb inside a segment (R04): heights are relative to
+     the entrance, and the assembler carries the base height from segment to segment.
+  6. **The marked drop is a launch from a level deck.** In R04 the surface of the main route falls by the deck
+     height (3.2 m) over 16 m while a `LaunchRamp` over the three middle lanes rises by the same height, with a
+     launch speed of 1.0 m/s: a level deck that ends 3.2 m above the surface, with the trick window in the air and
+     the landing surface below, which is what 03 calls "Drop and roll" and what the plan asks ("marked drop back
+     to the main route with its perfect landing"). The two outer lanes follow the slope: the baseline path. The
+     `DROP` kind of `RouteConnector` is **not** used by a template, for two reasons that are facts of the code of
+     earlier tasks: `LaunchJudge` opens a trick and a landing only for a take-off from the lip of a ramp, and
+     skill opportunities and launches exist on route 0 only (KI-073), while a `DROP` connector ends a branch
+     above the main route. So the elevated branch joins the main route level, by a `MERGE` on a terrace at the
+     deck height, and the drop follows on route 0. The `DROP` connector stays tested by the fixture courses of
+     task `03-route-graph`. **Amended by repair task `03-segment-templates-fix1-1` (2026-12-31; review finding
+     REV-03-segment-templates-1):** the main route climbed to the terrace in the lanes under the branch (6 to
+     26 m of R04, merge at 30 m). It now climbs over 4 to 16 m **beside** the branch, swings three lanes to
+     the right on the level of the terrace (18 to 44 m) and meets the branch there: the merge is at 44 m, the
+     major blocker of item 10 at 60 m (it was at 46 m), and the deck, the drop (68 to 84 m), its windows and
+     the landing surface are unchanged, so the stepped drop test and the deck height of 3.2 m stay as they were. A
+     branch that ends at a `DROP` connector would lie over ground of the route below and needs the whole room
+     of item 13 there; no template has one.
+  7. **Branch preview, rule I4.** `BranchPreview` holds the marker position of a fork and `min_reaction_seconds`.
+     The commit point of a fork is `fork position - speed x lane change time` (the last start of a lane change
+     that still selects a route; 2.88 m before the fork at 18 m/s). The rule, checked at the speed cap:
+     `(commit - marker) / speed >= min_reaction_seconds + lane changes needed x lane_change_seconds`, where the
+     lane changes needed are the most that a racer in any lane needs to reach the lane range of either route.
+
+     | Value | Plan value | Reason |
+     |---|---:|---|
+     | `BranchPreview.min_reaction_seconds` | 1.0 s | The floor of the plan is 0.5 s (`REACTION_FLOOR_SECONDS`; `problems()` refuses less), about the time in which a person makes a prepared choice between two options. A racer meets the marker while it reads hazard rows, so the plan value is twice the floor: one floor to see the marker and one to decide. At 18 m/s it is 18 m, the spacing of the hazard rows of the Powerstep sequence of U05, so a marker always has at least one row spacing to itself. Both forks of the Phase 03 course hold it with room: U06 and F01 give 1.618 s each where 1.48 s are needed (1.0 s and three lane changes of 0.16 s). It is data per preview and a tuning value (TD-007); no person has judged it yet (KI-007, KI-077). **Amended by repair task `03-segment-templates-fix1-1` (2026-12-31; review finding REV-03-segment-templates-1):** U06 gave 2.062 s with its marker at 10 m and its fork at 50 m; the fork moved to 40 m to make room for the swing of item 13 behind it, and the marker to 8 m: (40 - 2.88 - 8) / 18 = 1.618 s. |
+
+  8. **Assembly.** `TrackAssembler.assemble(layout, registry)` walks the ordered ids of a `SegmentCourseLayout`.
+     The main tracks follow each other on route 0. A branch track that starts at a fork opens a new route of the
+     course; the tracks of the same branch in the following segments go on on that route until a merge or a drop
+     ends it. Gates: gate g of a segment ends the stage `first_stage + g`, on every track that gives a position
+     for it; the last gate of the last segment is the finish gate. The result is a `CourseAssembly`: the
+     `RaceCourse`, the reasons why no race can run on it (those of the layout, the templates, each pair of
+     neighbours, and `RaceCourse.problems`), one `SegmentPlacement` per segment, and the previews and the
+     centreline in the coordinates of the course. It is deterministic: `CourseAssembly.to_bytes()` writes every
+     stored value in a fixed order and `fingerprint()` is its `SimHash`; a repeat gives equal bytes. **No
+     generator, no manifest and no seed sweep are built:** Phase 04 replaces the fixed list of the layout by the
+     list of a seeded manifest and puts the fingerprint into it. **Amended by repair task
+     `03-segment-templates-fix1-1` (2026-12-31; review findings REV-03-segment-templates-1 and -2):** the
+     reasons of an assembly are now those of the layout, of the registry itself ("registry: ...", item 3), of
+     the templates, of each pair of neighbours, `RaceCourse.problems` and, for a course without those, the
+     findings of `RouteClearance` ("course: route closure: ...", "course: surface clearance: ...", "course:
+     proxy clearance: ...", item 13): a list whose routes lie in each other is no valid course. The assembly
+     no longer holds a centreline of its own. The assembler writes the heading knots of every track into the
+     course (route 0 from the direction of the start; a branch from the direction in which the route that it
+     leaves runs at its fork), so the course has one world mapping and the fingerprint covers the shapes; a
+     route that never turns keeps no knots. The fingerprint of the Phase 03 course went from
+     `093c39b7f605f596` to `619fb0472b439a79` (the layout of item 13 and the knots in the course).
+  9. **A template alone.** `TrackAssembler.assemble_alone(id, ...)` wraps a template with a generated lead-in
+     (80 m, the start lanes, and for every branch that the template is entered by a plain fork at 50 m with its
+     marker at 8 m on to a piece that climbs to the height of the entrance) and a generated finish (60 m, the
+     finish gate at 45 m, and for every branch that leaves the template a piece that descends and merges at
+     30 m). A template with the start lanes gets no lead-in, one with the finish gate no finish. The numbers are
+     plan values of the assembler (`LEAD_*`, `FINISH_*`, `WRAP_*`). **Amended by repair task
+     `03-segment-templates-fix1-1` (2026-12-31; review finding REV-03-segment-templates-1):** the generated
+     pieces climbed and descended in the lanes that they forked from and merged into, the defect of item 13 in
+     every template alone. Now the fork of a lead-in is at 40 m (marker 8 m: 1.618 s for rule I4) and its
+     branch piece leaves the main lanes 2 to 4, swings on the level over its first 26 m (two arcs of 13 m,
+     `WRAP_SWING_HALF_M`) to the lanes of the entrance of the template, and climbs over 28 to 40 m
+     (`WRAP_RAMP_M` 12, `WRAP_LEVEL_M` 2 behind the swing), where it lies beside the main route; it is
+     41.15 m long for a branch three lanes away. The piece of a finish is its mirror: it descends over 2 to
+     14 m beside the main route, swings over its last 26 m on to the main lanes 2 to 4 and merges at 40 m.
+     A port whose lanes lie in the lanes of the main route gets a straight piece without a swing (no authored
+     template has such a port; a piece of that kind with a height of its own would be refused by the check of
+     item 13). So the wrap uses a branch that swings, and the authored course a main route that swings: both
+     paths of the model are assembled and checked.
+  10. **The standing major hazard (KI-050).** The key "M" of the layout is a copy of the full blocker with the
+      tags `blocks` and `major`, no schedule and an id of its own, in `resources/maps/shapes/major_blocker.tres`
+      (the task may not write `resources/obstacles`). It stands in lane 2 of the terrace of R04: a racer that
+      runs into it takes a major hit and stands up in the lane beside it.
+  11. **The data is written from one table.** `tests/track_generation/segment_table.gd` states the eight
+      templates and the layout; `tests/track_generation/write_segments.gd` writes the `.tres` files from it, and
+      `tests/track_generation/test_segment_registry.gd` compares the files with the table in every run. The
+      table derives the exit transform, the bounds, the traversal time and the skill opportunities (a slide under
+      every overhead sign, a dodge of every blocker with a free lane beside it, by the rules of
+      `tests/flow/opportunity_author.gd`). The validation metadata of a template (version 1, 12 and 18 m/s, 60
+      and 120 ticks per second) names what its safe-option check ran with; the reachability checker of task
+      `03-traversal-validation` replaces that check.
+  12. **Test time: races stepped side by side.** The four suites of this task and the larger hygiene scan took
+      the default run from 59474 to 61430 ms. `tests/race/race_kit.gd` gained `prepare`, `play_all` and
+      `run_side_by_side`, which step independent races on the worker threads of the engine
+      (`WorkerThreadPool.add_group_task`); every race is set up and judged on the calling thread and owns its
+      objects, and the simulation folders hold no `static var`. `tests/race/test_recorded_scripts.gd` plays the
+      ten clean scripts of a rate and the six races of its recovery scripts that way, with every check and every
+      pinned hash kept, and the default run takes about 58.9 s (KI-066). `docs/TESTING_GUIDE.md` is outside the
+      scope of this task and does not describe the helper yet (KI-077). **Amended by repair task
+      `03-segment-templates-fix1-1` (2026-12-31):** the run times of the repair stand in KI-066 and in
+      `development/autonomy/evidence/03-segment-templates-fix1-1/COMMANDS.md`. Two things kept the repair
+      inside the rule of 60 s: the check of item 13 costs about 2.6 ms for the Phase 03 course (10.5 ms in its
+      first form, which asked the mapping from the start of the route at every station), and the world mapping
+      of a course without knots takes the short way that it took before the repair (item 13).
+  13. **The world mapping and the room between routes.** _Added by repair task `03-segment-templates-fix1-1`
+      (2026-12-31; review finding REV-03-segment-templates-1, `branch-deck-intersects-main-lanes`)._
+      **Root cause.** A branch track had lanes, heights and a length, and no shape seen from above: TD-057
+      item 12 maps a branch to a straight line from its fork, "placed so that every lane of the fork goes on
+      where it was". The elevated branch therefore lay on the main lanes 2 to 4 from its fork to its merge,
+      its ramp and its deck 0 to 3.2 m above lanes that stayed open, and both ends of the shortcut of F01 did
+      the same on the main lanes 0 and 1. The simulation keeps routes apart by their ids, so no test saw it:
+      the review measured a main-route racer with the ramp of U06 inside its body for 38 to 112 ticks without
+      a hit, a 3.0 m blocker of the main route that reached 0.84 m into a lane of the branch, and a jump of
+      the main route that needs 3.3 m under a deck at 3.2 m.
+      **Decision, in three parts.**
+      (a) *Routes have shapes, and the course holds them.* `RaceCourse.centerline_s` and
+      `centerline_heading_deg` are the heading knots of route 0, `CourseRoute.centerline_s` and
+      `centerline_heading_deg` those of a branch, counted from the direction in which the route that it leaves
+      runs at its fork. `CourseRoute.plan_at(knots_s, knots_deg, s)` is the centreline seen from above
+      (metres across, metres along, heading; the heading is linear between two knots, so each stretch is an
+      arc), `RaceCourse.plan_at(route, s)` places a branch at its fork so that every lane of the fork goes on
+      where it was, and `centerline_transform` and `to_world` go through it: one world mapping, as TD-057 item
+      12 asks, now with shapes. It stays presentation data (R4): no step and no problem of `RaceCourse` reads
+      a knot, a course without knots is mapped exactly as before (route 0 of such a course takes the direct
+      way of the earlier code, which also keeps the cost per frame of the camera and the visuals), and below
+      0 m a route runs on backwards in its first heading. The last point was a regression of the repair that
+      its first whole run found: the mapping gave the origin for every position behind the start line, so
+      the follow camera, which stands behind its racer, stood on the line (`tests/app/test_race_screen.gd`);
+      `tests/race/test_race_course.gd` now holds the mapping behind the start, beyond the last knot and on
+      the direct way.
+      (b) *The rule.* Where two routes cover the same ground, their surfaces are **one surface** (equal
+      heights within 1 mm) or lie **at least `headroom_m` apart**; no hazard of one route, solid or gap,
+      stands on ground of another route inside its room (from its surface to `headroom_m` above it); and the
+      lanes that a connector joins coincide in the world (1 cm) and run in one direction there (0.01 degree).
+      `SegmentCourseLayout.headroom_m` is 3.6 m, a plan value: the apex of a jump (1.5 m), a standing racer
+      (1.8 m) and a slab of 0.3 m; a data test compares it with the movement tunables.
+      `RouteClearance.problems(course, headroom_m)` checks all three on the mapping of (a), with a station
+      every metre along each route and the edges of each strip looked up on the other, and
+      `TrackAssembler` asks it for every course that `RaceCourse.problems` accepts: a finding is a problem
+      of the assembly, so `tests/track_generation/write_segments.gd` fails on data that breaks the rule.
+      (c) *The layout that keeps it.* Routes **part and join on one level surface**, and a route changes its
+      height only where it lies **beside** every other route. A swing moves a route three lanes (6.6 m)
+      across over two arcs of 13 m (peak heading 29.75 degrees; it travels 24.85 m forward).
+      U06: the fork is at 40 m, behind it the main route swings three lanes to the left on the level (40 to
+      66 m) and the branch runs straight on (`lane_shift` 3); the two are one level surface for the first
+      23.75 m of the branch, and the branch climbs from 26 to 38 m, beside the main route. R02 and R03: the
+      deck lies in the grid lanes 5 to 7 (`lane_offset` 5), beside the main route and nowhere over it. R04:
+      the main route climbs over 4 to 16 m beside the branch, swings three lanes to the right on the level of
+      the terrace (18 to 44 m) and the branch merges into it at 44 m. F01: the shortcut is level, and the
+      detour of the main route, which was there as presentation data, carries the main route off its ground
+      11.5 m behind the fork and back 11.5 m before the merge. The main route swings and the branch is the
+      straight one because 03 calls the main route "baseline-safe, longer" and the plan wants the technical
+      clean finish strictly earlier than the safe one: route 1 is 261.69 m against 264 m of the main route
+      between fork and merge (`RouteGraph` maps the progress of a branch through its gates, so the two need
+      not be equally long). The course keeps its length, its gates and its counts (48 proxies in 26 rows, 20
+      anchors, 33 opportunities); the fork moved from 200 to 190 m, the merge from 440 to 454 m, the row of
+      the major blocker from 456 to 470 m, and the gate of the branch stands at 173.85 m of route 1.
+      **Rejected.** *Walls* in the lanes under the ramp and the deck (one of the ways that the review
+      names): the surfaces would still lie in each other, 03 asks that routes "diverge and rejoin visibly
+      without invisible walls", a wall is a hazard that would close three of the five lanes of the
+      "baseline-safe" route for the about 230 m under the deck, and a 3.0 m wall under a ramp reaches through
+      its surface like the blocker that the review found. *A deck above 3.6 m*: it clears the lanes
+      under the deck, and every ramp between the two heights still passes through the room on ground of the
+      other route; it also changes the drop, its windows and the stepped drop test. *Moving the hazards
+      alone*: the surfaces stay in each other. *A check in `RaceCourse.problems`*: `scripts/race` cannot name
+      a class of this folder (R12), the headroom is a value of the layout, and the fixture courses of earlier
+      tasks lay a branch over its parent (KI-074); they and their pinned hashes are left alone.
+      **Evidence.** `after_probe.gd` in the evidence folder of the repair measures by brute force through
+      `RaceCourse.to_world` and asks `RouteClearance` for nothing: no sample of the course or of a template
+      alone lies inside a room, 44 stepped runs at 60 and 120 ticks per second and 12 and 18 m/s (the runs of
+      the review among them) have no tick with a surface of another route inside the body or nearer than the
+      room, and the layout of the review, made by hand, gives 17983 samples inside the room and 23 to 67
+      ticks with the ramp inside the body. **Limits** are listed in KI-077: the check compares pairs of
+      different routes, elevation profiles and hazard proxies only, and nothing has drawn the course.
+- **Alternatives.** `track_generation` below `race`, with the race reading segments: rejected, the step would
+  depend on authoring data, and the route graph of TD-057 already is the model that a race needs. One route per
+  template instead of tracks: rejected, the elevated branch crosses four templates and a gate inside it must be a
+  gate of one route. Global ids authored by hand: rejected, 03 asks for stable ids of generated courses and a
+  template can stand twice in a list. Ids from a running counter of the assembly: rejected, a change in one
+  segment would renumber every later one and break recorded scripts and ledgers. The scene as a `PackedScene`
+  field: rejected by R2. The drop as a `DROP` connector with a landing on the branch: not possible without
+  changing `LaunchJudge` and KI-073, which belong to no task of this phase before the gate. A reaction time of
+  0.5 s: allowed by the plan, not taken, it leaves no time to read the marker between two rows at the cap. Worker
+  threads for all suites: not taken, only the loops of whole races gain, and a kit that shares objects between
+  races must not use it.
+- **Consequences.** A race on an assembled course is a race on a `RaceCourse` like any other; nothing in the
+  step knows segments. The course of Phase 03 exists as data and in tests only: the application still plays the
+  greybox course until task `03-route-visuals-camera` draws routes, rails, curves and previews. Phase 04 adds the
+  manifest and the generator on top of the assembler and the registry without changing a template. Skill
+  opportunities and launches of a template lie on track 0 (KI-073), which `problems()` enforces.
+- **Status.** Decided; implemented by task `03-segment-templates`. Tested by `tests/track_generation/`
+  (`test_segment_registry.gd`, `test_course_assembly.gd`, `test_segment_safe_options.gd`,
+  `test_phase03_course.gd`) and by the architecture suite. Evidence:
+  `development/autonomy/evidence/03-segment-templates/COMMANDS.md` and `SEGMENTS.md`. **Amended by repair task
+  `03-segment-templates-fix1-1` (2026-12-31; review `REV-03-segment-templates`, three findings):** items 1, 2,
+  3, 6, 7, 8, 9 and 12 are amended and item 13 is new. Tested in addition by
+  `tests/track_generation/test_route_clearance.gd` (item 13, with its negative fixtures), by new cases of
+  `test_course_assembly.gd` (a registry with a problem of its own; a hazard on shared ground),
+  `test_segment_registry.gd` (the shape of a branch track) and `test_phase03_course.gd` (both sides of every
+  connector coincide in the world), and by `tests/race/test_race_course.gd` (the mapping with knots). `SEGMENTS.md`
+  of the first evidence folder describes the layout before the repair; the present positions are section 8 of
+  `docs/TRACK_SEGMENT_GUIDE.md`. Evidence of the repair:
+  `development/autonomy/evidence/03-segment-templates-fix1-1/COMMANDS.md`, `after_probe.gd` and
+  `after_probe_output.txt`.
+- **Links.** TD-005, TD-007, TD-057, TD-058; `docs/plans/PHASE_03.md` sections 4.3, 4.5 and 4.6;
+  `docs/TRACK_SEGMENT_GUIDE.md`; `docs/ARCHITECTURE.md` sections 3.1 (R12), 3.3 and 4.29; KI-050, KI-066, KI-073,
+  KI-074, KI-077.
 
 ## 3. Technical approach per phase, mapped to the gates of 05
 

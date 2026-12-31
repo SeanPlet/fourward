@@ -57,3 +57,5 @@ elevation_s = PackedFloat64Array()
 elevation_m = PackedFloat64Array()
 rails = []
 rail_transfers = []
+centerline_s = PackedFloat64Array()
+centerline_heading_deg = PackedFloat64Array()

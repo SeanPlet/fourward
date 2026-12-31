@@ -1,0 +1,145 @@
+[gd_resource type="Resource" script_class="TrackSegmentDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/movement/recovery_anchor.gd" id="1_nsk4w"]
+[ext_resource type="Script" path="res://scripts/movement/route_connector.gd" id="2_5ucgn"]
+[ext_resource type="Script" path="res://scripts/flow/launch_opportunity.gd" id="3_r2aqo"]
+[ext_resource type="Script" path="res://scripts/flow/skill_opportunity.gd" id="4_jrw5n"]
+[ext_resource type="Script" path="res://scripts/track_generation/branch_preview.gd" id="5_nngx5"]
+[ext_resource type="Script" path="res://scripts/movement/rail_transfer.gd" id="6_4cms6"]
+[ext_resource type="Script" path="res://scripts/movement/grind_rail.gd" id="7_s3tdl"]
+[ext_resource type="Script" path="res://scripts/track_generation/track_segment_definition.gd" id="8_381s4"]
+[ext_resource type="Script" path="res://scripts/track_generation/segment_track.gd" id="9_j000m"]
+
+[sub_resource type="Resource" id="Resource_um0vx"]
+script = ExtResource("1_nsk4w")
+s = 6.0
+lane = 1
+
+[sub_resource type="Resource" id="Resource_qdqxi"]
+script = ExtResource("1_nsk4w")
+s = 56.0
+lane = 2
+
+[sub_resource type="Resource" id="Resource_qmdcu"]
+script = ExtResource("1_nsk4w")
+route_id = 1
+s = 6.0
+lane = 2
+
+[sub_resource type="Resource" id="Resource_l36fc"]
+script = ExtResource("1_nsk4w")
+route_id = 1
+s = 54.0
+lane = 2
+
+[sub_resource type="Resource" id="Resource_y8hlg"]
+script = ExtResource("4_jrw5n")
+id = 10
+action = 1
+approach_s = 9.8
+clearance_s = 22.2
+lanes = PackedInt32Array(0)
+target_lanes = PackedInt32Array()
+proxy_ids = PackedInt32Array(10)
+group_id = 10
+
+[sub_resource type="Resource" id="Resource_w7tvh"]
+script = ExtResource("4_jrw5n")
+id = 12
+approach_s = 9.5
+clearance_s = 22.5
+lanes = PackedInt32Array(2)
+target_lanes = PackedInt32Array(1, 3)
+proxy_ids = PackedInt32Array(12)
+group_id = 12
+
+[sub_resource type="Resource" id="Resource_wkkqc"]
+script = ExtResource("4_jrw5n")
+id = 14
+action = 1
+approach_s = 9.8
+clearance_s = 22.2
+lanes = PackedInt32Array(4)
+target_lanes = PackedInt32Array()
+proxy_ids = PackedInt32Array(14)
+group_id = 14
+
+[sub_resource type="Resource" id="Resource_j5yru"]
+script = ExtResource("6_4cms6")
+id = 851
+group_id = 851
+from_rail_id = 801
+to_rail_id = 802
+at_s = 36.0
+
+[sub_resource type="Resource" id="Resource_i1avn"]
+script = ExtResource("7_s3tdl")
+id = 801
+group_id = 801
+route_id = 1
+start_s = 12.0
+end_s = 52.0
+height_s = PackedFloat64Array(12)
+height_m = PackedFloat64Array(0.8)
+entry_s = 14.0
+
+[sub_resource type="Resource" id="Resource_s4lpx"]
+script = ExtResource("7_s3tdl")
+id = 802
+group_id = 802
+route_id = 1
+start_s = 30.0
+end_s = 80.0
+lane = 1
+height_s = PackedFloat64Array(30)
+height_m = PackedFloat64Array(0.8)
+entry_s = 32.0
+
+[sub_resource type="Resource" id="Resource_m0mby"]
+script = ExtResource("9_j000m")
+centerline_s = PackedFloat64Array()
+centerline_heading_deg = PackedFloat64Array()
+length_m = 90.0
+elevation_s = PackedFloat64Array()
+elevation_m = PackedFloat64Array()
+row_s = PackedFloat64Array(22, 66)
+row_cells = PackedStringArray("O.B.O", "..G..")
+gate_s = PackedFloat64Array(45)
+
+[sub_resource type="Resource" id="Resource_cbau4"]
+script = ExtResource("9_j000m")
+branch = &"elevated"
+lane_count = 3
+lane_offset = 5
+centerline_s = PackedFloat64Array()
+centerline_heading_deg = PackedFloat64Array()
+length_m = 90.0
+elevation_s = PackedFloat64Array(0)
+elevation_m = PackedFloat64Array(3.2)
+row_s = PackedFloat64Array(24, 62)
+row_cells = PackedStringArray("..L", "L.O")
+gate_s = PackedFloat64Array(45)
+
+[resource]
+script = ExtResource("8_381s4")
+id = &"R03"
+title = "Rail transfer"
+district = &"rooftop"
+exit_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -90)
+centerline_s = PackedFloat64Array()
+centerline_heading_deg = PackedFloat64Array()
+length_m = 90.0
+stage_range = Vector2i(0, 1)
+start_lanes = PackedInt32Array()
+tracks = Array[ExtResource("9_j000m")]([SubResource("Resource_m0mby"), SubResource("Resource_cbau4")])
+collision_bounds = AABB(-6, -0.5, -90.5, 18.6, 7.2, 91)
+allowed_next = Array[StringName]([&"R04"])
+difficulty = 4
+traversal_seconds = 7.5
+anchors = Array[ExtResource("1_nsk4w")]([SubResource("Resource_um0vx"), SubResource("Resource_qdqxi"), SubResource("Resource_qmdcu"), SubResource("Resource_l36fc")])
+opportunities = Array[ExtResource("4_jrw5n")]([SubResource("Resource_y8hlg"), SubResource("Resource_w7tvh"), SubResource("Resource_wkkqc")])
+rails = Array[ExtResource("7_s3tdl")]([SubResource("Resource_i1avn"), SubResource("Resource_s4lpx")])
+rail_transfers = Array[ExtResource("6_4cms6")]([SubResource("Resource_j5yru")])
+validation_version = 1
+validated_speeds_mps = PackedFloat64Array(12, 18)
+validated_tick_rates = PackedInt32Array(60, 120)

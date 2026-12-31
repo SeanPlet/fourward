@@ -91,7 +91,7 @@ The layers S, N, P and T are defined in section 2.1. "First phase" is the phase 
 | `scripts/flow` | MASTER 15 | S | `FlowConfig`, `SkillOpportunity`, `SkillEvent`, `FlowComponent`, `PowerstepState`, `BoostState`, `SkillActionValidator`, `GrindState` (the names of 01 "Implementation contracts"), slipstream | 02 |
 | `scripts/race` | MASTER 15 | S | `RaceSimulation`, `RaceState`, `RacerState`, RaceManager, RaceProgressTracker, checkpoints and finish, hazard schedules, pickups, derivation of sports events, RaceEventBus, MatchManager | 01 |
 | `scripts/upgrades` | MASTER 15 | S | Card and effect resource classes, UpgradeManager, ModifierSystem, OfferGenerator, AbilityController | 06 |
-| `scripts/track_generation` | MASTER 15 | S | `TrackSegmentDefinition`, the segment registry, the manifest, the generator, the validator, the seed-sweep tool | 03 |
+| `scripts/track_generation` | MASTER 15 | S | Since task `03-segment-templates` (TD-060; section 4.29): `TrackSegmentDefinition` with its tracks, ports and branch previews, the segment registry, the course layout, and the assembler that turns an ordered list of segment ids into a `RaceCourse`. From 04: the manifest, the generator, the validator, the seed-sweep tool | 03 |
 | `scripts/ai` | MASTER 15 | S | AIController, planning, difficulty data, draft evaluation | 04 |
 | `scripts/networking` | MASTER 15 | N | `NetTransport` and its implementations, message encoding, host session, client session (prediction, replay, interpolation buffers), SessionManager, LobbyManager, the SteamService boundary | 05 |
 | `scripts/ui` | MASTER 15 | P | Theme code, custom `Control` components, view models, the HUD, the screens of 08 section 4 | 01 |
@@ -132,7 +132,7 @@ The layers S, N, P and T are defined in section 2.1. "First phase" is the phase 
 | `resources/characters` | MASTER 15 | Athlete definitions: name, colour, emblem, visual. No gameplay value: all baselines are identical | 07 |
 | `resources/upgrades` | MASTER 15 | Card and effect resources (02 "Card data contract") | 06 |
 | `resources/obstacles` | MASTER 15 | Hazard definitions: proxy boxes, tags, motion schedules | 01 |
-| `resources/maps` | MASTER 15 | 01: `RaceCourse` data, the hand-authored greybox course `greybox_course.tres`, and beside it its recorded input scripts (`greybox_scripts/`, `RaceInputScript` data). From 03: `TrackSegmentDefinition` data, the fallback course, district data | 01 |
+| `resources/maps` | MASTER 15 | 01: `RaceCourse` data, the hand-authored greybox course `greybox_course.tres`, and beside it its recorded input scripts (`greybox_scripts/`, `RaceInputScript` data). Since task `03-segment-templates`: the eight `TrackSegmentDefinition` files and their registry under `segments/`, the standing major blocker under `shapes/`, and `phase03_course.tres`, the layout of the fixed Phase 03 course (`docs/TRACK_SEGMENT_GUIDE.md`). From 04: the fallback course, district data | 01 |
 | `resources/benchmark` | Plan 7.1 | Benchmark presets, the provisional quality profiles, the budget file | 00 |
 | `resources/ui`, `resources/broadcast` | Proposed | The `Theme` resource; commentary rules and caption keys | 01; 09 |
 | `assets/characters`, `environments`, `animations`, `audio`, `effects`, `ui` | MASTER 15 | Files produced from `asset_sources/` by the pipeline of TD-019 | 01 for the characters folder (the temporary rig of TD-019); each other folder in the phase that makes its first file |
@@ -201,7 +201,7 @@ with different phases gives each its own list.
 | MatchManager | S, `scripts/race` | The host-owned state machine of 04 with match id, race id, phase epoch, start and deadline ticks and the valid request types of each phase; championship points and target; tie and DNF rules; draft sequencing; rematch reset | Read a clock or react to an interface callback: a phase changes on a tick or on a validated request only | 05, 06 |
 | RaceManager | S, `scripts/race` | One race: builds the `RaceSimulation` from the course, the tunables and the participants; gathers the inputs of human and AI racers for each tick; steps; derives the confirmed sports events (overtake, lead change, combo milestone, crash, comeback, finish) by the rules of 07; start tick, finish grace and hard limit | Load a visual; depend on what any camera shows | 01, 04, 05 |
 | RaceProgressTracker | S, `scripts/race` | Stage index and mapped progress (TD-005), checkpoint order, the live rank estimate, the crossing of the finish gate with its fraction inside the tick, the last valid recovery anchor | Use world distance or world Z (MASTER 8) | 01, 03, 04 |
-| TrackGenerator / Registry | S, `scripts/track_generation`; data in `resources/maps` | The registry of `TrackSegmentDefinition` data; the seeded generator that emits a versioned, hashed manifest; validation by simulation at base speed and at the speed cap; rejection sampling with bounded retries; the known safe fallback course | Instantiate a segment scene: a definition names its scene by path, and only the presentation loads it | 03, 04 |
+| TrackGenerator / Registry | S, `scripts/track_generation`; data in `resources/maps` | The registry of `TrackSegmentDefinition` data and the assembler that joins an ordered list of segment ids into a course with stable ids (built by task `03-segment-templates`; section 4.29); from 04 the seeded generator that emits a versioned, hashed manifest; validation by simulation at base speed and at the speed cap; rejection sampling with bounded retries; the known safe fallback course | Instantiate a segment scene: a definition names its scene by path, and only the presentation loads it | 03, 04 |
 | PlayerController / MovementComponent | Controller: P, `scripts/input`. Movement: S, `scripts/movement` | Controller: turns device input into one `InputFrame` per tick (dead zone, repeat, input context). Movement: the kinematic integrator and the swept collision of TD-004, with `MovementConfig` | Controller: move anything. Movement: read a device, an animation or a Jolt query | PlayerController: 01, 10; MovementComponent: 01, 03 |
 | Momentum / FlowComponent | S, `scripts/movement` (speed) and `scripts/flow` (FLOW) | Momentum: eased acceleration, speed sources, the strongest-multiplier rule and the speed cap of 01. FLOW: the single meter from 0 to 100, combo tiers, reward groups and caps, boost and Overdrive | Multiply speed bonuses without bound; keep a second boost currency (01) | Momentum: 01; FlowComponent: 02 |
 | SkillActionValidator | S, `scripts/flow` | The outcome of every `SkillOpportunity`, from ticks and swept geometry: last safe initiation, payment only after clearance or landing, one reward per stable id, a logged reason for each grant and each rejection | Trust a client that reports a perfect action (01) | 02, 03 |
@@ -324,9 +324,14 @@ only (TD-011).
   shell or as a constructor argument.
 - **R11. Scenery tiers.** A tier B or tier C scene has no gameplay collider, script, AI or replication (09;
   TD-011).
-- **R12. Inside S** the intended direction is `core`, then `movement`, then `flow`, then `race`: a folder
-  refers only to folders before it. The data types of `upgrades` and `track_generation` sit below `race`; `ai`
-  and the course validator sit above it. Phase plans may refine this order. R1 to R11 are binding.
+- **R12. Inside S** the intended direction is `core`, then `movement`, then `flow`, then `race`, then
+  `track_generation`: a folder refers only to folders before it. `track_generation` stands after `race` since
+  task `03-segment-templates` (TD-060 item 1, a refinement by the plan of Phase 03): a segment template holds
+  the course types of `scripts/movement` and `scripts/flow` (`RouteConnector`, `GrindRail`, `SkillOpportunity`,
+  `LaunchOpportunity`) and its assembler builds a `RaceCourse` of `scripts/race` with its `CourseRoute`s, so a
+  segment names the race and the race never names a segment. The data
+  types of `upgrades` sit below `race`; `ai` and the course validator sit above it. Phase plans may refine this
+  order. R1 to R11 are binding.
 
 ### 3.2 Allowed references at a glance
 
@@ -408,6 +413,15 @@ With the test strategy of the technical plan (section 4). The first two checks e
   place of S that names `Transform3D`, `Basis` and `Vector3`: they map track-local coordinates to the world
   for the presentation, and no step calls them. `tests/race/test_race_course.gd` fails if another script of
   `scripts/core`, `scripts/movement` or `scripts/race` names the two functions, `Transform3D` or `Vector3`.
+  Since task `03-segment-templates` the segment data of `scripts/track_generation` names them too, as
+  presentation data that 03 requires of a template ("entrance/exit transforms", "collision bounds"):
+  `TrackSegmentDefinition`, `SegmentPlacement` and `TrackAssembler` (section 4.29). No step reads that data: the
+  folders of the step stand before `track_generation` in the order of R12 and cannot name its classes, and a
+  `RaceCourse` holds none of it.
+- **The order inside S (R12, built).** `test_layer_rules.gd` holds the order `core`, `movement`, `flow`, `race`,
+  `track_generation` and fails if a script of one of these folders names a class or a path of a later one;
+  `test_architecture_scan.gd` proves the check on the fixture trees `flow_layer` and `track_layer` (a script of
+  `scripts/race` that names a class of `scripts/track_generation` is a finding; the other direction is none).
 - **Independent review:** R6 (outside the folders that its scan reads, and what that scan cannot follow) and
   R8 are read from the diff of each task, and so is the part of R9 that no scan can see ("Debug tools
   change the simulation only through the request interface of the host": the tools of Phase 01 are
@@ -2302,6 +2316,12 @@ const RAIL_CLEARANCE_M: float = 1.0
 ## between them. Empty: a course without a rail.
 @export var rails: Array[GrindRail] = []
 @export var rail_transfers: Array[RailTransfer] = []
+## Added by repair `03-segment-templates-fix1-1` (TD-060): knots of the heading of route 0 seen from above,
+## in degrees to the right of the direction of the start, linear between the knots and constant beyond them
+## (`CourseRoute.plan_at`). Empty: a straight route. Presentation data that `centerline_transform` and
+## `plan_at` alone read (R4): no step of the simulation and no problem of the course depends on it.
+@export var centerline_s: PackedFloat64Array = PackedFloat64Array()
+@export var centerline_heading_deg: PackedFloat64Array = PackedFloat64Array()
 
 ## Metres from the centreline to the centre of the lane; positive is to the right.
 func lane_center(lane: int) -> float
@@ -2342,10 +2362,17 @@ func build_proxies() -> Array[CollisionProxy]
 
 ## Where the centreline of a route is in the world after `s` metres, and how it is turned: the basis points
 ## to the right (x), up (y) and against the direction of travel (z). The one place where track-local
-## coordinates become world coordinates. This course is straight and runs along the negative z axis, at the
-## height of its elevation profile; a branch is a straight placeholder line beside its parent from its fork
-## until task `03-route-visuals-camera` (task `03-route-graph`).
+## coordinates become world coordinates. Route 0 starts at the origin along the negative z axis and follows
+## the knots of its heading (`centerline_s`; straight without them), at the height of its elevation profile.
+## A branch starts at the point of its fork in the direction of the route that it leaves there, placed so
+## that every lane of the fork goes on where it was, and follows its own knots (`CourseRoute.centerline_s`;
+## straight on without them) (task `03-route-graph`; the knots: repair `03-segment-templates-fix1-1`).
 func centerline_transform(route_id: int, s: float) -> Transform3D
+
+## The centreline of `centerline_transform` seen from above, in full precision: the metres to the right of
+## the start of route 0, the metres along the direction of that start, and the heading in radians to the
+## right of it. Presentation data, like `centerline_transform` (R4); `RouteClearance` reads it.
+func plan_at(route_id: int, s: float) -> PackedFloat64Array
 
 ## The world position of a track-local position (TD-005), for the presentation only.
 func to_world(route_id: int, s: float, lateral: float, height: float) -> Vector3
@@ -4128,6 +4155,15 @@ extends Resource
 ## Hazard rows with the shape keys of the course.
 @export var row_s: PackedFloat64Array = PackedFloat64Array()
 @export var row_cells: PackedStringArray = PackedStringArray()
+## Added by repair `03-segment-templates-fix1-1` (TD-060): knots of the heading of the branch seen from
+## above, in degrees to the right of the direction in which the route that it forks from runs at the fork:
+## linear between the knots, constant beyond them (`plan_at`). Empty: straight on from the fork.
+## Presentation data (R4).
+@export var centerline_s: PackedFloat64Array = PackedFloat64Array()
+@export var centerline_heading_deg: PackedFloat64Array = PackedFloat64Array()
+
+## A stretch of a centreline whose heading changes by less than this, in radians, is a straight.
+const PLAN_STRAIGHT_RAD: float = 0.000000001
 
 static func create(new_length_m: float, new_lane_count: int, new_gate_stages: PackedInt32Array,
 		new_gate_s: PackedFloat64Array, new_elevation_s: PackedFloat64Array = PackedFloat64Array(),
@@ -4136,6 +4172,14 @@ static func create(new_length_m: float, new_lane_count: int, new_gate_stages: Pa
 ## A piecewise linear profile of knots: exact at a knot, level beyond the ends, 0.0 without knots.
 static func profile_at(knots_s: PackedFloat64Array, knots_v: PackedFloat64Array,
 		s: float) -> float
+
+## Where a line is after `s` metres that starts at the origin and whose heading follows a profile of knots
+## (degrees to the right of the direction "along", linear between the knots): the metres across, the metres
+## along and the heading there in radians. Each stretch between two knots is an arc, integrated exactly.
+## The one integration of a centreline: the world mapping of a course, the segment templates and
+## `RouteClearance` share it. Presentation data only (R4).
+static func plan_at(knots_s: PackedFloat64Array, knots_deg: PackedFloat64Array,
+		s: float) -> PackedFloat64Array
 ```
 
 ```gdscript
@@ -4763,13 +4807,585 @@ What the task changed in classes of earlier sections:
 | `FlowChange`, `RaceEvents` | `DRAFT_STARTED`, `DRAFT_ENDED` appended in this order: 28 event types (sections 4.16 and 4.22) | The task: "draft events are appended to RaceEvents" |
 | `FlowEconomy`, `SkillEvent`, `FlowComponent` | Unchanged: a draft point is the passive grant that they had (`SkillEvent.passive`, section 4.22) | 01 "FLOW economy": "passive gains do not increment or refresh combo" |
 
+### 4.29 Segments: the templates, the registry and the assembler of task `03-segment-templates`
+
+The decision is TD-060 (the folder and its place in the layer order, the data model, the ids, the neighbour rule,
+the marked drop, the branch preview and its plan value, what is left to Phase 04). The guide for authors is
+[`docs/TRACK_SEGMENT_GUIDE.md`](TRACK_SEGMENT_GUIDE.md): the fields, the eight templates, the id scheme and the
+authoring rules. The ten classes (nine of the task and `RouteClearance` of its repair
+`03-segment-templates-fix1-1`) live in `scripts/track_generation` (layer S) and refer to `scripts/core`,
+`scripts/movement`, `scripts/flow` and `scripts/race`; no script of those four folders refers to them (R12 as
+refined by TD-060: `track_generation` stands after `race`). None is a node, reads a clock or draws a random
+number, and none loads a file: the registry and the layout are `Resource` files that the caller loads and hands to
+`TrackAssembler`. No step reads a class of this section. The assembler runs once, before a race, and what it
+makes is a `RaceCourse` of section 4.16 with the route graph of section 4.26 and the rails of section 4.27: a
+race on an assembled course is a race like any other, and no state byte, hash or pin of an earlier task changed.
+
+**From templates to a course.**
+
+| Step | Class | What it holds or does |
+|---|---|---|
+| Data | `TrackSegmentDefinition` with its `SegmentTrack`s | One template: the pieces of its routes with their lanes, heights, hazard rows and gates; the connectors between the pieces; one `BranchPreview` per fork; anchors, skill opportunities, launches, rails and rail transfers; presentation data (transforms, centreline, bounds); metadata. Everything is local to the template |
+| Lookup | `SegmentRegistry` | Each template once, found by its id. It refuses a duplicate id and names an unknown neighbour |
+| List | `SegmentCourseLayout` | The ordered segment ids of a course, the course id, the lane width, the race times and the proxy shapes that the cells of the hazard rows name. Phase 04 replaces the fixed list by the list of a seeded manifest |
+| Neighbours | `SegmentPort`, `TrackAssembler.neighbour_problems` | Every route that leaves a segment must enter the next one: the same branch id, lane count, lane indices and height. Each mismatch has a named reason |
+| Assembly | `TrackAssembler.assemble`, `assemble_alone` | The pieces of the main route follow each other on route 0. A branch track that starts at a fork opens a route of the course, and the tracks of the same branch in the segments after it go on on that route until a merge or a drop. Local ids become ids of the course |
+| Room between routes | `RouteClearance.problems` (repair `03-segment-templates-fix1-1`) | For every course that the assembler builds, read from the one world mapping of the course seen from above (`RaceCourse.plan_at`): where two routes cover the same ground their surfaces are one surface or lie at least `SegmentCourseLayout.headroom_m` (3.6 m) apart; no hazard of one route stands on ground of another inside its room; the lanes that a connector joins coincide in the world and run in one direction there. A finding is a problem of the assembly ("course: route closure:", "course: surface clearance:", "course: proxy clearance:") |
+| Result | `CourseAssembly` with one `SegmentPlacement` per segment | The course, or the reasons why there is none (those of the layout, of the registry itself, of the templates, of the neighbours, of the course and of the room between its routes); where every segment lies; the previews in the coordinates of the course; the canonical bytes and the fingerprint of all of it. The knots of the centrelines are data of the course (`RaceCourse.centerline_s`, `CourseRoute.centerline_s`), written by the assembler |
+
+**Ids.** `TrackAssembler.course_id_of(position, local_id)` is `(position + 1) * 1000 + local_id`, with local ids
+from 1 to 999 in one name space per template: skill opportunities, the trick and the landing of a launch, rails,
+rail transfers, route transitions and every reward group. The id of the course depends on the position of the
+segment in the list and on the local id alone, so a change inside one segment moves no id of another. Proxy ids
+stay those of the course (`RaceCourse.proxy_id_on`, by the row of the route); `SegmentPlacement.proxy_id` gives
+the one of a row of a track.
+
+**Presentation data (R4).** `TrackSegmentDefinition.entrance_transform`, `exit_transform`, the knots of the
+centreline of every track, `collision_bounds`, `centerline_transform` and `derived_bounds` and
+`SegmentPlacement.entrance` are data for the presentation, required by 03 ("entrance/exit transforms",
+"collision bounds"). The assembler writes them and no step reads them: `scripts/race` cannot name a class of this
+folder (R12). Since the repair `03-segment-templates-fix1-1` the knots of the centrelines of an assembled course
+are data of the course itself (`RaceCourse.centerline_s` and `centerline_heading_deg` for route 0,
+`CourseRoute.centerline_s` and `centerline_heading_deg` for a branch; sections 4.16 and 4.26): the course has one
+world mapping, `RaceCourse.centerline_transform` and `plan_at`, which the presentation and `RouteClearance` read
+and no step of the simulation does. A course without knots maps as it did before the repair.
+
+```gdscript
+class_name SegmentTrack
+extends Resource
+## Implemented by task `03-segment-templates` (TD-060). The piece of one route inside a segment template (03
+## "Segment data and assembly": "branch IDs", "entrance/exit ... lane indices", "checkpoint gates"). Data of a
+## `TrackSegmentDefinition`; positions are metres from the start of the piece. Track 0 of a definition is the
+## piece of the main route. Every other track is the piece of a branch: it comes in from the segment before
+## (`enters`) or starts at a fork of its own segment, and it goes on into the segment after (`leaves`) or ends
+## at a merge or a drop of its own segment.
+
+## The branch id of the main route.
+const MAIN: StringName = &"main"
+## The value of `gate_s` for a gate of the segment at which this track is not active.
+const NO_GATE: float = -1.0
+## The steepest peak heading of a swing, in radians.
+const SWING_LIMIT_RAD: float = 1.5
+
+## The branch that this piece belongs to: `MAIN`, or the id of a branch (`&"elevated"`).
+@export var branch: StringName = MAIN
+@export var lane_count: int = 5
+## The lane of the lane grid of the main route that lane 0 of this track lies in where the track starts:
+## with `lane_count` it gives the lane indices of the entrance of the track.
+@export var lane_offset: int = 0
+## Added by repair `03-segment-templates-fix1-1`: the lanes that the track moves across the lane grid
+## between its start and its end (positive: to the right); its exit lies at `lane_offset + lane_shift`. The
+## knots of its centreline must make that move (`TrackSegmentDefinition.problems`). 0 for the main route.
+@export var lane_shift: int = 0
+## Knots of the heading of a branch track seen from above, in degrees to the right of the entrance of the
+## segment (`CourseRoute.plan_at`). Empty: straight in the direction of the entrance. The main track leaves
+## them empty: its knots are those of the definition. Presentation data (R4).
+@export var centerline_s: PackedFloat64Array = PackedFloat64Array()
+@export var centerline_heading_deg: PackedFloat64Array = PackedFloat64Array()
+@export var length_m: float = 0.0
+## True if the piece starts at the entrance of the segment; false if it starts at a fork inside.
+@export var enters: bool = true
+## True if the piece ends at the exit of the segment; false if it ends at a merge or a drop inside.
+@export var leaves: bool = true
+## Knots of the height of the surface, in metres above the entrance of the main track of the segment: linear
+## between the knots, level beyond them (`CourseRoute.profile_at`). Empty: level at 0 m.
+@export var elevation_s: PackedFloat64Array = PackedFloat64Array()
+@export var elevation_m: PackedFloat64Array = PackedFloat64Array()
+## The hazard rows: one cell per lane, a shape key of the course layout or `RaceCourse.FREE_CELL`.
+@export var row_s: PackedFloat64Array = PackedFloat64Array()
+@export var row_cells: PackedStringArray = PackedStringArray()
+## One entry per gate of the segment: its position on this track, or `NO_GATE`.
+@export var gate_s: PackedFloat64Array = PackedFloat64Array()
+
+func is_main() -> bool
+
+## The height of the surface at `s`, in metres above the entrance of the main track.
+func height_at(s: float) -> float
+
+## The lanes of the main lane grid that the track lies in where it starts, in order.
+func lane_indices() -> PackedInt32Array
+
+## The peak heading, in radians, of a swing: two arcs of `half_length_m` metres each, the first turning out
+## to the peak and the second back, which together move a track `across_m` metres sideways. Positive to the
+## right. A swing needs `half_length_m` of at least 0.81 times the move.
+static func swing_heading_rad(across_m: float, half_length_m: float) -> float
+
+## The metres that a swing with the peak heading `heading_rad` travels forward: less than its length.
+static func swing_forward_m(heading_rad: float, half_length_m: float) -> float
+
+## Reasons why no course can be assembled from this piece. Empty when one can. What a course checks itself
+## (the cells of the rows, the clearances) is left to `RaceCourse.problems`.
+func problems() -> PackedStringArray
+```
+
+```gdscript
+class_name BranchPreview
+extends Resource
+## Implemented by task `03-segment-templates` (TD-060). The preview of one fork (03 "Branch preview arrows ...
+## provide enough reaction time at maximum speed"; docs/plans/PHASE_03.md section 4.3, rule I4): where the
+## marker of the fork stands, and the reaction time that the stretch from the marker to the commit point of the
+## fork must leave. Data of a `TrackSegmentDefinition`; `CourseAssembly.previews` holds the same values in the
+## coordinates of the course. The presentation draws the marker; the simulation does not read it. The commit
+## point of a fork is the last position at which a lane change can start and still select a route: the fork
+## point minus the way of one lane change at the speed of the rule.
+
+## The least `min_reaction_seconds` that the plan allows (rule I4: "at least 0.5 s").
+const REACTION_FLOOR_SECONDS: float = 0.5
+
+## The fork: an index of the connectors of the definition (of the course, in an assembly).
+@export var connector: int = 0
+## Where the marker stands on the route that the fork leaves, in metres along it.
+@export var marker_s: float = 0.0
+## Plan value (TD-060), not a pack value: the time that a racer has left for its choice after the lane changes
+## that the choice needs.
+@export var min_reaction_seconds: float = 1.0
+
+## A new preview with the given values and the plan value of the reaction time.
+static func create(new_connector: int, new_marker_s: float) -> BranchPreview
+
+## The most lane changes that a racer in any lane of a route of `lane_count` lanes needs to reach the lane
+## range of every route of the fork: the lanes that `fork` takes, and the lanes that stay.
+static func lane_changes_needed(fork: RouteConnector, lane_count: int) -> int
+
+## Where the commit point of `fork` lies, in metres along the route that it leaves.
+static func commit_s(fork: RouteConnector, speed_mps: float, lane_change_seconds: float) -> float
+
+## The time between the marker and the commit point of `fork` at `speed_mps`, in seconds.
+func preview_seconds(fork: RouteConnector, speed_mps: float, lane_change_seconds: float) -> float
+
+## Reasons why the preview breaks rule I4 for `fork` on a route of `lane_count` lanes, with racers at
+## `speed_mps` whose lane change takes `lane_change_seconds`: the time from the marker to the commit point must
+## be at least `min_reaction_seconds` plus one lane change time for each of `lane_changes_needed`. Empty when
+## it holds.
+func problems(fork: RouteConnector, lane_count: int, speed_mps: float, lane_change_seconds: float) -> PackedStringArray
+```
+
+```gdscript
+class_name SegmentPort
+extends RefCounted
+## Implemented by task `03-segment-templates` (TD-060). One route at the entrance or at the exit of a segment
+## template (03 "entrance/exit transforms and lane indices", "branch exit/rejoin compatibility"): the branch,
+## its lanes in the lane grid of the main route and its height. Derived from the tracks of a
+## `TrackSegmentDefinition` (`entrance_ports`, `exit_ports`). Two segments are neighbours only if every exit
+## port of the first equals the entrance port of the same branch of the second.
+
+## Heights that differ by less than this are equal (a numerical tolerance, in metres).
+const HEIGHT_TOLERANCE_M: float = 0.000000001
+
+var branch: StringName = SegmentTrack.MAIN
+var lane_count: int = 0
+## The lane of the lane grid of the main route that lane 0 of the route lies in.
+var lane_offset: int = 0
+## Metres above the port of the main route on the same side of the segment.
+var height_m: float = 0.0
+
+## A new port with the given values.
+static func create(new_branch: StringName, new_lane_count: int, new_lane_offset: int, new_height_m: float) -> SegmentPort
+
+## Why a racer cannot go on from this exit port into the entrance port `entrance` of the same branch, each
+## reason by its name: "lane count mismatch", "lane index mismatch", "height mismatch". Empty when it can.
+func mismatches(entrance: SegmentPort) -> PackedStringArray
+```
+
+```gdscript
+class_name TrackSegmentDefinition
+extends Resource
+## Implemented by task `03-segment-templates` (TD-060). One segment template of Metro Madness (03 "Segment data
+## and assembly"; docs/plans/PHASE_03.md section 4.6; docs/TRACK_SEGMENT_GUIDE.md). Data under
+## resources/maps/segments/. Everything in a definition is local: positions are metres along a track of the
+## definition (`route_id` of an anchor, a rail, a connector or an opportunity is the index of its track),
+## heights are metres above the entrance of the main track, and ids are local ids from 1 to
+## `LOCAL_ID_LIMIT - 1` in one name space per definition, which `TrackAssembler.course_id_of` turns into the
+## ids of the course. The proxies of an opportunity are named by `RaceCourse.proxy_id` with the rows of track
+## 0. The transforms, the centreline and the bounds are presentation data (R4): no step reads them. The local
+## frame is that of `RaceCourse.centerline_transform`: x to the right, y up, travel along the negative z axis.
+
+## Local ids are 1 to 999: `TrackAssembler.ID_STEP` ids per segment position.
+const LOCAL_ID_LIMIT: int = 1000
+const MIN_DIFFICULTY: int = 1
+const MAX_DIFFICULTY: int = 5
+## The space above the highest surface that the bounds must hold: the tallest proxy shape.
+const BOUNDS_HEADROOM_M: float = 3.0
+## The bounds are derived from the centreline at steps of this length.
+const BOUNDS_STEP_M: float = 2.0
+## Positions of the presentation data that differ by less than this are equal, in metres.
+const SHAPE_TOLERANCE_M: float = 0.001
+## Headings of the presentation data that differ by less than this are equal, in radians.
+const HEADING_TOLERANCE_RAD: float = 0.000001
+
+## The id of the template in 03 (`&"S01"`), unique in a registry.
+@export var id: StringName = &""
+## The name of the template in 03 ("Start platform").
+@export var title: String = ""
+@export var district: StringName = &""
+## The scene of the segment (03 "scene"), as a path that the presentation alone loads: layer S may not name
+## `PackedScene` (R2). Empty in Phase 03: the greybox is drawn from the data.
+@export var scene_path: String = ""
+## The frame of the entrance in the local space of the segment, and of the exit of the main track.
+@export var entrance_transform: Transform3D = Transform3D.IDENTITY
+@export var exit_transform: Transform3D = Transform3D.IDENTITY
+## Knots of the heading of the main track: positions along it in order, and degrees to the right of the
+## entrance, linear between the knots.
+@export var centerline_s: PackedFloat64Array = PackedFloat64Array()
+@export var centerline_heading_deg: PackedFloat64Array = PackedFloat64Array()
+## The length of the main track, in metres.
+@export var length_m: float = 0.0
+## The logical stages that the segment spans, counted from its entrance: (0, gates inside it).
+@export var stage_range: Vector2i = Vector2i.ZERO
+## True if the last gate of the segment is the finish gate: the segment ends a course.
+@export var finish_gate: bool = false
+## The start lane of each slot; a segment that holds them starts a course.
+@export var start_lanes: PackedInt32Array = PackedInt32Array()
+## The pieces of the routes; track 0 is the main route.
+@export var tracks: Array[SegmentTrack] = []
+## Forks, merges and drops between the tracks: `from_route` and `to_route` are track indices.
+@export var connectors: Array[RouteConnector] = []
+## One preview per fork.
+@export var previews: Array[BranchPreview] = []
+## A box in the local space that holds every track with its headroom.
+@export var collision_bounds: AABB = AABB()
+## The ids of the templates that may follow this one.
+@export var allowed_next: Array[StringName] = []
+@export var difficulty: int = 1
+## The time on the main track at the base speed, in seconds.
+@export var traversal_seconds: float = 0.0
+@export var anchors: Array[RecoveryAnchor] = []
+## The perfect dodges and slides, on track 0 (KI-073).
+@export var opportunities: Array[SkillOpportunity] = []
+## The marked launches and drops with their landing surfaces, on track 0 (KI-073).
+@export var launches: Array[LaunchOpportunity] = []
+@export var rails: Array[GrindRail] = []
+@export var rail_transfers: Array[RailTransfer] = []
+@export var max_supported_speed_mps: float = 18.0
+## Validation metadata: the version of the rules that the template was checked with, and the speeds and tick
+## rates of that check.
+@export var validation_version: int = 0
+@export var validated_speeds_mps: PackedFloat64Array = PackedFloat64Array()
+@export var validated_tick_rates: PackedInt32Array = PackedInt32Array()
+
+## The track of the main route, or null for a definition without tracks.
+func main_track() -> SegmentTrack
+
+## The number of gates inside the segment.
+func gate_count() -> int
+
+## True if the segment starts a course.
+func is_start() -> bool
+
+## The index of the track of a branch, or -1.
+func track_of(branch: StringName) -> int
+
+## The routes at the entrance of the segment, in the order of the tracks.
+func entrance_ports() -> Array[SegmentPort]
+
+## The routes at the exit of the segment, in the order of the tracks.
+func exit_ports() -> Array[SegmentPort]
+
+## Every local id of the definition, in the order of its lists: the opportunities, the trick and the landing
+## of each launch, the rails, the rail transfers and the route transitions.
+func local_ids() -> PackedInt32Array
+
+## The frame of the centreline of the main track after `s` metres, in the local space.
+func centerline_transform(s: float) -> Transform3D
+
+## Where the centreline of track `index` is seen from above after `s` metres, for lanes of `lane_width_m`,
+## from an entrance at the origin (`CourseRoute.plan_at`): metres to the right of the centre of the entrance,
+## metres along its direction, and the heading in radians. The main track follows the knots of the
+## definition. A branch track starts on the entrance line in its lanes of the lane grid, or at its fork where
+## the lanes of the fork go on, and follows its own knots (repair `03-segment-templates-fix1-1`).
+func track_plan(index: int, s: float, lane_width_m: float) -> PackedFloat64Array
+
+## The box in the local space that holds every track with its headroom, for lanes of `lane_width_m`: the lane
+## grid along the centreline of the main track, from the lowest surface to `BOUNDS_HEADROOM_M` above the
+## highest.
+func derived_bounds(lane_width_m: float) -> AABB
+
+## Reasons why no course can be assembled from this template, for lanes of `lane_width_m`: its id and district,
+## its tracks and gates, its connectors and previews, the tracks that its content lists name, its local ids,
+## its presentation data and its metadata. Empty when one can. What a course checks itself (rows, clearances,
+## the rules of rails and launches) is left to `RaceCourse.problems` of the assembled course.
+func problems(lane_width_m: float) -> PackedStringArray
+
+## Reasons why a preview of the definition breaks rule I4 at `speed_mps` with lane changes of
+## `lane_change_seconds`. Empty when every preview holds. For a definition without `problems`.
+func preview_problems(speed_mps: float, lane_change_seconds: float) -> PackedStringArray
+```
+
+```gdscript
+class_name SegmentRegistry
+extends Resource
+## Implemented by task `03-segment-templates` (TD-060). The segment templates that courses are assembled from
+## (03 "Segment data and assembly"): each `TrackSegmentDefinition` once, found by its id. Data:
+## resources/maps/segments/registry.tres names the template files; a caller loads that one file and hands the
+## registry to `TrackAssembler` (the simulation layer loads nothing itself).
+
+## The templates, in the order in which they were added: the district order of 03 in the data.
+@export var definitions: Array[TrackSegmentDefinition] = []
+
+## Adds a template. Returns why it was refused, or an empty text if it was added: a registry holds every id
+## once ("duplicate id: ...").
+func add(definition: TrackSegmentDefinition) -> String
+
+func has_id(id: StringName) -> bool
+
+## The template with this id (the first one, in a registry with `problems`), or null.
+func find(id: StringName) -> TrackSegmentDefinition
+
+## The ids of the templates, in the order of `definitions`.
+func ids() -> Array[StringName]
+
+## Reasons why the registry cannot be used, for lanes of `lane_width_m`: an empty entry, an id that stands
+## twice ("duplicate id"), a neighbour in `allowed_next` that the registry does not hold ("unknown neighbour"),
+## and the problems of every template. Empty when it can.
+func problems(lane_width_m: float) -> PackedStringArray
+
+## The reasons of `problems` that lie in the registry itself and in no template: an empty entry, an id that
+## stands twice and a neighbour that the registry does not hold. `TrackAssembler` lists them, each with the
+## prefix "registry: ", among the problems of every assembly, which then has no course (task
+## `03-segment-templates-fix1-1`).
+func entry_problems() -> PackedStringArray
+```
+
+```gdscript
+class_name SegmentCourseLayout
+extends Resource
+## Implemented by task `03-segment-templates` (TD-060). What a course needs beside its segments: the ordered
+## list of segment ids, the id of the course, the lane width, the times of the race and the proxy shapes that
+## the hazard rows of the templates name. Data: resources/maps/phase03_course.tres is the fixed course of Phase
+## 03. Phase 04 replaces the fixed list by the list of a seeded manifest (03 "Manifest includes ordered segment
+## IDs"); the rest of the layout stays what it is.
+
+@export var course_id: StringName = &""
+## The ids of the templates of a `SegmentRegistry`, in the order of the course. The first holds the start
+## lanes, the last the finish gate.
+@export var segment_ids: Array[StringName] = []
+@export var lane_width_m: float = 2.2
+@export var countdown_seconds: float = 3.0
+## The hard limit of the race time (04 "State machine").
+@export var time_limit_seconds: float = 110.0
+## The keys of the cells of the hazard rows, one character each, and the shape of each key
+## (`RaceCourse.shape_keys`, `RaceCourse.shapes`).
+@export var shape_keys: PackedStringArray = PackedStringArray()
+@export var shapes: Array[CollisionProxy] = []
+## Added by repair `03-segment-templates-fix1-1`: the room that a route needs above its surface where
+## another route crosses over it, in metres (`RouteClearance`): the apex of a jump, the standing height of
+## a racer and a slab (plan value, TD-060).
+@export var headroom_m: float = 3.6
+
+## Reasons why no course can be assembled with this layout. Empty when one can. The shapes and the times are
+## checked by `RaceCourse.problems` of the assembled course.
+func problems() -> PackedStringArray
+```
+
+```gdscript
+class_name SegmentPlacement
+extends RefCounted
+## Implemented by task `03-segment-templates` (TD-060). Where one segment lies in an assembled course (03
+## "Manifest includes ordered segment IDs, transforms ... stable IDs ... branch mapping"): its position in the
+## list, the route of the course that each of its tracks is a piece of, and where the piece starts on that
+## route. Written by `TrackAssembler`, read through `CourseAssembly.placements`. The transform is presentation
+## data (R4).
+
+## The index of the segment in the list of the course: with a local id it gives the id of the course
+## (`TrackAssembler.course_id_of`).
+var position: int = 0
+var segment_id: StringName = &""
+## True for the lead-in and the finish that `TrackAssembler.assemble_alone` generates.
+var generated: bool = false
+## The frame of the entrance of the segment in the world of the course.
+var entrance: Transform3D = Transform3D.IDENTITY
+## The height of the entrance of the main track, in metres above the start of the course.
+var base_height_m: float = 0.0
+## The stage of the course at the entrance of the segment: gate g of the segment ends the stage
+## `first_stage + g`.
+var first_stage: int = 0
+## Per track of the segment: the route of the course, where the track starts on it in metres, and the index of
+## its first hazard row among the rows of that route.
+var route_ids: PackedInt32Array = PackedInt32Array()
+var start_s: PackedFloat64Array = PackedFloat64Array()
+var first_rows: PackedInt32Array = PackedInt32Array()
+## The index in `RaceCourse.connectors` of connector 0 of the segment.
+var first_connector: int = 0
+
+## The position on its route of the course of a position `local_s` on track `track`.
+func course_s(track: int, local_s: float) -> float
+
+## The id in the course of the proxy that row `row` of track `track` places in `lane`
+## (`RaceCourse.proxy_id_on`).
+func proxy_id(track: int, row: int, lane: int) -> int
+
+## Appends the placement in the canonical byte layout, the fields in the order above.
+func write_to(writer: CanonicalWriter) -> void
+```
+
+```gdscript
+class_name CourseAssembly
+extends RefCounted
+## Implemented by task `03-segment-templates` (TD-060). What `TrackAssembler` makes of an ordered list of
+## segments: the course of a race, or the reasons why there is none, with the place of every segment in it and
+## the presentation data that a `RaceCourse` does not hold (the branch previews). The knots of the centrelines
+## are data of the course itself (`RaceCourse.centerline_s`, `CourseRoute.centerline_s`): the course has one
+## world mapping (repair `03-segment-templates-fix1-1`). Equal inputs give equal `to_bytes`: Phase 04 puts
+## the fingerprint into its manifest (03 "version/hash").
+
+## The course, or null if the segments could not be joined.
+var course: RaceCourse = null
+## Reasons why no race can run on the assembly: those of the layout, of the registry, of the templates, of
+## every pair of neighbours, `RaceCourse.problems` of the course and, for a course without those,
+## `RouteClearance.problems` of it. Empty when one can.
+var problems: PackedStringArray = PackedStringArray()
+## One entry per segment of the list, in its order.
+var placements: Array[SegmentPlacement] = []
+## The previews of the forks in the coordinates of the course: `connector` is an index of
+## `RaceCourse.connectors`, `marker_s` a position on the route that the fork leaves.
+var previews: Array[BranchPreview] = []
+
+## True if a race can run on the assembly.
+func is_valid() -> bool
+
+## The first placement of the segment with this id, or null.
+func placement_of(segment_id: StringName) -> SegmentPlacement
+
+## Reasons why a preview of the course breaks rule I4 at `speed_mps` with lane changes of
+## `lane_change_seconds`. Empty when every preview holds. For an assembly with a course.
+func preview_problems(speed_mps: float, lane_change_seconds: float) -> PackedStringArray
+
+## Every value of the assembly in the canonical byte layout, in a fixed order: the problems, the course with
+## everything it holds (each resource by the name and the value of each of its stored properties, in the order
+## of their declaration; the knots of its centrelines among it), the placements and the previews.
+func to_bytes() -> PackedByteArray
+
+## The hash of `to_bytes` (`SimHash.hash_bytes`).
+func fingerprint() -> int
+```
+
+```gdscript
+class_name RouteClearance
+extends RefCounted
+## Implemented by task `03-segment-templates` (repair `03-segment-templates-fix1-1`, TD-060). The clearance
+## between the routes of a course, read from its one world mapping seen from above (`RaceCourse.plan_at`):
+## (1) where two routes cover the same ground, their surfaces are one surface or lie at least `headroom_m`
+## apart; (2) no hazard of one route stands on ground that another route covers, inside the room of that
+## route; (3) the lanes that a connector joins coincide in the world and run in one direction there. No node,
+## no clock, no random source; `TrackAssembler` asks it for every course that it builds.
+
+## The metres between two stations of a route, and the stations of a chunk.
+const STATION_M: float = 1.0
+const CHUNK_STATIONS: int = 8
+## Every this many stations the edges of a strip are looked up on the other strip.
+const SAMPLE_STATIONS: int = 1
+## A point nearer than this to the edge of a strip, in metres, is not on it.
+const EDGE_M: float = 0.01
+## Surfaces whose heights differ by less than this, in metres, are one surface.
+const LEVEL_M: float = 0.001
+## A chunk whose chord is shorter than its length by less than this, in metres, is straight.
+const STRAIGHT_M: float = 0.000000001
+## On a chunk that is not straight, a point nearer than this to the edge of the strip is looked up again in
+## the frame of the centreline at its own position.
+const REFINE_M: float = 0.1
+## The two sides of a connector lie within this of each other, in metres, and run in one direction within
+## this, in radians (0.01 degree).
+const CLOSURE_M: float = 0.01
+const CLOSURE_RAD: float = 0.00017453292519943296
+
+## Reasons why the routes of `course` do not keep their room from each other, for a room of `headroom_m`
+## above every surface: each starts with "route closure:", "surface clearance:" or "proxy clearance:". Empty
+## when they do, and for a course of one route. For a course without problems (`RaceCourse.problems`).
+static func problems(course: RaceCourse, headroom_m: float) -> PackedStringArray
+```
+
+```gdscript
+class_name TrackAssembler
+extends RefCounted
+## Implemented by task `03-segment-templates` (TD-060). Turns an ordered list of segment templates into the
+## course of a race (03 "Segment data and assembly"; docs/plans/PHASE_03.md task 5): a `RaceCourse` with the
+## route graph of TD-057, in a `CourseAssembly`. No node, no clock, no random source: equal lists give equal
+## courses. Phase 04 hands it the list of a seeded manifest instead of the fixed one. The pieces of the main
+## route follow each other on route 0. A branch track that starts at a fork of its segment opens a new route of
+## the course; the tracks of the same branch in the segments after it go on on that route until one of them
+## ends at a merge or a drop.
+
+## Ids per segment position: the local ids are 1 to `ID_STEP - 1`.
+const ID_STEP: int = TrackSegmentDefinition.LOCAL_ID_LIMIT
+## The ids of the two segments that `assemble_alone` generates, and the prefix of its course ids.
+const LEAD_IN_ID: StringName = &"LEAD_IN"
+const FINISH_ID: StringName = &"FINISH"
+const ALONE_PREFIX: String = "alone_"
+## The generated lead-in: its length, the start lanes of its four slots, the fork into the first branch that
+## the template is entered by, and the marker of that fork (plan values, TD-060).
+const LEAD_IN_M: float = 80.0
+const LEAD_START_LANES: PackedInt32Array = [2, 1, 3, 0]
+const LEAD_FORK_S: float = 40.0
+const LEAD_MARKER_S: float = 8.0
+## The generated finish: its length, its finish gate, and the merge of the first open branch.
+const FINISH_M: float = 60.0
+const FINISH_GATE_S: float = 45.0
+const FINISH_MERGE_S: float = 40.0
+## Each further branch of a generated segment forks or merges this much earlier.
+const WRAP_SPACING_M: float = 12.0
+## A generated branch piece lies in lanes of the main route where it forks or merges and beside the main
+## route where its height differs (`RouteClearance`): it swings between the two over two arcs of
+## `WRAP_SWING_HALF_M` each, on the level of the main route, and climbs or descends over `WRAP_RAMP_M`,
+## `WRAP_LEVEL_M` away from the swing, where it lies beside the main route. It has an anchor `WRAP_ANCHOR_S`
+## from its start (repair `03-segment-templates-fix1-1`).
+const WRAP_SWING_HALF_M: float = 13.0
+const WRAP_RAMP_M: float = 12.0
+const WRAP_LEVEL_M: float = 2.0
+const WRAP_ANCHOR_S: float = 3.0
+
+## The id in a course of the local id `local_id` of the segment at `position` of its list:
+## `(position + 1) * ID_STEP + local_id`.
+static func course_id_of(position: int, local_id: int) -> int
+
+## The id of the course that `assemble_alone` builds for a template.
+static func alone_course_id(segment_id: StringName) -> StringName
+
+## The course of the segments `layout.segment_ids` of `registry`, in that order. The first must hold the start
+## lanes and the last the finish gate. `CourseAssembly.problems` names every reason why no race can run on it;
+## without a course if the segments could not be joined at all.
+static func assemble(layout: SegmentCourseLayout, registry: SegmentRegistry) -> CourseAssembly
+
+## The course of one template alone (03 "Every template independently playable"): the template between a
+## generated lead-in (`lead_in_for`), unless it holds the start lanes itself, and a generated finish
+## (`finish_for`), unless it holds the finish gate itself. The list of segment ids of the layout is not read;
+## `allowed_next` is not asked for the generated segments.
+static func assemble_alone(segment_id: StringName, layout: SegmentCourseLayout, registry: SegmentRegistry) -> CourseAssembly
+
+## Why `after` cannot follow `before` in a course, each reason with its name: "neighbour not allowed" (asked
+## only with `check_allowed`), "route mismatch" (a route leaves the one and does not enter the other), and for
+## a route of both "lane count mismatch", "lane index mismatch" or "height mismatch" (`SegmentPort.mismatches`).
+## Empty when it can.
+static func neighbour_problems(before: TrackSegmentDefinition, after: TrackSegmentDefinition, check_allowed: bool = true) -> PackedStringArray
+
+## The lead-in that `assemble_alone` puts before a template: a plain stretch of the main route with the start
+## lanes, and for every branch that the template is entered by a plain fork with its preview, on to a piece
+## that climbs to the height of the entrance and holds an anchor.
+static func lead_in_for(definition: TrackSegmentDefinition, lane_width_m: float) -> TrackSegmentDefinition
+
+## The finish that `assemble_alone` puts behind a template: a plain stretch of the main route with the finish
+## gate, and for every branch that leaves the template a piece that descends to the main route, holds an anchor
+## and merges before the gate.
+static func finish_for(definition: TrackSegmentDefinition, lane_width_m: float) -> TrackSegmentDefinition
+```
+
+**What the task changed in classes of earlier sections:** nothing. `RaceCourse`, `CourseRoute`, `RouteConnector`,
+`RouteGraph`, `GrindRail`, `RailTransfer`, `LaunchOpportunity`, `SkillOpportunity`, `RecoveryAnchor` and
+`CollisionProxy` are used as they were; the snapshot versions, the state bytes and every pinned hash are those of
+section 4.28.
+
+**What is not in this section.** The eight templates and the fixed Phase 03 course are data, described in
+`docs/TRACK_SEGMENT_GUIDE.md` sections 4 and 8. The generator, the manifest, the validator by simulation and the
+seed sweep of the row "Track generation" of section 5 are Phase 04. The `DROP` kind of `RouteConnector` is not
+used by a template: the marked drop of R04 is a launch from a level deck (TD-060 item 6). Nothing draws a
+template yet: the scene field is empty and the route visuals are task `03-route-visuals-camera`.
+
 ## 5. Implementing phase of each module
 
 State on 2026-12-31 (tasks `01-sim-core-movement`, `01-collision-recovery`, `01-race-simulation`,
 `01-playable-race-loop`, `01-follow-camera`, `01-placeholder-racer-rig`, `01-hud-shell`,
 `01-input-latency-tick-rate`, `01-stress-corridor`, `01-performance-baseline`, `02-flow-meter-boost`,
 `02-perfect-dodge-slide`, `02-powerstep-chain`, `02-trick-landing`, `02-flow-hud-feedback`,
-`02-flow-audio-cues`, `03-route-graph`, `03-rail-grinding` and `03-slipstream`; KI-032).
+`02-flow-audio-cues`, `03-route-graph`, `03-rail-grinding`, `03-slipstream` and `03-segment-templates`; KI-032).
 Phase 00 built the three engineering modules of the first rows and its gate is accepted (commit `a731e76`).
 Phase 01 is running: its first task built the core types and the free movement of one racer, its second the
 swept collision against proxies and the three recoveries, its third the race (course, progress, events,
@@ -4800,7 +5416,10 @@ the step, the rail grind and the perfect route transition of `SkillActionValidat
 snapshot version 7; rows "Movement and collision", "Race" and "FLOW and skills"; section 4.27), and task
 `03-slipstream` the slipstream of the simulation (the draft of a rival as passive FLOW, decided after the movement
 of all racers, with its delay, its cap per encounter and its renewal, the encounter in the canonical bytes of a
-race with rivals and snapshot version 8 for such a race; rows "Race" and "FLOW and skills"; section 4.28), **built,
+race with rivals and snapshot version 8 for such a race; rows "Race" and "FLOW and skills"; section 4.28), and task
+`03-segment-templates` the segment templates (`TrackSegmentDefinition`, the registry, the assembler with stable
+ids, the eight authored templates as data and the fixed Phase 03 course with its fork, elevated branch, rails,
+marked drop, shortcut and standing major hazard; row "Track generation"; section 4.29), **built,
 gate pending** until the Phase 03 gate passes. **Every other module is not implemented.** A state other
 than "not implemented" names the task and its evidence path (section 6). A phase number means "built in that phase and proven by its gate" (the gates are in
 `docs/DEVELOPMENT_ROADMAP.md` section 1).
@@ -4829,7 +5448,7 @@ this table first builds what the folder holds.
 | Capture fixtures | Capture fixtures | `scripts/capture`, `scenes/capture` | 01 onward | Each phase adds the fixtures of its captures (`docs/VISUAL_REFERENCE_MAP.md` section 3.3) | **built, gate pending** for its first fixture: task `01-playable-race-loop`, evidence `development/autonomy/evidence/01-playable-race-loop/` (`CAPTURES.md`, `captures/`): `scenes/capture/race_capture.tscn` plays one recorded script on the real shell and race screen and saves twelve captures at fixed ticks, each labelled as temporary greybox, at 1920x1080 and at 1280x720. Its second fixture: task `01-follow-camera`, evidence `development/autonomy/evidence/01-follow-camera/` (`CAPTURES.md`, `captures/`, `comparisons/`): `scenes/capture/camera_capture.tscn` plays four recorded scripts on the real shell and race screen and saves ten captures of the follow camera at fixed ticks (running, jump apex, slide, middle of a lane change, each recovery, the jump with reduced motion), two contact sheets (jump, lane change) and one labelled framing comparison with `17_live_race.png`, at 1920x1080 and at 1280x720, each labelled as temporary greybox. Its third fixture: task `01-placeholder-racer-rig`, evidence `development/autonomy/evidence/01-placeholder-racer-rig/` (`CAPTURES.md`, `captures/`): `scenes/capture/racer_capture.tscn` saves 14 captures of the placeholder racer (front, side, rear, one key pose per clip, the four colour variants, the rear view in a real race on the shell and race screen) at 1920x1080 and at 1280x720, each labelled TEMPORARY ASSET; since that task the labels of the two earlier fixtures read "TEMPORARY ASSET: placeholder racer and greybox course blocks". Its fourth fixture: task `01-hud-shell`, evidence `development/autonomy/evidence/01-hud-shell/` (`CAPTURES.md`, `captures/`, `comparisons/`): `scenes/capture/hud_capture.tscn` plays races of one, two and four racers on the real shell and race screen, every racer on a recorded script (`RaceScreen.start_race` with rival scripts), and saves nine HUD captures (countdown 3, GO, one and two racers, four racers before and after a rank swap, a long name, a major recovery, the finish) at 1920x1080, 1280x720 and the ultrawide 2560x1080, and three comparison sheets beside `17_live_race.png` and the live-race pictures of pitch pages 2 and 6, each labelled in-engine with temporary assets. Its fifth fixture: task `01-stress-corridor`, evidence `development/autonomy/evidence/01-stress-corridor/` (`CAPTURES.md`, `captures/`, `comparisons/`): `scenes/capture/stress_corridor_sheet.tscn` (script `scripts/capture/stress_corridor_sheet.gd`) puts captures of the stress corridor, which the benchmark scene takes with `--capture` (all layers, the scenery-only layers and each layer alone, labelled PROTOTYPE with temporary assets, at 1920x1080 and 1280x720), beside `17_live_race.png` in one composition sheet per size, for the separation of near, middle and far scenery only. Its sixth fixture: task `02-flow-hud-feedback`, evidence `development/autonomy/evidence/02-flow-hud-feedback/` (`CAPTURES.md`, `captures/`, `comparisons/`): `scenes/capture/flow_capture.tscn` (script `scripts/capture/flow_capture.gd`, which extends the HUD fixture) plays five races on the real shell and race screen, every racer on a recorded script: the skilled script against three clean scripts on the greybox course (once as it is, twice with 3 x 40 FLOW handed to the economy through `RaceSimulation.submit_skill_event` at race second 30, with reduced effects off and on) and the chain course of the Powerstep tests through the seam `GameManager.course_override` (`scenes/capture/flow_capture_chain_course.tres` and `flow_capture_chain_script.tres`, with reduced effects off and on); it saves 15 captures of C05, C06 and C07 (the FLOW panel empty, below 40, READY, a running boost, each callout, the Powerstep tiers 1 and 2, the Gold Step, OVERDRIVE READY, a running Overdrive, reduced effects on and off) at 1920x1080 and at 1280x720, and six comparison sheets beside `17_live_race.png` and pitch pages 2, 6 and 7, each labelled in-engine with temporary assets; `tests/capture/test_flow_capture.gd` checks its shots and arguments, and its whole headless run in the long run. Later tasks add the fixtures of their captures |
 | FLOW and skills | FlowComponent, SkillActionValidator | `scripts/flow`; data in `resources/flow` | 02, 03 (FlowComponent: 02; SkillActionValidator: 02, 03) | 02: FlowComponent: FLOW, combo, boost, Overdrive; SkillActionValidator: Powerstep, perfect dodge and slide, one trick and landing. 03: SkillActionValidator: grind, transfers, slipstream, route transitions | **built, gate pending** for the FLOW economy of FlowComponent: task `02-flow-meter-boost`, evidence `development/autonomy/evidence/02-flow-meter-boost/` (`COMMANDS.md`; TD-044 to TD-047; section 4.22; `docs/FLOW_SYSTEM.md`): `FlowConfig` with its data file, `FlowComponent` in `RacerState` and in the canonical bytes (snapshot version 2), the meter, the combo with its tiers, cap and grace, reward groups with their caps, the ledger of paid keys, boost and Overdrive through the BOOST bit with the strongest-multiplier speed rule under the cap, the crash and finish rules, eight FLOW events and the bounded skill log, all proven by grants fed through `RaceSimulation.submit_skill_event` in `tests/flow`. **Built, gate pending** for the perfect dodge and perfect slide of SkillActionValidator: task `02-perfect-dodge-slide`, evidence `development/autonomy/evidence/02-perfect-dodge-slide/` (`COMMANDS.md`, `WINDOWS.md`, `script_flow.log`; TD-048; section 4.23; `docs/FLOW_SYSTEM.md` section 14): `SkillOpportunity` and `SkillOpportunitySet` as course data (`resources/maps/greybox_opportunities.tres`, 41 opportunities: 22 overhead signs to slide under, 19 blockers to dodge, the scheduled blocker included; every other hazard listed with its reason), the last safe initiation by a swept formula at the racer's actual speed and the perfect window of `seconds_to_ticks(0.20)` ticks up to it, `SkillActionValidator` inside `RaceSimulation.step` (matching, one verdict per attempt, payment of 15 base FLOW through `FlowEconomy.grant` on the clearance tick, a reason for every outcome in the skill log, one `perfect_action` event per grant), `SkillState` in `RacerState` and in the canonical bytes (snapshot version 3). **Built, gate pending** for the Powerstep of FlowComponent and SkillActionValidator: task `02-powerstep-chain`, evidence `development/autonomy/evidence/02-powerstep-chain/` (`COMMANDS.md`; TD-049; section 4.24; `docs/FLOW_SYSTEM.md` section 15): `PowerstepState` in `FlowComponent` and in the canonical bytes (snapshot version 4), the skid of a lane change with E held and its speed commitment, the qualified transition on a dodge opportunity inside the challenge window after a full clearance with E held from the lane change up to the qualification (repaired by task `02-powerstep-chain-fix1-1`, evidence `development/autonomy/evidence/02-powerstep-chain-fix1-1/`), one per opportunity, sharing the reward group of the perfect dodge, the chain with its 1.8 s gap and its tiers (Powerstep, Hyperstep, Gold Step), the release of E with its cashout and its lockout, the mini-turbo as a source of the strongest-multiplier rule, both cashout variants as data (`mini_turbo_and_flow` the provisional default until task `02-skilled-vs-safe`), five Powerstep events and a reason for every outcome in the skill log. **Built, gate pending** for the trick and the perfect landing of SkillActionValidator: task `02-trick-landing`, evidence `development/autonomy/evidence/02-trick-landing/` (`COMMANDS.md`, `repin_first_run.txt`; TD-050; section 4.25; `docs/FLOW_SYSTEM.md` section 16): one marked launch on the greybox course as data (`LaunchOpportunity` in `SkillOpportunitySet.launches`: ramp 1001 in lane 0 with its lip at 648 m, eligible landing surface 1002, trick offset, launch/landing reward group), placed where none of the 14 recorded scripts passes; the trick window of `seconds_to_ticks(0.30)` ticks after the take-off and the landing window of the last `seconds_to_ticks(0.15)` ticks before the contact predicted at the take-off; `LaunchJudge`, owned by the validator, with the airborne priority of JUMP_CONTEXT (landing window, then trick window, one action per press; section 4.10); the trick (10 base) paid after a controlled landing and the perfect landing (15 base) on the eligible surface, one each per launch, in one `LAUNCH` group (base cap 25, 40 after the multiplier); the landing penalty of a marked drop (`landing_penalty_speed_factor` 0.85, plan value of TD-050); the events `skill_missed` and `landing_penalty`; a reason for every outcome in the skill log; `LaunchState` in `RacerState` and in the canonical bytes (snapshot version 5; the race pins re-pinned by `docs/TESTING_GUIDE.md` section 9.3, the finish ticks and fractions of the 14 scripts and the pins of `MotionState` unchanged). The FLOW panel, the callouts and the effects are presentation of task `02-flow-hud-feedback` (rows "Interface", "Racer visual" and "Camera"); the feedback cues are task `02-flow-audio-cues` (row "Audio"). **Built, gate pending** for the rail grind and the perfect route transition of SkillActionValidator: task `03-rail-grinding`, evidence `development/autonomy/evidence/03-rail-grinding/` (`COMMANDS.md`, `RAIL_WINDOWS.md`; TD-058; section 4.27; `docs/FLOW_SYSTEM.md` section 20): `GrindJudge`, owned by the validator, pays the rail grind (10 base, `FlowConfig.rail_grind_flow`) once per rail id when the racer is safe after leaving the rail (the designated end on to the ground and a completed transfer at once; an end above the surface and a hop at the unharmed landing or the next snap: a clean exit) and nothing after a hit or a fall, and the perfect route transition (20 base, `route_transition_flow`) once per id for a rail transfer that completed inside its window and for a technical connector (`RouteConnector.technical`) crossed in the air from a take-off inside its window of `seconds_to_ticks(0.3)` ticks and landed unharmed, and nothing outside that condition; both through `FlowEconomy.grant` with stable ids, the ledger, reward groups and the group cap of 40; the undecided exit and the open transition are part of `GrindState` in the canonical bytes, so no id is paid twice after a respawn, a restore or a replay; a reason for every grant and refusal in the skill log (`granted`, `meter_full_combo_only`, `duplicate`, `hit`, `fell`, `finished`, `outside_window`, `not_airborne`, `not_cleared`); the entry tolerances, the entry speed, the rail cap, the clearance and the two windows are plan values of TD-058, checked by `tests/data/test_rail_defaults.gd`. Rails and technical connectors have no presentation yet (KI-075). **Built, gate pending** for the slipstream: task `03-slipstream`, evidence `development/autonomy/evidence/03-slipstream/` (`COMMANDS.md`; TD-059; section 4.28; `docs/FLOW_SYSTEM.md` section 21): `SlipstreamJudge`, owned by `RaceSimulation` and asked after the loop of the racers, so that the order of the slots changes nothing, decides for every racer that still races whether a rival that still races is ahead of it on the same route by a forward gap of 2 to 8 m with a lateral offset of at most 0.8 m (every bound included), on the same level (heights within `draft_level_tolerance_m` 1.8, plan value of TD-059) and with no solid proxy between the two in plan view; a draft that has lasted 0.5 s earns 3 FLOW per second, one point at a time through the passive path of `FlowEconomy.grant` with stable ids and the ledger (no combo step, no refresh of the grace, nothing at a full meter), at most 12 per encounter, and a new encounter needs 2 s outside the range; no speed changes; `DraftState` in `RacerState`, written by `RaceState` into the canonical bytes of a race with more than one racer, so no point is paid twice after a restore or a replay; the events `draft_started` and `draft_ended` and a reason for every start, end and unpaid rival in the skill log (`started`, `capped`, `out_of_range`, `other_route`, `other_level`, `wall`, `finished`); the eight tunables are `FlowConfig` data, checked by `tests/data/test_flow_defaults.gd`. Guards D1 to D6 of `docs/plans/PHASE_03.md` section 4.4 hold in scripted races of rivals at 60 and 120 ticks per second (`tests/flow/test_slipstream_rules.gd`, `test_slipstream_guards.gd`, `test_slipstream_snapshots.gd`). A draft has no indicator and no cue yet, and its feel is not verified (KI-076). Not implemented: tokens |
 | Audio | AudioManager | `scripts/audio`; data in `resources/audio` | 02, 09, 10 | 02: first feedback cues. 09: buses and commentary playback. 10: final audio and music | **built, gate pending** for the first feedback cues of Phase 02: task `02-flow-audio-cues`, evidence `development/autonomy/evidence/02-flow-audio-cues/` (`COMMANDS.md`, `CUES.md`, `rendered_finish_runs.jsonl`; TD-056): `AudioCue` and `AudioCueSet` (data `resources/audio/feedback_cues.tres`: 14 cues, sample rate 44 100 Hz, `voice_cap` 8, bus `Master`, five combo-tier pitch ratios rising strictly), `AudioCueSynth` (original additive synthesis with seeded noise into 16-bit mono `AudioStreamWAV` data at run time, no file, peaks below full scale, the same bytes from every generation), `AudioCueBank` (the 18 streams, made once per process), `AudioCueRouter` (the cue of each confirmed event of the local racer: perfect dodge, perfect slide, trick, clean landing, Powerstep, Hyperstep, Gold Step, cashout, a combo tier that rises, boost, Overdrive, hit; READY and OVERDRIVE READY from the state copies; nothing for a refused grant or a repeated id), `AudioVoicePool` (the cap of voices; a cue never takes the voice of a higher priority, so a hit is never dropped for a skill cue; nothing is ducked) and `AudioManager` (one player per voice), which the race screen creates and feeds like the HUD. `tests/audio/test_audio_cues.gd` proves the binding, the pool and that a skilled race with audio gives the pinned hashes; `tests/architecture` scans `scripts/audio` for writes of simulation state (R6). Not implemented: the buses of MASTER 14, ducking, music and commentary (Phases 09 and 10); audio settings (Phase 10). What a person hears is not verified (KI-007) |
-| Track generation | TrackGenerator / Registry | `scripts/track_generation`, `resources/maps` | 03, 04 | 03: segment definitions, registry, 5 to 8 authored segments, first reachability checker. 04: generator, manifest, validation, fallback, seed sweep | not implemented |
+| Track generation | TrackGenerator / Registry | `scripts/track_generation`, `resources/maps` | 03, 04 | 03: segment definitions, registry, 5 to 8 authored segments, first reachability checker. 04: generator, manifest, validation, fallback, seed sweep | 03, the definitions, the registry, the assembler, the eight authored templates and the fixed Phase 03 course: **built, gate pending**: task `03-segment-templates`, evidence `development/autonomy/evidence/03-segment-templates/` (section 4.29; TD-060; `docs/TRACK_SEGMENT_GUIDE.md`). The first reachability checker of 03 is task `03-traversal-validation`, and everything of 04 is **not implemented** |
 | AI | AIController | `scripts/ai` | 04, 07 | 04: baseline bot for course validation. 07: difficulties, draft evaluation, takeover | not implemented |
 | Networking and session | SessionManager, NetworkManager, SteamService, LobbyManager | `scripts/networking` | 05, 07, 09 (SessionManager: 05; NetworkManager: 05; SteamService: 05, boundary only; LobbyManager: 05, 07, 09) | 05: transports (loopback, ENet), messages, host and client sessions, prediction and replay, lobby roster, the SteamService boundary. 07: LobbyManager: AI fill and AI difficulty. 09: LobbyManager: the host settings of the lobby screen | not implemented |
 | Match | MatchManager | `scripts/race` (MatchManager) | 05, 06 | 05: the phases of one networked race. 06: championship, draft sequencing, podium, rematch | not implemented |

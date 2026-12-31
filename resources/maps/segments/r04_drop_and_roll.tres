@@ -1,0 +1,114 @@
+[gd_resource type="Resource" script_class="TrackSegmentDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/movement/recovery_anchor.gd" id="1_vswji"]
+[ext_resource type="Script" path="res://scripts/movement/route_connector.gd" id="2_62852"]
+[ext_resource type="Script" path="res://scripts/flow/launch_opportunity.gd" id="3_06qqw"]
+[ext_resource type="Script" path="res://scripts/movement/launch_ramp.gd" id="4_b6odx"]
+[ext_resource type="Script" path="res://scripts/flow/skill_opportunity.gd" id="5_025yc"]
+[ext_resource type="Script" path="res://scripts/track_generation/branch_preview.gd" id="6_imh1r"]
+[ext_resource type="Script" path="res://scripts/movement/rail_transfer.gd" id="7_u8to2"]
+[ext_resource type="Script" path="res://scripts/movement/grind_rail.gd" id="8_0sbu8"]
+[ext_resource type="Script" path="res://scripts/track_generation/track_segment_definition.gd" id="9_vn8rw"]
+[ext_resource type="Script" path="res://scripts/track_generation/segment_track.gd" id="10_0hlqg"]
+
+[sub_resource type="Resource" id="Resource_4ynt8"]
+script = ExtResource("1_vswji")
+s = 4.0
+
+[sub_resource type="Resource" id="Resource_nkiow"]
+script = ExtResource("1_vswji")
+s = 50.0
+
+[sub_resource type="Resource" id="Resource_gylof"]
+script = ExtResource("1_vswji")
+route_id = 1
+s = 4.0
+lane = 1
+
+[sub_resource type="Resource" id="Resource_nnxbn"]
+script = ExtResource("2_62852")
+kind = 1
+from_route = 1
+from_s = 42.847272247712255
+to_route = 0
+to_s = 44.0
+from_lanes = PackedInt32Array(0, 1, 2)
+to_lanes = PackedInt32Array(2, 3, 4)
+
+[sub_resource type="Resource" id="Resource_vgt77"]
+script = ExtResource("4_b6odx")
+id = 901
+lanes = PackedInt32Array(1, 2, 3)
+start_s = 68.0
+lip_s = 84.0
+lip_height_m = 3.2
+launch_speed_mps = 1.0
+
+[sub_resource type="Resource" id="Resource_p6ljy"]
+script = ExtResource("3_06qqw")
+ramp = SubResource("Resource_vgt77")
+landing_id = 902
+landing_lanes = PackedInt32Array(1, 2, 3)
+landing_start_s = 84.0
+landing_end_s = 98.0
+group_id = 900
+
+[sub_resource type="Resource" id="Resource_dhpsb"]
+script = ExtResource("5_025yc")
+id = 12
+approach_s = 47.5
+clearance_s = 60.5
+lanes = PackedInt32Array(2)
+target_lanes = PackedInt32Array(1, 3)
+proxy_ids = PackedInt32Array(12)
+group_id = 12
+
+[sub_resource type="Resource" id="Resource_1em7n"]
+script = ExtResource("10_0hlqg")
+centerline_s = PackedFloat64Array()
+centerline_heading_deg = PackedFloat64Array()
+length_m = 100.0
+elevation_s = PackedFloat64Array(4, 16, 68, 84)
+elevation_m = PackedFloat64Array(0, 3.2, 3.2, 0)
+row_s = PackedFloat64Array(60)
+row_cells = PackedStringArray("..M..")
+gate_s = PackedFloat64Array()
+
+[sub_resource type="Resource" id="Resource_k1ds2"]
+script = ExtResource("10_0hlqg")
+branch = &"elevated"
+lane_count = 3
+lane_offset = 5
+lane_shift = -3
+centerline_s = PackedFloat64Array()
+centerline_heading_deg = PackedFloat64Array()
+length_m = 42.847272247712255
+leaves = false
+elevation_s = PackedFloat64Array(0)
+elevation_m = PackedFloat64Array(3.2)
+row_s = PackedFloat64Array()
+row_cells = PackedStringArray()
+gate_s = PackedFloat64Array()
+
+[resource]
+script = ExtResource("9_vn8rw")
+id = &"R04"
+title = "Drop and roll"
+district = &"rooftop"
+exit_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0, -98.847275)
+centerline_s = PackedFloat64Array(18, 31, 44)
+centerline_heading_deg = PackedFloat64Array(0, 29.75111978560935, 0)
+length_m = 100.0
+start_lanes = PackedInt32Array()
+tracks = Array[ExtResource("10_0hlqg")]([SubResource("Resource_1em7n"), SubResource("Resource_k1ds2")])
+connectors = Array[ExtResource("2_62852")]([SubResource("Resource_nnxbn")])
+collision_bounds = AABB(-6, -0.5, -99.347275, 18.6, 7.2, 99.847275)
+allowed_next = Array[StringName]([&"F01"])
+difficulty = 4
+traversal_seconds = 8.333333333333334
+anchors = Array[ExtResource("1_vswji")]([SubResource("Resource_4ynt8"), SubResource("Resource_nkiow"), SubResource("Resource_gylof")])
+opportunities = Array[ExtResource("5_025yc")]([SubResource("Resource_dhpsb")])
+launches = Array[ExtResource("3_06qqw")]([SubResource("Resource_p6ljy")])
+validation_version = 1
+validated_speeds_mps = PackedFloat64Array(12, 18)
+validated_tick_rates = PackedInt32Array(60, 120)

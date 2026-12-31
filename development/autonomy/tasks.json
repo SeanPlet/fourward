@@ -22674,7 +22674,7 @@
       "review_of": "03-segment-templates",
       "root": "03-segment-templates",
       "issues": [],
-      "status": "RUNNING",
+      "status": "CHECKPOINTED",
       "sessions": 1,
       "failures": 0,
       "fingerprints": {},
@@ -22691,6 +22691,12 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-31T09:33:31Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Start a fresh reviewer session from development/autonomy/handovers/REV-03-segment-templates.md, section 'EXACT NEXT ACTION'. Do not accept or repair the task on this return. The fresh session reads th"
         }
       ],
       "created_by": "supervisor:03-segment-templates",
@@ -22698,11 +22704,25 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/handovers/REV-03-segment-templates.md"
+      ],
       "id": "REV-03-segment-templates",
       "phase": "03",
       "under_review_sha": "234fd4e44df9ebdbd4446dafc3cf60a457560143",
-      "under_review_tree": "9c5f555af265c1904f39837c549851514a423b32"
+      "under_review_tree": "9c5f555af265c1904f39837c549851514a423b32",
+      "last_result": {
+        "status": "partial",
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Start a fresh reviewer session from development/autonomy/handovers/REV-03-segment-templates.md, section 'EXACT NEXT ACTION'. Do not accept or repair the task on this return. The fresh session reads the KI-074 row of docs/KNOWN_ISSUES.md and the TD-057 lines on the world shape of a branch, decides criterion X1, checks the task row in docs/DEVELOPMENT_STATUS.md, writes development/autonomy/evidence/REV-03-segment-templates/REVIEW.md and returns the final verdict: PASS if X1 is an accepted open item (with the minor notes), NEEDS_FIX with fingerprint branch-deck-intersects-main-lanes if it is not.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "BLOCKED",
+        "reason": "PARTIAL RETURN, not a final verdict. The supervisor told this session at 75 % context to update the handover and return partial so that a fresh session continues. The verdict schema has no partial value; BLOCKED is used only because it neither accepts the task nor sends it to repair. Nothing external is missing.\n\nWhat session 1 established: import exits 0 and the whole default run exits 0 with suites=139 tests=1018 failed=0 in 58733 ms (reviewer's own run). All five acceptance criteria read as PASS on the code, the suites and that run. No confirmed defect was found.\n\nWhat is not decided: one question outside the five criteria (criterion X1). The elevated branch lies directly over main lanes 2 to 4, and the authored data lets main-route racers stand inside the U06 ramp and pass through the deck at the R04 climb. Whether that is an accepted open item of task 03-route-visuals-camera (KI-074) or a major issue of this task depends on KI-074 and TD-057, which were not read yet. One minor candidate is also noted: TrackAssembler.assemble never asks SegmentRegistry.problems()."
+      }
     }
   ],
   "phases": {

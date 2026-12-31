@@ -27,7 +27,7 @@ func _init() -> void:
 				failures += checker.problems.size()
 				print("TRAVERSAL_COST course=%s rate=%d speed=%s rows=%d classes=%d steps=%d"
 						% [name, rate, speed, checker.rows_checked, checker.classes_checked,
-						checker.steps] + " problems=%d msec=%.1f" % [checker.problems.size(),
+						checker.steps()] + " problems=%d msec=%.1f" % [checker.problems.size(),
 						usec / 1000.0])
 				for problem: String in checker.problems.slice(0, 6):
 					print("TRAVERSAL_PROBLEM %s %d %s: %s" % [name, rate, speed, problem])

@@ -1,4 +1,4 @@
-# Handover: 03-traversal-validation (session 1)
+# Handover: 03-traversal-validation (after session 2; read "SESSION 2 PROGRESS" and "EXACT NEXT ACTION")
 
 ## Goal
 First reachability checker in scripts/track_generation + default-run suites C1..C7 and I1..I7 (plan
@@ -121,7 +121,88 @@ documented model of the landing penalty, verified by the RaceSimulation replay.
   rails); events that leave a racer non-free besides rows (rail ends, launch lips + landing penalty, drops)
   get settle lines computed by stepping the real code.
 
-## EXACT NEXT ACTION (session 2, replaces the old list below where they differ)
+- DESIGN v2 of the checker (decided session 2, being written now):
+  * new `TraversalProbe` (scripts/track_generation/traversal_probe.gd): params, hazards, network, rails
+    (course.build_rail_field()), ground ramps, grind state when course has rails or a technical connector;
+    `step` = MovementIntegrator.step_on_course + the LaunchJudge landing-penalty model (LANDED after
+    LAUNCHED on `LaunchOpportunity.lands_on(route, s, nearest lane)`, not on a rail, no landing press:
+    forward_speed *= FlowConfig.landing_penalty_speed_factor).
+  * lines before a row = row lines + events (rail ends, launch lips, drop points). Case A (room >= bound):
+    free starts at max(contact - lead, L + bound). Case B (room >= lateral bound only): + vertical states
+    (one stepped jump/slide on open ground, snapshots per tick, lane-independent; kept re-jump/re-slide
+    variants for jumps that land within the buffer after the line) for row lines; probe states (step the
+    real code through the event in each lane, variants: no press / JUMP kept at the exit) for events on the
+    same route. room < lateral bound: lateral states if the row holds only free/wall cells, else refuse
+    with a named reason. GRIND starts for rails spanning start_s (probe that snaps on and rides);
+    ANCHOR starts (after a fall recovery at each anchor, protection on) for the next row (I6).
+  * plan semantics: lane presses towards target as the queue allows; the action (JUMP/SLIDE) pressed in
+    every tick from the trigger until it starts (chains a slide, re-buffers a jump in the air).
+  * I1 vs I2 naming: a row with no plan from the free starts with unlimited room = "I1 ... unsolvable";
+    a row solvable alone but not from the reachable set after the line before = "I2 ...".
+  * no-press plans run 1 phase (phase-invariant); lead 0.9..1.0 s; suites run the 36 checker runs side
+    by side (Kit.run_side_by_side) to fit the default run.
+  * Rules class `TraversalRules` (I3 windows, I4 via CourseAssembly.preview_problems at 18, I5 rails/
+    transfers/exits/technical connectors, I6 anchors) with new named reasons for the I7 fixtures:
+    zero-tick window, rail entry out of jump reach, transfer needing a lane change faster than 0.16 s.
+  * C6 fuzz: independent observer from gate data only (route 0 checkpoints+finish, branch gate_stages/
+    gate_s); route-change ticks cross no gate (course clearance rule); FLOW bound = 40 x distinct reward
+    groups reached per route (+12 per draft encounter if rivals) (guard_fuzz_kit.gd E4 pattern).
+
+- API FACTS gathered in session 2 (do not re-read):
+  * RaceSimulation.setup: integrator = MovementIntegrator.new(params, graph.build_network() or null,
+    course.build_rail_field()); passes `racer.grind if _grinds else null`; `_grinds` = course has a rail or
+    a technical connector (GrindJudge.is_active); ground = LaunchJudge ground: NULL when the course has no
+    launch (else GroundProfile with the launch ramps); multiplier = scale x FLOW (1.0 for baseline); anchors
+    `_stage_anchors[stage_index]` (anchor.s <= gate of stage, branch via RouteGraph.anchor_usable).
+  * restore: motion taken as is; grind must satisfy `_grind_belongs`: grinding == grind.is_grinding(), rail
+    of the motion's route, entry_tick < tick and jump_tick < tick (rebase grind ticks before placing).
+  * Landing penalty (LaunchJudge._land): on LANDED (or GRIND_STARTED) after LAUNCHED with the launch open,
+    not harmed: if not on a rail and `opportunity.lands_on(route, s, params.nearest_lane(lateral))` and no
+    landing press -> motion.forward_speed *= FlowConfig.landing_penalty_speed_factor (0.85).
+  * Integrator: a lane press during a change is QUEUED (no reversal; queue cap 1); `_try_slide` only from
+    GROUNDED (a SLIDE press while sliding stays buffered; (A) ends the slide, (C) starts the buffered one in
+    the same tick: low volume continuous); jump from SLIDING = grounded jump; rail end above surface ->
+    AIRBORNE with coyote ticks (a JUMP kept from the rail jumps at the exit); lane presses on a rail only
+    start a transfer inside its window (else dropped, TRANSFER_MISSED); fall -> `_stop_at` anchor (last anchor
+    of its route not ahead of ground_lost_s), RECOVERING fall_recovery_ticks, then GROUNDED + protection.
+  * Shapes: B -0.5..0.5 x +-1.0, 0..3 m; L -0.2..0.2, 0..0.6; O -0.2..0.2, 1.0..3.0; G -2.5..2.5 x +-1.1.
+  * RailField: entry(route, s, lateral, lane_to, start_h, h, vs, fs); transfer window at_s .. at_s +
+    window_seconds x rail cap (0.3 s x 18); RailTransfer.problems "its window must lie on both rails";
+    GrindRail fields entry_s(+-2.0), lateral tol 0.55, height tol 0.3, min speed 9, cap 18, clearance 1.8.
+  * RouteConnector.technical, transition_window_seconds 0.3; CourseRoute.gate_stages/gate_s;
+    CourseAssembly.previews + preview_problems(speed, lane_change_seconds); BranchPreview.problems named
+    "the preview is too short". E4 helper tests/flow/guard_fuzz_kit.gd: random_press (1/2 ticks press),
+    reached_of/bound_of (GROUP_CAP 40 per distinct group; route 0 only -> needs a per-route version).
+  * Layer S may name only RefCounted, Resource, RandomNumberGenerator engine classes; new scripts must be
+    added to KNOWN_SIMULATION_SCRIPTS (tests/architecture/test_layer_rules.gd) and IMPLEMENTED
+    (test_interface_document.gd) with ARCH 4.x blocks.
+
+## EXACT NEXT ACTION (session 3 starts here; replaces the lists below where they differ)
+1. DONE (session 2): scripts/track_generation/traversal_probe.gd `TraversalProbe` (inner class `Racer`:
+   motion, grind, launch, tick; `step(racer, bits)`, `free_racer`, `lane_bits`, `is_settled`, `travel`).
+   `tools/dev/import` exit 0 (class registered); `run_tests -- --filter=architecture` exit 0 tests=33
+   failed=0. Launch event probes: variants no press + JUMP in the last tick before the lip suffice (level
+   deck: v^2 + 2gh is the same for every take-off tick, so the flight from the lip is longest for the
+   latest take-off); a jump off the deck opens no launch (no penalty), the no-press launch gets it.
+2. WRITTEN at the end of session 2, NOT YET RUN: scripts/track_generation/traversal_checker.gd v2 on the
+   probe (lines ROW/RAIL_END/LAUNCH/DROP via `_collect_lines` + `_follow` probes; `_lines_before` returns
+   the last line of EVERY path; starts FREE/AIRBORNE/SLIDING (`_pressed_states` snapshots of one jump/
+   re-jump/slide/re-slide) /EVENT/GRIND/ANCHOR/GRID; plan action pressed every tick from the trigger until
+   it starts; no-press free plans 1 phase; reasons I1 unsolvable / I2 sequence / I2 room < lateral bound /
+   I6 anchor / I1 launch not free; `paths` entries: start (motion bytes), rail (rail id or -1), presses,
+   end (motion bytes), end_s; `steps()` is now a FUNCTION (traversal_cost.gd updated). `tools/dev/import`
+   exit 0 after it (class registered, no parse error). FIRST THING in session 3: run
+   `tools/dev/godot --headless -s res://tests/track_generation/traversal_cost.gd`, fix runtime errors,
+   expect problems=0 (if the R03 rail-A end -> deck row 62 gives an I1/I2 line, inspect: event starts are
+   relocated into every lane), record output in COMMANDS.md section 3. Then (old text:) run
+   `tools/dev/godot --headless -s res://tests/track_generation/traversal_cost.gd` (expect problems=0, record
+   msec in COMMANDS.md section 2) and cut cost (target 36 runs <= ~2 s single-threaded).
+3. Suites (tests/track_generation/): test_traversal_reachability.gd (I1 36 runs side by side + I2 +
+   replay of every course path in RaceSimulation, 4 racers per race, byte-equal end motion), then rules,
+   fixtures, C suites, small C6, the tool, time cuts (test_no_tunnelling: pre-draw cases, step chunks side
+   by side; tally must equal), docs, ARCH/TD/KI/status. Baseline run_msec 59296 (room ~0.7 s).
+
+## OLDER NEXT ACTION (session 2 plan; superseded by the block above)
 1. Fix F01: in tests/track_generation/segment_table.gd move the shortcut row 29 `.B` to 31 m (check: gate 24,
    anchors 4/34 lane 0 clear by 1 m, gap 42 served by anchor 34 with no proxy between); run
    `tools/dev/godot --headless -s res://tests/track_generation/write_segments.gd` (prints the new fingerprint),

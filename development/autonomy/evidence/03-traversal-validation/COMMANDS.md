@@ -68,3 +68,35 @@ test). The time of the 36 runs (3.6 s) is far above the room of the default run:
   (`run_msec=9930`).
 - No whole default run was made in session 1 (the new files hold no test; the last whole run of the previous
   task read `suites=140 tests=1025 failed=0`, `run_msec` 58752 to 59448).
+
+## 2. Session 2 (2026-12-31)
+
+### 2.1 `tools/dev/import` (start of session 2)
+Exit 0, no error line.
+
+### 2.2 Defect F01 fixed: the second blocker of the shortcut from 29 m to 31 m
+Edit: tests/track_generation/segment_table.gd `_f01()` shortcut rows `[20.0, 31.0, 42.0]` (was 29.0).
+`tools/dev/godot --headless -s res://tests/track_generation/write_segments.gd` -> exit 0:
+```
+SEGMENTS_COURSE id=metro_phase03 length_m=700.0 finish_s=680.0 checkpoints=[138.0, 365.0, 580.0] routes=3 proxies=48 connectors=4 rails=3 transfers=1 anchors=20 opportunities=33 launches=1 fingerprint=30639968b1b5ace7
+SEGMENTS_ALONE id=F01 course=alone_f01 finish_s=245.0 routes=2 proxies=11 fingerprint=6e3560d63d343195
+SEGMENTS_SUMMARY segments=8 failures=0 registry=res://resources/maps/segments/registry.tres layout=res://resources/maps/phase03_course.tres
+```
+Course fingerprint re-pinned in tests/track_generation/test_course_assembly.gd: old `619fb0472b439a79`, new
+`30639968b1b5ace7` (reason: this fix).
+
+### 2.3 `tools/dev/godot --headless -s res://tests/track_generation/traversal_cost.gd` (after the fix)
+Exit 0. Every one of the 36 runs `problems=0` (F01 at 18 m/s: `rows=7 classes=25 steps=10699 problems=0`
+at 60, `steps=33935 problems=0` at 120); `TRAVERSAL_COST_SUMMARY problems=0 msec=3990.0`.
+
+### 2.4 `tools/dev/run_tests` (whole default run after the fix, before any new suite)
+Exit 0: `TESTS_SUMMARY suites=140 tests=1025 failed=0`, `TESTS_DURATION run_msec=59296`. Slowest:
+test_no_tunnelling 4335, hygiene/test_scripts 4143, test_recorded_scripts 3300, test_race_simulation 2210,
+test_recovery 2193, test_race_progress 2146 ms.
+
+### 2.5 New probe and checker v2
+- After writing scripts/track_generation/traversal_probe.gd: `tools/dev/import` exit 0 (class
+  `TraversalProbe` registered); `tools/dev/run_tests -- --filter=architecture` exit 0,
+  `TESTS_SUMMARY suites=3 tests=33 failed=0` (`run_msec=9318`).
+- After rewriting scripts/track_generation/traversal_checker.gd on the probe: `tools/dev/import` exit 0
+  (class `TraversalChecker` registered, no error line). Not yet run (session 3: the cost tool first).

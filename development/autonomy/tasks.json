@@ -20825,7 +20825,7 @@
       "root": "03-slipstream",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 6,
+      "sessions": 7,
       "failures": 0,
       "fingerprints": {},
       "wait_until": "2026-12-31T03:05:00Z",
@@ -20901,6 +20901,18 @@
           "from": "WAITING_USAGE",
           "to": "RUNNING",
           "note": "session 6 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-31T03:29:34Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 7, in this order (handover block 'SESSION 6 ENDED HERE' and the numbered list under it): (1) tools/dev/import, then the whole tools/dev/run_tests (expect 983 tests, TESTS_LONG held_back=19; re"
+        },
+        {
+          "at": "2026-12-31T03:29:35Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 7 claude-fable-5-2/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -20911,7 +20923,9 @@
       "changed_files": [
         "development/autonomy/evidence/03-slipstream/COMMANDS.md",
         "development/autonomy/evidence/03-slipstream/hash_probe.gd",
+        "development/autonomy/evidence/03-slipstream/load_probe.gd",
         "development/autonomy/evidence/03-slipstream/test_times_session5.txt",
+        "development/autonomy/evidence/03-slipstream/time_probe.gd",
         "development/autonomy/handovers/03-slipstream.md",
         "docs/ARCHITECTURE.md",
         "docs/FLOW_SYSTEM.md",
@@ -20953,87 +20967,90 @@
       "lineage_started_at": "2026-12-30T22:56:25Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 4 (stopped by the supervisor wrap-up at 76 % context). The implementation and the three slipstream suites of earlier sessions are unchanged in behaviour and green in filtered runs; this session wrote most of the documents and fixed hygiene. Done: docs/ARCHITECTURE.md section 4.28 (blocks of DraftState and SlipstreamJudge, place in the step, table of changed classes; both classes added to IMPLEMENTED of tests/architecture/test_interface_document.gd) and section 5 (date, task list, prose, rows \"Race\" and \"FLOW and skills\"); docs/FLOW_SYSTEM.md head note, State paragraph, slipstream lines in sections 0, 1, 2, 8, 9, 10, 12, 13 and the new section 21 (21.1 to 21.9 with the D1 to D6 test table); docs/TESTING_GUIDE.md head note, section 9 header note, section 9.1 (three suites and draft_kit.gd), section 9.3 (the re-pin table with old and new values and the reason, the adapted suites, what did not change), rule 5 (one more long test, held_back=18); docs/KNOWN_ISSUES.md head note and new KI-076; 13 lines over 100 columns wrapped in six files (no behaviour change); bite run 1 of 10 (delay + 1: 15 of 18 tests fail) made and reverted, no MUTATION mark left. NOT done: the whole default run (never made since the re-pins of session 2), the long run, the time note of TESTING_GUIDE section 1, the KI-066 sentence and the section J row of KNOWN_ISSUES, the DEVELOPMENT_STATUS task-log row, nine bite runs, the final import and default run, COMMANDS.md section 7 and its head. No acceptance criterion is claimed as final.",
+        "summary": "Session 6 (wrap-up at 75 % context). The slipstream itself is finished and green; the one open acceptance point is the time of the default run. Done this session: the nine remaining bite runs (all ten mutations are caught and reverted; no MUTATION left), the whole long run (exit 0, 1001 tests, failed=0, 18 long tests included, 102713 ms), tools/dev/import (exit 0) and a whole default run (exit 0, suites=135 tests=983 failed=0, TESTS_HELD changed=0) which took run_msec=60149: 149 ms OVER the 60 s rule (session 5 measured 60101). Time investigation, all measured with probes kept as evidence and with no game or test change: a faster FNV loop for SimHash gives equal values but no reliable gain (sim_hash.gd untouched); scripts are compiled once per run (holding them saves nothing); the draft pass, step, the finish checker and the ranking hold no avoidable work of a size that matters. The extra time is the three new suites (about 0.95 s) plus about 0.5 s in suites of races with rivals (states 8.7 % longer, the pass). As the sanctioned remedy (TESTING_GUIDE section 5 rule 5) the 60 s leader loop at 60 ticks/s was moved to the long run beside the one at 120, and one round of the same loop (14 s, every kind of stint) was added to the default run; verified by filtered runs only: guard suite with --long 8 tests failed=0, default selection 6 tests failed=0 in 277 ms (409 to 418 ms before), and the new test bites. NOT done after that move: import, the whole default run (time unknown yet, expected about 135 ms less), the whole long run, the documents that name the loop and the count of long tests (TESTING_GUIDE lines 648-651 and 914, FLOW_SYSTEM line 2057 still describe the old state), and the documents that cite the final runs (TESTING_GUIDE section 1 time note, KI-066, KNOWN_ISSUES section J row, DEVELOPMENT_STATUS Phase 03 task log row). No acceptance criterion about the final runs is claimed.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0 at the start of session 4; classes registered, no error line"
+            "evidence": "exit 0 (before the move of the loop; registered SlipstreamJudge and RaceSimulation, no error line). Not run again after the last test edit."
           },
           {
-            "command": "tools/dev/run_tests -- --filter=test_interface_document",
+            "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "exit 0; TESTS_SUMMARY suites=1 tests=6 failed=0 (after ARCH section 4.28 and section 5)"
+            "evidence": "Before the move of the loop: exit 0, TESTS_SUMMARY suites=135 tests=983 failed=0, TESTS_LONG held_back=18 included=0, TESTS_HELD files=73 changed=0, BUT TESTS_DURATION run_msec=60149 (149 ms over the 60 s rule). The whole default run was NOT made after the move of the loop."
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/hygiene/",
+            "command": "tools/dev/run_tests -- --long",
             "result": "pass",
-            "evidence": "first run exit 1 with 13 lines over 100 columns in the new files; after wrapping them exit 0, TESTS_SUMMARY suites=1 tests=7 failed=0"
+            "evidence": "Before the move of the loop: exit 0, TESTS_SUMMARY suites=135 tests=1001 failed=0, TESTS_LONG held_back=0 included=18, TESTS_DURATION run_msec=102713. Not run again after the move."
           },
           {
             "command": "tools/dev/run_tests -- --filter=tests/flow/test_slipstream",
             "result": "pass",
-            "evidence": "exit 0; suites=3 tests=18 failed=0 (guards 418 ms, rules 336 ms, snapshots 211 ms; TESTS_LONG held_back=1). Run after the hygiene wrapping; not re-run after bite run 1 was reverted (Grep finds no MUTATION mark)"
+            "evidence": "After the nine bite runs were reverted (before the move): exit 0, suites=3 tests=18 failed=0 (guards 409 ms, rules 334 ms, snapshots 222 ms)."
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/data/test_flow_defaults",
+            "command": "tools/dev/run_tests -- --filter=test_slipstream_guards --long",
             "result": "pass",
-            "evidence": "exit 0; tests=11 failed=0"
+            "evidence": "After the move: exit 0, tests=8 failed=0, msec=835, TESTS_LONG held_back=0 included=2."
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/flow/test_slipstream (bite run: delay + 1 tick, then reverted)",
+            "command": "tools/dev/run_tests -- --filter=test_slipstream_guards",
             "result": "pass",
-            "evidence": "the mutation was caught: exit 1, TESTS_SUMMARY suites=3 tests=18 failed=15; reverted"
+            "evidence": "After the move: exit 0, tests=6 failed=0, msec=277, TESTS_LONG held_back=2 included=0."
           },
           {
-            "command": "tools/dev/run_tests",
+            "command": "tools/dev/run_tests (whole default run after the move of the loop)",
             "result": "not_run",
-            "evidence": "the whole default run has not been made in any session since the re-pins; run_msec not recorded"
+            "evidence": "Stopped by the supervisor wrap-up; first action of the next session."
           },
           {
-            "command": "tools/dev/run_tests -- --long",
-            "result": "not_run"
+            "command": "tools/dev/run_tests -- --long (after the move of the loop)",
+            "result": "not_run",
+            "evidence": "Stopped by the supervisor wrap-up."
           }
         ],
         "self_check": [
           {
-            "criterion": "D1: no FLOW in the first 0.5 s, then 3 FLOW/s and exactly 12 per encounter at 60 and 120 ticks/s, boundaries tested on both sides (2 m, 8 m, 0.8 m)",
+            "criterion": "D1: no FLOW in the first 0.5 s, then 3 FLOW/s and exactly 12 per encounter at 60 and 120 ticks/s, bounds tested on both sides",
             "status": "pass",
-            "evidence": "tests/flow/test_slipstream_rules.gd (test_d1_..., test_each_bound_...) green in the filtered run of session 4; not yet seen in a whole default run"
+            "evidence": "tests/flow/test_slipstream_rules.gd green in the whole default run (7 tests) and in the filtered run after the reverts; bite runs for the delay, the cap and the halved gap pre-check are caught (COMMANDS.md 6.1)."
           },
           {
-            "criterion": "D2: no new encounter before 2 s outside the range; a 60 s leader-swapping loop pays at most 12 per separated encounter",
-            "status": "pass",
-            "evidence": "tests/flow/test_slipstream_guards.gd green in the filtered run (loop at 60 ticks/s in the default run; at 120 ticks/s it is a long test, last run green in session 3 with --long)"
+            "criterion": "D2: no new encounter before 2 s outside the range; a leader-swapping loop over 60 s pays at most 12 per separated encounter",
+            "status": "unverified",
+            "evidence": "Renewal to the tick passes at both rates. The 60 s loops (60 and 120 ticks/s) now both run in the long run and passed in the filtered run with --long (8 tests, failed=0); the default run keeps one round of the loop. The whole default and long runs were not made after this move, and the documents still describe the old arrangement."
           },
           {
             "criterion": "D3: zero FLOW across routes or levels, through a solid proxy, and behind a hazard",
             "status": "pass",
-            "evidence": "tests/flow/test_slipstream_guards.gd (three D3 tests and 19 wall cases) green in the filtered run"
+            "evidence": "tests/flow/test_slipstream_guards.gd D3 tests green; bite runs with the route, level and wall tests switched off are each caught (COMMANDS.md 6.1)."
           },
           {
             "criterion": "D4 and D5: no combo or grace change, nothing at a full meter, slot permutation gives every racer the same FLOW",
             "status": "pass",
-            "evidence": "tests/flow/test_slipstream_rules.gd (test_d4_..., test_d5_...) green in the filtered run"
+            "evidence": "Rules suite green; bite runs (draft point as a skill grant; draft decided inside the racer loop) are caught: the D5 test fails for the three assignments in which the leader moves after its chaser."
           },
           {
-            "criterion": "D6: restore or replay inside an encounter pays nothing twice; solo races keep their hashes and the regression anchor holds; every re-pinned hash listed with old and new value",
-            "status": "unverified",
-            "evidence": "restore/replay test green in the filtered run; solo pins of tests/race and tests/flow passed unchanged in filtered runs of sessions 2 and 3; tests/app solo pins and the long run have not been run since the change; the re-pin table is in TESTING_GUIDE 9.3 and COMMANDS.md section 3"
+            "criterion": "D6: restore or replay inside an encounter pays nothing twice; solo races keep their hashes; every re-pinned hash listed with old and new value",
+            "status": "pass",
+            "evidence": "Snapshots suite green; the solo pins (test_recorded_scripts, test_skilled_vs_safe, test_recovery_with_flow) pass unchanged in the whole default and long runs before the move; re-pin table with old and new values in COMMANDS.md section 3 and TESTING_GUIDE 9.3."
           },
           {
             "criterion": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
-            "status": "unverified",
-            "evidence": "import exit 0; the whole default run was not made (baseline before the task: run_msec=58278)"
+            "status": "fail",
+            "evidence": "Import exit 0 and default run exit 0 with failed=0, but run_msec=60149 (session 5: 60101), over the rule by 0.10 to 0.15 s. After the move of the 60 s loop (about 135 ms less in the guard suite) the whole default run has not been measured yet."
           }
         ],
-        "next_action": "Session 5, as written in the handover block 'SESSION 4 ENDED HERE': (1) tools/dev/import, then the whole default run tools/dev/run_tests (first one since the re-pins; expect failed=0, TESTS_LONG held_back=18, run_msec under 60000; fix anything it finds, apply the TIME PLAN of the handover if the time is not clearly under 60 s); (2) with its numbers write the time note of docs/TESTING_GUIDE.md section 1, the KI-066 sentence and the section J row of docs/KNOWN_ISSUES.md, and the 03-slipstream row of the Phase 03 task log in docs/DEVELOPMENT_STATUS.md; (3) the nine remaining bite runs with one-test filters, each reverted and followed by a Grep for MUTATION; (4) tools/dev/run_tests -- --long (re-pin by TESTING_GUIDE 9.3 if a long test pins a race with rivals); (5) after the last edit tools/dev/import and tools/dev/run_tests once more, write COMMANDS.md section 7 and its head, check the documents against what the runs printed, then return complete.",
-        "commit_message": "feat(flow): add slipstream drafting as passive FLOW with its exploit guards",
+        "next_action": "Session 7, in this order (handover block 'SESSION 6 ENDED HERE' and the numbered list under it): (1) tools/dev/import, then the whole tools/dev/run_tests (expect 983 tests, TESTS_LONG held_back=19; read run_msec) and tools/dev/run_tests -- --long (expect 1002 tests, included=19). (2) Bring the documents in line with the move: docs/TESTING_GUIDE.md lines 648-651 (rule 5: two long tests, 19, the default run shows one round of the loop at 60 ticks/s and the renewal at both rates) and line 914 (section 9.1), docs/FLOW_SYSTEM.md line 2057 (section 21 test table of D2; check 21.8); Grep docs/ for held_back=18, included=18 and 1001. (3) With the measured numbers: the time note of TESTING_GUIDE section 1, one sentence in KI-066, a row in section J of docs/KNOWN_ISSUES.md, a row at the end of the Phase 03 task log of docs/DEVELOPMENT_STATUS.md; state every measured value (60101 and 60149 before the move, the new ones after). (4) The last tools/dev/run_tests after the last edit; complete COMMANDS.md section 8 and its head. (5) If the last default run is under 60000 ms return complete with the margin stated; if it is 60000 or more, move no further proof, record the gap in KI-066 as OPEN and return blocked with blocker.kind = deferrable and the same facts. In both cases propose a dedicated test-time task, because the margin of the default run is gone.",
+        "commit_message": "test(flow): move the minute-long slipstream leader loop to the long run and record the time evidence",
         "evidence": [
-          "development/autonomy/evidence/03-slipstream/COMMANDS.md (sections 1 to 6: baseline run_msec=58278, first failing runs with old and new pin values, re-pin table, suite runs, session 4 commands and bite run 1)",
-          "development/autonomy/handovers/03-slipstream.md (block 'SESSION 4 ENDED HERE' with the exact next action)",
-          "docs/TESTING_GUIDE.md section 9.3 'The re-pin of task 03-slipstream' (old and new values and the reason)",
-          "docs/FLOW_SYSTEM.md section 21; docs/ARCHITECTURE.md section 4.28; docs/TECHNICAL_PLAN.md TD-059; docs/KNOWN_ISSUES.md KI-076"
+          "development/autonomy/evidence/03-slipstream/COMMANDS.md section 6.1: ten bite runs, each exit 1 with tests failed, each reverted; Grep for MUTATION in scripts/, tests/, scenes/, resources/ finds nothing",
+          "COMMANDS.md section 7.2: outputs of hash_probe.gd (HASH_PROBE compared=2106 failures=0, no reliable gain), time_probe.gd (solo tick 16.2 us, snapshot 21.9 us, state_hash 74.9 us; four racers 81.7 / 101.2 / 296.7 us; TIME_PROBE compared=2105 failures=0) and load_probe.gd (cached_after_drop=true, second load 6 to 10 us)",
+          "COMMANDS.md section 7.3: long run exit 0, tests=1001 failed=0, included=18, run_msec=102713",
+          "COMMANDS.md section 7.4: default run exit 0, tests=983 failed=0, run_msec=60149 (over by 149 ms), with the slowest suites and where the added time is",
+          "COMMANDS.md section 8: the move of the 60 s loop at 60 ticks/s to the long run, the two filtered runs (8 tests with --long, 6 tests in 277 ms without) and the bite run of the new one-round test",
+          "development/autonomy/handovers/03-slipstream.md: block 'SESSION 6 ENDED HERE' with the exact state, the documents that still describe the old state (file and line) and the ordered next steps"
         ],
         "blocker": null,
         "verdict": null,

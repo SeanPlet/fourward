@@ -9,7 +9,84 @@ races with rivals (docs/TESTING_GUIDE.md 9.3); solo races keep their hashes; doc
 ARCH sections 4 and 5, a TD entry, Phase 03 task log row); `run_msec` under 60 s.
 Evidence folder: development/autonomy/evidence/03-slipstream/ (COMMANDS.md is expected; NOT written yet).
 
-## SESSION 6: STATE AT THE SUPERVISOR CHECKPOINT OF 66 % CONTEXT - READ THIS FIRST, IT IS THE PLAN
+## SESSION 7 - READ THIS FIRST (newer than everything below)
+**Tree at the start:** as session 6 left it (git status equal to the task prompt; Grep `MUTATION` finds nothing).
+- `tools/dev/import` -> exit 0. `tools/dev/run_tests` (the FIRST whole default run after the loop move) -> exit 0,
+  `TESTS_SUMMARY suites=135 tests=983 failed=0`, `TESTS_LONG held_back=19 included=0`, `TESTS_HELD files=73
+  changed=0`, BUT `TESTS_DURATION run_msec=60561` (561 ms OVER 60 s; guards 268, rules 346, snapshots 224 ms =
+  838 ms; hygiene 3476; the sum of all suite times is 58047 ms, 2.5 s lie outside the suites).
+- New probe `hold_probe.gd` (evidence folder): the 2.5 s outside the suites are the first loads of the 73 held
+  files (2081 ms, almost all of it compiling the scripts of the scenes, which the suites would pay otherwise);
+  the two fingerprint passes of `DataHold` cost 45 + 43 ms. Nothing to gain there.
+- Read again for the time, nothing avoidable found (do NOT repeat): `tests/harness/runner.gd`, `data_hold.gd`,
+  `scripts/core/sim_hash.gd` (session 6's paired loop has fewer operations and was slower: indexing costs more
+  than the iterator), `CleanFinishChecker.observe`, `RaceSimulation.step`, `FlowEconomy.before_movement` /
+  `speed_multiplier` / `after_movement`, `RaceProgressTracker.advance` / `rank` (all already written for speed by
+  earlier tasks), the per-tick loops of tests/race/test_recorded_scripts.gd, the `state_hash()` uses of
+  tests/race/test_race_simulation.gd and test_race_determinism.gd (none in a hot loop that bytes could replace).
+- **DECISION (final): no more test or game change for the time.** The three suites cost 838 ms in all, so no
+  trim of them brings a robust margin; the tests of other tasks are their primary proofs and are not moved.
+  The time rule is recorded as an OPEN gap (KI-066) and the task returns `blocked` / `deferrable` unless the
+  final default run AND the picture of all runs are under 60 s (three of three whole runs so far are over).
+- DONE in the documents for the move: docs/FLOW_SYSTEM.md section 21.8 (row "D2 the loop of the leaders"),
+  docs/TESTING_GUIDE.md head note ("two more long tests"), rule 5 of section 5 (two long tests,
+  `held_back=19`, "**SL** sections 8 and 9"), section 9.1 (8 tests, two of them long).
+- DONE (a): `tools/dev/run_tests -- --long` -> exit 0, `TESTS_SUMMARY suites=135 tests=1002 failed=0`,
+  `TESTS_LONG held_back=0 included=19`, `TESTS_HELD files=73 changed=0`, `TESTS_DURATION run_msec=102854`
+  (guards 806 ms with both minute loops, rules 329, snapshots 227). It ran AFTER the edits of FLOW_SYSTEM.md
+  and TESTING_GUIDE.md named above. NOT yet in COMMANDS.md.
+
+### SUPERVISOR CHECKPOINT OF SESSION 7 (66 % context) - EXACT STATE AND NEXT ACTION
+**State of the tree:** green, no mutation, imports. Every acceptance point but the time is done and proved
+(D1 to D6, re-pins, data suite, events, log, bytes, documents of the rule). **The ONE open point: the default
+run takes more than 60 s (60101, 60149 before the loop move; 60561 after it).** Nothing in COMMANDS.md yet for
+session 7 (its sections 1 to 8 are of sessions 2 to 6; its head still says "work in progress").
+STILL TO DO, in this order (each is small; read nothing else):
+1. Documents with the numbers (none of the three files is read by a test: Grep `"res://docs/` in tests/ finds
+   only ARCHITECTURE.md, TECHNICAL_PLAN.md and FLOW_SYSTEM.md):
+   - docs/TESTING_GUIDE.md: a paragraph for `03-slipstream` at the end of the time notes of section 1 (after the
+     paragraph that ends "...03-rail-grinding-fix1-1/COMMANDS.md` (sections 7 and 8)."): before 58278; final
+     tree green with `suites=135 tests=983 failed=0`, `TESTS_HELD files=73 changed=0`, but 60101 and 60149
+     (`held_back=18`, **SL** 7.1 and 7.4) and 60561 after the move (`held_back=19`, **SL** section 9) + the last
+     run; long run 1002 tests, 102854 ms; where the time is (three suites 838 ms; races with rivals about
+     0.5 s; hygiene 0.05 s; spread 0.87 s); what was tried (probes of **SL** 7.2 and 9); margin NEGATIVE by 0.1
+     to 0.6 s, KI-066 OPEN; the next task makes room first. Also: the last paragraph of rule 5 of section 5
+     ("Time rule of Phase 03 ... about 4 seconds of the 60 are left") gets one sentence "since task
+     `03-slipstream` 60.1 to 60.6 s: the rule is not met"; section 9.1 "Together the three suites take about
+     1.0 s" -> 0.84 s; section 9.3 twice "(**SL** section 7)" -> "(**SL** sections 7 and 9)".
+   - docs/KNOWN_ISSUES.md: one sentence at the end of the Description cell of KI-066 (line 369, anchor "its
+     long run has 982 tests and took 100758 ms (`development/autonomy/evidence/03-rail-grinding-fix1-1/
+     COMMANDS.md` sections 7 and 8)."): the gap, measured values, the rule of 60 s, what was tried, the next
+     concrete fix; a row for `03-slipstream` at the end of the table of section J (line 570 on; the last row is
+     line 582): opened KI-076, changed KI-066. The head note of the task is at line 281 (check that what it
+     says of KI-066 fits).
+   - docs/DEVELOPMENT_STATUS.md: a row at the end of "## Phase 03 task log" (line 516; rows at 527 to 530;
+     columns: Task id, Date, What now exists, Exact verification commands, Result, Evidence path, Unverified
+     items); say plainly that the time rule is NOT met.
+2. The final `tools/dev/run_tests` (after the last edit of a file that a test reads; expect 983 tests,
+   `held_back=19`, failed=0; write its `run_msec` into the three documents of step 1 afterwards, they are read
+   by no test).
+3. COMMANDS.md: rewrite its head (no "work in progress"); section 9 "Session 7": `tools/dev/import` exit 0; the
+   default run with 60561 (suite lines of the three suites, the ten slowest: recorded_scripts 5598,
+   no_tunnelling 4319, hygiene 3476, recovery 2248, race_simulation 2239, race_progress 2139, race_determinism
+   2085, camera_capture 1368, hazard_run 1364, race_capture 1306; `since_engine_start_msec=60778`; the sum of
+   the suite times is 58047 ms); `hold_probe.gd` and its output (HOLD_PROBE files=73 find_usec=15829
+   load_usec=2081058 fingerprint_usec=44602 second_pass_usec=42730; top loads: game_manager.tscn 782542,
+   benchmark.tscn 354727, stress_flow_race.tres 227958, flow_capture.tscn 183480, latency_probe.tscn 133480);
+   the long run (slowest: flow_speed 14344, skilled_vs_safe 9813, recorded_scripts 9004, race_simulation 4914,
+   flow_capture 4730, no_tunnelling 4317, recovery_with_flow 4218, perfect_windows 3557, hygiene 3460,
+   race_determinism 3189; `since_engine_start_msec=103070`; `TESTS_INFO passed=1002 skipped=0
+   engine_warnings=0`); the final default run; the acceptance table with the time marked NOT met.
+4. THE RESULT: `blocked` with `blocker.kind = "deferrable"` (the deliverable is finished, the checks pass, the
+   one thing left is the measured target of 60 s): measured 60101 / 60149 / 60561 / the last run, target under
+   60000, evidence COMMANDS.md sections 7 and 9, what was tried (rule 5 for the minute loop at 60 ticks/s; the
+   probes hash, time, load, hold; the reading of the hot paths), next concrete fix (a task of its own for the
+   test time: byte comparisons instead of second hashes in the suites of recorded races, one hash per tick
+   shared by the checkers of a race, rule 5 for whole-race tests whose statement a pin already shows). Propose
+   that task in `proposed_tasks`. `complete` ONLY if the final run is under 60000 AND that is said with all
+   four values (three of three whole runs so far are over, so do not expect it).
+
+## SESSION 6: STATE AT THE SUPERVISOR CHECKPOINT OF 66 % CONTEXT (older than the block above)
 **State of the tree:** green and clean. `tools/dev/import` exit 0; default run exit 0, `suites=135 tests=983
 failed=0`, `TESTS_LONG held_back=18`, `TESTS_HELD files=73 changed=0`; long run exit 0, `tests=1001 failed=0`,
 `included=18`, `run_msec=102713`; ten bite runs caught and reverted (Grep `MUTATION` finds nothing). All of it is

@@ -133,7 +133,7 @@ a lane press that misses a rail transfer): a dated note at the end of the time n
 `development/autonomy/evidence/03-rail-grinding-fix1-1/` (`COMMANDS.md`). No other section was changed._
 
 _Updated by task `03-slipstream` on 2026-12-31 (Phase 03, TD-059, the slipstream): a dated note at the end of the
-time notes of section 1, one more long test in rule 5 of section 5, and in section 9 the additions that its header
+time notes of section 1, two more long tests in rule 5 of section 5, and in section 9 the additions that its header
 names (the slipstream suites and their kit in section 9.1, the re-pin of the races with rivals with its table of old
 and new values at the end of section 9.3). The outputs of that task are in
 `development/autonomy/evidence/03-slipstream/`; **SL** is its `COMMANDS.md`. No other section was changed._
@@ -645,10 +645,13 @@ parse error (`-- --self-test-errors`). Both are in EB `COMMANDS.md` section 8.
    `test_a_second_run_gives_the_same_hashes_and_the_same_end_at_both_rates` of
    `tests/race/test_race_determinism.gd`; the default run checks one run of the race per rate against its pinned
    hashes and its pinned end tick `END_TICKS`.
-   Task `03-slipstream` added one (`TESTS_LONG held_back=18`, **SL** section 7):
-   `test_d2_leaders_who_swap_for_a_minute_earn_twelve_per_separated_encounter_at_120` of
-   `tests/flow/test_slipstream_guards.gd` (7,200 ticks of a pair); the default run shows the same loop at 60 ticks
-   per second and the renewal to the tick at both rates.
+   Task `03-slipstream` added two (`TESTS_LONG held_back=19`, **SL** sections 8 and 9):
+   `test_d2_leaders_who_swap_for_a_minute_earn_twelve_per_separated_encounter_at_60` and `..._at_120` of
+   `tests/flow/test_slipstream_guards.gd` (3,600 and 7,200 ticks of a pair, a whole race in length); the default
+   run shows one round of the same loop (14 s, every kind of stint once) at 60 ticks per second with
+   `test_d2_leaders_who_swap_for_one_round_earn_twelve_per_separated_encounter_at_60`, and the renewal to the tick
+   at both rates. The loop at 60 ticks per second left the default run in the last sessions of the task, because
+   the default run had passed 60 seconds (section 1, last note).
    **Held data files** (since task `03-test-time-budget`). The default run loads every `.tres`, `.tscn` and `.res`
    file of `res://resources` and `res://scenes` once at its start and holds it to its end, so that a `load()` in a
    test returns the held instance instead of parsing the file again (`tests/harness/data_hold.gd`). A test
@@ -910,9 +913,10 @@ of one route, so every suite of the table above runs as before.
       the next double and through a race at 2^-30 m), D4 (combo, grace, position and speed equal to a twin without
       a rival in every tick; a full meter gets nothing), D5 (the six assignments of three roles to the slots give
       each role the same events in the same ticks), and the order of the events of one tick.
-    - `test_slipstream_guards.gd` (7 tests, one of them in the long run): D2 (the renewal to the tick: R − 1 ticks
-      outside the range open no new encounter, R ticks do; two leaders who swap for 60 s earn at most 12 per
-      separated encounter, at 60 ticks per second in the default run and at 120 in the long run), D3 (a rival on
+    - `test_slipstream_guards.gd` (8 tests, two of them in the long run): D2 (the renewal to the tick: R − 1 ticks
+      outside the range open no new encounter, R ticks do; two leaders who swap the lead earn at most 12 per
+      separated encounter: one round of the loop, 14 s, at 60 ticks per second in the default run, and the loop of
+      60 s at both rates in the long run), D3 (a rival on
       another route at the same track-local place, on another level, behind a solid proxy, and a hazard ahead
       give nothing, each with its control that pays) and 19 cases of the wall test for the judge alone.
     - `test_slipstream_snapshots.gd` (5 tests): the 41 bytes of `DraftState` and the refusals of `read_from`;

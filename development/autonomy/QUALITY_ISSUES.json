@@ -1086,8 +1086,9 @@
         "docs/TECHNICAL_PLAN.md",
         "docs/KNOWN_ISSUES.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-31T09:54:58Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-31T09:54:58Z",
+      "closed_at": "2026-12-31T18:22:36Z"
     },
     {
       "review": "REV-03-segment-templates",
@@ -1106,8 +1107,9 @@
         "scripts/track_generation/segment_registry.gd",
         "tests/track_generation/test_course_assembly.gd"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-31T09:54:58Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-31T09:54:58Z",
+      "closed_at": "2026-12-31T18:22:36Z"
     },
     {
       "review": "REV-03-segment-templates",
@@ -1125,8 +1127,29 @@
         "tests/race/setup_cost.gd",
         "tests/race/setup_cost.gd.uid"
       ],
-      "status": "OPEN",
-      "recorded_at": "2026-12-31T09:54:58Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-31T09:54:58Z",
+      "closed_at": "2026-12-31T18:22:36Z"
+    },
+    {
+      "review": "REV-03-segment-templates",
+      "root": "03-segment-templates",
+      "phase": "03",
+      "id": "REV-03-segment-templates-3",
+      "fingerprint": "unused-timing-probe-left-in-tests",
+      "severity": "minor",
+      "requirement": "Tree hygiene (cycle-1 issue 3): the builder's own handover lists tests/race/setup_cost.gd and its .uid for deletion as an unused timing probe of this task; no acceptance criterion names it",
+      "reference": null,
+      "actual_evidence": "git status --short still lists '?? tests/race/setup_cost.gd' and '?? tests/race/setup_cost.gd.uid'; both are in the snapshot 858b617 (git ls-tree: 2041 bytes) and on disk. The repair listed both in delete_files, but tools/fourward_autonomy/fwa/supervisor.py lines 941 to 946 remove only TRACKED files and both are untracked; the builder has no delete command. The file is a working, self-describing 42-line timing tool that nothing names, a near-duplicate of the tracked tests/race/setup_cost_probe.gd. docs/DEVELOPMENT_STATUS.md line 533 says truthfully that the files are handed to the supervisor for deletion.",
+      "expected": "The committed tree holds no unused probe of the task.",
+      "fix_hypothesis": "Not repairable by a builder session while the files are untracked, so it does not hold the acceptance. After the lineage is committed both files are tracked: a later task with tests/race/** in its scope lists tests/race/setup_cost.gd and tests/race/setup_cost.gd.uid in delete_files (or the supervisor removes them before the commit), then tools/dev/import and the hygiene filter run again.",
+      "files": [
+        "tests/race/setup_cost.gd",
+        "tests/race/setup_cost.gd.uid"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2026-12-31T18:22:36Z",
+      "closed_at": "2026-12-31T18:22:36Z"
     }
   ]
 }

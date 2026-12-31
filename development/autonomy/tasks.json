@@ -21178,7 +21178,7 @@
       "review_of": null,
       "root": "03-segment-templates",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 7,
       "failures": 0,
       "fingerprints": {
@@ -21190,7 +21190,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "98bd159b33e2560bad8703e8fc762f057f699097",
       "snapshot": "58f3e2286c08875cc6b4e433d85d81f4eba8ee69",
       "verdicts": [],
       "history": [
@@ -21277,6 +21277,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2026-12-31T18:22:36Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -21496,8 +21502,8 @@
       "review_of": null,
       "root": "03-traversal-validation",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -21507,7 +21513,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2026-12-31T18:22:41Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        }
+      ],
       "created_by": "plan:PLAN-03",
       "priority": 0,
       "repair_cycle": 0,
@@ -21515,7 +21528,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "03-traversal-validation",
-      "phase": "03"
+      "phase": "03",
+      "lineage_started_at": "2026-12-31T18:22:41Z"
     },
     {
       "kind": "build",
@@ -22680,7 +22694,7 @@
       "review_of": "03-segment-templates",
       "root": "03-segment-templates",
       "issues": [],
-      "status": "RUNNING",
+      "status": "PASSED",
       "sessions": 4,
       "failures": 0,
       "fingerprints": {},
@@ -22698,6 +22712,14 @@
           "at": "2026-12-31T09:54:58Z",
           "sha": "de24a3e5a3a9225d75166956e3d802f5c8f9274f",
           "record": "development/autonomy/reviews/REV-03-segment-templates-1.json"
+        },
+        {
+          "n": 2,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2026-12-31T18:22:36Z",
+          "sha": "858b6172ebb79c60cf896f3b2eef8a754b2572fb",
+          "record": "development/autonomy/reviews/REV-03-segment-templates-2.json"
         }
       ],
       "history": [
@@ -22742,6 +22764,12 @@
           "from": "WAITING_USAGE",
           "to": "RUNNING",
           "note": "session 4 claude-fable-5-2/max"
+        },
+        {
+          "at": "2026-12-31T18:22:36Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
         }
       ],
       "created_by": "supervisor:03-segment-templates",
@@ -22752,6 +22780,8 @@
       "changed_files": [
         "development/autonomy/evidence/REV-03-segment-templates/REVIEW.md",
         "development/autonomy/evidence/REV-03-segment-templates/REVIEW_CYCLE2.md",
+        "development/autonomy/evidence/REV-03-segment-templates/clearance_probe.gd",
+        "development/autonomy/evidence/REV-03-segment-templates/clearance_probe_output.txt",
         "development/autonomy/evidence/REV-03-segment-templates/overlap_probe.gd",
         "development/autonomy/evidence/REV-03-segment-templates/overlap_probe_output.txt",
         "development/autonomy/handovers/REV-03-segment-templates.md"
@@ -22765,12 +22795,12 @@
         "summary": null,
         "tests": null,
         "self_check": null,
-        "next_action": "No fresh reviewer session is needed: the review is finished and the handover (development/autonomy/handovers/REV-03-segment-templates.md) records the final state and this verdict. Schedule a focused repair of 03-segment-templates (same scope and acceptance criteria) for REV-03-segment-templates-1 (major, branch-deck-intersects-main-lanes) with REV-03-segment-templates-2 and -3 (minor) in the same repair, then a fresh independent re-review that can re-run development/autonomy/evidence/REV-03-segment-templates/overlap_probe.gd as the before/after measure. Do not start 03-traversal-validation on this course before the repair passes, since it and 03-route-runs pin the course. Reviewer files: development/autonomy/evidence/REV-03-segment-templates/REVIEW.md, overlap_probe.gd, overlap_probe_output.txt.",
+        "next_action": "Accept the lineage of 03-segment-templates. Afterwards remove tests/race/setup_cost.gd and tests/race/setup_cost.gd.uid (tracked once committed: a later task with tests/race/** in scope lists both in delete_files, or the supervisor removes them). Task 03-route-visuals-camera should read the two observations in development/autonomy/evidence/REV-03-segment-templates/REVIEW_CYCLE2.md section 1: the level aprons behind forks and before merges need marked route edges, and the detour of F01 turns about 3 degrees per metre (radius about 19 m). Keep watching the run time of the default run (KI-066): the room under 60 s was 0.4 to 1.2 s in this review.",
         "commit_message": null,
         "evidence": null,
         "blocker": null,
-        "verdict": "NEEDS_FIX",
-        "reason": "This review is COMPLETE, not partial: the final verdict was returned in this session before the supervisor's message at 76 % context arrived, and this is the same verdict again; the handover says so and a fresh session has nothing to continue. All five acceptance criteria pass on current evidence (import exit 0; whole default run exit 0 with suites=139 tests=1018 failed=0 in 58961 ms; the four track_generation suites and the architecture suites prove AC1 to AC5 as written). The task is not accepted because the authored course, which the plan says the greybox is drawn from, breaks rules of 03 and 09 that no later task can repair inside its scope: the elevated branch lies exactly over the open main lanes 2 to 4, so a main-route racer runs through the ramp of U06 (204 to 215 m) and through the deck in the climb of R04 (425 to 436 m, on the safe baseline route with no input), a main-route blocker stands 0.84 m out of the ramp in a lane of the branch with its perfect dodge approached inside the ramp, and a baseline jump under the 3.2 m deck reaches 3.3 m. Measured with a reviewer probe on the assembled course at both rates and speeds. The builder treated the vertical layout as a constraint of this task and checked one case of it; no authoring rule or check covers it, KI-077 does not list it, and tasks 03-traversal-validation and 03-route-runs would pin this course before task 03-route-visuals-camera (whose scope holds no map data) draws it. Two minor issues ride along. Not verifiable here: git hash-object on the untracked files was denied. No image exists for this non-visual task."
+        "verdict": "PASS",
+        "reason": "Cycle 2 re-review of the repair 03-segment-templates-fix1-1 on snapshot 858b617; the review is complete. All five acceptance criteria pass on current evidence produced in this session: tools/dev/import exit 0; tools/dev/run_tests exit 0 twice with suites=140 tests=1025 failed=0 in 59638 and 58774 ms (under 60 s, thin room, KI-066 open); the five track_generation suites (41 tests) and the architecture suites (33 tests) failed=0; the changes to the suites since cycle 1 were read whole and are re-pins plus additions. The major issue of cycle 1 (branch-deck-intersects-main-lanes) is fixed: routes now have plan shapes in the one world mapping, the elevated branch lies beside the main route and the shortcut beside its detour, routes share ground only as one level surface behind forks and before merges, and an independent reviewer probe through RaceCourse.centerline_transform found 0 places and 0 ticks where a surface or hazard of another route lies inside a route's room (cycle 1: 37 to 112 ticks), on the course and on each template alone; the rule is rule 19 of the guide, checked by the assembler through RouteClearance and held by negative fixtures. The minor issue assembler-ignores-registry-problems is fixed with a negative test. The minor issue unused-timing-probe-left-in-tests is still open and is carried with the PASS: the two files are untracked, the builder cannot delete them and the supervisor's delete_files acts on tracked files only; no acceptance criterion depends on it. The side-by-side layout is inside the approved direction of 03 and plan 4.6. Not verified by the reviewer: the long run and write_segments.gd (not run); nothing draws the course yet (KI-074, KI-077), so no image exists for this non-visual task."
       }
     },
     {

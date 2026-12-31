@@ -2523,3 +2523,6 @@
 {"at": "2026-12-31T14:42:09Z", "event": "usage_wait", "task": "REV-03-segment-templates", "until": "2026-12-31T18:05:00Z", "source": "rate_limit_event.window", "reset_known": true}
 {"at": "2026-12-31T14:42:10Z", "event": "wip_commit", "sha": "f0e7c3e5b371eacecc69f36c2d3484019d010291", "reason": "usage wait during REV-03-segment-templates", "files": 87}
 {"at": "2026-12-31T14:42:13Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "f0e7c3e5b371eacecc69f36c2d3484019d010291"}
+{"at": "2026-12-31T14:42:15Z", "event": "wip_commit", "sha": "7b41167a5c8a7f6e865cc1ef31bda8ae1cc1990c", "reason": "before waiting", "files": 87}
+{"at": "2026-12-31T14:42:18Z", "event": "push_verified", "branch": "backup/fourward-autonomy-wip", "sha": "7b41167a5c8a7f6e865cc1ef31bda8ae1cc1990c"}
+{"at": "2026-12-31T14:42:18Z", "event": "wait", "until": "2026-12-31T18:05:00Z", "reason": "usage reset"}

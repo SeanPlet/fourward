@@ -23065,7 +23065,7 @@
       "root": "03-phase03-performance",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 4,
+      "sessions": 5,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -23117,6 +23117,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 4 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T12:18:20Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: First, widen the branch to 3 lanes so that RoutePieces draws dividers at the fork and merge: fork/merge lanes [0,1,2], route-0 rails moved to lanes 3 and 4, route-0 pair kept out of the fork lanes. Re"
+        },
+        {
+          "at": "2027-01-01T12:18:21Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 5 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -23126,13 +23138,27 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/03-phase03-performance/COMMANDS.md",
+        "development/autonomy/evidence/03-phase03-performance/probe/probe_traversal_editor.json",
         "development/autonomy/evidence/03-phase03-performance/probe_flow_timeline.gd",
         "development/autonomy/evidence/03-phase03-performance/probe_ki064.gd",
+        "development/autonomy/evidence/03-phase03-performance/record_stress_traversal.log",
         "development/autonomy/handovers/03-phase03-performance.md",
+        "resources/benchmark/preset_stress_traversal.tres",
         "resources/benchmark/stress_race.tres",
         "resources/benchmark/stress_traversal_effects.tres",
+        "resources/benchmark/stress_traversal_race.tres",
+        "resources/maps/stress_scripts/stress_traversal_0.tres",
+        "resources/maps/stress_scripts/stress_traversal_1.tres",
+        "resources/maps/stress_scripts/stress_traversal_2.tres",
+        "resources/maps/stress_scripts/stress_traversal_3.tres",
+        "resources/maps/stress_traversal/stress_traversal_course.tres",
+        "resources/maps/stress_traversal/stress_traversal_opportunities.tres",
         "scripts/benchmark/bench_args.gd",
         "scripts/benchmark/bench_stress_actors.gd",
+        "scripts/benchmark/bench_stress_corridor.gd",
+        "scripts/benchmark/bench_stress_race.gd",
+        "scripts/benchmark/bench_traversal_check.gd",
+        "scripts/benchmark/bench_traversal_check.gd.uid",
         "scripts/benchmark/latency_cost.gd",
         "scripts/benchmark/tools/record_stress_traversal.gd",
         "tests/benchmark/record_stress_traversal.gd",
@@ -23144,61 +23170,63 @@
       "lineage_started_at": "2027-01-01T11:03:49Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 3 of the Phase 03 performance task. I stopped at the supervisor's request (context at 75%). Nothing has been exported and no run has been measured yet, and the campaign rules are not yet written.\n\nDone this session:\n- Ran the full default test suite: 154 suites, 1077 tests, 1 failure, run_msec=60203. The failure was a 102-column comment in scripts/benchmark/bench_stress_actors.gd from session 2; I rewrapped it (no code changed).\n- Design correction, recorded in the handover and in COMMANDS 1.4. The corridor's three train cars are moving proxies that reach from s 100 to 756 m. The connector clearance rule ignores lanes, so no fork or merge on route 0 can lie between 99 and 757 m. The new layout:\n  - a technical fork from lanes 0-1 at s 56.5;\n  - an elevated two-lane branch, 41 m long, rising 3.2 m on ramps, with an S-curve out and back;\n  - a merge at s ≈ 94.9, placed so the branch end meets route 0 with no visual jump;\n  - the preview marker at 26.9 m (this keeps the preview reaction-time rule I4);\n  - an anchor on the branch, and two rails with a transfer on each route, so all four racers grind and transfer at the same time.\n- The branch is about 2.6 m longer than the stretch it replaces, so its two racers come out behind; that gap is what makes the draft.\n- The scripts will be recorded in one race: the skilled pilot first, then my traversal rules, then fresh pilots, with all four pressing BOOST in the same tick.\n- Wrote the recorder that builds the course and scripts: scripts/benchmark/tools/record_stress_traversal.gd. It is not run yet.\n- Wrote resources/benchmark/stress_traversal_effects.tres: the shipped caps with the grind-spark rate raised to 100 Hz, so the pool of 16 fills.\n- Replaced tests/benchmark/record_stress_traversal.gd with a four-line stub; it should be deleted.\n\nOpen problems:\n- The hygiene load test goes over its 5000 ms limit (5053-5116 ms) when the hygiene suites are run on their own, even with only the stub in place. It passed in the earlier full run.\n- The full run was not repeated after the fix. It was 0.2 s over the 60 s rule before, so the new tests will need time saved elsewhere in the benchmark, environment and racer suites.",
+        "summary": "Session 4. The traversal course recorder (scripts/benchmark/tools/record_stress_traversal.gd) now runs clean: RECORD_SUMMARY scripts=4 failed=0. Two fixes were needed: rail 912 ends at 91 m (a set-up problem of transfer 932), and the branch pair's fork tick is judged by ScriptedRaceRuns.RouteWays. It writes the course and opportunity set under resources/maps/stress_traversal/ and the four scripts stress_traversal_0..3. All four racers finish clean at 60 and 120 Hz with matching repeat hashes. Two racers are on each route, all four grind and transfer, the local racer drafts from tick 605, and all ten effect parts reach their caps in ticks 300..1500 (GrindSparks 64/64). Written: stress_traversal_race.tres (with the BranchPreview, marker 26.9 m) and preset_stress_traversal.tres; BenchStressRace.previews with a problems() check; the corridor passes the previews to CourseVisuals. New BenchTraversalCheck (scripts/benchmark/bench_traversal_check.gd) feeds the per-run record phase03_check, beside phase03_additions, in the harness. tools/dev/import exits 0. One diagnostic editor-binary rendered run (not a campaign run) showed every check item holding except pieces_in_view. That failed only on route 0's start line (now not judged). Finding: no dividers batch exists, because RoutePieces draws walls instead of dividers for a branch of 2 lanes or fewer; the branch must get 3 lanes next session. No export and no measured campaign run yet, so the rules can still be written before both.",
         "tests": [
           {
-            "command": "tools/dev/run_tests",
-            "result": "fail",
-            "evidence": "TESTS_SUMMARY suites=154 tests=1077 failed=1 (hygiene: bench_stress_actors.gd:849 has 102 columns), run_msec=60203; the line is now rewrapped; full run not repeated"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=tests/hygiene",
-            "result": "fail",
-            "evidence": "3 runs: only test_every_script_loads_without_an_error over its 5000 ms limit (5099, 5116, then 5053 ms with only the stub left in tests/benchmark); the other 6 tests pass, including the 100-column check"
+            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/record_stress_traversal.gd",
+            "result": "pass",
+            "evidence": "Exit 0, RECORD_SUMMARY scripts=4 failed=0 (development/autonomy/evidence/03-phase03-performance/record_stress_traversal.log)"
           },
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0, no SCRIPT ERROR or Parse Error line"
+            "evidence": "Exit 0 twice after the harness changes; update_scripts_classes BenchStressActors, BenchStressCorridor, BenchStressRace, BenchTraversalCheck; no SCRIPT ERROR or Parse Error line"
           },
           {
-            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/record_stress_traversal.gd",
+            "command": "tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=stress_traversal --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=probe_traversal_editor --out=res://development/autonomy/evidence/03-phase03-performance/probe/probe_traversal_editor.json",
+            "result": "pass",
+            "evidence": "Diagnostic editor-binary run, not a campaign run: BENCH_RESULT valid=true p99_ms=4.038 draw_calls=285. In phase03_check every item holds except pieces_in_view (start_line 0 frames; the check now judges the traversal batches only)"
+          },
+          {
+            "command": "tools/dev/run_tests",
             "result": "not_run",
-            "evidence": "tool written this session; first run is the next action"
+            "evidence": "Not run after this session's changes (stopped at the supervisor's 75% context request). The last full run, session 3, had run_msec=60203, over 60 s"
           }
         ],
         "self_check": [
           {
-            "criterion": "Rules in COMMANDS.md before the first export and the first measured run",
+            "criterion": "Rules stand in COMMANDS.md before the first export and the first measured run",
             "status": "unverified",
-            "evidence": "not written yet; nothing has been exported or measured"
+            "evidence": "Not written yet; no export and no measured campaign run have happened, so this can still be met"
           },
           {
-            "criterion": "Exported builds made with tools/dev/export; every judged run uses tools/dev/run_build, with every item at its cap",
+            "criterion": "Exported release/debug builds via tools/dev/export; judged runs via tools/dev/run_build; every Phase 03 item and FLOW effect at cap per run",
             "status": "unverified",
-            "evidence": "no export yet"
+            "evidence": "Per-run check implemented (phase03_check). Diagnostic editor run: every item holds except the dividers, which are missing on the 2-lane branch. No export yet"
           },
           {
-            "criterion": "PERFORMANCE_REPORT entry 4 and a new dated PERFORMANCE_BUDGETS section with a machine-readable file and its test",
+            "criterion": "PERFORMANCE_REPORT entry 4, PERFORMANCE_BUDGETS section 10 with the Phase 03 file and its test",
             "status": "unverified",
-            "evidence": "not started"
+            "evidence": "Not started"
           },
           {
             "criterion": "R19 item 3 re-judged; KI-064 and KI-069 updated",
             "status": "unverified",
-            "evidence": "KI-064 code is done (session 1); re-judging needs the new builds"
+            "evidence": "KI-064 code done in session 1 (probe: no hash difference over 6600 ticks); documentation and the re-judgement pending"
           },
           {
-            "criterion": "Import and tests exit 0 with failed=0; run_msec under 60 s",
-            "status": "fail",
-            "evidence": "import passes. The full run had one failure (now fixed) and run_msec=60203. The hygiene-only runs go over a load-time limit."
+            "criterion": "G6 outcome stated; import and run_tests exit 0 with failed=0; run_msec under 60 s",
+            "status": "unverified",
+            "evidence": "Import exit 0. run_tests not run this session; the last run_msec was 60203 (over 60 s)"
           }
         ],
-        "next_action": "Delete tests/benchmark/record_stress_traversal.gd if it is still there. Then run `tools/dev/godot --headless -s res://scripts/benchmark/tools/record_stress_traversal.gd` and fix it until RECORD_SUMMARY reports failed=0; the handover lists the risky spots. After that: BenchStressRace.previews; stress_traversal_race.tres and preset_stress_traversal.tres; the Phase 03 record and per-run cap checks in the harness; the tests; the rules in COMMANDS section 2; then export and run the campaign.",
-        "commit_message": "feat(benchmark): add the traversal course recorder and effects data for the Phase 03 stress preset",
+        "next_action": "First, widen the branch to 3 lanes so that RoutePieces draws dividers at the fork and merge: fork/merge lanes [0,1,2], route-0 rails moved to lanes 3 and 4, route-0 pair kept out of the fork lanes. Re-run the recorder until failed=0, then re-run the editor probe and check phase03_check holds with dividers frames above 0. Then: cheap tests of the new data and BenchTraversalCheck, test-time savings (run_msec 60203 > 60 s), full run_tests, rules R23+ in COMMANDS section 2, export release and debug builds with tools/dev/export, preflight, and the campaign as planned in the handover.",
+        "commit_message": "feat(benchmark): add the traversal stress course, its scripts and the Phase 03 run check",
         "evidence": [
-          "development/autonomy/evidence/03-phase03-performance/COMMANDS.md sections 1.4 and 1.5",
-          "development/autonomy/handovers/03-phase03-performance.md (DESIGN CORRECTION, API facts, END OF SESSION 3 STATE, Next action)"
+          "development/autonomy/evidence/03-phase03-performance/COMMANDS.md section 1.6",
+          "development/autonomy/evidence/03-phase03-performance/record_stress_traversal.log",
+          "development/autonomy/evidence/03-phase03-performance/probe/probe_traversal_editor.json (phase03_check record)",
+          "development/autonomy/handovers/03-phase03-performance.md (END OF SESSION 4 and next action)"
         ],
         "blocker": null,
         "verdict": null,

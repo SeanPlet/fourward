@@ -32,6 +32,13 @@ const TRAVERSAL_BATCHES: Array[StringName] = [
 	RoutePieces.BATCH_RAILS, RoutePieces.BATCH_RAIL_POSTS, RoutePieces.BATCH_TRANSFERS,
 	RoutePieces.BATCH_DROPS,
 ]
+## The batches that the course must draw and show besides (the items of the preset
+## `stress_traversal`: an elevated branch with supports, a fork and a merge with dividers, rails
+## with transfers); a missing one counts as never in view.
+const REQUIRED_BATCHES: Array[StringName] = [
+	RoutePieces.BATCH_DIVIDERS, RoutePieces.BATCH_SUPPORTS, RoutePieces.BATCH_RAILS,
+	RoutePieces.BATCH_RAIL_POSTS, RoutePieces.BATCH_TRANSFERS,
+]
 
 ## The switches of the run: `track`, `simulation`, `racers`, `flow_effects`, `hud`, `audio`.
 var switches: Dictionary = {}
@@ -165,15 +172,18 @@ func record(effects: Dictionary, local_slot: int) -> Dictionary:
 	var flow: bool = bool(switches.get("flow_effects", false)) and simulation
 	var items: Dictionary = {}
 	var all_in_view: bool = _arrow_frames > 0
-	var judged: int = 0
 	for batch: String in _view_frames:
 		if TRAVERSAL_BATCHES.has(StringName(batch)):
-			judged += 1
 			all_in_view = all_in_view and int(_view_frames[batch]) > 0
-	all_in_view = all_in_view and judged > 0
+	var missing: PackedStringArray = PackedStringArray()
+	for batch: StringName in REQUIRED_BATCHES:
+		if int(_view_frames.get(String(batch), 0)) <= 0:
+			missing.append(String(batch))
+	all_in_view = all_in_view and missing.is_empty()
 	items["pieces_in_view"] = _item(bool(switches.get("track", false)), all_in_view, {
 		"measured_frames_per_batch": _view_frames.duplicate(),
-		"measured_frames_with_a_preview_arrow": _arrow_frames})
+		"measured_frames_with_a_preview_arrow": _arrow_frames,
+		"required_batches_never_in_view": missing})
 	var routes_good: bool = _split_frames > 0
 	items["route_split"] = _item(simulation, routes_good, {
 		"measured_frames_two_and_two": _split_frames, "routes_per_slot": _routes.duplicate(true)})

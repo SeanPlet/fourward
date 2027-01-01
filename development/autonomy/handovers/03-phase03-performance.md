@@ -11,6 +11,21 @@ PERFORMANCE_BUDGETS + `resources/benchmark/budget_phase03_traversal_additions.js
 harness in MERGED. KI-064 (done in code, docs pending), KI-069 (new section derives budgets), KI-071 (harness to
 MERGED), KI-066 (test time).
 
+## Session 5 (2027-01-01): no export, no measured run yet
+- DONE: recorder layout changed: fork route 0 lanes [1,2,3] -> branch [0,1,2] (3 lanes: edges + dividers both sides),
+  merge [0,1,2] -> [1,2,3], curve RIGHT (CURVE_DEG 0,25,25,-25,-25,0), RISE 3.6 m (deck bottom 3.3 > sign top 3.0),
+  MARKER_S 29.5 (I4 limit 29.86); rails 911 lane 0 58..92, 912 lane 1 72..91 (route-0 pair in lane 0 from s 42);
+  branch pair to lane 2 at s 42, jump, after merge (route lane 1) -> lane 0. Run: `RECORD_SUMMARY scripts=4
+  failed=0` first call (log overwritten: evidence record_stress_traversal.log). Race tres marker 29.5; preset text.
+- DONE: BenchTraversalCheck.REQUIRED_BATCHES (dividers, supports, rails, rail_posts, transfer_cues must be in view;
+  record key `required_batches_never_in_view`). import exit 0. Editor probe (diagnostic, not campaign):
+  probe/probe_traversal_editor_s5.json valid p99 3.822 draw 284; phase03_check holds true (dividers 1680 frames,
+  arrows 69 frames, split 874, all grinding 531, all leaning 604, callouts GRIND 794 / TRANSFER 470 / ROUTE 462,
+  full stack 324, draft shown 2030, cues all played). phase03_additions: route_pieces 12 nodes (7 route-0 batches +
+  5 traversal), preview_arrows 5, camera_colliders 35 nodes/34 shapes/1 body, hud_draft_indicator 4 nodes,
+  grind_spark_instances 64, total nodes 56.
+- NEXT: read PERFORMANCE_BUDGETS sec 6 + 9 (method), write tests, rules R23+ in COMMANDS sec 2, export, campaign.
+
 ## Session 4 (2027-01-01) so far: no export, no measured run
 - DONE: recorder `scripts/benchmark/tools/record_stress_traversal.gd` RUN -> `RECORD_SUMMARY scripts=4 failed=0`
   (evidence `record_stress_traversal.log`). Changes: rail 912 end 90 -> 91 (transfer 932 set-up problem);

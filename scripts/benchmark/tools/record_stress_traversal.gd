@@ -3,19 +3,22 @@ extends SceneTree
 ## 03-phase03-performance; docs/BENCHMARKING.md section 16.15):
 ##   tools/dev/godot --headless -s res://scripts/benchmark/tools/record_stress_traversal.gd
 ## The course is the stress course (resources/maps/stress_corridor_course.tres) with route 0
-## unchanged and these additions: a technical fork out of lanes 0 and 1 at `FORK_S` into an elevated
-## branch of two lanes (3.2 m on ramps, an S-curve out to the left and back, so that its world end
-## meets route 0 where the merge joins it), the merge back into lanes 0 and 1, the preview of the
-## fork, a recovery anchor on the branch, two rails with two transfers on route 0 and two rails with
-## one transfer on the branch. The fork and the merge lie before the reach of the train (100 m to
-## 756 m): every connector end keeps 1 m from every reach on its route. The branch is longer than
-## the stretch of route 0 that it replaces, so the racers that take it come out behind: the draft.
+## unchanged and these additions: a technical fork out of lanes 1 to 3 at `FORK_S` into an elevated
+## branch of three lanes (3.6 m on ramps, above the overhead signs of route 0; an S-curve out to
+## the right and back, so that its world end meets route 0 where the merge joins it), the merge back
+## into lanes 1 to 3, the preview of the fork, a recovery anchor on the branch, two rails with two
+## transfers on route 0 (lanes 0 and 1) and two rails with one transfer on the branch. A branch of
+## three lanes has edges and, at its fork and its merge, dividers on both sides (a narrow branch
+## of two lanes has walls and no divider: `RoutePieces`). The fork and the merge lie before the
+## reach of the train (100 m to 756 m): every connector end keeps 1 m from every reach on its
+## route. The branch is longer than the stretch of route 0 that it replaces, so the racers that
+## take it come out behind: the draft.
 ## The four scripts are recorded in one race at `RECORD_RATE` ticks per second (the draft needs the
 ## rivals): up to `PHASE_B_S` the skilled pilot of the FLOW race (tests/flow/skill_run_pilot.gd);
 ## then the rules of the traversal (`_route0_bits`, `_branch_bits`): slots 0 and 2 stay on
-## route 0, grind, transfer there and back and go to lane 0, slots 1 and 3 (the local racer) jump
-## through the technical fork, grind, transfer and merge; from `PHASE_C_S` a fresh skilled pilot
-## per racer. The pilots never press BOOST: all four press it in one tick once every racer may
+## route 0 in lane 0, grind, transfer there and back, slots 1 and 3 (the local racer) change into
+## lane 2, jump through the technical fork, grind, transfer, merge and change into lane 0; from
+## `PHASE_C_S` a fresh skilled pilot per racer. The pilots never press BOOST: all four press it in one tick once every racer may
 ## spend (the Overdrive at a full meter first, then the boost threshold), so that the four reach
 ## the effects together. Then the four play together at 60 and 120 ticks per second, twice,
 ## judged by `CleanFinishChecker`, with the traversal counts of every racer; last, the FLOW
@@ -46,33 +49,39 @@ const RACE_SEED: int = 20261225
 const SLOTS: PackedInt32Array = [0, 1, 2, 3]
 const BRANCH_SLOTS: PackedInt32Array = [1, 3]
 const LOCAL_SLOT: int = 3
-## The fork (route 0, lanes 0 and 1), the branch and its shape: heading knots (degrees to the
-## right) and elevation knots along the branch.
+## The fork (route 0, lanes 1 to 3, into the three lanes of the branch; the merge takes them back
+## into the same lanes), the branch and its shape: heading knots (degrees to the right) and
+## elevation knots along the branch.
 const FORK_S: float = 56.5
+const FORK_LANES: PackedInt32Array = [1, 2, 3]
+const BRANCH_LANES: PackedInt32Array = [0, 1, 2]
 const BRANCH_LENGTH_M: float = 41.0
 const CURVE_S: PackedFloat64Array = [0.0, 5.0, 15.5, 25.5, 36.0, 41.0]
-const CURVE_DEG: PackedFloat64Array = [0.0, -25.0, -25.0, 25.0, 25.0, 0.0]
+const CURVE_DEG: PackedFloat64Array = [0.0, 25.0, 25.0, -25.0, -25.0, 0.0]
 const RISE_S: PackedFloat64Array = [0.0, 10.0, 31.0, 41.0]
-const RISE_M: PackedFloat64Array = [0.0, 3.2, 3.2, 0.0]
+const RISE_M: PackedFloat64Array = [0.0, 3.6, 3.6, 0.0]
 const TRANSITION_ID: int = 901
-const MARKER_S: float = 26.9
+## The preview marker: rule I4 allows at most 29.86 m (two lane changes to choose, 1.32 s).
+const MARKER_S: float = 29.5
 ## Rails: id (also its reward group), route, lane, start, end, centre of the entry volume.
 const RAIL_HEIGHT_M: float = 0.3
 const RAILS: Array = [
-	[911, 0, 2, 58.0, 92.0, 60.0], [912, 0, 3, 72.0, 91.0, 74.0],
+	[911, 0, 0, 58.0, 92.0, 60.0], [912, 0, 1, 72.0, 91.0, 74.0],
 	[921, 1, 1, 7.0, 36.0, 11.0], [922, 1, 0, 14.0, 34.0, 16.0],
 ]
 ## Transfers: id (also its group), from rail, to rail, where the window opens.
 const TRANSFERS: Array = [[931, 911, 912, 74.0], [932, 912, 911, 82.0], [941, 921, 922, 17.5]]
 ## The rules of the traversal: where they take over from the first pilot and hand over to the
-## fresh one, where the route-0 pair changes into lane 2, the jump before the fork and the press
-## of a transfer (half the 0.3 s window at 18 m/s after it opens), the end of the route-0 rail.
+## fresh one, where the pairs split (the route-0 pair into lane 0, the branch pair into lane 2,
+## the middle lane of the fork), the jump before the fork and the press of a transfer (half the
+## 0.3 s window at 18 m/s after it opens).
 const PHASE_B_S: float = 40.5
 const PHASE_C_S: float = 98.0
-const LANE_TWO_S: float = 42.0
+const SPLIT_S: float = 42.0
+const ROUTE0_LANE: int = 0
+const FORK_LANE: int = 2
 const JUMP_LEAD_M: float = 2.7
 const HALF_WINDOW_M: float = 2.7
-const ROUTE0_RAIL_END_S: float = 92.0
 const NO_BOOST: PackedInt32Array = [101]
 const MARGIN_SECONDS: float = 0.05
 ## The check of the effects (as tests/benchmark/record_stress_flow_scripts.gd).
@@ -152,8 +161,8 @@ func write_course() -> int:
 	anchors.append(branch_anchor)
 	course.anchors = anchors
 	course.opportunity_set = load(OPPORTUNITIES_PATH) as SkillOpportunitySet
-	var branch: CourseRoute = CourseRoute.create(BRANCH_LENGTH_M, 2, PackedInt32Array(),
-			PackedFloat64Array(), RISE_S, RISE_M)
+	var branch: CourseRoute = CourseRoute.create(BRANCH_LENGTH_M, BRANCH_LANES.size(),
+			PackedInt32Array(), PackedFloat64Array(), RISE_S, RISE_M)
 	branch.centerline_s = CURVE_S
 	branch.centerline_heading_deg = CURVE_DEG
 	var routes: Array[CourseRoute] = [branch]
@@ -161,12 +170,12 @@ func write_course() -> int:
 	var along: float = CourseRoute.plan_at(CURVE_S, CURVE_DEG, BRANCH_LENGTH_M)[1]
 	var merge_s: float = FORK_S + along
 	var fork: RouteConnector = RouteConnector.create(RouteConnector.Kind.FORK, 0, FORK_S, 1, 0.0,
-			PackedInt32Array([0, 1]), PackedInt32Array([0, 1]))
+			FORK_LANES, BRANCH_LANES)
 	fork.technical = true
 	fork.transition_id = TRANSITION_ID
 	fork.transition_group_id = TRANSITION_ID
 	var merge: RouteConnector = RouteConnector.create(RouteConnector.Kind.MERGE, 1,
-			BRANCH_LENGTH_M, 0, merge_s, PackedInt32Array([0, 1]), PackedInt32Array([0, 1]))
+			BRANCH_LENGTH_M, 0, merge_s, BRANCH_LANES, FORK_LANES)
 	var connectors: Array[RouteConnector] = [fork, merge]
 	course.connectors = connectors
 	var rails: Array[GrindRail] = []
@@ -183,8 +192,10 @@ func write_course() -> int:
 	var preview: BranchPreview = BranchPreview.create(0, MARKER_S)
 	var preview_problems: PackedStringArray = preview.problems(fork, course.lane_count,
 			movement.base_speed_mps, movement.lane_change_seconds)
-	var branch_end: Vector3 = course.to_world(1, BRANCH_LENGTH_M, course.lane_center_on(1, 0), 0.0)
-	var joined: Vector3 = course.to_world(0, merge_s, course.lane_center_on(0, 0), 0.0)
+	var branch_end: Vector3 = course.to_world(1, BRANCH_LENGTH_M,
+			course.lane_center_on(1, BRANCH_LANES[0]), 0.0)
+	var joined: Vector3 = course.to_world(0, merge_s, course.lane_center_on(0, FORK_LANES[0]),
+			0.0)
 	var saved: Error = ResourceSaver.save(course, COURSE_PATH)
 	print(("COURSE id=%s saved=%s set_saved=%s merge_s=%.6f extra_m=%.6f world_gap_m=%.6f"
 			+ " preview_seconds=%.4f problems=%s preview_problems=%s") % [COURSE_ID,
@@ -319,8 +330,8 @@ func _decide(state: Dictionary, race_setup: RaceSetup, simulation: RaceSimulatio
 	return _branch_bits(state, racer) if branch else _route0_bits(state, racer)
 
 
-## Slots 0 and 2: into lane 2 after the barricade of row 40, on to the rail 911, across to 912
-## and back in the middle of each window, off at its end and into lane 0.
+## Slots 0 and 2: into lane 0 (out of the lanes of the fork) after `SPLIT_S`, on to the rail
+## 911, across to 912 and back in the middle of each window, off at its end in lane 0.
 func _route0_bits(state: Dictionary, racer: RacerState) -> int:
 	var motion: MotionState = racer.motion
 	if motion.mode == MotionState.Mode.GRINDING:
@@ -333,19 +344,22 @@ func _route0_bits(state: Dictionary, racer: RacerState) -> int:
 			state["t2"] = true
 			return InputFrame.LANE_LEFT
 		return 0
-	if motion.mode != MotionState.Mode.GROUNDED:
+	if motion.mode != MotionState.Mode.GROUNDED or motion.s < SPLIT_S:
 		return 0
-	if motion.s < ROUTE0_RAIL_END_S:
-		return InputFrame.LANE_RIGHT if motion.lane_to == 1 and motion.s >= LANE_TWO_S else 0
-	return InputFrame.LANE_LEFT if motion.lane_to > 0 else 0
+	return _toward(motion.lane_to, ROUTE0_LANE)
 
 
-## Slots 1 and 3: stay in lane 1, jump `JUMP_LEAD_M` before the technical fork, grind the rail
-## 921 from the landing, across to 922 in the middle of the window, merge in lane 0.
+## Slots 1 and 3: into lane 2 after `SPLIT_S`, jump `JUMP_LEAD_M` before the technical fork (in
+## lane 2: branch lane 1), grind the rail 921 from the landing, across to 922 in the middle of the
+## window, merge from branch lane 0 into lane 1 and change into lane 0.
 func _branch_bits(state: Dictionary, racer: RacerState) -> int:
 	var motion: MotionState = racer.motion
 	if motion.route_id == 0 and not bool(state.get("jumped", false)):
-		if motion.mode == MotionState.Mode.GROUNDED and motion.s >= FORK_S - JUMP_LEAD_M:
+		if motion.mode != MotionState.Mode.GROUNDED or motion.s < SPLIT_S:
+			return 0
+		if motion.lane_to != FORK_LANE:
+			return _toward(motion.lane_to, FORK_LANE)
+		if motion.s >= FORK_S - JUMP_LEAD_M:
 			state["jumped"] = true
 			return InputFrame.JUMP
 		return 0
@@ -353,7 +367,16 @@ func _branch_bits(state: Dictionary, racer: RacerState) -> int:
 			and not bool(state.get("t3", false)) and motion.s >= 17.5 + HALF_WINDOW_M):
 		state["t3"] = true
 		return InputFrame.LANE_LEFT
+	if motion.route_id == 0 and motion.mode == MotionState.Mode.GROUNDED:
+		return _toward(motion.lane_to, ROUTE0_LANE)
 	return 0
+
+
+## One lane change from `lane` towards `target`, or nothing in it.
+static func _toward(lane: int, target: int) -> int:
+	if lane == target:
+		return 0
+	return InputFrame.LANE_RIGHT if target > lane else InputFrame.LANE_LEFT
 
 
 ## True if the racer may spend `at` FLOW now (the legal boost of the pilot).

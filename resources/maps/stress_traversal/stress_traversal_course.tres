@@ -28,8 +28,8 @@ lane = 1
 [sub_resource type="Resource" id="Resource_6qseg"]
 script = ExtResource("2_87xtr")
 from_s = 56.5
-from_lanes = PackedInt32Array(0, 1)
-to_lanes = PackedInt32Array(0, 1)
+from_lanes = PackedInt32Array(1, 2, 3)
+to_lanes = PackedInt32Array(0, 1, 2)
 technical = true
 transition_id = 901
 transition_group_id = 901
@@ -41,8 +41,8 @@ from_route = 1
 from_s = 41.0
 to_route = 0
 to_s = 94.90385772208744
-from_lanes = PackedInt32Array(0, 1)
-to_lanes = PackedInt32Array(0, 1)
+from_lanes = PackedInt32Array(0, 1, 2)
+to_lanes = PackedInt32Array(1, 2, 3)
 
 [sub_resource type="Resource" id="Resource_oa7rb"]
 script = ExtResource("4_yvuas")
@@ -74,7 +74,6 @@ id = 911
 group_id = 911
 start_s = 58.0
 end_s = 92.0
-lane = 2
 height_s = PackedFloat64Array(58)
 height_m = PackedFloat64Array(0.3)
 entry_s = 60.0
@@ -85,7 +84,7 @@ id = 912
 group_id = 912
 start_s = 72.0
 end_s = 91.0
-lane = 3
+lane = 1
 height_s = PackedFloat64Array(72)
 height_m = PackedFloat64Array(0.3)
 entry_s = 74.0
@@ -116,15 +115,14 @@ entry_s = 16.0
 [sub_resource type="Resource" id="Resource_85ssi"]
 script = ExtResource("6_bydre")
 length_m = 41.0
-lane_count = 2
 gate_stages = PackedInt32Array()
 gate_s = PackedFloat64Array()
 elevation_s = PackedFloat64Array(0, 10, 31, 41)
-elevation_m = PackedFloat64Array(0, 3.2, 3.2, 0)
+elevation_m = PackedFloat64Array(0, 3.6, 3.6, 0)
 row_s = PackedFloat64Array()
 row_cells = PackedStringArray()
 centerline_s = PackedFloat64Array(0, 5, 15.5, 25.5, 36, 41)
-centerline_heading_deg = PackedFloat64Array(0, -25, -25, 25, 25, 0)
+centerline_heading_deg = PackedFloat64Array(0, 25, 25, -25, -25, 0)
 
 [sub_resource type="Resource" id="Resource_27cyl"]
 script = ExtResource("13_g1owk")

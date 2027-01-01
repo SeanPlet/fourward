@@ -11,6 +11,21 @@ PERFORMANCE_BUDGETS + `resources/benchmark/budget_phase03_traversal_additions.js
 harness in MERGED. KI-064 (done in code, docs pending), KI-069 (new section derives budgets), KI-071 (harness to
 MERGED), KI-066 (test time).
 
+## END OF SESSION 5 (exact state; supersedes the "EXACT NEXT ACTION" list below where they differ)
+- DONE after the list below: (1) phase03_additions_record fixed: route_pieces = TRAVERSAL_BATCHES only; total =
+  pieces + arrows + draft indicator; `route_0_pieces` and `camera_colliders` recorded beside, NOT in total.
+  (2) Recorder split (mv was DENIED; do not retry): logic = kit `tests/benchmark/record_stress_traversal.gd`
+  (extends RefCounted, `run() -> int`); `scripts/benchmark/tools/record_stress_traversal.gd` = 13-line entry;
+  test_bench_tools.gd TOOL_SCRIPTS += "record_stress_traversal.gd". Re-run via the entry: identical output.
+  (3) import exit 0; `run_tests -- --filter=tests/benchmark` 14 suites 115 tests failed 0 (run_msec 12592;
+  test_bench_tools 321 ms, was 186: it compiles the kit). COMMANDS.md 1.7 written (session 5).
+- NOT DONE: editor probe after the census fix (run it first next session, label probe_traversal_editor_s6, and read
+  phase03_additions: route_pieces should be 5 nodes, total 14 nodes); full `tools/dev/run_tests` (time!); new tests;
+  test-time savings; rules; export. Leftover files: none to delete (the stub was overwritten by the kit).
+- TEST TIME RISK: kit adds compile time to the hygiene suite and test_bench_tools (+135 ms). Measure the full run
+  first; then find savings in tests/benchmark (test_bench_stress_corridor 1382 ms, test_bench_corridor 757,
+  test_bench_result 640, test_bench_flow_corridor 605), tests/environment, tests/racers.
+
 ## Session 5 (2027-01-01): no export, no measured run yet
 - DONE: recorder layout changed: fork route 0 lanes [1,2,3] -> branch [0,1,2] (3 lanes: edges + dividers both sides),
   merge [0,1,2] -> [1,2,3], curve RIGHT (CURVE_DEG 0,25,25,-25,-25,0), RISE 3.6 m (deck bottom 3.3 > sign top 3.0),
@@ -24,7 +39,45 @@ MERGED), KI-066 (test time).
   full stack 324, draft shown 2030, cues all played). phase03_additions: route_pieces 12 nodes (7 route-0 batches +
   5 traversal), preview_arrows 5, camera_colliders 35 nodes/34 shapes/1 body, hud_draft_indicator 4 nodes,
   grind_spark_instances 64, total nodes 56.
-- NEXT: read PERFORMANCE_BUDGETS sec 6 + 9 (method), write tests, rules R23+ in COMMANDS sec 2, export, campaign.
+- READ (do not re-read): EV3 R1-R14 (l.225-393), EVF1 R16-R20 (l.192-270) + R21 (l.1973-2014), EVF2 R22 (l.668-715),
+  BUDGETS sec 6/7 (l.225-258) + sec 9 (l.427-662), Phase 02 file (23 limits) + its test (62 lines), KI-064/069/071.
+  Phase 01 file limits: p99 4.165, draw mean 267 / max 285, prim mean 116552 / max 135392, objects mean 346,
+  distinct_materials 55, mesh_surfaces 268, texture 310738944, video 394166272, lights 1, shadow lights 1,
+  particle_emitters 10, particle_count 376, nodes.count.max 482, colliders.collision_shapes 12, physics_bodies 4.
+- FINDING (fix BEFORE export): `phase03_additions.route_pieces` counts all 12 piece batches, but 7 of them (surface,
+  lane_lines, edges, start_line, checkpoints, finish_gate, finish_squares) replace the Phase 01 track boxes -> NOT
+  additions (over-credit in the R19 accounting). Also camera colliders: only the shapes of the traversal pieces
+  (supports) are added; distinct materials must be NEW materials only (not shared with the rest of the scene).
+  -> change phase03_additions_record to count only TRAVERSAL_BATCHES pieces + arrows + the net colliders + draft
+  indicator; record the route-0 batches separately (not in total). Check how composition.* / colliders.* are
+  computed (BenchCensus over root?) to make the additions exact for those rows.
+- DECIDED: the Phase 03 file holds additions only (census of the traversal items, grind spark instances), like the
+  Phase 02 file; NO Phase 01 metric in it (no relaxation); per-frame values of the corridor at bd are reported in
+  section 10 as measured, not budgeted; KI-069 updated (stays OPEN unless the owner/gate decides).
+- PROBE FACTS (s5 editor probe JSON): flow_effects layout MERGED, nodes 16, instances 332 (made = at_build);
+  phase02_additions: hud_feedback.nodes 28, hud_layer.nodes 100 (> Phase 02 limit 96: +4 = the draft indicator of
+  03-traversal-feedback, present on EVERY preset's HUD incl. stress_flow), audio.nodes 9, total.nodes 53; audio
+  voice_cap 8, voices_max 4; nodes.count.max 565 (Phase 01 limit 482). => the rules (R23+) must give an accounting
+  for BREACH lines of the Phase 02 file too: value - Phase 03 additions census of the same result (e.g.
+  hud_layer.nodes - phase03_additions.hud_draft_indicator.nodes <= 96), like R9 item 5 for the Phase 01 file.
+- Census code facts: BenchCensus.count_all(roots) counts nodes/mesh_instances/multimeshes/multimesh_instances/
+  mesh_surfaces/distinct_meshes/distinct_materials/lights/shadow lights/particle emitters+count/collision_shapes/
+  physics_bodies; benchmark.gd l.293 `colliders.*` = composition (census of root). bench_stress_actors.gd l.952-990
+  `phase03_additions_record()` (route_pieces = ALL batches; preview_arrows; camera_colliders = collider_body();
+  hud_draft_indicator; grind_spark_instances = racers * part_cap(GRIND_PART); total; parts text).
+- EXACT NEXT ACTION (session 6 if this one stops): 1) in phase03_additions_record: route_pieces -> only batches in
+  BenchTraversalCheck.TRAVERSAL_BATCHES (the 7 route-0 batches drawn as pieces replace the CourseVisuals boxes of the
+  Phase 01/02 track: record them as `route_0_pieces`, NOT in total); colliders -> only the shapes of solid traversal
+  pieces (supports/walls): count shapes of collider_body() minus the shapes of the route-0 solid pieces (gates), or
+  record camera_colliders but exclude from total unless net; distinct_materials of the additions = census(all
+  nodes of the scene) - census(scene without the addition nodes) (exact "new materials"); 2) import; editor probe
+  again (same capture command, label probe_traversal_editor_s6) to read the record; 3) tests (cheap): data test of
+  preset/race/course (3 lanes, fork [1,2,3], curve non-zero, rise 3.6, rails 4, transfers 3, preview 29.5 no
+  problems), BenchTraversalCheck unit test (box_in_view, record with required batches missing -> holds false);
+  4) save test time in tests/benchmark|environment|racers (run_msec 60203/60496 before); full run_tests; 5) rules
+  R23+ into COMMANDS sec 2 (plan in "PLAN decided" below + Phase 02-file accounting + Phase 03 additions accounting
+  for the Phase 01 file at d4 + deferred item re-judgment with d4_p02_composition); 6) export release+debug
+  (builds/perf_phase03, builds/perf_phase03_debug); preflight; campaign.
 
 ## Session 4 (2027-01-01) so far: no export, no measured run
 - DONE: recorder `scripts/benchmark/tools/record_stress_traversal.gd` RUN -> `RECORD_SUMMARY scripts=4 failed=0`

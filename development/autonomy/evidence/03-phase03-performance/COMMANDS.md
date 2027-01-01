@@ -194,4 +194,63 @@ preview arrows are in view in 5 measured frames. **Finding:** the course has no 
 `RoutePieces._add_connectors` draws no divider for a narrow branch (2 lanes or fewer: walls instead), so the
 branch is to get 3 lanes before the rules and the export (handover, next action).
 
+### 1.7 Session 5 (2027-01-01): the branch of three lanes, the census of the additions (no export)
+
+Course changed so that the fork and the merge have dividers: the fork takes lanes 1 to 3 of route 0 into a branch of
+three lanes (the merge takes them back into lanes 1 to 3), the branch curves to the right and rises to 3.6 m (its deck
+bottom, 3.3 m, lies above the top of the overhead signs of route 0, 3.0 m), the preview marker stands at 29.5 m (rule
+I4 allows at most 29.86 m), the route-0 pair grinds in lanes 0 and 1 (rails 911 lane 0 58 to 92 m, 912 lane 1 72 to 91
+m), the branch pair changes into lane 2 at 42 m and into lane 0 after the merge.
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/record_stress_traversal.gd
+
+First call exit 0, `RECORD_SUMMARY scripts=4 failed=0` (`record_stress_traversal.log`: `problems=[]
+preview_problems=[] world_gap_m=0.000000 preview_seconds=1.3400`, every racer clean at 60 and 120 ticks per second with
+equal repeat hashes, all ten effect parts at their caps). The recorder was then split, because the tool folder holds
+entry scripts of fewer than 40 lines only (TD-025; `test_the_tool_entry_scripts_follow_the_script_conventions` failed
+on it; `mv` of the file was denied by the permission rules): its logic is the kit `tests/benchmark/record_stress_traversal.gd`
+(`run()` returns the number of failures) and `scripts/benchmark/tools/record_stress_traversal.gd` is a 13-line entry
+that runs it; the test lists the entry among the tool scripts and applies every rule to it. The same command again:
+exit 0, the same output line for line (same entries, hashes and effect counts).
+
+`BenchTraversalCheck.REQUIRED_BATCHES`: dividers, supports, rails, rail posts and transfer cues must each be in view in
+a measured frame (record key `required_batches_never_in_view`). `phase03_additions.route_pieces` now counts only the
+batches of the traversal items; the seven batches of route 0 drawn as pieces (they replace the boxes of a course
+without pieces) and the colliders of the track are recorded beside it, not in `total`.
+
+$ tools/dev/import — exit 0 (three times this session), no `SCRIPT ERROR` or `Parse Error` line.
+
+Diagnostic run with the editor binary (no campaign run; it judges nothing), the command of section 1.6 with
+`--label=probe_traversal_editor_s5 --out=res://development/autonomy/evidence/03-phase03-performance/probe/probe_traversal_editor_s5.json`:
+
+```
+BENCH_RESULT valid=true label=probe_traversal_editor_s5 preset=stress_traversal layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=8396 mean_ms=2.3821 median_ms=2.271 p95_ms=3.36 p99_ms=3.822 max_ms=7.262 low1_fps=235.53 hitch33=0 hitch50=0 cpu_ms=0.5430 gpu_ms=0.8749 draw_calls=284.0 primitives=71308.0 hash=7325931286cb out=res://development/autonomy/evidence/03-phase03-performance/probe/probe_traversal_editor_s5.json
+```
+
+Its `phase03_check` holds: dividers 1680, supports 1574, rails 1600, rail posts 1549 and transfer cues 1484 measured
+frames in view, a preview arrow in 69; two and two racers in 874 frames, all four grinding in 531, all four leaning in
+604 (target 16 deg for each racer); ten effect parts at their caps; callouts GRIND 794, RAIL TRANSFER 470, ROUTE
+TRANSITION 462 frames, three rows in 324; the draft indicator in 2030; every traversal cue played. Seen for the rules:
+`phase02_additions.hud_layer.nodes` reads 100 against the Phase 02 limit of 96 (the draft indicator of
+`03-traversal-feedback`, 4 nodes, is in the HUD of every preset), `nodes.count.max` 565.
+
+$ tools/dev/run_tests -- --filter=tests/benchmark
+
+```
+TEST_FAIL res://tests/benchmark/test_bench_tools.gd::test_the_tool_entry_scripts_follow_the_script_conventions -- scripts in the tool folder: expected <["compare_results.gd", "index_results.gd"]> (PackedStringArray) but got <["compare_results.gd", "index_results.gd", "record_stress_traversal.gd"]> (PackedStringArray)
+TESTS_SUMMARY suites=14 tests=115 failed=1
+```
+
+Exit 1 before the split above; after it:
+
+```
+TEST_SUITE_TIME res://tests/benchmark/test_bench_tools.gd msec=321
+TESTS_DURATION run_msec=12592 since_engine_start_msec=12797
+TESTS_INFO passed=115 skipped=0 engine_warnings=0 filter=tests/benchmark
+TESTS_SUMMARY suites=14 tests=115 failed=0
+```
+
+Exit 0. `test_bench_tools.gd` took 321 ms (186 ms before: it now compiles the recorder kit); the full default run
+was not made this session.
+
 The rules of the campaign (section 2, to be written) come before the first export and the first measured run.

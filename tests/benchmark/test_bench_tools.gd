@@ -9,7 +9,9 @@ const Fixture := preload("res://tests/benchmark/bench_fixture.gd")
 
 const TOLERANCE: float = 0.0000001
 const TOOL_FOLDER: String = "res://scripts/benchmark/tools"
-const TOOL_SCRIPTS: PackedStringArray = ["compare_results.gd", "index_results.gd"]
+const TOOL_SCRIPTS: PackedStringArray = [
+	"compare_results.gd", "index_results.gd", "record_stress_traversal.gd",
+]
 const SHIPPED_BUDGET: String = "res://resources/benchmark/budget_09_reference_targets.json"
 ## The measured budgets of task 00-performance-baseline (docs/PERFORMANCE_BUDGETS.md section 5).
 const SCENE_BUDGET: String = "res://resources/benchmark/budget_phase00_greybox_scene.json"
@@ -372,7 +374,8 @@ func test_the_index_tool_writes_the_index_file() -> void:
 
 func test_the_tool_entry_scripts_follow_the_script_conventions() -> void:
 	# docs/TECHNICAL_PLAN.md TD-025: the folder holds a `.gdignore` file, so the hygiene suite
-	# leaves it out, and this test applies the same rules to its two scripts.
+	# leaves it out, and this test applies the same rules to its scripts (the recorder of task
+	# 03-phase03-performance is an entry of a kit in tests/benchmark).
 	check(FileAccess.file_exists(TOOL_FOLDER.path_join(".gdignore")), "the folder has a .gdignore")
 	var found: PackedStringArray = PackedStringArray()
 	for file: String in DirAccess.get_files_at(TOOL_FOLDER):

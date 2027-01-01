@@ -74,6 +74,58 @@ Evidence folder: development/autonomy/evidence/03-route-visuals-camera-fix1-1/ (
   hazard) and capture row (twelve shots).
 - Session 2 stopped at the supervisor's request (76 % context) BEFORE import / run_tests.
 
+## Session 3 (2027-01-01)
+- Verified on disk: the 10 non-uw `_2560x1080` files and the three p08 s-curve files are still present -> go into
+  delete_files. Code of ISS-1/2/4/5 present (grep).
+- DONE: README.md row 61 (twelve shots, saved=14 of=14); follow_camera_model.gd:51-52 comment (U05 + F01 swing).
+- import exit 0. First default run: exit 1, failed=2, run_msec=59158: (a) test_interface_document: RoutePieces
+  BATCH_RAMPS / BATCH_LANDINGS missing from docs/ARCHITECTURE.md block (session 2's ramp fix) -> added (with doc
+  comment); (b) hygiene: 10 lines > 100 columns (test_route_view.gd:103, test_route_capture.gd:88,
+  test_route_visuals.gd:404,415,422,423,438,439,442,460) -> rewrapped / locals (same checks). Re-run: hygiene 7/7,
+  architecture 33/33 pass.
+- Default run 2: exit 0, 150 suites, 1061 tests, failed=0, BUT run_msec=60241 (> 60 s; test_route_visuals 713
+  ms vs 653-673 before the repair; rest = spread). Saving: test_route_visuals `_in_hole` rebuilt all proxies
+  (`course.build_proxies()`) per call -> holes built once per test and passed in (same checks): suite 700 -> 351
+  ms (env filter 17/17 pass).
+- Default run 3 (final code): exit 0, 150 suites, 1061 tests, failed=0, run_msec=58489, test_route_visuals
+  324 ms, test_route_view tests=2. Long run (`-- --long`): exit 0, 1093 tests, failed=0, included=32, 132653 ms,
+  test_route_view 9/9 (21535 ms), test_route_capture 2/2. Log: fix1-1/logs/run_tests_session3.txt (rows 25-34).
+- Opened the two 1920 comparison sheets (fine) -> CAPTURES.md "How opened" + sheet row updated; CAPTURES.md
+  now marks the 13 superseded files (ISS-6) explicitly.
+- KNOWN_ISSUES.md: KI-066 sentence (58.5 s final; 59.2 / 60.2 on the way) and KI-080 sentence (hygiene 4649-4678
+  whole, 5158/5179 filtered) DONE.
+- DONE after the checkpoint: section J row (KNOWN_ISSUES), DEVELOPMENT_STATUS repair row (after line 536),
+  COMMANDS.md session 3 rows 25-37. Rendered runs (rows 36-37): Phase 03 route_safe 3594 2065c226dd4e67a6,
+  route_technical 3386 7b220ce95c8d8d35, clean=2; greybox clean_01/02 3794 685b725b88fe0df4 / 227648e83b2501a1.
+  RUNNING in background: ten greybox runs -> fix1-1/rendered_greybox_runs_10.jsonl (row 38 to add; then amend
+  the DEVELOPMENT_STATUS row's greybox sentence with the ten).
+- EXACT STATE (66 % context): all code, tests and docs of ISS-1..ISS-7 + ramp fix + session 3 fixes are DONE and
+  verified (default run 58489 ms green; long run 1093/1093). Only open item: the background ten-greybox run
+  (task id bey6vsy5a; output file rendered_greybox_runs_10.jsonl; clean_01 3794 685b725b88fe0df4 already done).
+- FINISHED (session 3): COMMANDS.md rows 38-41 written (ten greybox runs, probe, import exit 0, hygiene 7/7);
+  DEVELOPMENT_STATUS row has the ten-run result. Only the structured output remains (status complete;
+  delete_files as listed below).
+- TEN GREYBOX RUNS DONE (exit 0): greybox_ten_probe.gd (tools/dev/godot --headless -s
+  res://development/autonomy/evidence/03-route-visuals-camera-fix1-1/greybox_ten_probe.gd) -> GREYBOX_TEN_SUMMARY
+  runs=10 holds=10 of=10 (each 3794, pinned hash, clean, dropped 0). Remaining: (a) COMMANDS.md rows 38-39, (b) the
+  DEVELOPMENT_STATUS sentence, (c) structured output.
+- EXACT NEXT ACTION (old wording): when it finishes, (a) add COMMANDS.md row 38 with its RACE_RUNS_SUMMARY + the ten hashes;
+  (b) in DEVELOPMENT_STATUS.md row `03-route-visuals-camera-fix1-1`, replace "rendered greybox runs `clean_01`
+  and `clean_02` at tick 3794 with their pinned hashes `685b725b88fe0df4` and `227648e83b2501a1`" with the
+  ten-run result (only if all ten are clean at 3794 with pinned hashes; else report honestly); (c) structured
+  output: status complete, delete_files = captures/p01_phase03_route-split_2560x1080.png,
+  p02_phase03_elevated-branch_2560x1080, p03_phase03_rail-grind_2560x1080, p04_phase03_rail-transfer_2560x1080,
+  p05_phase03_drop_2560x1080, p06_phase03_risky-shortcut_2560x1080, p07_phase03_route-display_2560x1080,
+  p08_phase03_s-curve_2560x1080, p09_phase03_major-hit_2560x1080, p10_phase03_placement_2560x1080,
+  p08_phase03_s-curve_1920x1080, p08_phase03_s-curve_1280x720, uw_p08_phase03_s-curve_2560x1080 (all under
+  development/autonomy/evidence/03-route-visuals-camera/captures/). If the run fails or hangs, finish without it
+  (the 2-run spot check of row 37 stands) and say so.
+- OLD NEXT list (items 1-3 done): (1) KNOWN_ISSUES section J row for 03-route-visuals-camera-fix1-1 (after line 668: opened none,
+  closed none; changed KI-048, KI-050, KI-051, KI-074, KI-077 wording, KI-066, KI-080); (2) DEVELOPMENT_STATUS
+  repair row after line 536 (+ "corrects the row above: its S-curve = F01 swing"); (3) COMMANDS.md session 3 rows
+  25-35; (4) final tools/dev/run_tests (docs only changed since run 3; optional) ; (5) structured output with
+  delete_files = 10 non-uw `_2560x1080` + 3 p08 s-curve files.
+
 ## NEXT ACTIONS FOR SESSION 3 (in order)
 1. Glob development/autonomy/evidence/03-route-visuals-camera/captures/: session 2's output listed for deletion
    the 10 non-uw p0N_phase03_<state>_2560x1080.png + p08_phase03_s-curve_1920x1080 / _1280x720 /

@@ -48,8 +48,8 @@ const NO_CONNECTOR: int = -1
 ## behind the points of more than two of them only on a course with problems.
 const TRAIL_SIZE: int = 4
 ## How far ahead of the racer the camera looks on a course with curves (TD-063): the chord from
-## the camera to the centreline there gives its heading. Measured on the S-curve of the Phase 03
-## course (V2 and V7, tests/camera/test_route_view.gd).
+## the camera to the centreline there gives its heading. Measured on the curves of the Phase 03
+## course, the U05 S-curve and the F01 swing (V2 and V7, tests/camera/test_route_view.gd).
 const LOOK_AHEAD_M: float = 25.0
 ## The share of the direction to that point in the heading; the rest is the direction from the
 ## camera to the centreline at the racer.

@@ -24399,7 +24399,7 @@
         }
       ],
       "status": "RUNNING",
-      "sessions": 2,
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -24427,6 +24427,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T05:38:52Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 3, following the handover's 'NEXT ACTIONS FOR SESSION 3'. (1) Glob captures/ to confirm the deletions; re-list any file still present. (2) Update docs/DEVELOPMENT_STATUS.md: the S-curve and te"
+        },
+        {
+          "at": "2027-01-01T05:38:53Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
         }
       ],
       "created_by": "review:REV-03-route-visuals-camera",
@@ -24447,94 +24459,126 @@
         "development/autonomy/evidence/03-route-visuals-camera-fix1-1/contact/contact_shots_1280x720.png",
         "development/autonomy/evidence/03-route-visuals-camera-fix1-1/contact/contact_shots_1920x1080.png",
         "development/autonomy/evidence/03-route-visuals-camera-fix1-1/contact/contact_shots_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/crops/README.md",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/crops/crop_p05_beyond-lip_1920x1080.png",
         "development/autonomy/evidence/03-route-visuals-camera-fix1-1/logs/camera_view_long.txt",
         "development/autonomy/evidence/03-route-visuals-camera-fix1-1/logs/route_capture_1280x720.txt",
         "development/autonomy/evidence/03-route-visuals-camera-fix1-1/logs/route_capture_1920x1080.txt",
         "development/autonomy/evidence/03-route-visuals-camera-fix1-1/logs/route_capture_2560x1080.txt",
         "development/autonomy/evidence/03-route-visuals-camera-fix1-1/logs/window_probe.txt",
         "development/autonomy/evidence/03-route-visuals-camera-fix1-1/window_probe.gd",
+        "development/autonomy/evidence/03-route-visuals-camera/CAPTURES.md",
         "development/autonomy/handovers/03-route-visuals-camera-fix1-1.md",
+        "docs/ARCHITECTURE.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/TECHNICAL_PLAN.md",
         "scripts/capture/route_capture.gd",
+        "scripts/environment/course_visuals.gd",
+        "scripts/environment/route_pieces.gd",
         "tests/camera/route_view_kit.gd",
         "tests/camera/test_route_view.gd",
-        "tests/capture/test_route_capture.gd"
+        "tests/capture/test_route_capture.gd",
+        "tests/environment/test_route_visuals.gd"
       ],
       "id": "03-route-visuals-camera-fix1-1",
       "phase": "03",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1 stopped on the supervisor's wrap-up request at 76% context. Code for ISS-1 and ISS-2 is done and tested. Code for ISS-4 and ISS-5 is done and the captures are rendered at all three sizes. Still to do: the written part (ISS-3, CAPTURES.md rows, TD-063/KI/ARCHITECTURE/STATUS sentences) and the final full default and long runs.\n\nISS-1: in route_view_kit.gd, _prepare_course now collects the hazard near faces in a local array and stores it, instead of appending to a copy. The tables hold 38, 7 and 3 near faces, equal to the standing proxies of each route.\n\nNew non-vacuity checks in test_route_view.gd:\n- test_v1 (default run) compares the tables with the course proxies.\n- Every window must have states with a hazard ahead.\n- Each replay whose window has hazards ahead must measure hazard frames.\n- Each line must have hazard frames in every sequence and every schedule.\n\nA mutation run with the old bug put back failed 4 of 9 tests. The fixed long suite passes 9/9 (about 21.4 s). The window probe counts 91539 hazard frames, 0 outside, smallest margin 0.0889.\n\nISS-2: a u05_s_curve window (main route 55 to 160 m) is added to both window lists, and s_curve is renamed f01_swing. On U05 the racer stays inside the V2 band (x 0.368 to 0.591, y 0.564 to 0.747), with no cut and no step.\n\nISS-4 and ISS-5: in route_capture.gd, p08 is now named f01-swing. Two new shots:\n- p11 s-curve: safe line, tick 645, 90.1 m.\n- p12 branch-preview: technical line, tick 898, 148.1 m. Its check requires all 5 arrows of the first preview wholly in the picture and at most 40 m from the camera.\n\ntest_route_capture.gd now expects 12 shots and checks where p08, p11 and p12 stand against the course data. The rendered runs at 1920x1080, 1280x720 and 2560x1080 each saved 14 of 14 files with failed_checks=0. The ticks of p01 to p10 are unchanged. New comparison sheets and contact sheets were written into the fix1-1 evidence folder.\n\nI opened p12, p11 and p01. The two arrow shapes are easy to tell apart. p01 shows the main route swinging left while the branch runs straight on, which is the correction ISS-3 asks for. The contact sheets and the new comparison sheets are not opened yet.",
+        "summary": "Session 2 of the repair of REV-03-route-visuals-camera. Session 1 had finished the code for ISS-1 and ISS-2 (the V7 hazard tables are now filled and hazard frames > 0 is asserted per line, per sequence, per schedule and per window; a u05_s_curve window; s_curve renamed f01_swing) and for ISS-4 and ISS-5 (p08 renamed f01-swing, new shots p11 U05 S-curve and p12 branch preview).\n\nIn session 2, opening p05 showed that `arrows=0,5` did not match the picture: no F01 arrow was visible. An enlarged crop and the geometry traced this to a defect the review did not list. CourseVisuals stood each ramp wedge (a PrismMesh) on the level frame of the ramp's middle. R04's ramp sits on a surface that falls 3.2 m, and LaunchRamp.surface_height is measured above that surface. So the movement runs on a level deck at 3.2 m, but the drawn top rose from 1.6 m to 4.8 m: the lip was 1.6 m too high, the racer stood 0.4 m inside the wedge, and the F01 arrows were hidden.\n\nFix: on a course of RoutePieces, the launches are now pieces that follow their route (BATCH_RAMPS and BATCH_LANDINGS). The greybox course keeps its exact prisms. A new test checks the ramps and landing markings against the launch data and checks R04's level deck in the world. A mutation run with the old geometry fails it (\"top 1.6000 m at the start and 4.8000 m at the lip\").\n\nI re-captured at 1920x1080, 1280x720 and 2560x1080: each run saved 14 of 14 with failed_checks=0 and the same ticks as before. p05 now shows the level deck and the F01 arrows. The contact sheets were rebuilt and opened. CAPTURES.md was rewritten: the p01 direction corrected (ISS-3) and its lane number (lateral 2.2 is lane 3), twelve rows, and findings 6 to 8. TD-063, TD-050, KI-048, KI-050 (ISS-7: 470 m, and the cut is now measured on the Phase 03 course), KI-051, the KI-077 and KI-074 rows and ARCHITECTURE.md were updated.\n\nRemaining: the DEVELOPMENT_STATUS row, one camera comment, and then tools/dev/import, the full default run and the long runs.",
         "tests": [
           {
-            "command": "tools/dev/run_tests -- --filter=tests/camera/test_route_view --long",
+            "command": "tools/dev/run_tests -- --filter=tests/environment",
             "result": "pass",
-            "evidence": "tests=9 failed=0, suite 21418 ms, and again 21501 ms after the mutation run (logs/camera_view_long.txt)"
+            "evidence": "exit 0; TESTS_SUMMARY suites=3 tests=17 failed=0; test_route_visuals.gd tests=3 failed=0 (690-697 ms); engine_warnings=0 (COMMANDS.md rows 17 and 19 of fix1-1)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/camera/test_route_view --long (original defect put back for one run)",
+            "command": "tools/dev/run_tests -- --filter=tests/environment/test_route_visuals (mutation: old ramp geometry put into the new pieces for one run)",
             "result": "fail",
-            "evidence": "Expected failure of the mutation check: tests=9 failed=4. The new checks catch the copy bug; the fix was then restored"
+            "evidence": "Expected failure, which proves the new check works: tests=3 failed=1, per ramp lane 'a level deck in the world, top 1.6000 m at the start and 4.8000 m at the lip' and 'the drop at the lip is the lip height, 4.8000 m'. Fix restored afterwards (row 18)"
+          },
+          {
+            "command": "tools/dev/capture res://scenes/capture/route_capture.tscn --resolution 1920x1080 -- --out-dir=res://development/autonomy/evidence/03-route-visuals-camera/captures --cmp-dir=res://development/autonomy/evidence/03-route-visuals-camera-fix1-1/comparisons --commit=88965f9+uncommitted",
+            "result": "pass",
+            "evidence": "exit 0; ROUTE_CAPTURE_RESULT shots=12 comparisons=2 saved=14 of=14 failed_checks=0 size=1920x1080 (fix1-1/logs/route_capture_1920x1080.txt)"
+          },
+          {
+            "command": "same with --resolution 1280x720",
+            "result": "pass",
+            "evidence": "exit 0; saved=14 of=14 failed_checks=0 size=1280x720 (fix1-1/logs/route_capture_1280x720.txt)"
+          },
+          {
+            "command": "same with --resolution 2560x1080",
+            "result": "pass",
+            "evidence": "exit 0; saved=14 of=14 failed_checks=0 size=2560x1080, uw_ files (fix1-1/logs/route_capture_2560x1080.txt)"
           },
           {
             "command": "tools/dev/import",
-            "result": "pass",
-            "evidence": "exit 0"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=test_route_capture --long",
-            "result": "pass",
-            "evidence": "tests=2 failed=0, 2557 ms, final fixture"
-          },
-          {
-            "command": "tools/dev/capture res://scenes/capture/route_capture.tscn --resolution 1920x1080|1280x720|2560x1080 -- --out-dir=...03-route-visuals-camera/captures --cmp-dir=...03-route-visuals-camera-fix1-1/comparisons --commit=88965f9+uncommitted",
-            "result": "pass",
-            "evidence": "each exit 0, saved=14 of=14 failed_checks=0 (logs/route_capture_*.txt)"
-          },
-          {
-            "command": "tools/dev/run_tests (full default run)",
             "result": "not_run",
-            "evidence": "Deferred to the next session; run_msec must stay under 60 s"
+            "evidence": "Not run in session 2 (stopped at the supervisor's request); session 1 run exited 0 before this session's changes"
           },
           {
-            "command": "tools/dev/run_tests -- --long (full)",
-            "result": "not_run"
+            "command": "tools/dev/run_tests",
+            "result": "not_run",
+            "evidence": "The full default run was not run after the ramp fix; next session must confirm failed=0 and run_msec < 60000"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/camera/test_route_view --long",
+            "result": "not_run",
+            "evidence": "Not re-run in session 2; session 1 result: tests=9 failed=0, 21418 ms (fix1-1/logs/camera_view_long.txt)"
           }
         ],
         "self_check": [
           {
-            "criterion": "tests/camera V7 hazard tables filled and non-vacuous (ISS-1)",
+            "criterion": "ISS-1: V7 hazard tables filled and hazard frames > 0 asserted per line, sequence, schedule and window",
             "status": "pass",
-            "evidence": "logs/camera_view_long.txt; logs/window_probe.txt"
+            "evidence": "Session 1: long suite 9/9 pass; a mutation run with the old bug fails 4 (COMMANDS.md rows 3-5). Not re-run after session 2's changes, which touch no camera code"
           },
           {
-            "criterion": "U05 window at 12/18 m/s, four sequences, boost/Overdrive (ISS-2)",
+            "criterion": "ISS-2: U05 window in both line lists, F01 window renamed, TD-063 updated",
             "status": "pass",
-            "evidence": "Long suite 9/9 iterates every window, including u05_s_curve"
+            "evidence": "route_view_kit.gd lines 54/63 u05_s_curve, line 67 f01_swing; TD-063 context, decision 9 and status updated"
           },
           {
-            "criterion": "CAPTURES.md p01 corrected (ISS-3)",
-            "status": "fail",
-            "evidence": "Not yet edited; the correct description was checked against the picture"
+            "criterion": "ISS-3: p01 description matches the data and the picture",
+            "status": "pass",
+            "evidence": "CAPTURES.md p01 row: the main route swings three lanes left and the branch runs straight past the divider; lane 3 corrected"
           },
           {
-            "criterion": "U05 S-curve and preview-arrow captures at 3 sizes, described (ISS-4, ISS-5)",
+            "criterion": "ISS-4: U05 S-curve capture at three sizes; F01 shot named for what it shows",
+            "status": "pass",
+            "evidence": "p11_phase03_s-curve at 1920, 1280 and uw_ 2560 (tick 645, 90.1 m); p08 renamed f01-swing; both described in CAPTURES.md"
+          },
+          {
+            "criterion": "ISS-5: preview arrows captured at three sizes; whether the shape difference reads is stated",
+            "status": "pass",
+            "evidence": "p12 (U06 preview) and, after the ramp fix, p05 (F01 preview) show the arrows; CAPTURES.md states that the shape difference reads at all three sizes"
+          },
+          {
+            "criterion": "ISS-6: superseded non-uw 2560 captures removed",
             "status": "unverified",
-            "evidence": "Rendered and checked in the fixture; CAPTURES.md rows not yet written"
+            "evidence": "Listed in delete_files; the supervisor applies the deletion"
           },
           {
-            "criterion": "import and run_tests exit 0, run_msec under 60 s",
+            "criterion": "ISS-7: TD-063 and KI-050 stale statements corrected",
+            "status": "pass",
+            "evidence": "TD-063 now says two tests (to be confirmed by the default run) and names U05 in the context; KI-050 now says 470 m and that the cut is measured on the Phase 03 course and captured in p10"
+          },
+          {
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0, failed=0, run_msec < 60 s",
             "status": "unverified",
-            "evidence": "The full default run has not been run this session"
+            "evidence": "Not run after session 2's changes (supervisor stop); next session"
           }
         ],
-        "next_action": "Follow 'Next actions' in development/autonomy/handovers/03-route-visuals-camera-fix1-1.md:\n1. Open the contact sheets and new comparison sheets in fix1-1.\n2. Update CAPTURES.md: the p01 fix (ISS-3), p05 and p08 wording, new rows for p11 and p12, commands and findings.\n3. Update TD-063, KI-048/050/051 and the KI rows at lines 452 and 509, ARCHITECTURE 5800/5804, the DEVELOPMENT_STATUS row, and the follow_camera_model.gd:51 comment.\n4. Run tools/dev/import, tools/dev/run_tests (must stay under 60 s) and tools/dev/run_tests -- --long.\n5. Return the structured output with delete_files: the 10 non-uw 2560x1080 captures and the three old p08_phase03_s-curve files.",
-        "commit_message": "test(camera): fill the V7 hazard tables, add the U05 window and the S-curve and preview captures",
+        "next_action": "Session 3, following the handover's 'NEXT ACTIONS FOR SESSION 3'. (1) Glob captures/ to confirm the deletions; re-list any file still present. (2) Update docs/DEVELOPMENT_STATUS.md: the S-curve and ten-shot wording, plus a repair row. Update the comment at scripts/camera/follow_camera_model.gd:51. Grep for leftover 'S-curve of 544' and 'ten shots' wording. Optionally open the 1920 comparison sheets and update CAPTURES.md 'How opened'. (3) Run tools/dev/import, then tools/dev/run_tests (failed=0, run_msec < 60000; check that test_route_view.gd shows tests=2, as TD-063 now says), then the --long runs of test_route_view and test_route_capture. Log each to fix1-1/logs and COMMANDS.md rows 25 onward. (4) Return complete.",
+        "commit_message": "fix(route-visuals): fill V7 hazard tables, cover U05 and draw launch ramps along their route",
         "evidence": [
-          "development/autonomy/evidence/03-route-visuals-camera-fix1-1/COMMANDS.md rows 1-14",
-          "development/autonomy/evidence/03-route-visuals-camera-fix1-1/logs/window_probe.txt: tables 38/7/3; 91539 hazard frames; 0 outside; every replay of every window has hazard frames",
-          "development/autonomy/evidence/03-route-visuals-camera-fix1-1/logs/camera_view_long.txt: 9/9 pass; mutation 4 fail",
-          "development/autonomy/evidence/03-route-visuals-camera-fix1-1/logs/route_capture_1920x1080.txt, _1280x720.txt, _2560x1080.txt",
-          "captures p11_phase03_s-curve_*, p12_phase03_branch-preview_*, p08_phase03_f01-swing_* at 3 sizes (uw_ at 2560x1080) in development/autonomy/evidence/03-route-visuals-camera/captures/"
+          "development/autonomy/evidence/03-route-visuals-camera-fix1-1/COMMANDS.md (rows 1-24)",
+          "development/autonomy/evidence/03-route-visuals-camera-fix1-1/crops/crop_p05_beyond-lip_1920x1080.png (before the fix: no F01 arrow beyond the lip)",
+          "development/autonomy/evidence/03-route-visuals-camera-fix1-1/logs/route_capture_1920x1080.txt, route_capture_1280x720.txt, route_capture_2560x1080.txt",
+          "development/autonomy/evidence/03-route-visuals-camera-fix1-1/contact/contact_shots_1920x1080.png, contact_shots_1280x720.png, contact_shots_2560x1080.png, contact_sheets_1280x720_2560x1080.png (opened)",
+          "development/autonomy/evidence/03-route-visuals-camera/captures/p05_phase03_drop_1920x1080.png (opened after the fix: level deck, landing markings, five F01 arrows with their different shapes)",
+          "development/autonomy/evidence/03-route-visuals-camera/CAPTURES.md (rewritten: 12 rows, findings 1-8)",
+          "development/autonomy/evidence/03-route-visuals-camera-fix1-1/logs/camera_view_long.txt and logs/window_probe.txt (session 1, ISS-1/ISS-2)"
         ],
         "blocker": null,
         "verdict": null,

@@ -32,8 +32,9 @@ func test_every_route_is_covered_by_pieces_that_follow_its_data() -> void:
 	var assembly: CourseAssembly = Segments.course()
 	var course: RaceCourse = assembly.course
 	check(RoutePieces.applies_to(course), "the Phase 03 course is drawn from pieces")
+	var holes: Array[CollisionProxy] = _holes(course)
 	var pieces: RoutePieces = RoutePieces.new()
-	pieces.build(course, _holes(course), assembly.previews)
+	pieces.build(course, holes, assembly.previews)
 	var thickness: float = CourseVisuals.SURFACE_THICKNESS_M
 	for route_id: int in course.route_count():
 		var note: String = "route %d" % route_id
@@ -73,10 +74,10 @@ func test_every_route_is_covered_by_pieces_that_follow_its_data() -> void:
 			check(s1 - s0 <= (RoutePieces.CURVE_PIECE_M if turns else RoutePieces.LEVEL_PIECE_M)
 					+ NUMBER, "%s: the piece at %s m is short enough for its curve" % [note, s0])
 			var s_mid: float = 0.5 * (s0 + s1)
-			check(absf(width - 2.0 * half) < NUMBER or _in_hole(course, route_id, s_mid, NAN),
+			check(absf(width - 2.0 * half) < NUMBER or _in_hole(holes, route_id, s_mid, NAN),
 					"%s: the surface at %s m spans every lane" % [note, s0])
 			for line: int in range(1, course.lane_count_on(route_id)):
-				if not _in_hole(course, route_id, s_mid, -half + float(line) * course.lane_width_m):
+				if not _in_hole(holes, route_id, s_mid, -half + float(line) * course.lane_width_m):
 					expected_lines += 1
 			reached = s1
 		check(covered, "%s: the surface pieces follow each other without a gap" % note)
@@ -237,9 +238,10 @@ func _holes(course: RaceCourse) -> Array[CollisionProxy]:
 	return holes
 
 
-## True if a gap of the route lies at `s` (and, unless `lateral` is NAN, at that lateral place).
-func _in_hole(course: RaceCourse, route_id: int, s: float, lateral: float) -> bool:
-	for hole: CollisionProxy in _holes(course):
+## True if one of the gaps `holes` (`_holes`, built once per course) lies on the route at `s` (and,
+## unless `lateral` is NAN, at that lateral place).
+func _in_hole(holes: Array[CollisionProxy], route_id: int, s: float, lateral: float) -> bool:
+	for hole: CollisionProxy in holes:
 		if (hole.route_id == route_id and hole.s_min < s and s < hole.s_max
 				and (is_nan(lateral)
 				or (hole.lateral_min < lateral and lateral < hole.lateral_max))):
@@ -398,12 +400,13 @@ func _check_launches(course: RaceCourse, pieces: RoutePieces) -> void:
 			var follows: bool = not own.is_empty()
 			var ends: Dictionary[float, bool] = {}
 			for piece: PackedFloat64Array in own:
+				var top0: float = ramp.surface_height(piece[RoutePieces.S0])
+				var top1: float = ramp.surface_height(piece[RoutePieces.S1])
 				follows = (follows and absf(piece[RoutePieces.S0] - reached) < NUMBER
 						and absf(piece[RoutePieces.BOTTOM0] - bottom) < NUMBER
 						and absf(piece[RoutePieces.BOTTOM1] - bottom) < NUMBER
-						and absf(piece[RoutePieces.TOP0] - ramp.surface_height(piece[RoutePieces.S0]))
-						< NUMBER and absf(piece[RoutePieces.TOP1]
-						- ramp.surface_height(piece[RoutePieces.S1])) < NUMBER
+						and absf(piece[RoutePieces.TOP0] - top0) < NUMBER
+						and absf(piece[RoutePieces.TOP1] - top1) < NUMBER
 						and piece[RoutePieces.SOLID] < 0.5)
 				ends[piece[RoutePieces.S1]] = true
 				reached = piece[RoutePieces.S1]
@@ -412,15 +415,17 @@ func _check_launches(course: RaceCourse, pieces: RoutePieces) -> void:
 					+ " reached %s") % [note, ramp.start_s, ramp.lip_s, reached])
 			var missed: int = 0
 			for knot: float in knots:
-				if knot > ramp.start_s + NUMBER and knot < ramp.lip_s - NUMBER and not ends.has(knot):
+				var inside: bool = knot > ramp.start_s + NUMBER and knot < ramp.lip_s - NUMBER
+				if inside and not ends.has(knot):
 					missed += 1
 			check_eq(missed, 0, "%s: knots of the route inside the ramp that end no piece" % note)
 			if not own.is_empty():
 				var first: PackedVector3Array = _corners(course, own[0])
 				var last: PackedVector3Array = _corners(course, own[own.size() - 1])
 				# Corner 4: the near left top; corner 5: the far left top (`RoutePieces.corners`).
-				check(absf(first[4].y - last[5].y) <= VERTEX_M, ("%s: a level deck in the world, top"
-						+ " %.4f m at the start and %.4f m at the lip") % [note, first[4].y, last[5].y])
+				check(absf(first[4].y - last[5].y) <= VERTEX_M, ("%s: a level deck in the world,"
+						+ " top %.4f m at the start and %.4f m at the lip") % [note, first[4].y,
+						last[5].y])
 				var below_lip: float = RoutePieces.surface_y(course, ramp.route_id, ramp.lip_s)
 				check(absf(last[5].y - below_lip - ramp.lip_height_m) <= VERTEX_M,
 						"%s: the drop at the lip is the lip height, %.4f m" % [note,
@@ -431,17 +436,18 @@ func _check_launches(course: RaceCourse, pieces: RoutePieces) -> void:
 			marks_found += own.size()
 			var reached: float = launch.landing_start_s
 			var flat: bool = not own.is_empty()
+			var mark: float = CourseVisuals.LANDING_MARK_HEIGHT_M
 			for piece: PackedFloat64Array in own:
 				flat = (flat and absf(piece[RoutePieces.S0] - reached) < NUMBER
 						and absf(piece[RoutePieces.BOTTOM0]) < NUMBER
 						and absf(piece[RoutePieces.BOTTOM1]) < NUMBER
-						and absf(piece[RoutePieces.TOP0] - CourseVisuals.LANDING_MARK_HEIGHT_M) < NUMBER
-						and absf(piece[RoutePieces.TOP1] - CourseVisuals.LANDING_MARK_HEIGHT_M) < NUMBER
+						and absf(piece[RoutePieces.TOP0] - mark) < NUMBER
+						and absf(piece[RoutePieces.TOP1] - mark) < NUMBER
 						and piece[RoutePieces.SOLID] < 0.5)
 				reached = piece[RoutePieces.S1]
-			check(flat and absf(reached - launch.landing_end_s) < NUMBER, ("landing surface %d, lane"
-					+ " %d: a flat marking from %s to %s m, reached %s") % [launch.landing_id, lane,
-					launch.landing_start_s, launch.landing_end_s, reached])
+			check(flat and absf(reached - launch.landing_end_s) < NUMBER, ("landing surface %d,"
+					+ " lane %d: a flat marking from %s to %s m, reached %s") % [launch.landing_id,
+					lane, launch.landing_start_s, launch.landing_end_s, reached])
 	check_eq(wedges_found, wedges.size(), "pieces of the ramps that lie in a lane of a ramp")
 	check_eq(marks_found, marks.size(), "pieces of the landing markings that lie in a lane of one")
 
@@ -457,7 +463,8 @@ func _lane_pieces(course: RaceCourse, batch: Array, route_id: int, lane: int, fr
 		if (int(piece[RoutePieces.ROUTE]) == route_id
 				and absf(piece[RoutePieces.LATERAL0] - (centre - half_lane)) < NUMBER
 				and absf(piece[RoutePieces.LATERAL1] - (centre + half_lane)) < NUMBER
-				and piece[RoutePieces.S0] >= from_s - NUMBER and piece[RoutePieces.S1] <= to_s + NUMBER):
+				and piece[RoutePieces.S0] >= from_s - NUMBER
+				and piece[RoutePieces.S1] <= to_s + NUMBER):
 			found.append(piece)
 	return found
 

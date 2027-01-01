@@ -85,7 +85,8 @@ func test_the_fixture_plays_the_phase03_races_on_the_real_screen_and_checks_ever
 	for record: Dictionary in records:
 		by_id[str(record["id"])] = record
 	check_eq([by_id["p01"]["route"], by_id["p02"]["route"], by_id["p06"]["route"],
-			by_id["p08"]["route"], by_id["p11"]["route"], by_id["p12"]["route"]], [0, 1, 2, 0, 0, 0],
+			by_id["p08"]["route"], by_id["p11"]["route"], by_id["p12"]["route"]],
+			[0, 1, 2, 0, 0, 0],
 			"split, elevated branch, shortcut, F01 swing, U05 S-curve, branch preview")
 	_check_places(shell.get_context(), by_id)
 	check_eq(by_id["p03"]["mode"], MotionState.Mode.GRINDING, "the grind shot is on a rail")

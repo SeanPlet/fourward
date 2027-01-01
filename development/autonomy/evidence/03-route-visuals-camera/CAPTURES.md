@@ -10,6 +10,13 @@ Updated by the repair task 03-route-visuals-camera-fix1-1 (review REV-03-route-v
 twelve shots instead of ten (p11 the U05 S-curve, p12 the first branch preview; p08 is now named for what it
 shows, the F01 swing), every picture taken again after the ramp fix of finding 6, the p01 row corrected.
 
+**Superseded files (ISS-6), not evidence:** `captures/p01_phase03_route-split_2560x1080.png` to
+`captures/p10_phase03_placement_2560x1080.png` (the ten 2560x1080 files without the `uw_` prefix, written by the
+original task before the ultrawide files were named `uw_...`) and the three files of the old state name,
+`captures/p08_phase03_s-curve_1920x1080.png`, `..._1280x720.png` and `captures/uw_p08_phase03_s-curve_2560x1080.png`
+(replaced by `p08_phase03_f01-swing_*`). The repair hands them to the supervisor for deletion (a worker has no
+delete command); while they stay, only the files named in the rows below count.
+
 ## Common fields
 
 | Field | Value |
@@ -30,9 +37,12 @@ shows, the F01 swing), every picture taken again after the ramp fix of finding 6
   `../03-route-visuals-camera-fix1-1/crops/crop_p05_beyond-lip_1920x1080.png` (finding 6), and again after it;
   then all twelve shots of each size through `../03-route-visuals-camera-fix1-1/contact/contact_shots_1920x1080.png`,
   `contact_shots_1280x720.png` and `contact_shots_2560x1080.png`, and the four 1280x720 and 2560x1080 sheets through
-  `contact_sheets_1280x720_2560x1080.png`. The two 1920x1080 sheets of the repair were not opened; their shots
-  (p01 tick 1050, p02 tick 1286) and layout are those of the original task's 1920x1080 sheets in `comparisons/`,
-  which were opened at full size in that task.
+  `contact_sheets_1280x720_2560x1080.png`.
+- Repair session 3: the two 1920x1080 sheets of the repair at full size
+  (`../03-route-visuals-camera-fix1-1/comparisons/cmp_p01-p02_page-08_1920x1080.png` and
+  `cmp_p01-p02_01-player-perspective_1920x1080.png`): both headers, the REFERENCE and IN-ENGINE labels, the notes
+  with the measured framing, p01 (the main route swinging left past the yellow divider, the branch straight on)
+  and p02 (the deck) as the rows below describe.
 - The original task opened every earlier shot at full size at 1920x1080 (the rows below say where a picture
   changed since).
 
@@ -57,7 +67,7 @@ shows, the F01 swing), every picture taken again after the ramp fix of finding 6
 
 | File | Reference and part compared | What was seen |
 |---|---|---|
-| `../03-route-visuals-camera-fix1-1/comparisons/cmp_p01-p02_page-08_<W>x<H>.png` (3 sizes) | `references/approved_pitch/page-08.png`, whole page (1200x675) beside p01 and p02; compared: its route diagram and the track picture | Reference panel top left, p01 top right, notes with the measured framing (racer x and y in %, horizon 26.9 % computed from the camera) bottom left, p02 bottom right; labels `REFERENCE (concept art, not in-engine): page-08.png` and `IN-ENGINE: 03-route-visuals-camera p0N 88965f9+uncommitted <W>x<H> seed 20270101`; header "FIRST GREYBOX EVIDENCE ONLY ... C08 and E02 stay Phase 08 acceptance". At 2560x1080 the in-engine panels are letterboxed and the header adds "Ultrawide window: fitted, a layout check (VRM 4.1)" (seen at 1280x720 and 2560x1080) |
+| `../03-route-visuals-camera-fix1-1/comparisons/cmp_p01-p02_page-08_<W>x<H>.png` (3 sizes) | `references/approved_pitch/page-08.png`, whole page (1200x675) beside p01 and p02; compared: its route diagram and the track picture | Reference panel top left, p01 top right, notes with the measured framing (racer x and y in %, horizon 26.9 % computed from the camera) bottom left, p02 bottom right; labels `REFERENCE (concept art, not in-engine): page-08.png` and `IN-ENGINE: 03-route-visuals-camera p0N 88965f9+uncommitted <W>x<H> seed 20270101`; header "FIRST GREYBOX EVIDENCE ONLY ... C08 and E02 stay Phase 08 acceptance". At 2560x1080 the in-engine panels are letterboxed and the header adds "Ultrawide window: fitted, a layout check (VRM 4.1)" (seen at all three sizes; 1920x1080 in repair session 3) |
 | `../03-route-visuals-camera-fix1-1/comparisons/cmp_p01-p02_01-player-perspective_<W>x<H>.png` (3 sizes) | `references/01_player_perspective.png` (historical, second opinion for branch readability) | Same layout. Differences: the reference camera is lower and closer with a large runner, warm neon city, trains, a crowd of rivals and a boost trail; the greybox shows the same route vocabulary (a split, an upper route) with a small racer, more track ahead and an empty sky |
 
 ## Findings

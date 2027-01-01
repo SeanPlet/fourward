@@ -100,8 +100,8 @@ func test_v1_the_camera_of_the_phase03_course_is_the_data_and_the_lines_are_the_
 		faces.sort()
 		var kept: PackedFloat64Array = View.hazard_places(route)
 		check(faces.size() > 0 and kept == faces,
-				"route %d: the hazard table of V7 holds %d near faces, the route %d standing proxies"
-				% [route, kept.size(), faces.size()])
+				("route %d: the hazard table of V7 holds %d near faces, the route %d standing"
+				+ " proxies") % [route, kept.size(), faces.size()])
 
 
 func test_v2_v5_and_v7_hold_on_the_technical_line_at_12_mps_in_frames_of_one_60th() -> void:

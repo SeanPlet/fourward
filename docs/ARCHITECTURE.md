@@ -5632,6 +5632,11 @@ const BATCH_RAILS: StringName = &"rails"
 const BATCH_RAIL_POSTS: StringName = &"rail_posts"
 const BATCH_TRANSFERS: StringName = &"transfer_cues"
 const BATCH_DROPS: StringName = &"drop_lips"
+## The launches of a course of pieces (task `03-route-visuals-camera-fix1-1`): per lane of a ramp, pieces from
+## the bottom of the route surface up to `LaunchRamp.surface_height` (a level deck in the world over the falling
+## surface of R04), and per lane of a landing surface a flat marking; `CourseVisuals` draws no wedge there.
+const BATCH_RAMPS: StringName = &"launch_ramps"
+const BATCH_LANDINGS: StringName = &"landing_marks"
 
 ## The six faces of a piece, four corner numbers each (bit 0 far end, bit 1 right side, bit 2 top).
 const FACE_CORNERS: PackedInt32Array = [

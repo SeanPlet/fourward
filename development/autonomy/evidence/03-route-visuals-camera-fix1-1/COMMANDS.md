@@ -38,3 +38,31 @@ Images opened in session 1 (Read tool): p12 1920x1080 (first run, same tick as t
 | 22 | row 20 with `--resolution 2560x1080` | exit 0; 14/14, failed_checks=0, same ticks, files `uw_...` (`logs/route_capture_2560x1080.txt`) |
 | 23 | row 13 (1280x720 contact sheet), then the same for the twelve 1920x1080 files (`scale=1920:1440`) and the twelve `uw_` files (`scale=2400:1350`), all with `-loglevel error` | exit 0 each, no output; `contact/contact_shots_<size>.png` |
 | 24 | `tools/dev/ffmpeg -y -loglevel error -i <cmp page-08 1280x720> -i <cmp 01-player-perspective 1280x720> -i <cmp page-08 2560x1080> -i <cmp 01-player-perspective 2560x1080> -filter_complex "xstack=inputs=4:layout=0_0\|w0_0\|0_h0\|w0_h0,scale=1600:-2" -frames:v 1 -update 1 development/autonomy/evidence/03-route-visuals-camera-fix1-1/contact/contact_sheets_1280x720_2560x1080.png` | exit 0, no output |
+
+## Session 3 (2027-01-01)
+
+Verbatim result lines of rows 25 to 34 in `logs/run_tests_session3.txt`.
+
+| # | Command | Outcome |
+|---|---|---|
+| 25 | `tools/dev/import` | exit 0, no error line |
+| 26 | `tools/dev/run_tests` (the tree of the end of session 2) | exit 1: `suites=150 tests=1061 failed=2`, `run_msec=59158`. (a) `test_interface_document.gd`: `RoutePieces` declares `BATCH_RAMPS` and `BATCH_LANDINGS` (session 2's ramp fix), its block in `docs/ARCHITECTURE.md` did not; (b) the second failure lay in the truncated middle of the output (row 27) |
+| 27 | `tools/dev/run_tests -- --filter=tests/hygiene` | exit 1: ten lines of sessions 1 and 2 beyond 100 columns (`test_route_view.gd:103`, `test_route_capture.gd:88`, `test_route_visuals.gd:404, 415, 422, 423, 438, 439, 442, 460`). Fixed: the lines rewrapped, with the locals `top0`, `top1`, `inside` and `mark` and one condition split (the same checks); the two constants added to the block with a doc comment |
+| 28 | row 27 again | exit 0, `tests=7 failed=0` |
+| 29 | `tools/dev/run_tests -- --filter=tests/architecture` | exit 0, `suites=3 tests=33 failed=0` |
+| 30 | `tools/dev/run_tests -- --filter=tests/environment` | exit 0, `suites=3 tests=17 failed=0`; `test_route_visuals.gd` 700 ms |
+| 31 | `tools/dev/run_tests` | exit 0, `suites=150 tests=1061 failed=0`, **`run_msec=60241`: over the rule of 60 s**; `test_route_visuals.gd` 713 ms (653 and 673 ms in the final runs of the original task: its launch checks add about 50 ms; the rest is the spread of runs of one tree, KI-066). Saving: `_in_hole` of that suite called `_holes(course)`, which builds every proxy of the course (`course.build_proxies()`), once per call, for each lane line of each surface piece; the holes are now built once per test and passed in, the checks unchanged |
+| 32 | row 30 again | exit 0, 17/17; `test_route_visuals.gd` 351 ms |
+| 33 | `tools/dev/run_tests` (final code) | exit 0, `suites=150 tests=1061 failed=0`, `engine_warnings=0`, `TESTS_HELD files=89 changed=0`, `TESTS_LONG held_back=32`, **`run_msec=58489`** (1.51 s under the rule); `test_route_view.gd` tests=2 (593 ms), `test_route_visuals.gd` 324 ms, hygiene 4649 ms |
+| 34 | `tools/dev/run_tests -- --long` (final code) | exit 0, `suites=150 tests=1093 failed=0`, `included=32`, `run_msec=132653`; `test_route_view.gd` 9/9 (21535 ms), `test_route_capture.gd` 2/2 (2121 ms), `test_route_camera.gd` 6/6, `test_route_visuals.gd` 3/3 |
+| 35 | Read `comparisons/cmp_p01-p02_page-08_1920x1080.png` and `comparisons/cmp_p01-p02_01-player-perspective_1920x1080.png` | Both opened at full size: headers, labels, notes with the measured framing, p01 and p02 as `CAPTURES.md` describes them; `CAPTURES.md` "How opened" updated |
+| 36 | `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --course=phase03 --script-runs=2 --out=res://development/autonomy/evidence/03-route-visuals-camera-fix1-1/rendered_phase03_runs.jsonl` (after the ramp fix) | exit 0: `route_safe` finish 3594, fraction 0.5373123040162597, final hash `2065c226dd4e67a6`, samples `3e1bee605094b788`; `route_technical` 3386, 0.3637355731591779, `7b220ce95c8d8d35`, `0d90838da1b35d2a` (`stalled_ticks=2` = `fork_ticks=2`); both clean; `RACE_RUNS_SUMMARY races=2 clean=2 not_clean=0 ... node_growth=0 ... dropped_ticks=0`: the headless pins |
+| 37 | `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=2 --out=res://development/autonomy/evidence/03-route-visuals-camera-fix1-1/rendered_greybox_runs.jsonl` | exit 0: `clean_01` 3794, `685b725b88fe0df4`; `clean_02` 3794, `227648e83b2501a1`; `races=2 clean=2 not_clean=0 node_growth=0 dropped_ticks=0` |
+| 38 | row 37 with `--script-runs=10 --out=res://development/autonomy/evidence/03-route-visuals-camera-fix1-1/rendered_greybox_runs_10.jsonl` (in the background; nothing else ran beside it but the sleeping probe of row 39) | exit 0: `SHELL_READY ... course=greybox_01`; `RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 nodes_first=254 nodes_most=254 node_growth=0 max_ticks_in_frame=3 dropped_ticks=0`; no error line |
+| 39 | `tools/dev/godot --headless -s res://development/autonomy/evidence/03-route-visuals-camera-fix1-1/greybox_ten_probe.gd` (waits for the file of row 38, then compares each run with the pins of `tests/race/test_recorded_scripts.gd` lines 56 to 60) | exit 0: each of `clean_01` to `clean_10` at finish tick 3794 with its pinned final hash (`685b725b88fe0df4`, `227648e83b2501a1`, `5b161d21d5c9a284`, `102edbdc317e58aa`, `46a9259ef3be7632`, `22256d5bf93a9877`, `4830efe1d86adde8`, `6f7daae7d591afbd`, `70f92251777209ce`, `46d201c3802864bb`), clean, `dropped=0`; `GREYBOX_TEN_SUMMARY runs=10 holds=10 of=10 waited_msec=455000` |
+| 40 | `tools/dev/import` (after the probe of row 39 was added to this folder) | exit 0, no error line |
+| 41 | `tools/dev/run_tests -- --filter=tests/hygiene` | exit 0, `tests=7 failed=0` (5158 ms) |
+
+After row 33 only documents that no suite reads (`docs/KNOWN_ISSUES.md`, `docs/DEVELOPMENT_STATUS.md`,
+`CAPTURES.md`, this file, the logs and the handover) and the probe of row 39 in this folder changed; the default
+run of row 33 and the long run of row 34 are those of the final code and tests.

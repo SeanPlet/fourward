@@ -132,3 +132,106 @@ tests `tests/racers/test_racer_effects.gd`, `tests/ui/test_flow_hud.gd`, `tests/
   progress source = mapped share; test_hud_view_model 49 ms).
 - NOT YET RUN: the full default run, the draft indicator test, the Phase 03 progress test, the F5
   read-out, the technical race test, captures and the draw-call probe.
+
+## Session 4 (2027-01-01)
+
+### 4.1 New tests: draft indicator, progress at merges, F5 read-out, lean and grind sparks
+New: `tests/ui/test_traversal_hud.gd`, `tests/racers/test_traversal_effects.gd`. Changed:
+`scripts/debug/skill_readout.gd` (`grind_line`, `draft_line`), `tests/debug/test_state_readout.gd`
+(`_check_traversal_lines`), `tests/ui/test_ui_theme.gd` (the scan list names
+`hud_draft_indicator.gd`).
+
+`tools/dev/run_tests -- --filter=res://tests/ui/test_traversal_hud.gd` exit 0:
+```
+TRAVERSAL_HUD_CONNECTORS kinds={ 0: 2, 1: 2 }
+TRAVERSAL_HUD_MERGES joins=2 steepest_slope=1.5000
+TEST_SUITE res://tests/ui/test_traversal_hud.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/ui/test_traversal_hud.gd msec=220
+```
+(The Phase 03 course has 2 forks and 2 merges, no connector of kind DROP. A first run failed
+because the test read the draft with `copy_racer_to`, which copies motion and progress only; it
+now reads `copy_state_to`.)
+
+`tools/dev/run_tests -- --filter=res://tests/debug/test_state_readout.gd` exit 0: tests=1
+failed=0, 441 ms.
+
+`tools/dev/run_tests -- --long --filter=res://tests/racers/test_traversal_effects.gd` exit 0:
+```
+TRAVERSAL_GRIND_SPARKS full most=13 cap=16
+TRAVERSAL_GRIND_SPARKS reduced most=4 cap=4
+TRAVERSAL_TECHNICAL_RACE frames=3387 grind_frames=534 lean_frames=564 roll_most_deg=14.219 sparks_most=13 cap=16 route_changes=4 kinds={ 1: 3, 0: 5, 4: 1, 7: 1, 5: 3, 6: 1, 3: 1, 2: 1 }
+TEST_SUITE res://tests/racers/test_traversal_effects.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/racers/test_traversal_effects.gd msec=632
+TESTS_LONG held_back=0 included=1
+```
+Kinds are `HudCalloutModel.Kind`: 5 GRIND x3, 6 RAIL TRANSFER x1, 7 ROUTE TRANSITION x1. A first
+run failed on one check of the test itself: the RAIL TRANSFER callout of tick 1916 showed no
+amount, because the GRIND of the rail left was paid in the same tick and the first callout of a
+tick carries the FLOW (the 02 rule). The test now proves each rail callout by a granted record of
+the skill log in the tick of its event (and no record was dropped). Default run of the suite (no
+`--long`): tests=2, 177 ms.
+
+### 4.2 Full default run after 4.1
+`tools/dev/import` exit 0 (SkillReadout registered, no error line). `tools/dev/run_tests` exit 0:
+```
+TESTS_HELD files=89 changed=0
+TESTS_LONG held_back=33 included=0
+TESTS_DURATION run_msec=59197 since_engine_start_msec=59417
+TESTS_INFO passed=1067 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=152 tests=1067 failed=0
+```
+New suites in that run: test_traversal_hud 83 ms, test_traversal_effects 9 ms (the first suite of
+a run pays the loading, hence 220 and 177 ms alone); test_state_readout 173 ms, test_flow_hud
+202 ms, test_racer_effects 349 ms, test_scripts 4816 ms (KI-080). Under the rule of 60 s by 0.80 s
+(KI-066).
+
+### 4.3 Phase 02 effect states on the final code: PER_SHAPE, MERGED, and the committed pictures
+`tools/dev/capture res://development/autonomy/evidence/03-traversal-feedback/capture_effects.gd --resolution 1280x720 -- --label=per_shape --layout=per_shape`
+and the same with `--label=merged --layout=merged` (D3D12, RTX 3080 Ti): both `saved=4`, drawn
+counts of the nine parts of the four racers identical at all four frames (as 2.3),
+`multimeshes_per_racer=9` and `=3`.
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/03-traversal-feedback/compare_images.gd -- --before=per_shape --after=merged` exit 0:
+```
+IMAGE_DIFF frame=400 size=1280x720 pixels=921600 differing=0 beyond_2_levels=0 max_level=0 box=none
+IMAGE_DIFF frame=1250 size=1280x720 pixels=921600 differing=0 beyond_2_levels=0 max_level=0 box=none
+IMAGE_DIFF frame=2350 size=1280x720 pixels=921600 differing=0 beyond_2_levels=0 max_level=0 box=none
+IMAGE_DIFF frame=3290 size=1280x720 pixels=921600 differing=0 beyond_2_levels=0 max_level=0 box=none
+IMAGE_DIFF_DONE before=per_shape after=merged frames=4 missing=0
+```
+The committed pictures of the same scenario (task 02-phase02-performance-fix1-2, `captures_after3`,
+same script arithmetic, same drawn counts in its COMMANDS.md lines 535-538) against MERGED, with
+the new folder comparer `compare_dirs.gd`:
+`tools/dev/godot --headless -s res://development/autonomy/evidence/03-traversal-feedback/compare_dirs.gd -- --before=res://development/autonomy/evidence/02-phase02-performance-fix1-2/captures_after3 --after=res://development/autonomy/evidence/03-traversal-feedback/captures/phase02_effects_merged --diff=res://development/autonomy/evidence/03-traversal-feedback/comparisons/phase02_committed_vs_merged`
+exit 0: the same four lines, `differing=0` at all four frames. So the three multimeshes with the
+grind sparks draw the Phase 02 effect states exactly as the committed nine did.
+
+### 4.4 Draw calls of the effects: editor-binary smoke run of the stress corridor (not a gate)
+Probe `probe_draw_calls.gd` (this folder; the stress corridor of preset `stress_flow` built as the
+benchmark builds it, the effects of the harness off, four own `RacerEffects` in the layout asked,
+the Phase 02 FLOW states forced). Commands and full output: `draw_calls_smoke.txt`.
+`tools/dev/capture res://development/autonomy/evidence/03-traversal-feedback/probe_draw_calls.gd --resolution 1920x1080 -- --layout=<none|per_shape|merged>`:
+mean draw calls of 720 frames 259.38 (none), 277.54 (per_shape, 9 multimeshes per racer), 271.38
+(merged, 3). The effects: 18.16 draw calls (per phase 16.93 / 20.69 / 16.87) before, 12.00 in every
+phase after; 6.16 fewer on average (34 %), the same 268 instances drawn at most. The benchmark
+harness itself still builds PER_SHAPE (scripts/benchmark is outside this task), so a benchmark run
+measures the nine until the harness switches (proposed follow-up).
+
+### 4.5 Traversal feedback captures, first size (1920x1080)
+Fixture `capture_traversal.gd` (this folder; the real shell with `--course=phase03` plays
+route_technical tick by tick; then a two-racer draft race on the open greybox course).
+`tools/dev/capture res://development/autonomy/evidence/03-traversal-feedback/capture_traversal.gd --resolution 1920x1080 -- --size=1920x1080`
+exit 0, `TRAVERSAL_CAPTURE_DONE size=1920x1080 saved=5`:
+```
+shot=route_transition tick=1137 route=1 s=7.34 mode=GROUNDED callouts=["ROUTE TRANSITION +40 FLOW"]
+shot=grind tick=1430 route=1 s=69.43 mode=GRINDING rail=4801 roll_deg=-8.60 callouts=[]
+shot=grind_callout tick=1633 route=1 s=113.04 mode=GROUNDED roll_deg=-0.52 callouts=["GRIND +10 FLOW"]
+shot=rail_transfer tick=1922 route=1 s=170.86 mode=GRINDING rail=5802 roll_deg=-0.20 callouts=["RAIL TRANSFER ", "GRIND +30 FLOW"]
+TRAVERSAL_DRAFT placed error=0 local_slot=0
+shot=draft tick=45 route=0 s=269.00 draft_shown=true draft_ticks=45
+```
+(abridged from the `TRAVERSAL_SHOT` lines; pictures in `captures/traversal_1920x1080/`). Seen in
+`grind.png`: the placeholder racer on the rail, pink star grind sparks at the shoes and behind,
+the boost streaks, the in-engine label at the top, the HUD (FLOW x3, BOOST, COMBO 6). NOT YET: the
+sizes 1280x720 and 2560x1080, the comparison sheets beside pitch page 7 and 17_live_race.png, and
+CAPTURES.md.

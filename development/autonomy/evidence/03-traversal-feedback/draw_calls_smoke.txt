@@ -1,0 +1,36 @@
+Editor-binary smoke run of the stress corridor (preset stress_flow, all layers, density 1, seed
+20261222), FLOW effects of the harness off, four RacerEffects of probe_draw_calls.gd with the forced
+Phase 02 FLOW states (phase 0 skid charge 1; 1 charge 2 + boost; 2 charge 3 + Overdrive; 120 frames
+each in turn), 120 warm-up frames, 720 measured frames at a fixed step of 1/60 s,
+Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME. NOT a gate measurement (editor binary, debug build).
+2027-01-01, Godot 4.8-stable (steam), D3D12 12_0 Forward+, NVIDIA GeForce RTX 3080 Ti, 1920x1080.
+
+tools/dev/capture res://development/autonomy/evidence/03-traversal-feedback/probe_draw_calls.gd --resolution 1920x1080 -- --layout=none
+DRAW_CALLS layout=none phase=0 frames=240 mean=260.64 min=255 median=261 max=267
+DRAW_CALLS layout=none phase=1 frames=240 mean=258.01 min=247 median=259 max=268
+DRAW_CALLS layout=none phase=2 frames=240 mean=259.49 min=248 median=259 max=273
+DRAW_CALLS layout=none phase=all frames=720 mean=259.38 min=247 median=260 max=273
+DRAW_CALLS_DONE layout=none racers=0 multimeshes_per_racer=0 drawn_instances_most=0 engine=4.8-stable (steam) debug_build=true renderer=NVIDIA GeForce RTX 3080 Ti
+
+tools/dev/capture res://development/autonomy/evidence/03-traversal-feedback/probe_draw_calls.gd --resolution 1920x1080 -- --layout=per_shape
+DRAW_CALLS layout=per_shape phase=0 frames=240 mean=277.57 min=271 median=277 max=293
+DRAW_CALLS layout=per_shape phase=1 frames=240 mean=278.70 min=263 median=281 max=285
+DRAW_CALLS layout=per_shape phase=2 frames=240 mean=276.36 min=264 median=278 max=289
+DRAW_CALLS layout=per_shape phase=all frames=720 mean=277.54 min=263 median=278 max=293
+DRAW_CALLS_DONE layout=per_shape racers=4 multimeshes_per_racer=9 drawn_instances_most=268 engine=4.8-stable (steam) debug_build=true renderer=NVIDIA GeForce RTX 3080 Ti
+
+tools/dev/capture res://development/autonomy/evidence/03-traversal-feedback/probe_draw_calls.gd --resolution 1920x1080 -- --layout=merged
+DRAW_CALLS layout=merged phase=0 frames=240 mean=272.64 min=267 median=273 max=279
+DRAW_CALLS layout=merged phase=1 frames=240 mean=270.01 min=259 median=271 max=280
+DRAW_CALLS layout=merged phase=2 frames=240 mean=271.49 min=260 median=271 max=285
+DRAW_CALLS layout=merged phase=all frames=720 mean=271.38 min=259 median=272 max=285
+DRAW_CALLS_DONE layout=merged racers=4 multimeshes_per_racer=3 drawn_instances_most=268 engine=4.8-stable (steam) debug_build=true renderer=NVIDIA GeForce RTX 3080 Ti
+
+Draw calls of the effects (layout minus none, mean per phase):
+  per_shape: 16.93 / 20.69 / 16.87, all 18.16
+  merged:    12.00 / 12.00 / 12.00, all 12.00 (3 multimeshes x 4 racers)
+  saved by merged: 4.93 / 8.69 / 4.87, all 6.16 mean (34 %); the most instances drawn at once is 268
+  in both layouts.
+A first run of --layout=none built the corridor in _initialize, before the root was in the tree: the
+HUD of the corridor had no @onready nodes (script errors, numbers discarded); the probe now builds in
+its first frame.

@@ -3,7 +3,8 @@ extends "res://tests/harness/suite.gd"
 ## the real shell with the debug-build check injected: every duration tunable in seconds and in
 ## the effective ticks of the active rate, and frame statistics. It writes no simulation state,
 ## and a shell that is not a debug build loads no module and so no read-out. The same shells check
-## the skill read-out of task 02-flow-hud-feedback (`_check_skill_readout`).
+## the skill read-out of task 02-flow-hud-feedback (`_check_skill_readout`) with its grind and
+## draft lines of task 03-traversal-feedback (`_check_traversal_lines`).
 ##
 ## Like every script outside scripts/debug this suite names no class of that folder (layer rule
 ## R9): it reaches the module through the shell and `call`.
@@ -153,6 +154,69 @@ func _check_skill_readout(shell: GameManager) -> void:
 	check_contains(sources, "BOOST (30 ticks), mini-turbo tier 1 (12 ticks)", "both sources")
 	check_contains(sources, "movement takes x%.3f" % economy.speed_multiplier(boosted),
 			"the multiplier that the movement takes")
+	_check_traversal_lines(skills, text, racer, config)
+
+
+## The grind and the draft of the racer in the skill read-out (task 03-traversal-feedback): the
+## lines of the race state in the text, and the lines of a racer on a rail, in a transfer, with an
+## undecided exit, and of a draft before its delay, accruing, at the cap of its encounter and
+## outside the range. The numbers of 01 "Slipstream / overtaking" are written out: 0.5 s of delay,
+## 12 FLOW per encounter, 2 s of renewal.
+func _check_traversal_lines(skills: Node, text: String, racer: RacerState,
+		config: SimulationConfig) -> void:
+	check_contains(text, skills.call(&"grind_line", racer.motion, racer.grind),
+			"the text shows the grind of the racer")
+	check_contains(text, skills.call(&"draft_line", racer.draft, FlowKit.config(), config),
+			"the text shows the draft of the racer")
+	check_contains(text, "grind: %s, off the rails" % MotionState.Mode.keys()[racer.motion.mode],
+			"a racer off the rails")
+	var motion: MotionState = MotionState.new()
+	motion.mode = MotionState.Mode.GRINDING
+	var grind: GrindState = GrindState.new()
+	grind.rail_id = 3
+	grind.entry_tick = 1200
+	grind.transfer_id = 9
+	grind.jump_tick = 1190
+	check_contains(skills.call(&"grind_line", motion, grind),
+			"grind: GRINDING, on rail 3 since tick 1200, transfer 9; exit undecided none, route"
+			+ " transition none, last take-off tick 1190", "a racer in a rail transfer")
+	motion.mode = MotionState.Mode.AIRBORNE
+	grind.clear()
+	grind.exit_rail_id = 4
+	grind.exit_kind = GrindState.EXIT_HOP
+	grind.transition_id = 11
+	check_contains(skills.call(&"grind_line", motion, grind),
+			"grind: AIRBORNE, off the rails; exit undecided rail 4 by a hop, route transition 11",
+			"a racer in the air after a hop, over a route transition")
+	var delay: int = config.seconds_to_ticks(0.5)
+	var renewal: int = config.seconds_to_ticks(2.0)
+	var draft: DraftState = DraftState.new()
+	draft.verdict = DraftState.Verdict.IN_RANGE
+	draft.draft_ticks = delay - 1
+	check_contains(skills.call(&"draft_line", draft, FlowKit.config(), config),
+			"draft: IN_RANGE, %d ticks in range (earns from %d), accruing no, next point 0 / %d"
+			% [delay - 1, delay, config.ticks_per_second], "a draft before its delay")
+	draft.draft_ticks = delay + 7
+	draft.accrual = 21
+	draft.encounter_flow = 4
+	draft.points_total = 6
+	check_contains(skills.call(&"draft_line", draft, FlowKit.config(), config),
+			"%d ticks in range (earns from %d), accruing yes, next point 21 / %d; encounter 4 / 12"
+			% [delay + 7, delay, config.ticks_per_second] + " FLOW, 0 ticks outside (closes at"
+			+ " %d), 6 points this race" % renewal, "a draft that accrues")
+	draft.encounter_flow = 12
+	draft.accrual = 0
+	check_contains(skills.call(&"draft_line", draft, FlowKit.config(), config),
+			"accruing no, next point 0 / %d; encounter 12 / 12 FLOW" % config.ticks_per_second,
+			"a draft at the cap of its encounter")
+	draft.verdict = DraftState.Verdict.NONE
+	draft.draft_ticks = 0
+	draft.outside_ticks = 30
+	check_contains(skills.call(&"draft_line", draft, FlowKit.config(), config),
+			"draft: NONE, 0 ticks in range (earns from %d), accruing no" % delay,
+			"a racer outside the range")
+	check_contains(skills.call(&"draft_line", draft, FlowKit.config(), config),
+			"30 ticks outside (closes at %d)" % renewal, "the ticks outside the range")
 
 
 func _make_shell(is_debug_build: bool) -> GameManager:

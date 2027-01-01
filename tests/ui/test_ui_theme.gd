@@ -26,12 +26,14 @@ const PANEL_STYLES: Array[StringName] = [
 	&"plate", &"rank_plate", &"row", &"local_row", &"flow", &"speed", &"end", &"flow_gold",
 	&"callout",
 ]
-## The HUD files of task 02-flow-hud-feedback that the colour scan must reach.
+## The HUD files of tasks 02-flow-hud-feedback and 03-traversal-feedback that the colour scan
+## must reach.
 const FLOW_HUD_FILES: PackedStringArray = [
 	"res://scripts/ui/flow_view_model.gd", "res://scripts/ui/hud_flow_panel.gd",
 	"res://scripts/ui/hud_callout_model.gd", "res://scripts/ui/hud_callout_row.gd",
 	"res://scripts/ui/hud_callout_stack.gd", "res://scripts/ui/hud_boost_overlay.gd",
 	"res://scripts/ui/hud_offscreen_marker.gd", "res://scripts/ui/hud_offscreen_markers.gd",
+	"res://scripts/ui/hud_draft_indicator.gd",
 ]
 ## The folders of the HUD whose scripts and scenes may hold no colour: the colours are in the
 ## theme (resources/ui), the athlete colours in the roster data (resources/ui).

@@ -12,7 +12,11 @@ extends CanvasLayer
 ## - the approach timing of its skill attempts (`SkillState`): per opportunity the tick of the
 ##   first move, the last safe initiation and the margin between them, and the verdict;
 ## - the newest records of the skill log with the outcome and the reason of each grant, refusal
-##   and activation, the FLOW it changed and, for a perfect action, its approach timing.
+##   and activation, the FLOW it changed and, for a perfect action, its approach timing;
+## - since task 03-traversal-feedback its grind (`GrindState`: the rail, the transfer, the exit and
+##   the route transition still undecided, with the mode of the motion) and its draft
+##   (`DraftState`: the verdict, the ticks in range against the delay, whether it accrues FLOW now,
+##   the encounter against its cap and the ticks outside the range against the renewal time).
 ## The host/prediction mismatch of 01 comes with Phase 05. It reads accessors and copies and
 ## writes nothing of a race; the debug module is loaded in a debug build alone, and so is this.
 
@@ -92,6 +96,8 @@ func compose_text() -> String:
 	lines.append(flow_line(racer.flow, simulation.get_flow_config()))
 	lines.append(chain_line(racer.flow.powerstep))
 	lines.append(source_line(racer.flow, _economy_for(simulation, config)))
+	lines.append(grind_line(racer.motion, racer.grind))
+	lines.append(draft_line(racer.draft, simulation.get_flow_config(), config))
 	lines.append("approach timing (attempts, newest first):")
 	lines.append_array(attempt_lines(racer.skills, tick_seconds, ATTEMPT_LINES))
 	var entries: Array[SkillLogEntry] = simulation.get_skill_log()
@@ -134,6 +140,40 @@ static func source_line(flow: FlowComponent, economy: FlowEconomy) -> String:
 	return "speed sources: %s [%s]; strongest x%.3f, movement takes x%.3f" % [
 			"none" if sources.is_empty() else ", ".join(sources), " ".join(factors),
 			FlowEconomy.strongest_multiplier(active), economy.speed_multiplier(flow)]
+
+
+## The grind of a racer: the mode of its motion, the rail that it grinds since its entry tick and
+## the transfer that it makes, or the rail whose exit and the route transition whose landing are
+## still undecided.
+static func grind_line(motion: MotionState, grind: GrindState) -> String:
+	var on_rail: String = "off the rails"
+	if grind.is_grinding():
+		on_rail = "on rail %d since tick %d, transfer %s" % [grind.rail_id, grind.entry_tick,
+				_id_text(grind.transfer_id)]
+	var exit: String = "none"
+	if grind.exit_rail_id != GrindState.NONE:
+		exit = "rail %d by %s" % [grind.exit_rail_id, "its end" if grind.exit_kind
+				== GrindState.EXIT_END else "a hop"]
+	return "grind: %s, %s; exit undecided %s, route transition %s, last take-off %s" % [
+			MotionState.Mode.keys()[motion.mode], on_rail, exit, _id_text(grind.transition_id),
+			_tick_text(grind.jump_tick)]
+
+
+## The draft of a racer: the verdict of its last tick, its ticks in range against the delay,
+## whether it accrues FLOW now (the delay is over and the encounter is below its cap), the part of
+## the next point, the encounter against its cap and the ticks outside the range against the
+## renewal time that closes it.
+static func draft_line(draft: DraftState, flow_config: FlowConfig,
+		config: SimulationConfig) -> String:
+	var delay: int = config.seconds_to_ticks(flow_config.draft_delay_seconds)
+	var cap: int = flow_config.draft_encounter_cap_flow
+	var accrues: bool = draft.draft_ticks >= delay and draft.encounter_flow < cap
+	return ("draft: %s, %d ticks in range (earns from %d), accruing %s, next point %d / %d; "
+			% [DraftState.Verdict.keys()[draft.verdict], draft.draft_ticks, delay,
+			"yes" if accrues else "no", draft.accrual, config.ticks_per_second]
+			+ "encounter %d / %d FLOW, %d ticks outside (closes at %d), %d points this race"
+			% [draft.encounter_flow, cap, draft.outside_ticks,
+			config.seconds_to_ticks(flow_config.draft_renewal_seconds), draft.points_total])
 
 
 ## The newest skill attempts of a racer: opportunity, first move, last safe initiation, the
@@ -188,6 +228,10 @@ static func record_line(entry: SkillLogEntry, tick_seconds: float) -> String:
 
 static func _tick_text(tick: int) -> String:
 	return "none" if tick < 0 else "tick %d" % tick
+
+
+static func _id_text(id: int) -> String:
+	return "none" if id == GrindState.NONE else str(id)
 
 
 static func _margin_text(start: int, last_safe: int, tick_seconds: float) -> String:

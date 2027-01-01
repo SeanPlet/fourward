@@ -22134,7 +22134,7 @@
       "review_of": null,
       "root": "03-route-visuals-camera",
       "issues": [],
-      "status": "RUNNING",
+      "status": "REVIEW",
       "sessions": 10,
       "failures": 0,
       "fingerprints": {},
@@ -22143,7 +22143,7 @@
       "transient_retries": 0,
       "blocker": null,
       "commit": null,
-      "snapshot": null,
+      "snapshot": "7cdeaa9497ddff28a6f489ac42dd9ebca3e5d8ab",
       "verdicts": [],
       "history": [
         {
@@ -22259,6 +22259,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 10 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T04:27:17Z",
+          "from": "RUNNING",
+          "to": "REVIEW",
+          "note": "awaiting independent review"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -22333,6 +22339,7 @@
         "development/autonomy/evidence/03-route-visuals-camera/logs/route_capture_1920x1080.txt",
         "development/autonomy/evidence/03-route-visuals-camera/logs/route_capture_1920x1080_final.txt",
         "development/autonomy/evidence/03-route-visuals-camera/logs/route_capture_2560x1080.txt",
+        "development/autonomy/evidence/03-route-visuals-camera/logs/run_tests_session10.txt",
         "development/autonomy/evidence/03-route-visuals-camera/rendered_greybox_runs.jsonl",
         "development/autonomy/evidence/03-route-visuals-camera/rendered_phase03_runs.jsonl",
         "development/autonomy/evidence/03-route-visuals-camera/v4_probe.gd",
@@ -22340,6 +22347,7 @@
         "development/autonomy/evidence/03-route-visuals-camera/view_probe_baseline.txt",
         "development/autonomy/handovers/03-route-visuals-camera.md",
         "docs/ARCHITECTURE.md",
+        "docs/DEVELOPMENT_STATUS.md",
         "docs/KNOWN_ISSUES.md",
         "docs/TECHNICAL_PLAN.md",
         "scenes/capture/route_capture.tscn",
@@ -22376,62 +22384,97 @@
       "phase": "03",
       "lineage_started_at": "2027-01-01T01:05:30Z",
       "last_result": {
-        "status": "partial",
-        "summary": "Session 9 of 03-route-visuals-camera, stopped by the supervisor at 82 % of context. The code, tests, captures and comparison sheets from sessions 2 to 8 are unchanged; this session only wrote documents and evidence.\n\nRendered runs: session 8's background ten-race greybox run had stopped after 4 of 10 races, so I started it again in the background. By the stop, 7 of 10 races had finished: clean_01 to clean_07 each reached finish tick 3794, were clean, had equal hashes and dropped no ticks. The last 3 races were not read. The next session reads rendered_greybox_runs.jsonl or runs it again.\n\nDocuments written:\n- **TECHNICAL_PLAN:** new entry TD-063 (greybox pieces drawn from the course data with camera colliders, the F3 route display, the `--course` argument of the shell, offscreen indicators, and the camera's rules for connectors, V4 crossings, heights and curves, plus tests, the capture fixture's clear-view rule and the rejected alternatives).\n- **KNOWN_ISSUES:** KI-067 and KI-074 moved to the resolved section with their evidence; the KI-067 register row updated; KI-075 items 3 and 4 and KI-077 items 1 and 8 updated.\n- **ARCHITECTURE:** new section 4.31 (typed API) and section 5 rows for Camera, Environment, Debug tools, Capture fixtures, Application shell and Race.\n- **README:** rows for playing the Phase 03 course, the two rendered route runs and the capture fixture.\n- **CAPTURES.md:** the final 1920x1080 page-8 comparison sheet was opened and described.\n\nCorrection to the plan carried over from session 8: the play command is `tools/dev/godot -- --run=race --course=phase03`. The boot scene only passes arguments to the shell when `--run` is given, so `-- --course=phase03` alone would not start the race. Session 8's rendered runs used the `--run=race --course=phase03` form; the local play command itself has not been run yet.\n\nNot run this session: `tools/dev/import` and `tools/dev/run_tests`. Still to do: the DEVELOPMENT_STATUS task-log row, KNOWN_ISSUES KI-080, KI-066, top note and section J row, the final import and test runs (under 60 s) and one `--long` run.",
+        "status": "complete",
+        "summary": "The Phase 03 course is drawn as temporary greybox from its data (TD-011 tier A; TD-063). RoutePieces gives every route curved and sloped surfaces without gaps, plus lane lines, edges, the narrow walls of the shortcut, the deck and its supports, the gates of every route, fork and merge dividers, the drop lip, and rails with posts and the transfer cue. Branch-preview arrows differ by shape, not only colour. Every solid piece has a camera collider (TD-038). The F3 collision display shows routes, connectors, rails and gates (RouteLines). The shell plays the course with `--course=phase03`; the greybox course stays the default. The rendered safe and technical runs match their headless finishes and hashes, and the ten rendered greybox runs keep tick 3794 and their pinned hashes. The follow camera crosses forks, merges, drops and rails without a cut, follows the surface under the racer and what it stands on (KI-067 resolved), and stands along the look chord on curves. A placement still cuts. V1 to V7 hold on every window at 12 and 18 m/s in the four frame sequences, and V2, V5 and V7 hold during boost and Overdrive. Offscreen indicators place rivals on any route and height. There are ten captures at 1920x1080, 1280x720 and 2560x1080 (`uw_`) and comparison sheets beside pitch page 8 and 01_player_perspective.png, each opened and described in CAPTURES.md. Session 10 problems: (1) the first default run failed tests/architecture/test_interface_document.gd because the session-9 ARCHITECTURE 4.31 blocks for RoutePieces and RouteLines were abbreviated; they now list every public declaration. (2) Two green runs of that tree took 62412 and 65161 ms during machine stalls. One whole-line camera test (the 12 m/s technical-line V2/V5/V7) moved to LONG_TESTS under rule 5, about 330 ms saved; its statement is still shown by the fixture courses of test_route_camera.gd. The final tree then ran at 59367 and 59003 ms. The long run passes with 1093 tests. Documents: TD-063, ARCHITECTURE 4.31 and section 5, README, KNOWN_ISSUES (KI-067 and KI-074 resolved; KI-048, 050, 051, 066, 075, 077 and 080 updated; section J), and the DEVELOPMENT_STATUS Phase 03 row.",
         "tests": [
           {
-            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/03-route-visuals-camera/rendered_greybox_runs.jsonl",
-            "result": "not_run",
-            "evidence": "Started in the background in session 9 (task bq9vh5lgf) and not finished when the supervisor stopped the session: 7 of 10 RACE_RUN lines read (clean_01..clean_07, each finish_tick 3794, clean true, hashes_equal true, dropped_ticks 0, nodes 254 constant). Final verdict not read; COMMANDS.md row 74"
-          },
-          {
             "command": "tools/dev/import",
-            "result": "not_run",
-            "evidence": "Not run in session 9 (no code changed; last exit 0 in session 8, COMMANDS.md row 60)"
+            "result": "pass",
+            "evidence": "exit 0 at the start of session 10 and again on the final tree (COMMANDS.md rows 77 and 91)"
           },
           {
-            "command": "tools/dev/run_tests",
-            "result": "not_run",
-            "evidence": "Not run in session 9. Last whole run (session 8, row 61): exit 1 only for one hygiene line of 101 columns, since fixed and `--filter=tests/hygiene/` exit 0 (row 62); run_msec=59451, 150 suites, 1062 tests"
+            "command": "tools/dev/godot --headless --quit-after 120 -- --run=race --course=phase03",
+            "result": "pass",
+            "evidence": "exit 0; SHELL_READY screen=race mode=local debug_tools=loaded tick_rate=60 course=metro_phase03 (row 78)"
+          },
+          {
+            "command": "tools/dev/run_tests (run A, tree of session 9)",
+            "result": "fail",
+            "evidence": "exit 1: test_interface_document.gd::test_every_block_of_an_existing_class_equals_its_script (abbreviated ARCHITECTURE 4.31 blocks); fixed, see the next entries (rows 79-81)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/architecture/",
+            "result": "pass",
+            "evidence": "exit 0; TESTS_SUMMARY suites=3 tests=33 failed=0 (row 81)"
+          },
+          {
+            "command": "tools/dev/run_tests (runs B and C, before the last move)",
+            "result": "pass",
+            "evidence": "exit 0 both; suites=150 tests=1062 failed=0; run_msec=62412 and 65161 (over 60 s; machine stalls, rows 82-83)"
+          },
+          {
+            "command": "tools/dev/run_tests (run D)",
+            "result": "pass",
+            "evidence": "exit 0; TESTS_SUMMARY suites=150 tests=1061 failed=0; TESTS_HELD files=89 changed=0; TESTS_LONG held_back=32; run_msec=59367 (row 86)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --long",
+            "result": "pass",
+            "evidence": "exit 0; TESTS_SUMMARY suites=150 tests=1093 failed=0; included=32; run_msec=128778; test_route_view.gd 9 tests 17413 ms (row 87)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/data/ ; -- --filter=tests/project/ ; -- --filter=tests/flow/test_skill_opportunities",
+            "result": "pass",
+            "evidence": "exit 0 each: 57, 10 and 5 tests, failed=0, after the TECHNICAL_PLAN sentence edit (rows 88-90)"
+          },
+          {
+            "command": "tools/dev/run_tests (run F, final tree)",
+            "result": "pass",
+            "evidence": "exit 0; TESTS_SUMMARY suites=150 tests=1061 failed=0; TESTS_INFO passed=1061 engine_warnings=0; TESTS_HELD files=89 changed=0; TESTS_LONG held_back=32; TESTS_DURATION run_msec=59003 (row 92)"
           }
         ],
         "self_check": [
           {
-            "criterion": "tests/environment checks every route surface, rail, divider, preview marker and proxy mesh against its data on every route, and that the two sides of every fork, merge and drop coincide in the world within a stated tolerance",
+            "criterion": "tests/environment checks every route surface, rail, divider, preview marker and proxy mesh against its data (proxy against mesh) on every route, and the two sides of every fork, merge and drop coincide within a stated tolerance",
             "status": "pass",
-            "evidence": "tests/environment/test_route_visuals.gd (COINCIDE_M 0.001 m, VERTEX_M 0.0001 m); green in the session 4-8 runs (COMMANDS.md rows 24, 35, 61); not rerun in session 9"
+            "evidence": "tests/environment/test_route_visuals.gd (3 tests in the default run; vertices within VERTEX_M 0.0001 m, connector sides within COINCIDE_M 0.001 m); passes in runs D, E and F"
           },
           {
-            "criterion": "tests/camera shows V1 to V7 at forks, merges, drops, rails and the S-curve at 12 and 18 m/s with the four frame sequences, and V2/V5/V7 in boost and Overdrive; no cut at a route change, the placement cut still happens",
+            "criterion": "tests/camera shows V1 to V7 on the S-curve, at forks, merges and drops and on rails at 12 and 18 m/s with the four frame sequences, and V2, V5 and V7 during boost and Overdrive; no cut at a route change; the cut at a placement still happens",
             "status": "pass",
-            "evidence": "tools/dev/run_tests -- --filter=camera --long: 64 tests, failed 0 (COMMANDS.md row 55, logs/camera_long_session7.txt); not rerun in session 9"
+            "evidence": "tests/camera/test_route_view.gd: 9 tests, 7 of them in the long run; long run E exit 0 with 1093 tests and the suite at 17413 ms. tests/camera/test_route_camera.gd: 6 tests in the default run, fixture courses. The placement test at 12 m/s runs in the default run"
           },
           {
-            "criterion": "The Phase 03 course plays from the documented command; its rendered safe and technical runs give the headless finishes and hashes; the ten rendered greybox finishes keep tick 3794 and their hashes",
-            "status": "unverified",
-            "evidence": "Phase 03 rendered runs equal the pins (row 72). README documents `-- --run=race --course=phase03`, but the local play form has not been run. Greybox ten-run: 7 of 10 seen at 3794 and clean, the rest unread"
+            "criterion": "The Phase 03 course plays from the documented command; its rendered scripted runs of the safe and technical scripts give the headless finishes and hashes; the ten rendered greybox finishes keep tick 3794 and their hashes",
+            "status": "pass",
+            "evidence": "Row 78: SHELL_READY ... course=metro_phase03. Row 72: route_safe 3594 / 2065c226dd4e67a6 and route_technical 3386 / 7b220ce95c8d8d35, equal to the headless pins. Row 74: races=10 clean=10, each finishing at 3794 with its pinned hash, node_growth=0, dropped_ticks=0"
           },
           {
-            "criterion": "Captures and comparison sheets at the three sizes saved; CAPTURES.md describes each opened image and its differences from the references; KI-048, KI-050 and KI-067 updated",
+            "criterion": "Captures and comparison sheets at 1920x1080, 1280x720 and 2560x1080 are saved, and CAPTURES.md describes each opened image with what it shows and how it differs from the references; KI-048, KI-050 and KI-067 are updated",
             "status": "pass",
-            "evidence": "captures/ and comparisons/ exist at all three sizes; CAPTURES.md complete (final page-8 sheet opened in session 9); KI-048 and KI-050 updated in session 8; KI-067 resolved (section E) in session 9"
+            "evidence": "saved=12 of=12 failed_checks=0 at each size (rows 66-71). CAPTURES.md has a row per shot, the comparison sheets, the findings and how each picture was opened. KNOWN_ISSUES: KI-048 and KI-050 updated, KI-067 resolved (section E), plus the section J row"
           },
           {
             "criterion": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
-            "status": "unverified",
-            "evidence": "Not run on the final tree. Session 8: run_msec 59451 with one hygiene failure, since fixed (filtered hygiene exit 0)"
+            "status": "pass",
+            "evidence": "Final tree: import exit 0; run_tests exit 0, 150 suites, 1061 tests, failed=0, run_msec=59003 (run F) and 59367 (run D). Two earlier green runs of the tree before the last move took 62412 and 65161 ms; all are recorded in logs/run_tests_session10.txt and KI-066"
           }
         ],
-        "next_action": "Session 10: read rendered_greybox_runs.jsonl. If it has fewer than 10 lines, rerun the COMMANDS.md row 73 command in the background and run no other engine command until it ends; then write logs/rendered_greybox_runs.txt, check the 10 final hashes against the pins of tests/race/test_recorded_scripts.gd, and fill in rows 74+. Then run `tools/dev/godot --headless --quit-after 120 -- --run=race --course=phase03` (expect SHELL_READY ... course=metro_phase03) and `tools/dev/run_tests -- --filter=tests/hygiene/`. Write the DEVELOPMENT_STATUS Phase 03 task-log row. Run `tools/dev/import`, `tools/dev/run_tests` (must stay under 60000 ms) and `tools/dev/run_tests -- --long` once. Finally do KNOWN_ISSUES KI-080, KI-066, the top note (6 BLOCKED, 9 UNVERIFIED, 39 OPEN, 26 resolved: 80 entries) and the section J row, then return complete. Exact steps are in development/autonomy/handovers/03-route-visuals-camera.md.",
-        "commit_message": "feat(presentation): draw the Phase 03 routes from data and follow curves and route changes with the camera",
+        "next_action": "Supervisor: run godot_import and godot_tests, delete the ten superseded non-uw 2560x1080 captures listed in delete_files, commit, and send the task to independent review. The default run has under about 1 s of room (59.0 to 59.4 s on the final tree; KI-066), so the next task that adds tests must make room first.",
+        "commit_message": "feat(phase-03): draw the Phase 03 course as greybox and follow route changes with the camera",
         "evidence": [
-          "development/autonomy/evidence/03-route-visuals-camera/COMMANDS.md (rows 1-75; session 9 section)",
-          "development/autonomy/evidence/03-route-visuals-camera/CAPTURES.md (final page-8 1920 sheet now opened and described)",
-          "development/autonomy/evidence/03-route-visuals-camera/rendered_phase03_runs.jsonl and logs/rendered_phase03_runs.txt (session 8: safe 3594 hash 2065c226dd4e67a6, technical 3386 hash 7b220ce95c8d8d35 = headless pins)",
-          "development/autonomy/evidence/03-route-visuals-camera/rendered_greybox_runs.jsonl (being rewritten by the background run; 7/10 lines seen in session 9)",
-          "development/autonomy/evidence/03-route-visuals-camera/logs/ki067_launch_view_probe_session7.txt (ramp_y=0.574..0.747 = flat_y at 12 and 18 m/s in all four frame sequences)",
-          "development/autonomy/evidence/03-route-visuals-camera/captures/ and comparisons/ (1920x1080, 1280x720, uw_ 2560x1080; cmp_p01-p02_page-08_* and cmp_p01-p02_01-player-perspective_*)",
-          "docs/TECHNICAL_PLAN.md TD-063; docs/ARCHITECTURE.md section 4.31 and section 5; docs/KNOWN_ISSUES.md section E rows KI-067, KI-074"
+          "development/autonomy/evidence/03-route-visuals-camera/COMMANDS.md (rows 1-92, sessions 1-10)",
+          "development/autonomy/evidence/03-route-visuals-camera/CAPTURES.md",
+          "development/autonomy/evidence/03-route-visuals-camera/captures/ (p01-p10 at 1920x1080 and 1280x720, uw_p01-uw_p10 at 2560x1080)",
+          "development/autonomy/evidence/03-route-visuals-camera/comparisons/ (cmp_p01-p02_page-08_* and cmp_p01-p02_01-player-perspective_* at the three sizes)",
+          "development/autonomy/evidence/03-route-visuals-camera/contact/",
+          "development/autonomy/evidence/03-route-visuals-camera/logs/run_tests_session10.txt (runs A-F)",
+          "development/autonomy/evidence/03-route-visuals-camera/logs/camera_long_session7.txt",
+          "development/autonomy/evidence/03-route-visuals-camera/logs/ki067_launch_view_probe_session7.txt",
+          "development/autonomy/evidence/03-route-visuals-camera/logs/route_capture_1920x1080_final.txt, route_capture_1280x720.txt, route_capture_2560x1080.txt",
+          "development/autonomy/evidence/03-route-visuals-camera/rendered_phase03_runs.jsonl and logs/rendered_phase03_runs.txt (safe 3594 / 2065c226dd4e67a6, technical 3386 / 7b220ce95c8d8d35)",
+          "development/autonomy/evidence/03-route-visuals-camera/rendered_greybox_runs.jsonl and logs/rendered_greybox_runs.txt (10/10 clean at 3794, pinned hashes)",
+          "development/autonomy/evidence/03-route-visuals-camera/view_probe_baseline.txt and the probes course_probe.gd, cache_probe.gd, view_probe.gd, cost_probe.gd, fast_technical_probe.gd, v4_probe.gd"
         ],
         "blocker": null,
         "verdict": null,
@@ -24100,6 +24143,58 @@
         "verdict": "PASS",
         "reason": "Every acceptance criterion passes on current, reproduced evidence. I re-ran the comparison tool and its output is byte-identical to the builder's JSONL apart from the summary line. An independent probe (own step loop, per-tick hash repeat, own draft and ranking judge) and a race speed probe found no failure.\n\n- **AC1:** the safe, technical and 18 m/s cap scripts finish validated and clean at 60 and 120 ticks/s, and repeats give equal hashes.\n- **AC2:** the technical finish is 3.470 s (60) and 3.471 s (120) before the safe one. Forward speed never exceeds 18 m/s in any run.\n- **AC3:** the recovery run takes one minor hit on the elevated branch, recovers on it in the same stage, rejoins and finishes validated at 54.08 s.\n- **AC4:** draft FLOW is paid only behind a same-route leader, and no merge swaps a pair.\n- **AC5:** the default-run suite replays all eight pinned finishes and hashes. BALANCE_NOTES §6 holds the route tables and findings with proposals. Import and the default run exit 0 with failed=0 and run_msec under 60 s (59169 recorded, 59547 reproduced).\n\nScope is respected: no scripts/ or scenes/ change, the pilot is rule-based rather than an AI, and the G1 definition is unchanged. There is one minor non-blocking issue: a filtered hygiene run now fails its 5000 ms load-time limit (KI-080). It lies outside this task's scope and is recorded by the builder."
       }
+    },
+    {
+      "kind": "review",
+      "title": "Independent review of 03-route-visuals-camera",
+      "description": "",
+      "class": "F2",
+      "prereqs": [],
+      "scope": [],
+      "spec_refs": [
+        "Fourward_Development_Pack_V5_3/MASTER_PROMPT.md",
+        "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md",
+        "Fourward_Development_Pack_V5_3/08_APPROVED_ART_AND_UI.md",
+        "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+        "Fourward_Development_Pack_V5_3/13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md",
+        "docs/plans/PHASE_03.md",
+        "docs/VISUAL_REFERENCE_MAP.md"
+      ],
+      "acceptance": [
+        "tests/environment checks every route surface, rail, divider, preview marker and proxy mesh against its data (proxy against mesh) on every route, and that the world positions of the two sides of every fork, merge and drop coincide within a stated tolerance",
+        "tests/camera shows V1 to V7 on the S-curve, at forks, merges and drops and on rails at 12 and 18 m/s with the four frame sequences, and V2, V5 and V7 during boost and Overdrive there; there is no cut at a route change, and the cut at a placement still happens",
+        "The Phase 03 course plays from the documented command; its rendered scripted runs of the safe and technical scripts give the headless finishes and hashes; the ten rendered greybox finishes keep tick 3794 and their hashes",
+        "Captures and comparison sheets at 1920x1080, 1280x720 and 2560x1080 are saved, and CAPTURES.md describes each opened image with what it shows and how it differs from the references; KI-048, KI-050 and KI-067 are updated",
+        "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s"
+      ],
+      "checks": [],
+      "evidence": [],
+      "major": false,
+      "visual": true,
+      "external_criteria": [],
+      "review_of": "03-route-visuals-camera",
+      "root": "03-route-visuals-camera",
+      "issues": [],
+      "status": "PENDING",
+      "sessions": 0,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [],
+      "created_by": "supervisor:03-route-visuals-camera",
+      "priority": 8,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "REV-03-route-visuals-camera",
+      "phase": "03"
     }
   ],
   "phases": {

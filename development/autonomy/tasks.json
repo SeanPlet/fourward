@@ -24175,7 +24175,7 @@
       "review_of": "03-route-visuals-camera",
       "root": "03-route-visuals-camera",
       "issues": [],
-      "status": "RUNNING",
+      "status": "CHECKPOINTED",
       "sessions": 1,
       "failures": 0,
       "fingerprints": {},
@@ -24192,6 +24192,12 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T04:37:05Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Schedule a repair of ISS-1 and ISS-2 in the tests/camera scope: fix the _hazard_s fill, require hazard_frames > 0, add a U05 window, and re-run the long suite and the default run under 60 s. Also repa"
         }
       ],
       "created_by": "supervisor:03-route-visuals-camera",
@@ -24199,11 +24205,28 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/REV-03-route-visuals-camera/REVIEW_NOTES.md",
+        "development/autonomy/evidence/REV-03-route-visuals-camera/hazard_probe.gd",
+        "development/autonomy/evidence/REV-03-route-visuals-camera/u05_probe.gd",
+        "development/autonomy/handovers/REV-03-route-visuals-camera.md"
+      ],
       "id": "REV-03-route-visuals-camera",
       "phase": "03",
       "under_review_sha": "62ab5303a268613d829ad441459b218ec9a8dd8d",
-      "under_review_tree": "1cde1f5b412c67ca26a03aa632863551f4affd7a"
+      "under_review_tree": "1cde1f5b412c67ca26a03aa632863551f4affd7a",
+      "last_result": {
+        "status": "partial",
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Schedule a repair of ISS-1 and ISS-2 in the tests/camera scope: fix the _hazard_s fill, require hazard_frames > 0, add a U05 window, and re-run the long suite and the default run under 60 s. Also repair ISS-3 to ISS-6: correct CAPTURES.md, add captures of U05 and of the preview arrows at the three sizes, and delete the superseded files. Then send the result to a fresh independent re-review. If a completed review of this snapshot is wanted instead, the fresh reviewer should follow development/autonomy/handovers/REV-03-route-visuals-camera.md and open the 1280x720 and uw_ 2560x1080 captures and the remaining sheets.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "NEEDS_FIX",
+        "reason": "Partial review, returned at the supervisor's request at 76 % context. The verdict is NEEDS_FIX on confirmed evidence, and further checks could only add findings. Import, the default run (58914 ms, failed=0), the long route-view suite, the shell command and the rendered-run pins all check out. But the V7 hazard check in tests/camera/route_view_kit.gd never measures anything: _hazard_s stays empty, so hazard_frames is 0 in every window. Also, the U05 S-curve (main route 60–150 m) is in no camera window; the window named s_curve is the F01 swing. So AC2 is not shown. AC4 has description and coverage errors."
+      }
     }
   ],
   "phases": {

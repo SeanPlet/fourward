@@ -64,6 +64,13 @@ of a race with rivals, the guards D1 to D6; TD-059) and the slipstream lines of 
 13. No rule of sections 3 to 7, 11 and 14 to 20 changed, and no byte and no hash of a race of one racer. Its
 outputs are in `development/autonomy/evidence/03-slipstream/COMMANDS.md`._
 
+_Extended by task `03-traversal-feedback` on 2027-01-01 (Phase 03): section 22 (the traversal feedback: the GRIND,
+RAIL TRANSFER and ROUTE TRANSITION callouts, the rail lean and the grind sparks, the draft indicator, the mapped
+progress of the HUD, the grind and draft lines of the read-out, and the FLOW effects of a racer in three
+multimeshes; TD-064), the rail rows of section 19.3 and the feedback lines of sections 13, 20.7, 20.12 and 21.9.
+Presentation only: no rule, no byte and no hash changed. Its outputs are in
+`development/autonomy/evidence/03-traversal-feedback/` (`COMMANDS.md`, `CAPTURES.md`)._
+
 **State.** Built in Phase 02 and extended in Phase 03; this file states no gate result. **Five sources of FLOW
 exist on the greybox course: the perfect dodge and the perfect
 slide** of task `02-perfect-dodge-slide` (section 14; TD-048), **the Powerstep** of task `02-powerstep-chain`
@@ -706,9 +713,9 @@ What Phase 03 has added and what it still owes:
 | Task | What it adds |
 |---|---|
 | `03-rail-grinding` | Done on 2026-12-30: rails, the grind hop, rail transfers, technical connectors, the rail grind and the perfect route transition in the simulation; section 20 |
-| `03-slipstream` | Done on 2026-12-31: the draft of a rival as passive FLOW with its delay, its cap per encounter, its renewal and the guards D1 to D6 (01 "Slipstream / overtaking"); section 21. A draft has no indicator and no cue until tasks `03-traversal-feedback` and `03-traversal-audio-cues` (KI-076) |
+| `03-slipstream` | Done on 2026-12-31: the draft of a rival as passive FLOW with its delay, its cap per encounter, its renewal and the guards D1 to D6 (01 "Slipstream / overtaking"); section 21. The draft indicator came with task `03-traversal-feedback` (section 22); the cue belongs to `03-traversal-audio-cues` (KI-076) |
 | `03-segment-templates` | Rails, transfers and technical connectors on a course that is played: until then the greybox course has none and they are paid on the fixture course of the tests only |
-| `03-route-visuals-camera`, `03-traversal-feedback`, `03-traversal-audio-cues` | The drawing of a rail, the GRIND, transfer and route-transition callouts, the lean and the sparks, and the cues of a grind. Until then a `perfect_action` with the tag `rail_grind` or `route_transition` shows no callout and plays no cue (`HudCalloutModel.kind_of` and `AudioCueRouter` take the tags that they know and nothing else) |
+| `03-route-visuals-camera`, `03-traversal-feedback`, `03-traversal-audio-cues` | The drawing of a rail (done by `03-route-visuals-camera`, TD-063), the GRIND, RAIL TRANSFER and ROUTE TRANSITION callouts, the lean and the grind sparks (done on 2027-01-01 by `03-traversal-feedback`, TD-064; section 22), and the cues of a grind. Until `03-traversal-audio-cues` a `perfect_action` with the tag `rail_grind` or `route_transition` plays no cue (`AudioCueRouter` takes the tags that it knows and nothing else) |
 
 Tokens belong to a later phase. A Powerstep on a tagged technical route transition is not built: a rail transfer is
 no lane change of the ground, so it makes no skid and no Powerstep record (section 20.5; KI-075). The athlete
@@ -1399,7 +1406,7 @@ are in `development/autonomy/evidence/02-flow-hud-feedback/` (`COMMANDS.md`, `CA
 | Part | Where | Reads |
 |---|---|---|
 | FLOW panel | `scripts/ui/flow_view_model.gd` (`FlowViewModel`), `scripts/ui/hud_flow_panel.gd` (`HudFlowPanel`) | The `FlowComponent` of the local racer in each state copy; confirmed `flow_granted` |
-| Callouts | `scripts/ui/hud_callout_model.gd` (`HudCalloutModel`), `hud_callout_stack.gd`, `hud_callout_row.gd` | Confirmed `perfect_action`, `powerstep_qualified` and `flow_granted` of the local racer |
+| Callouts | `scripts/ui/hud_callout_model.gd` (`HudCalloutModel`), `hud_callout_stack.gd`, `hud_callout_row.gd` | Confirmed `perfect_action`, `powerstep_qualified` and `flow_granted` of the local racer; the ledger keys of its `FlowComponent` in the state copy after their ticks (section 19.3) |
 | Speed lines and the Overdrive flash | `scripts/ui/hud_boost_overlay.gd` (`HudBoostOverlay`) | The boost kind of the local racer; confirmed `overdrive_started` |
 | Offscreen indicators | `scripts/camera/offscreen_indicators.gd` (`OffscreenIndicators`), `scripts/ui/hud_offscreen_markers.gd`, `hud_offscreen_marker.gd` | The drawn camera; each rival between its last two states |
 | Effects of the shown racer | `scripts/racers/racer_effects_model.gd` (`RacerEffectsModel`), `racer_effects.gd` (`RacerEffects`), `racer_effects_config.gd`; data `assets/effects/racer_effects.tres` | `PowerstepState` and `BoostState` of the shown racer, its motion |
@@ -1433,15 +1440,28 @@ are in `development/autonomy/evidence/02-flow-hud-feedback/` (`COMMANDS.md`, `CA
 | TRICK | `perfect_action`, `trick` (section 16) | disc (`callout_trick`) |
 | CLEAN LANDING | `perfect_action`, `perfect_landing` (section 16) | grounded box (`callout_landing`) |
 | GOLD STEP | `powerstep_qualified`, `gold_step` (section 15) | outlined bar slanted the other way (`callout_gold`) |
+| GRIND | `perfect_action`, `rail_grind` (section 20.6; task `03-traversal-feedback`) | rounded purple bar that climbs (`callout_grind`) |
+| RAIL TRANSFER | `perfect_action`, `route_transition`, the id of a rail transfer of the course (section 22.2) | two purple rails side by side (`callout_transfer`) |
+| ROUTE TRANSITION | `perfect_action`, `route_transition`, any other id: a technical connector (section 22.2) | cyan corner that turns (`callout_route`) |
 
 A refused grant publishes no event (section 10), so it never shows a callout. The FLOW shown with a callout ("+15
-FLOW") is the sum of the `flow_granted` events of the local racer in the tick of its event, which come before it in
-the order of the catalogue; the first callout of a tick takes it, and a second one of the same tick (a Gold Step
-that shared the reward group of a perfect dodge, section 15.3) shows its label alone. A callout lasts
+FLOW") is the FLOW of its own grant (task `03-traversal-feedback-fix1-1`; TD-064 item 1 narrows TD-054 item 5, under
+which the sum of the tick went to its first callout). Every accepted grant of a racer appends its reward key to the
+ledger (section 4) and publishes one `flow_granted`, in the order of payment, so the k-th `flow_granted` of the racer
+in a race pays the k-th key of its ledger; the key holds the id and the action code of the grant. The HUD keeps the
+`flow_granted` and callout events of the local racer until it takes the state copy after their ticks (the same
+frame, before the callouts run down); each callout then takes the FLOW of the grant of its tick whose key has its id
+and the action of its kind: dodge 1, slide 2, trick 5, landing 6, rail 7, transition 8 (sections 14, 16 and 20). A
+GOLD STEP, whose event carries the charge, takes the Powerstep grant (action 3) that is as many before it in its tick
+as its `powerstep_qualified` is among those of the tick. A callout whose own grant paid 0 (a Gold Step that shared the
+reward group of a perfect dodge, section 15.3; a full meter) shows its label alone, and a grant of another action (a
+draft point, a cashout, a token, a Powerstep below GOLD STEP) is never added to a callout. If the new keys of the
+ledger are not exactly the grants taken (a grant never published, a restored state), the callouts of that state show
+their labels alone. A callout lasts
 `HudConfig.callout_seconds` (1.2 s of frame time, at most 2.0); at most three are shown, the newest at the bottom,
 in the reserved region above the FLOW panel, outside the centre corridor x 0.25 to 0.75, y 0.20 to 0.80 at 1920x1080,
 1280x720 and ultrawide. Each kind has its own label and shape as well as its colour; the athlete colour is not used
-for a state. GRIND comes with the rails of Phase 03.
+for a state. The three rail callouts came with task `03-traversal-feedback` (section 22).
 
 ### 19.4 Powerstep, boost and Overdrive effects (01 "Powerstep", "Boost and Overdrive"; TD-053)
 
@@ -1684,7 +1704,8 @@ began:
 
 `transfer_started`, `grind_ended` and `grind_started` (section 9), and one `perfect_action` with the tag
 `rail_grind` or `route_transition` per accepted grant. A refused or unpaid outcome publishes no event: it is in the
-skill log only. Until the feedback tasks of Phase 03 no callout and no cue answers these events (section 13).
+skill log only. Since task `03-traversal-feedback` the callouts GRIND, RAIL TRANSFER and ROUTE TRANSITION answer the
+`perfect_action` events (section 22.2); no cue answers them until task `03-traversal-audio-cues` (section 13).
 
 ### 20.8 State and bytes
 
@@ -1818,7 +1839,8 @@ new value.
 - No race rides a rail on a branch: the three rails of the fixture course lie on its main route. A rail on a
   branch is proven for `RailField` alone (KI-075).
 - A rail is not drawn, has no callout and no cue (section 13). A Powerstep on a tagged route transition is not
-  built (KI-075).
+  built (KI-075). _Since tasks `03-route-visuals-camera` and `03-traversal-feedback`:_ a rail is drawn as greybox
+  (TD-063) and has its callouts, the lean and the grind sparks (section 22); the cue is still missing.
 - The plan values are untested by a person: whether an entry, a transfer or a transition feels fair is unverified
   (KI-007).
 
@@ -2079,7 +2101,9 @@ did not change), the size and the version in `tests/flow/test_flow_state.gd`, th
 
 - **Nothing shows a draft yet.** No indicator, no callout and no cue: the indicator belongs to task
   `03-traversal-feedback` and the cue to task `03-traversal-audio-cues`, which read `RacerState.draft` and the two
-  events. A `flow_granted` with the tag `draft` moves the FLOW panel like any grant (KI-076).
+  events. A `flow_granted` with the tag `draft` moves the FLOW panel like any grant (KI-076). _Since task
+  `03-traversal-feedback`:_ the DRAFT plate of the HUD shows while a draft of the local racer accrues, and the F5
+  read-out prints the draft (section 22.4); a draft point still has no callout of its own and no cue.
 - **The playable race has no rival.** The race of the application has one racer until the AI of Phase 04 and the
   players of Phase 05, so a person cannot draft in it yet. Races with recorded rivals (the capture fixtures, the
   stress corridor) run the rule.
@@ -2094,3 +2118,98 @@ did not change), the size and the version in `tests/flow/test_flow_state.gd`, th
 - **The loop of the leaders swaps by a restore.** No scripted input makes two racers trade the lead every few
   seconds on the open course, so the test exchanges their positions through a restored state. The rule sees the
   same motions either way.
+
+## 22. Traversal feedback (task `03-traversal-feedback`; TD-064)
+
+01 "Rail grinding and parkour": "visual lean and sparks"; 01 "HUD and audiovisual feedback": the GRIND callout; 01
+"Slipstream / overtaking": "Rival obscuring track increases risk, not hard UI obstruction"; 08 section 5: "Event
+callouts near edge or flow panel", "UI state is real: placement, route progress ...". Everything here is presentation,
+as section 19: it reads copies of state and confirmed events, writes no simulation state (R6) and decides no reward;
+no rule, byte or hash changed. Shapes, colours and sizes are TEMPORARY (final HUD and effects: Phase 09; the rig:
+Phase 07). The outputs are in `development/autonomy/evidence/03-traversal-feedback/` (`COMMANDS.md`, `CAPTURES.md`).
+
+### 22.1 Where the code is
+
+| Part | Where | Reads |
+|---|---|---|
+| Rail callouts | `scripts/ui/hud_callout_model.gd` (`Kind.GRIND`, `RAIL_TRANSFER`, `ROUTE_TRANSITION`; `set_transfer_ids`, `transfer_ids_of`), `hud_callout_row.gd`; theme styles `callout_grind`, `callout_transfer`, `callout_route` | Confirmed `perfect_action` with the tag `rail_grind` or `route_transition`; `RaceCourse.rail_transfers` |
+| Rail lean | `scripts/racers/racer_lean.gd` (`RacerLean`), used by `racer_visual.gd` | `MotionState` of the two drawn ticks, `GrindState` |
+| Grind sparks | `scripts/racers/racer_effects_model.gd` (pool `grind_sparks`), `racer_effects.gd` (layout `MERGED`), `racer_effects_config.gd` (group "Grind sparks") | The motion mode of the shown racer |
+| Draft indicator | `scripts/ui/hud_draft_indicator.gd` (`HudDraftIndicator`), placed by `race_hud.gd`; theme style `draft_mark`, text `HUD_DRAFT` | Confirmed `draft_started` and `draft_ended` of the local racer |
+| Progress | `scripts/ui/hud_format.gd` (`mapped_share`), `hud_view_model.gd` | `RacerState.mapped_progress` |
+| Read-out | `scripts/debug/skill_readout.gd` (`grind_line`, `draft_line`) | `GrindState`, `DraftState`, the FLOW and simulation tunables |
+| Three multimeshes | `scripts/racers/racer_effects.gd` (`Layout.MERGED`), `assets/effects/racer_effect_spark_merged.gdshader`, `racer_effect_pip_merged.gdshader`; `scripts/app/race_screen.gd` sets `MERGED` | The instance data of the model |
+
+### 22.2 Rail callouts
+
+GRIND answers a confirmed `perfect_action` with the tag `rail_grind` (a grind paid by section 20.6). A
+`perfect_action` with the tag `route_transition` shows RAIL TRANSFER when its id (the magnitude) is the id of a rail
+transfer of the course and ROUTE TRANSITION otherwise: the perfect transition of a technical connector (the two id
+spaces lie apart). The HUD takes the transfer ids from the course in `RaceHud.configure`. Every rule of section 19.3
+holds: confirmed grants of the local racer only (a refusal publishes no event), the FLOW of its own grant on each
+callout, at most three rows above the FLOW panel, outside the centre corridor. At a rail transfer the grind of the
+rail left (`rail_grind_flow`, 10) and the transfer (`route_transition_flow`, 20) are paid in one tick as two reward
+groups: the HUD shows GRIND +10 FLOW and RAIL TRANSFER +20 FLOW (at combo tier ×1; task
+`03-traversal-feedback-fix1-1`, which replaced the rule of the first callout of a tick under which it showed GRIND
++30 FLOW over a bare RAIL TRANSFER). Shapes: GRIND a rounded purple bar that
+climbs, RAIL TRANSFER two purple rails side by side, ROUTE TRANSITION a cyan corner that turns; purple is the RAIL
+GRIND heading of pitch page 7.
+
+### 22.3 Rail lean and grind sparks
+
+- **Lean.** While the racer grinds the placeholder model rolls about its forward axis at the feet: 10 degrees to
+  one side (left on a rail of an even id, right on an odd one) with a sway of 4 degrees per 9 m along the rail, and
+  16 degrees into the move while a rail transfer moves it across; off a rail it stands upright. The roll eases to
+  its target with a time constant of 0.12 s of drawn race time, never passes it, and is clamped to 16 degrees. It is
+  drawn over the clip that `RacerClipSelector` chooses: no new animation asset. A new race or a replay starts it
+  upright.
+- **Grind sparks.** While the motion mode is `GRINDING`, 40 per second leave the shoes on the rail: a pink star each
+  (two crossed thin bars), at most 16 alive, 4 with reduced effects, living and falling as the sparks of the tiers,
+  born on a clock of drawn race time with a seeded direction (section 19.4). They are drawn by "Sparks" of the
+  layout `MERGED` only.
+
+### 22.4 Draft indicator and read-out
+
+A small plate at the bottom edge, to the right of the FLOW panel: a slanted cyan mark and the label DRAFT. It shows
+from a confirmed `draft_started` of the local racer (the delay of section 21.3 is over and the draft earns) to its
+`draft_ended` (the encounter at its cap, the rival out of range, another route or level, a wall, the finish), never
+with reduced effects, without animation or flash; its visibility is assigned only when it changes. A draft point has
+no callout: the plate names the source of the FLOW that moves the meter. The F5 read-out (section 19.7) adds a grind
+line (mode, rail and entry tick, transfer, the undecided exit and route transition, the last take-off) and a draft
+line (verdict, ticks in range against the delay, whether it accrues now, the part of the next point, the encounter
+against its cap, the ticks outside against the renewal time, the points of the race).
+
+### 22.5 Progress
+
+The progress bar of the HUD shows `HudFormat.mapped_share`: `RacerState.mapped_progress` (TD-057) over `finish_s`.
+The route graph keeps the mapped progress equal on both sides of every connector, so the bar runs on through a fork
+or a merge without a jump (08 section 5: real route progress). On a course of one route it equals the stage
+share of the HUD shell. The branch-aware graphic is Phase 09.
+
+### 22.6 The FLOW effects of a racer in three multimeshes (KI-071)
+
+`RacerEffects.layout` `MERGED` (used by the race screen) draws the instances of the nine multimeshes of section 19.4
+with three: "Sparks" (the sparks of the three tiers, then the grind sparks), "Pips" (lit and unlit) and "Streaks"
+(the trail streaks, then the Overdrive bands over them). One mesh holds every shape of a multimesh and the merged
+shaders draw the shape of each instance. Caps and drawn instance counts are unchanged; the pictures of the four Phase
+02 effect states are pixel-identical to the nine multimeshes; in an editor-binary smoke run of the stress corridor the
+effects drew 12.00 draw calls on average instead of 18.16 (not a gate measurement). `PER_SHAPE`, the default, keeps
+the nine multimeshes for the benchmark harness until it moves to `MERGED`.
+
+### 22.7 Tests
+
+| Statement | Suite |
+|---|---|
+| The three rail callouts only for confirmed grants of the local racer, their own labels and shapes, outside the centre corridor and inside the margin at 1920x1080, 1280x720 and 2560x1080; each callout with the FLOW of its own grant in a tick of several grants (GRIND +10 and RAIL TRANSFER +20; a draft point never on PERFECT DODGE +15; a shared Gold Step alone; a dodge paid before a grind; a cashout; two qualified transitions; a key missing from the ledger), and in the scripted greybox race every callout against the granted record of its key | `tests/ui/test_flow_hud.gd` |
+| The draft indicator exactly while a draft of the local racer accrues (through a leg out of range and up to the cap), off with reduced effects, other racers and races ignored, assigned only on a change, its layout at three sizes; the mapped progress equal on both sides of every connector of the Phase 03 course (two forks, two merges, no connector of kind `DROP`); the HUD progress never jumps through its two merges | `tests/ui/test_traversal_hud.gd` |
+| The lean eases within its cap and stands up after the rail; grind sparks only on a rail and at or below their caps; with `--long` the technical race of the Phase 03 course (3387 frames): lean and sparks at or below their caps, every rail callout with the FLOW of the granted record of its key (GRIND +10 FLOW and RAIL TRANSFER +20 FLOW in the tick of the rail transfer), no progress jump | `tests/racers/test_traversal_effects.gd` |
+| A `PER_SHAPE` twin and a `MERGED` node fed the same 320 frames draw the same count of every part in every frame; the merged buffers equal the part data float for float, in the order of the layout | `tests/racers/test_racer_effects.gd` |
+| The grind and draft lines of the read-out | `tests/debug/test_state_readout.gd` |
+| The progress bar expected from the mapped share (a capture fixture, not a suite) | `scripts/capture/hud_capture.gd` |
+
+### 22.8 Limits
+
+- The cues of a grind, a transfer, a transition and a draft belong to task `03-traversal-audio-cues`.
+- Rivals are not drawn in the world before Phase 07, so the rival that gives a draft is seen in the standings only.
+- The benchmark harness measures `PER_SHAPE` until it moves to `MERGED` (KI-071).
+- The lean, the sparks and the plate are unjudged by a person (KI-007).

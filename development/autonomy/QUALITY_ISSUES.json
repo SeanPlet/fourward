@@ -1334,6 +1334,35 @@
       "status": "CLOSED_BY_PASSING_REVIEW",
       "recorded_at": "2027-01-01T04:56:01Z",
       "closed_at": "2027-01-01T07:06:11Z"
+    },
+    {
+      "review": "REV-03-traversal-feedback",
+      "root": "03-traversal-feedback",
+      "phase": "03",
+      "id": "ISSUE-1",
+      "fingerprint": "callout-flow-misattributed-at-rail-transfer",
+      "severity": "major",
+      "requirement": "Skill callouts show the FLOW actually awarded for their own grant (real state binding of the new GRIND / RAIL TRANSFER / ROUTE TRANSITION callouts)",
+      "reference": "docs/VISUAL_REFERENCE_MAP.md:549 (section 5 item 7: 'Callouts drawn by the UI with the value actually awarded'); Fourward_Development_Pack_V5_3/08_APPROVED_ART_AND_UI.md:60 ('UI state is real'); Fourward_Development_Pack_V5_3/MASTER_PROMPT.md:142 ('Brief skill callouts ... Use actual host-confirmed race state'); Fourward_Development_Pack_V5_3/13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md:24 (UI and HUD: 'real state binding')",
+      "actual_evidence": "At every rail transfer the grind of the rail left (rail_grind_flow=10) and the transfer (route_transition_flow=20; resources/flow/flow_config.tres:31-32) are paid in the same tick as two separate reward groups (+30 = 10 + 20, not shared; scripts/flow/flow_economy.gd:572-612). HudCalloutModel.observe_event (scripts/ui/hud_callout_model.gd:119-131) sums every flow_granted of the tick and gives the sum to the first callout. The HUD therefore shows 'GRIND +30 FLOW' and 'RAIL TRANSFER' with no amount: traversal_{1920x1080,1280x720,2560x1080}/rail_transfer.png, CAPTURES.md:31, and COMMANDS.md lines 229/268 callouts=[\"RAIL TRANSFER \", \"GRIND +30 FLOW\"]. The builder's first long-test run failed on exactly this (COMMANDS.md 4.1, lines 167-171). The test was then relaxed rather than the code fixed (tests/racers/test_traversal_effects.gd:252-254: 'the amount shown is no proof'), and the behaviour was written into docs/FLOW_SYSTEM.md:2139-2141 and TD-064 item 1 (docs/TECHNICAL_PLAN.md:4384-4385). TD-054 item 5's label-alone rule was justified by a Gold Step that shares a perfect dodge's reward group and is paid nothing more. Here the second callout was paid 20. The same sum would also add a passive draft point (flow_granted tagged 'draft') or a token paid in a skill callout's tick to that callout.",
+      "expected": "Each callout shows its own grant: at tick 1916 of the route_technical race, 'GRIND +10 FLOW' and 'RAIL TRANSFER +20 FLOW'. A label alone appears only when that callout's own grant paid 0, as in TD-054's shared Gold Step case. Passive grants (draft points, tokens) are never added to a skill callout.",
+      "fix_hypothesis": "In scripts/ui/hud_callout_model.gd, replace the single per-tick sum (_flow_paid) with a per-tick FIFO of the local racer's skill-grant amounts. Push roundi(magnitude) for each flow_granted of the tick whose context_tags do not contain 'draft'. Pop one amount for each callout event (perfect_action, powerstep_qualified) of the same tick. The economy emits one GRANTED change per skill grant, including 0 for a shared Gold Step, in grant order, and RaceEvents.ORDER keeps one racer's events of a type in that order. Untagged passive token grants must either be shown never to interleave with skill grants in a tick, or each callout's amount should come from the confirmed skill-log entry of its tick (outcome, id, paid) via the driver's state copy. Show the label alone only when the popped amount is 0. Then update TD-064 item 1 (narrowing TD-054 item 5) and docs/FLOW_SYSTEM.md sections 19.3 and 22.2. Add an event-fixture test in tests/ui covering three cases in one tick: (a) flow_granted 10 and 20 with perfect_action rail_grind and route_transition (transfer id) gives GRIND +10 and RAIL TRANSFER +20; (b) a draft point in a perfect dodge's tick gives PERFECT DODGE +15; (c) a Gold Step sharing a dodge's group shows its label alone. Restore the amount check in tests/racers/test_traversal_effects.gd (tick 1916: +10 and +20). Retake rail_transfer at 1920x1080, 1280x720 and 2560x1080 with capture_traversal.gd, recompose the six sheets with compose_sheets.gd, and update CAPTURES.md. Keep run_msec under 60 s (current margin about 40-90 ms).",
+      "files": [
+        "scripts/ui/hud_callout_model.gd",
+        "tests/ui/test_flow_hud.gd",
+        "tests/ui/test_traversal_hud.gd",
+        "tests/racers/test_traversal_effects.gd",
+        "docs/TECHNICAL_PLAN.md",
+        "docs/FLOW_SYSTEM.md",
+        "development/autonomy/evidence/03-traversal-feedback/CAPTURES.md",
+        "development/autonomy/evidence/03-traversal-feedback/captures/traversal_1920x1080/rail_transfer.png",
+        "development/autonomy/evidence/03-traversal-feedback/captures/traversal_1280x720/rail_transfer.png",
+        "development/autonomy/evidence/03-traversal-feedback/captures/traversal_2560x1080/rail_transfer.png",
+        "development/autonomy/evidence/03-traversal-feedback/comparisons/"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2027-01-01T09:09:07Z",
+      "closed_at": "2027-01-01T10:05:29Z"
     }
   ]
 }

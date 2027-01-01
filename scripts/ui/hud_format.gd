@@ -109,6 +109,17 @@ static func course_progress(course: RaceCourse, stage_index: int, stage_progress
 	return clampf(at / course.finish_s, 0.0, 1.0)
 
 
+## The share of the course that a racer has covered, 0 to 1, from its mapped progress
+## (`RacerState.mapped_progress`: metres of route 0, shared by every route through the anchors of
+## the route graph, TD-057), so that it runs on without a jump across a fork, a merge or a drop
+## (task 03-traversal-feedback; 08 section 5: "real route progress"). On a course of one route it
+## equals `course_progress`.
+static func mapped_share(course: RaceCourse, mapped_progress: float) -> float:
+	if course == null or course.finish_s <= 0.0 or not is_finite(mapped_progress):
+		return 0.0
+	return clampf(mapped_progress / course.finish_s, 0.0, 1.0)
+
+
 ## Where the gate that ends a stage lies, as a share of the course.
 static func gate_share(course: RaceCourse, stage: int) -> float:
 	if course == null or course.finish_s <= 0.0:

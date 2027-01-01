@@ -48,6 +48,7 @@ var _finish_ms: int = NO_FINISH
 var _stage_index: int = UNKNOWN
 var _stage_progress: float = -1.0
 var _progress: float = 0.0
+var _progress_known: bool = false
 var _kmh: int = UNKNOWN
 var _countdown: int = UNKNOWN
 var _ended: bool = false
@@ -77,6 +78,7 @@ func begin_race(local_slot: int, race_id: int) -> void:
 	_stage_index = UNKNOWN
 	_stage_progress = -1.0
 	_progress = 0.0
+	_progress_known = false
 	_kmh = UNKNOWN
 	_countdown = UNKNOWN
 	_ended = false
@@ -103,12 +105,15 @@ func update(state: RaceState) -> void:
 		race_changed.emit()
 	_set_time(_finish_ms if _finish_ms != NO_FINISH
 			else HudFormat.time_ms(state.tick - state.start_tick, _ticks_per_second))
-	var stage: int = racer.stage_index if racer != null else 0
-	var stage_progress: float = racer.stage_progress if racer != null else 0.0
-	if stage != _stage_index or stage_progress != _stage_progress:
-		_stage_index = stage
-		_stage_progress = stage_progress
-		_progress = HudFormat.course_progress(_course, stage, stage_progress)
+	# The progress is the shared mapped progress (task 03-traversal-feedback): it never jumps at a
+	# merge. Its signal fires when the shown share changed, and once at the first update.
+	_stage_index = racer.stage_index if racer != null else 0
+	_stage_progress = racer.stage_progress if racer != null else 0.0
+	var progress: float = HudFormat.mapped_share(_course, racer.mapped_progress
+			if racer != null else 0.0)
+	if progress != _progress or not _progress_known:
+		_progress_known = true
+		_progress = progress
 		progress_changed.emit()
 	var speed: int = HudFormat.kmh(racer.motion.forward_speed) if racer != null else 0
 	if speed != _kmh:
@@ -197,7 +202,8 @@ func get_stage_progress() -> float:
 	return maxf(0.0, _stage_progress)
 
 
-## The share of the course that the local racer has covered (`HudFormat.course_progress`).
+## The share of the course that the local racer has covered, from its mapped progress
+## (`HudFormat.mapped_share`).
 func get_progress() -> float:
 	return _progress
 

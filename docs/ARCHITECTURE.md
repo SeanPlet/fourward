@@ -5736,6 +5736,41 @@ static func across(course: RaceCourse, route_id: int, s: float, first: int, last
 - The capture fixture `scenes/capture/route_capture.tscn` (`scripts/capture/route_capture.gd`) plays the shell
   with `--course=phase03` (section 5, row "Capture fixtures").
 
+### 4.32 Traversal feedback of task `03-traversal-feedback`
+
+_Added by task `03-traversal-feedback` on 2027-01-01 (TD-064; `docs/FLOW_SYSTEM.md` section 22). Presentation only:
+every new type reads copies of state or confirmed events and writes no simulation state (R6); no folder rule of
+section 3 changed._
+
+- `RacerLean` (new, scripts/racers, `RefCounted`): `reset()`, `update(drawn_seconds, previous, current, grind) ->
+  float` (the roll in radians, capped at `MAX_LEAN_DEG` 16), static `target_of(previous, current, grind)`,
+  `get_roll()`, `get_target()`. `RacerVisual` owns one: `show_racer` applies its roll to the model node
+  (`get_drawn_roll()`, `get_lean()`).
+- `RacerEffects` (scripts/racers): `enum Layout { PER_SHAPE, MERGED }`, `layout` (set before the first
+  `configure`; default `PER_SHAPE`, the nine multimeshes by node name of TD-053), `MERGED_NAMES` ("Sparks", "Pips",
+  "Streaks"), `get_multimesh_nodes()`, `get_merged_buffer(name)`; `get_drawn_count(name)` answers the nine part
+  names of `PART_NAMES` and `GRIND_PART` ("GrindSparks") in `MERGED`. `RaceScreen` sets `MERGED`. Shaders
+  `assets/effects/racer_effect_spark_merged.gdshader` and `racer_effect_pip_merged.gdshader`.
+- `RacerEffectsModel` / `RacerEffectsConfig`: the pool `EFFECT_GRIND_SPARKS` and the group "Grind sparks"
+  (`grind_spark_cap` 16, `reduced_grind_spark_cap` 4, `grind_spark_cap_for(reduced)`; script defaults only).
+- `HudCalloutModel` (scripts/ui): kinds `GRIND`, `RAIL_TRANSFER`, `ROUTE_TRANSITION` (`KIND_COUNT` 8),
+  `set_transfer_ids(ids)`, static `transfer_ids_of(course)`, `kind_of(event, transfer_ids)`. `HudCalloutRow`:
+  styles `callout_grind`, `callout_transfer`, `callout_route`. Task `03-traversal-feedback-fix1-1` (TD-064 item 1):
+  `observe_event` keeps the `flow_granted` and callout events of the local racer (at most `MAX_WAITING_GRANTS` 64
+  grants); `update(state)` takes the state copy after their ticks and shows the waiting callouts, each with the FLOW
+  of its own grant found by its reward key in the ledger of the state; `get_waiting_count()`; static
+  `action_code_of(kind)` (the `SkillActionId` action of the grant of a kind). `RaceHud.show_state` calls `update`
+  before `advance`, so a callout appears in the frame of its events as before.
+- `HudDraftIndicator` (new, scripts/ui, `PanelContainer`): `bind(log)`, `begin_race(local_slot, race_id)`,
+  `observe_event(event)`, `set_reduced(reduced)`, `is_drafting()`, `is_shown()`, `get_label()`, `get_mark()`.
+  `RaceHud` makes it once in `_ready` (node `DraftIndicator`), connects it to the bus with the other observers,
+  places it right of the FLOW panel and returns it from `get_draft_indicator()`.
+- `HudFormat.mapped_share(course, mapped_progress)`; `HudViewModel.get_progress()` is that share.
+- `SkillReadout` (scripts/debug): static `grind_line(motion, grind)` and `draft_line(draft, flow_config, config)`.
+- Theme: styles `callout_grind`, `callout_transfer`, `callout_route`, `draft_mark` (`resources/ui/fourward_theme.tres`);
+  texts `HUD_CALLOUT_GRIND`, `HUD_CALLOUT_RAIL_TRANSFER`, `HUD_CALLOUT_ROUTE_TRANSITION`, `HUD_DRAFT`
+  (`resources/ui/ui_text_en.tres`).
+
 ## 5. Implementing phase of each module
 
 State on 2027-01-01 (tasks `01-sim-core-movement`, `01-collision-recovery`, `01-race-simulation`,

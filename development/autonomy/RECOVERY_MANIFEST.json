@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "written_at": "2027-01-01T07:06:11Z",
+  "written_at": "2027-01-01T10:05:29Z",
   "mission_status": "RUNNING",
   "expiry": "2027-01-03T21:59:00Z",
   "current_task": null,
@@ -81,11 +81,6 @@
       "wait_until": null
     },
     {
-      "id": "03-traversal-feedback",
-      "status": "PENDING",
-      "wait_until": null
-    },
-    {
       "id": "03-traversal-audio-cues",
       "status": "PENDING",
       "wait_until": null
@@ -102,14 +97,13 @@
     }
   ],
   "next_eligible": [
-    "03-traversal-feedback",
     "03-traversal-audio-cues"
   ],
   "usage_exhausted": {},
-  "previous_green_commit": "88965f93fcab951d1a817f44aeeddb7cf36bdabf",
+  "previous_green_commit": "6eeceeafe617539af9599b73c3f55c5a800e2ac8",
   "remote_verified": {
-    "green": "88965f93fcab951d1a817f44aeeddb7cf36bdabf",
-    "wip": "43dacc3135dfd5afacd43ca2573568e4d5a6827a"
+    "green": "6eeceeafe617539af9599b73c3f55c5a800e2ac8",
+    "wip": "c2d59432b647d625b106aa3a6419694fbd77c1e2"
   },
   "config_ref": "development/autonomy/config.json",
   "note": "Sanitized recovery manifest. Runtime state (state.json, runtime/) is local-only and not committed."

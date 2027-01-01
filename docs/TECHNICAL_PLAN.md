@@ -3156,7 +3156,9 @@ project file._
      CLEAN LANDING from a confirmed `perfect_action` with the tags `perfect_dodge`, `perfect_slide`, `trick` and
      `perfect_landing`, GOLD STEP from a confirmed `powerstep_qualified` with the tag `gold_step`. A refused grant
      publishes no event and shows none. The FLOW of a callout is the sum of the `flow_granted` events of the local
-     racer in its tick; the first callout of a tick takes it, a second shows its label alone. A callout lasts
+     racer in its tick; the first callout of a tick takes it, a second shows its label alone. _(Narrowed by TD-064
+     item 1, task `03-traversal-feedback-fix1-1`: each callout shows the FLOW of its own grant, found by its reward
+     key in the ledger of the state; the label alone only when that grant paid 0.)_ A callout lasts
      `HudConfig.callout_seconds` (1.2 s, at most 2.0); at most three rows, the newest at the bottom, in the
      reserved region above the FLOW panel, outside the centre corridor x 0.25 to 0.75, y 0.20 to 0.80. Each kind
      has its own label and its own shape (a panel style of the theme), so no state is told by colour alone; the
@@ -4365,6 +4367,115 @@ course and the stress corridor are drawn and followed as before._
   `COMMANDS.md` and `logs/` of `development/autonomy/evidence/03-route-visuals-camera-fix1-2/`.
 - **Links.** TD-011, TD-014, TD-038, TD-050, TD-057, TD-058, TD-060, TD-062; `docs/plans/PHASE_01.md` section 4.3;
   `docs/VISUAL_REFERENCE_MAP.md` (C08, E02); KI-048, KI-050, KI-051, KI-066, KI-067, KI-074, KI-075, KI-077, KI-079.
+
+### TD-064 Traversal feedback: rail callouts, the rail lean and grind sparks, the draft indicator, the mapped progress of the HUD, and the FLOW effects of a racer in three multimeshes
+
+_Appended by task `03-traversal-feedback` on 2027-01-01. Extends TD-053 and TD-054; changes no setting of the project
+file and no simulation file._
+
+- **Context.** 01 "Rail grinding and parkour": "visual lean and sparks"; 01 "HUD and audiovisual feedback": the
+  GRIND callout; 01 "Slipstream / overtaking": "Rival obscuring track increases risk, not hard UI obstruction";
+  08 section 5: "Event callouts near edge or flow panel"; "UI state is real: placement, route progress ... use
+  authoritative events"; MASTER 14 (reduced effects); 09 (capped effects). KI-071: the draw calls of the nine
+  multimeshes of the FLOW effects of a racer at their peak (R19 item 3: 287 against 285).
+- **Decision.**
+  1. **Rail callouts.** `HudCalloutModel` has three more kinds: GRIND from a confirmed `perfect_action` with the
+     tag `rail_grind`; from one with the tag `route_transition`, RAIL TRANSFER when its id (the magnitude) is the id
+     of a rail transfer of the course (`set_transfer_ids`, from `RaceCourse.rail_transfers` in
+     `RaceHud.configure`) and ROUTE TRANSITION otherwise (a perfect transition of a technical connector; the two
+     id spaces lie apart). They follow the rules of TD-054 item 5 (confirmed events of the local racer only; at
+     most three rows above the FLOW panel) but for its rule of the FLOW, which this item narrows for every kind
+     (task `03-traversal-feedback-fix1-1`, ISSUE-1 of REV-03-traversal-feedback): **a callout shows the FLOW of its
+     own grant.** At a rail transfer the grind of the rail left (10) and the transfer (20) are paid in one tick as
+     two reward groups; the sum of the tick on its first callout showed GRIND +30 FLOW over a bare RAIL TRANSFER.
+     Every accepted grant of a racer appends its reward key to `FlowComponent.ledger_keys` and publishes one
+     `flow_granted`, in the order of payment (the economy lists one GRANTED change per key; the race publishes the
+     changes of a racer in the order listed, its draft point after them), so the k-th `flow_granted` of the racer
+     in a race pays the k-th key of its ledger, and the key holds the id and the action of the grant
+     (`SkillActionId`). The model keeps the `flow_granted` events and the callout events of the local racer until
+     `update` takes the state copy after their ticks (`RaceHud.show_state`, in the frame of the events and before
+     `advance`, so a callout appears in the same frame as before): each callout takes the FLOW of the grant of its
+     tick whose key has its id and the action of its kind (`HudCalloutModel.action_code_of`); GOLD STEP, whose event
+     carries the charge and not the id, takes the Powerstep grant that is as many before it in its tick as its
+     `powerstep_qualified` is among those of the tick. A callout whose own grant paid 0 (a Gold Step that shared the
+     reward group of a perfect dodge, a full meter) shows its label alone. A grant of another action (a draft point,
+     a cashout, a token, a Powerstep below GOLD STEP) is never added to a callout. If the new keys of the ledger are
+     not exactly the grants taken (a grant never published, a restored state), the callouts of that state show
+     their labels alone: no amount that the state cannot prove. Each has its own
+     label and its own shape, a style of the theme: GRIND a rounded purple bar that climbs, RAIL TRANSFER two
+     purple rails side by side, ROUTE TRANSITION a cyan corner that turns. Purple is the RAIL GRIND heading of pitch
+     page 7; the athlete colour is not used.
+  2. **Rail lean** (`RacerLean`, scripts/racers): a roll of the placeholder model about the forward axis at the
+     feet, drawn over the clip that `RacerClipSelector` chooses (no new animation asset). Target while grinding:
+     10 degrees to one side (left on a rail of an even id, right on an odd one) with a sway of 4 degrees per 9 m;
+     16 degrees into the move while a rail transfer moves the racer across; 0 off a rail. The drawn roll eases to
+     the target with a time constant of 0.12 s of drawn race time (it never passes the target) and is clamped to
+     16 degrees, its cap. A drawn moment before the last one (a new race, a replay) starts it upright.
+  3. **Grind sparks.** A pool of its own in `RacerEffectsModel`: while the racer grinds (confirmed motion mode
+     `GRINDING`), 40 per second leave the shoes on the rail, at most 16 alive (4 with reduced effects), a pink star
+     each (two thin crossed bars, a shape apart from the cube, prism and diamond of the tiers), living and falling
+     as the sparks of the tiers. Drawn time and seeded births as TD-053 item 3. Their tunables are script defaults
+     of `RacerEffectsConfig` (no data file sets them).
+  4. **Draft indicator** (`HudDraftIndicator`, scripts/ui): a small plate with a slanted cyan mark and the label
+     DRAFT at the bottom edge, `space_m` to the right of the FLOW panel, outside the centre corridor; shown from a
+     confirmed `draft_started` of the local racer (the delay is over; the draft earns) to its `draft_ended` (the
+     encounter at its cap, the rival out of range, another route or level, a wall, the finish), never with reduced
+     effects; no animation and no flash. Its visibility is assigned only when it changes. A draft point shows no
+     callout: the plate names the source of the FLOW that moves the meter.
+  5. **Progress binding.** The progress bar of the HUD shows `HudFormat.mapped_share`: the shared mapped progress
+     of the racer (`RacerState.mapped_progress`, TD-057) over `finish_s`. The route graph keeps it equal on both
+     sides of every connector, so it runs on through a fork or a merge without a jump. On a course of one
+     route it equals the stage share of TD-040 (`HudFormat.course_progress`). The branch-aware graphic of the bar
+     is Phase 09.
+  6. **F5 read-out.** `SkillReadout` prints the grind (mode, rail and entry tick, transfer, undecided exit and route
+     transition, last take-off) and the draft (verdict, ticks in range against the delay, whether it accrues now,
+     the part of the next point, the encounter against its cap, the ticks outside against the renewal time, the
+     points of the race).
+  7. **Three multimeshes per racer** (KI-071). `RacerEffects.layout`: `PER_SHAPE` (the nine multimeshes of TD-053,
+     the default, which the benchmark harness of scripts/benchmark reads by node name) or `MERGED`, which the race
+     screen uses: "Sparks" (the sparks of the three tiers, then the grind sparks), "Pips" (the lit and the unlit
+     pips) and "Streaks" (the trail streaks, then the Overdrive bands over them, the order in which the renderer
+     drew the two multimeshes of `PER_SHAPE`). One mesh holds every shape of a multimesh, each vertex carrying the
+     index of its shape in UV2.x; a spark instance carries the index of its shape in the alpha of its colour (steps
+     of 0.25), a pip instance in the red channel of its custom data, and the merged shaders
+     (`assets/effects/racer_effect_spark_merged.gdshader`, `racer_effect_pip_merged.gdshader`) draw the vertices
+     of the other shapes as one point. Instances made are the sums of the caps; `get_drawn_count` answers the nine
+     part names in both layouts.
+- **Alternatives.** A new lean clip: excluded by the task (existing clips only) and by the rig of Phase 07. One
+  callout for a transfer and a transition: rejected, each needs its own label and shape. A draft callout per point:
+  rejected (08: short, clear queue; a draft pays a point every third of a second). Keeping the stage share for the
+  bar: not taken, the mapped progress is the one value that the route graph keeps equal across connectors, which
+  the task asks for. A `MultiMesh` per colour instead of per shape: as many draw calls as today.
+  Switching the benchmark harness to `MERGED` in this task: outside its scope (scripts/benchmark). For the FLOW of
+  a callout (item 1): the grants of a tick in their order, one to each callout event in its order (first in, first
+  out), rejected as not exact: the validator pays a perfect dodge, slide or Powerstep before the launch and the
+  rails of the tick are judged, but its `perfect_action` is published after theirs (`RaceSimulation.step`), and a
+  `flow_only` cashout is paid before the movement. The records of the skill log: not part of the state copy that
+  the HUD takes; the ledger of the copy holds the same keys in the order of payment.
+- **Consequences.** The benchmark harness still measures the nine multimeshes until it moves to `MERGED` (KI-071).
+  `PER_SHAPE` draws no grind sparks. The Phase 02 effect states are drawn pixel-identically in both layouts.
+- **Status.** Implemented by task `03-traversal-feedback`: `tests/ui/test_flow_hud.gd` (the three callouts: only for
+  confirmed grants of the local racer, own labels and shapes, outside the centre corridor and inside the margin at
+  1920x1080, 1280x720 and 2560x1080), `tests/ui/test_traversal_hud.gd` (the draft indicator exactly while a draft
+  accrues and off with reduced effects, its layout at three sizes; the mapped progress equal on both sides of every
+  connector of the Phase 03 course and never jumping through its merges), `tests/racers/test_traversal_effects.gd`
+  (the lean and the grind sparks at or below their caps; with `--long` the technical race of the Phase 03 course,
+  3387 frames: roll at most 14.2 degrees, grind sparks at most 13 of 16), `tests/racers/test_racer_effects.gd` (a
+  `PER_SHAPE` twin and a `MERGED` node fed the same 320 frames draw the same count of every part in every frame, the
+  buffers equal float for float), `tests/debug/test_state_readout.gd` (the read-out lines). Pictures of the four
+  Phase 02 effect states: 0 of 921,600 pixels differ between the layouts and against the committed pictures of
+  `02-phase02-performance-fix1-2`. Editor-binary smoke run of the stress corridor (not a gate): the effects drew
+  18.16 draw calls on average before and 12.00 after. Evidence: `development/autonomy/evidence/03-traversal-feedback/`
+  (`COMMANDS.md`, `CAPTURES.md`, `draw_calls_smoke.txt`, `captures/`, `comparisons/`). The FLOW of the own grant
+  (item 1) by task `03-traversal-feedback-fix1-1`: `tests/ui/test_flow_hud.gd` (one tick of several grants: GRIND
+  +10 and RAIL TRANSFER +20 at a rail transfer; a draft point never on PERFECT DODGE +15; a shared Gold Step alone;
+  a dodge paid before a grind; a cashout; two qualified transitions; a key missing from the ledger; and in the
+  scripted greybox race every callout against the granted record of its key), `tests/racers/test_traversal_effects.gd`
+  (with `--long`, every rail callout of the technical race against the granted record of its key, GRIND +10 FLOW and
+  RAIL TRANSFER +20 FLOW in the tick of the rail transfer). Evidence:
+  `development/autonomy/evidence/03-traversal-feedback-fix1-1/COMMANDS.md`; the rail-transfer pictures retaken.
+- **Links.** TD-040, TD-053, TD-054, TD-057, TD-058, TD-059, TD-063; 01; 08 section 5; MASTER 14; 09; KI-071, KI-075,
+  KI-076.
 
 ## 3. Technical approach per phase, mapped to the gates of 05
 

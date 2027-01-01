@@ -255,6 +255,40 @@ border_color = Color(0.9607843, 0.96862745, 1, 1)
 expand_margin_left = -7.0
 expand_margin_right = -7.0
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_callout_grind"]
+bg_color = Color(0.65882355, 0.33333334, 0.96862745, 1)
+skew = Vector2(0, -0.35)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+expand_margin_top = -8.0
+expand_margin_bottom = -8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_callout_transfer"]
+draw_center = false
+border_width_left = 7
+border_width_right = 7
+border_color = Color(0.65882355, 0.33333334, 0.96862745, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_callout_route"]
+draw_center = false
+skew = Vector2(0.3, 0)
+border_width_left = 6
+border_width_bottom = 6
+border_color = Color(0.21960784, 0.7411765, 0.972549, 1)
+expand_margin_left = -4.0
+expand_margin_right = -4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_draft_mark"]
+draw_center = false
+skew = Vector2(0.5, 0)
+border_width_left = 4
+border_width_right = 4
+border_color = Color(0.21960784, 0.7411765, 0.972549, 1)
+expand_margin_left = -6.0
+expand_margin_right = -6.0
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_overdrive_flash"]
 draw_center = false
 border_width_left = 14
@@ -323,6 +357,10 @@ FourwardStyles/styles/callout_slide = SubResource("StyleBoxFlat_callout_slide")
 FourwardStyles/styles/callout_trick = SubResource("StyleBoxFlat_callout_trick")
 FourwardStyles/styles/callout_landing = SubResource("StyleBoxFlat_callout_landing")
 FourwardStyles/styles/callout_gold = SubResource("StyleBoxFlat_callout_gold")
+FourwardStyles/styles/callout_grind = SubResource("StyleBoxFlat_callout_grind")
+FourwardStyles/styles/callout_transfer = SubResource("StyleBoxFlat_callout_transfer")
+FourwardStyles/styles/callout_route = SubResource("StyleBoxFlat_callout_route")
+FourwardStyles/styles/draft_mark = SubResource("StyleBoxFlat_draft_mark")
 FourwardStyles/styles/overdrive_flash = SubResource("StyleBoxFlat_overdrive_flash")
 HudCountdown/base_type = &"Label"
 HudCountdown/colors/font_color = Color(0.9607843, 0.96862745, 1, 1)

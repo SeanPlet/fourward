@@ -1,0 +1,61 @@
+Session 2 (2027-01-01). Fixture: development/autonomy/evidence/03-traversal-feedback-fix1-1/capture_rail_transfer.gd
+(a copy of 03-traversal-feedback/capture_traversal.gd that saves only rail_transfer.png; same race, ticks and shot rules).
+Each command exit 0. Device line of each run: D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
+Godot Engine v4.8.stable.steam.6b1d9928d.
+
+$ tools/dev/capture res://development/autonomy/evidence/03-traversal-feedback-fix1-1/capture_rail_transfer.gd --resolution 1920x1080 -- --size=1920x1080
+TRAVERSAL_SHOT size=1920x1080 shot=route_transition tick=1137 route=1 s=7.34 mode=GROUNDED rail=-1 transfer=-1 roll_deg=0.00 draft_shown=false draft_ticks=0 callouts=["ROUTE TRANSITION +40 FLOW"] saved=false
+TRAVERSAL_SHOT size=1920x1080 shot=grind tick=1430 route=1 s=69.43 mode=GRINDING rail=4801 transfer=-1 roll_deg=-8.60 draft_shown=false draft_ticks=0 callouts=[] saved=false
+TRAVERSAL_SHOT size=1920x1080 shot=grind_callout tick=1633 route=1 s=113.04 mode=GROUNDED rail=-1 transfer=-1 roll_deg=-0.52 draft_shown=false draft_ticks=0 callouts=["GRIND +10 FLOW"] saved=false
+TRAVERSAL_SHOT size=1920x1080 shot=rail_transfer tick=1922 route=1 s=170.86 mode=GRINDING rail=5802 transfer=-1 roll_deg=-0.20 draft_shown=false draft_ticks=0 callouts=["RAIL TRANSFER +20 FLOW", "GRIND +10 FLOW"] saved=true
+TRAVERSAL_SAVED size=1920x1080 shot=rail_transfer image=1920x1080 error=0 path=res://development/autonomy/evidence/03-traversal-feedback/captures/traversal_1920x1080/rail_transfer.png
+TRAVERSAL_DRAFT course=metro_phase03 started=0 placed=0 local_slot=0 behind_s=35.0 rival_s=40.0 lane=2
+TRAVERSAL_SHOT size=1920x1080 shot=draft tick=120 route=0 s=59.00 mode=GROUNDED rail=-1 transfer=-1 roll_deg=0.00 draft_shown=true draft_ticks=120 callouts=[] saved=false
+TRAVERSAL_CAPTURE_DONE size=1920x1080 saved=1 shots=["route_transition", "grind", "grind_callout", "rail_transfer", "draft"] saved_shots=["rail_transfer"]
+
+$ tools/dev/capture res://development/autonomy/evidence/03-traversal-feedback-fix1-1/capture_rail_transfer.gd --resolution 1280x720 -- --size=1280x720
+TRAVERSAL_SHOT size=1280x720 shot=route_transition tick=1137 route=1 s=7.34 mode=GROUNDED rail=-1 transfer=-1 roll_deg=0.00 draft_shown=false draft_ticks=0 callouts=["ROUTE TRANSITION +40 FLOW"] saved=false
+TRAVERSAL_SHOT size=1280x720 shot=grind tick=1430 route=1 s=69.43 mode=GRINDING rail=4801 transfer=-1 roll_deg=-8.60 draft_shown=false draft_ticks=0 callouts=[] saved=false
+TRAVERSAL_SHOT size=1280x720 shot=grind_callout tick=1633 route=1 s=113.04 mode=GROUNDED rail=-1 transfer=-1 roll_deg=-0.52 draft_shown=false draft_ticks=0 callouts=["GRIND +10 FLOW"] saved=false
+TRAVERSAL_SHOT size=1280x720 shot=rail_transfer tick=1922 route=1 s=170.86 mode=GRINDING rail=5802 transfer=-1 roll_deg=-0.20 draft_shown=false draft_ticks=0 callouts=["RAIL TRANSFER +20 FLOW", "GRIND +10 FLOW"] saved=true
+TRAVERSAL_SAVED size=1280x720 shot=rail_transfer image=1280x720 error=0 path=res://development/autonomy/evidence/03-traversal-feedback/captures/traversal_1280x720/rail_transfer.png
+TRAVERSAL_DRAFT course=metro_phase03 started=0 placed=0 local_slot=0 behind_s=35.0 rival_s=40.0 lane=2
+TRAVERSAL_SHOT size=1280x720 shot=draft tick=120 route=0 s=59.00 mode=GROUNDED rail=-1 transfer=-1 roll_deg=0.00 draft_shown=true draft_ticks=120 callouts=[] saved=false
+TRAVERSAL_CAPTURE_DONE size=1280x720 saved=1 shots=["route_transition", "grind", "grind_callout", "rail_transfer", "draft"] saved_shots=["rail_transfer"]
+
+$ tools/dev/capture res://development/autonomy/evidence/03-traversal-feedback-fix1-1/capture_rail_transfer.gd --resolution 2560x1080 -- --size=2560x1080
+TRAVERSAL_SHOT size=2560x1080 shot=route_transition tick=1137 route=1 s=7.34 mode=GROUNDED rail=-1 transfer=-1 roll_deg=0.00 draft_shown=false draft_ticks=0 callouts=["ROUTE TRANSITION +40 FLOW"] saved=false
+TRAVERSAL_SHOT size=2560x1080 shot=grind tick=1430 route=1 s=69.43 mode=GRINDING rail=4801 transfer=-1 roll_deg=-8.60 draft_shown=false draft_ticks=0 callouts=[] saved=false
+TRAVERSAL_SHOT size=2560x1080 shot=grind_callout tick=1633 route=1 s=113.04 mode=GROUNDED rail=-1 transfer=-1 roll_deg=-0.52 draft_shown=false draft_ticks=0 callouts=["GRIND +10 FLOW"] saved=false
+TRAVERSAL_SHOT size=2560x1080 shot=rail_transfer tick=1922 route=1 s=170.86 mode=GRINDING rail=5802 transfer=-1 roll_deg=-0.20 draft_shown=false draft_ticks=0 callouts=["RAIL TRANSFER +20 FLOW", "GRIND +10 FLOW"] saved=true
+TRAVERSAL_SAVED size=2560x1080 shot=rail_transfer image=2560x1080 error=0 path=res://development/autonomy/evidence/03-traversal-feedback/captures/traversal_2560x1080/rail_transfer.png
+TRAVERSAL_DRAFT course=metro_phase03 started=0 placed=0 local_slot=0 behind_s=35.0 rival_s=40.0 lane=2
+TRAVERSAL_SHOT size=2560x1080 shot=draft tick=120 route=0 s=59.00 mode=GROUNDED rail=-1 transfer=-1 roll_deg=0.00 draft_shown=true draft_ticks=120 callouts=[] saved=false
+TRAVERSAL_CAPTURE_DONE size=2560x1080 saved=1 shots=["route_transition", "grind", "grind_callout", "rail_transfer", "draft"] saved_shots=["rail_transfer"]
+
+Against the builder's record (03-traversal-feedback/COMMANDS.md 5.3, lines 265-270): every field of every shot
+is equal (ticks, route, s, mode, rail, transfer, roll, draft) except the callouts of rail_transfer, which were
+["RAIL TRANSFER ", "GRIND +30 FLOW"] and are now ["RAIL TRANSFER +20 FLOW", "GRIND +10 FLOW"] (newest first).
+The three pictures were opened and read: GRIND +10 FLOW above RAIL TRANSFER +20 FLOW (newest at the bottom),
+above the FLOW panel (FLOW x2, 25 / 100, BOOST, COMBO 3), outside the centre corridor; lean, sparks and the rest
+of the HUD as before.
+
+Sheets. Fixture: development/autonomy/evidence/03-traversal-feedback-fix1-1/compose_sheets.gd (a copy of
+03-traversal-feedback/compose_sheets.gd: same layout, references, crops and known differences; changed: the text of
+the rail_transfer panel, the retake note in the title and on its panels, and a check that every label ends inside
+its panel). The original could not be used as it is: its text of the rail_transfer panel says "RAIL TRANSFER over
+GRIND +30 FLOW", and it is outside the write scope of this task.
+
+$ tools/dev/capture res://development/autonomy/evidence/03-traversal-feedback-fix1-1/compose_sheets.gd --resolution 1920x1080
+(exit 0; D3D12 12_0 - Forward+ - NVIDIA GeForce RTX 3080 Ti)
+SHEET_TEXT_CHECKED labels=42 overflows=0
+SHEET_SAVED file=res://development/autonomy/evidence/03-traversal-feedback/comparisons/cmp_traversal_page-07_1920x1080.png size=1920x1807 error=0
+SHEET_SAVED file=res://development/autonomy/evidence/03-traversal-feedback/comparisons/cmp_traversal_17-live-race_1920x1080.png size=1920x1421 error=0
+SHEET_SAVED file=res://development/autonomy/evidence/03-traversal-feedback/comparisons/cmp_traversal_page-07_1280x720.png size=1920x1807 error=0
+SHEET_SAVED file=res://development/autonomy/evidence/03-traversal-feedback/comparisons/cmp_traversal_17-live-race_1280x720.png size=1920x1421 error=0
+SHEET_SAVED file=res://development/autonomy/evidence/03-traversal-feedback/comparisons/cmp_traversal_page-07_2560x1080.png size=1920x1699 error=0
+SHEET_SAVED file=res://development/autonomy/evidence/03-traversal-feedback/comparisons/cmp_traversal_17-live-race_2560x1080.png size=1920x1313 error=0
+SHEETS_DONE saved=6 failed=0
+The sizes equal those of the builder's sheets (03-traversal-feedback/COMMANDS.md 5.4). All six sheets were opened
+and read: the rail_transfer panel and the enlarged bottom-left corner of the page-7 sheets show GRIND +10 FLOW and
+RAIL TRANSFER +20 FLOW; the panel texts say so; every other panel is as before.

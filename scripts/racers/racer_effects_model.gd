@@ -16,6 +16,11 @@ extends RefCounted
 ## - **Trail**: two flat streaks behind the shoes while a trail source runs, by priority an
 ##   Overdrive (gold), a boost (cyan), a mini-turbo (the colour of its tier), a skid (the tier of
 ##   its sparks). An Overdrive adds the **accent** band beneath them in the colour of the athlete.
+## - **Grind sparks** (task 03-traversal-feedback; TD-064) leave the shoes on the rail while the
+##   racer grinds (`MotionState.Mode.GRINDING`), in a pool of their own (`grind_spark_cap`; with
+##   reduced effects `reduced_grind_spark_cap`) on a clock of their own (`grind_spark_rate_hz`).
+##   They live and fall as the sparks of the tiers; `RacerEffects` draws them in the layout
+##   `MERGED` only, as pink stars. They are not one of `EFFECTS` (the effects of Phase 02).
 ##
 ## It reads copies of the FLOW and motion state of the drawn racer and writes nothing (R6). Each
 ## effect is a pool of a fixed size, its cap: a new particle replaces the oldest, so an effect never
@@ -35,6 +40,11 @@ const EFFECT_PIPS: StringName = &"pips"
 const EFFECT_TRAIL: StringName = &"trail"
 const EFFECT_ACCENT: StringName = &"accent"
 const EFFECTS: Array[StringName] = [EFFECT_SPARKS, EFFECT_PIPS, EFFECT_TRAIL, EFFECT_ACCENT]
+## The sparks of a rail grind, counted against their own cap (not one of `EFFECTS`).
+const EFFECT_GRIND_SPARKS: StringName = &"grind_sparks"
+## The generator of a grind spark is seeded with the seed of the racer times this factor plus the
+## tick of the grind clock (another factor than that of the tier sparks).
+const GRIND_SEED_FACTOR: int = 1000033
 ## The streaks of one trail segment: one behind each shoe.
 const STREAKS: int = 2
 ## A segment is at least this long, so that a racer that stands still leaves no gap of zero.
@@ -146,6 +156,23 @@ var _trail_full: bool = false
 var _accent_full: bool = false
 ## How many writes of a pool wrote its born particles alone (`get_born_writes`).
 var _born_writes: int = 0
+## The grind sparks: their pool, their clock, whether the racer ground in the last frame, and
+## their instance data (written by `write_grind_instances` as the sparks of a tier).
+var _grind_birth: PackedFloat64Array = PackedFloat64Array()
+var _grind_origin: PackedVector3Array = PackedVector3Array()
+var _grind_velocity: PackedVector3Array = PackedVector3Array()
+var _grind_next: int = 0
+var _grind_clock: int = 0
+var _grind_newest: float = NO_TIME
+var _grinding_now: bool = false
+var _grind_data: PackedFloat32Array = PackedFloat32Array()
+var _grind_written: int = 0
+var _grind_version: int = 0
+var _grind_held_index: PackedInt32Array = PackedInt32Array()
+var _grind_held_birth: PackedFloat64Array = PackedFloat64Array()
+var _grind_dirty: bool = true
+var _grind_next_change: float = INF
+var _written_grind_color: Color = Color(0.0, 0.0, 0.0, 0.0)
 
 
 ## Takes the tunables, the seed of the racer and the colour of its athlete (the accent of an
@@ -187,6 +214,12 @@ func configure(config: RacerEffectsConfig, racer_seed: int, accent: Color) -> vo
 	_accent_source.fill(0)
 	_accent_colors.clear()
 	_accent_colors.append(accent)
+	_grind_birth.resize(config.grind_spark_cap)
+	_grind_origin.resize(config.grind_spark_cap)
+	_grind_velocity.resize(config.grind_spark_cap)
+	_grind_data.resize(config.grind_spark_cap * STRIDE)
+	_grind_held_index.resize(config.grind_spark_cap)
+	_grind_held_birth.resize(config.grind_spark_cap)
 	reset()
 
 
@@ -202,6 +235,7 @@ func reset() -> void:
 	_trail_now = TrailSource.NONE
 	_pips_shown = false
 	_pips_lit = 0
+	_grinding_now = false
 
 
 ## One frame: `drawn_seconds` is the race time of the drawn moment, `place` the transform of the
@@ -217,6 +251,7 @@ func advance(drawn_seconds: float, place: Transform3D, motion: MotionState,
 		_now = drawn_seconds
 		_spark_clock = floori(drawn_seconds * _config.spark_rate_hz)
 		_trail_clock = floori(drawn_seconds / _config.trail_interval_seconds)
+		_grind_clock = floori(drawn_seconds * _config.grind_spark_rate_hz)
 	_now = drawn_seconds
 	var powerstep: PowerstepState = flow.powerstep
 	var charge: int = clampi(powerstep.charge, 0, RacerEffectsConfig.TIER_COUNT)
@@ -225,8 +260,10 @@ func advance(drawn_seconds: float, place: Transform3D, motion: MotionState,
 	_trail_now = trail_source_of(flow)
 	_pips_shown = skidding or charge > 0
 	_pips_lit = charge
+	_grinding_now = motion.mode == MotionState.Mode.GRINDING
 	_emit_sparks(place, motion, skidding)
 	_emit_trail(place, motion.forward_speed)
+	_emit_grind_sparks(place)
 	if not _pips_shown:
 		return
 	for index: int in RacerEffectsConfig.PIP_COUNT:
@@ -295,6 +332,8 @@ func has_live(effect: StringName) -> bool:
 			return _fade(_accent_newest, _config.trail_seconds) > 0.0
 		EFFECT_PIPS:
 			return _pips_shown
+		EFFECT_GRIND_SPARKS:
+			return _fade(_grind_newest, _config.spark_seconds) > 0.0
 	return false
 
 
@@ -309,6 +348,8 @@ func count_alive(effect: StringName) -> int:
 			return _count(_accent_birth, _config.trail_seconds)
 		EFFECT_PIPS:
 			return RacerEffectsConfig.PIP_COUNT if _pips_shown else 0
+		EFFECT_GRIND_SPARKS:
+			return _count(_grind_birth, _config.spark_seconds)
 	return 0
 
 
@@ -323,6 +364,8 @@ func cap_of(effect: StringName) -> int:
 			return _config.accent_cap
 		EFFECT_PIPS:
 			return RacerEffectsConfig.PIP_COUNT
+		EFFECT_GRIND_SPARKS:
+			return _config.grind_spark_cap_for(reduced_effects)
 	return 0
 
 
@@ -455,6 +498,129 @@ func _emit_trail(place: Transform3D, forward_speed: float) -> void:
 				_accent_born.append(slot)
 
 
+## The grind sparks of the frame: one per tick of the grind clock while the racer grinds, from the
+## shoes on the rail (in turn the left and the right one), back along the rail, up and to both
+## sides; at most a cap of them per frame, as the sparks of the tiers.
+func _emit_grind_sparks(place: Transform3D) -> void:
+	var rate: float = _config.grind_spark_rate_hz
+	var target: int = floori(_now * rate)
+	var cap: int = _config.grind_spark_cap_for(reduced_effects)
+	var first: int = maxi(_grind_clock + 1, target - cap + 1)
+	_grind_clock = target
+	if not _grinding_now:
+		return
+	for clock: int in range(first, target + 1):
+		_rng.seed = _seed * GRIND_SEED_FACTOR + clock
+		var shoe: float = 0.5 * _config.shoe_offset_m * (1.0 if posmod(clock, 2) == 0 else -1.0)
+		var direction: Vector3 = Vector3(_rng.randf_range(-0.9, 0.9), _rng.randf_range(0.3, 1.0),
+				_rng.randf_range(0.4, 1.0)).normalized()
+		var speed: float = _config.grind_spark_speed_mps * _rng.randf_range(0.6, 1.0)
+		var slot: int = _grind_next % cap
+		_grind_next = (slot + 1) % cap
+		_grind_dirty = true
+		_grind_birth[slot] = minf(float(clock) / rate, _now)
+		_grind_newest = maxf(_grind_newest, _grind_birth[slot])
+		_grind_origin[slot] = place * Vector3(shoe, _config.grind_spark_height_m, 0.0)
+		_grind_velocity[slot] = place.basis * (direction * speed)
+
+
+## True when the racer ground a rail in the frame drawn last.
+func is_grinding() -> bool:
+	return _grinding_now
+
+
+## The size of the pool of the grind sparks; `grind_fade` is 0 for an index that holds none.
+func get_grind_capacity() -> int:
+	return _grind_birth.size()
+
+
+func grind_fade(index: int) -> float:
+	return _fade(_grind_birth[index], _config.spark_seconds)
+
+
+func grind_birth(index: int) -> float:
+	return _grind_birth[index]
+
+
+func grind_velocity(index: int) -> Vector3:
+	return _grind_velocity[index]
+
+
+## Where a grind spark is at the reference age (`get_spark_reference_age`), as `spark_reference`.
+func grind_reference(index: int) -> Vector3:
+	var age: float = get_spark_reference_age()
+	return (_grind_origin[index] + _grind_velocity[index] * age
+			+ Vector3.DOWN * (0.5 * _config.spark_gravity_mps2 * age * age))
+
+
+## Writes the instance data of the live grind sparks into `get_grind_data()` in the order of their
+## pool, as a spark of a tier (the scale `grind_spark_size_m` at `grind_reference`, `color` with
+## alpha 1, the custom data velocity and birth), when a grind spark was born or died since the last
+## write (or the colour changed); an instance that holds the same spark as before keeps its data.
+## The version (`get_grind_version`) moves whenever the data or the count changed.
+func write_grind_instances(color: Color) -> void:
+	if color != _written_grind_color:
+		_written_grind_color = color
+		_grind_held_index.fill(-1)
+		_grind_dirty = true
+	if not _grind_dirty and _now < _grind_next_change:
+		return
+	_grind_dirty = false
+	var life: float = _config.spark_seconds
+	var next_change: float = INF
+	var written: int = 0
+	var changed: bool = false
+	for index: int in _grind_birth.size():
+		var birth: float = _grind_birth[index]
+		# Dead or not yet born: the predicate of `_fade(birth, life) <= 0`.
+		if birth == NO_TIME or birth > _now or 1.0 - (_now - birth) / life <= 0.0:
+			if birth != NO_TIME and birth > _now:
+				next_change = minf(next_change, birth)
+			continue
+		next_change = minf(next_change, birth + life - DEATH_EARLY_SECONDS)
+		var at: int = written
+		written += 1
+		if _grind_held_index[at] == index and _grind_held_birth[at] == birth:
+			continue
+		_grind_held_index[at] = index
+		_grind_held_birth[at] = birth
+		changed = true
+		var size: float = _config.grind_spark_size_m
+		var origin: Vector3 = grind_reference(index)
+		var velocity: Vector3 = _grind_velocity[index]
+		var base: int = at * STRIDE
+		_grind_data[base] = size
+		_grind_data[base + 3] = origin.x
+		_grind_data[base + 5] = size
+		_grind_data[base + 7] = origin.y
+		_grind_data[base + 10] = size
+		_grind_data[base + 11] = origin.z
+		_grind_data[base + 12] = color.r
+		_grind_data[base + 13] = color.g
+		_grind_data[base + 14] = color.b
+		_grind_data[base + 15] = 1.0
+		_grind_data[base + 16] = velocity.x
+		_grind_data[base + 17] = velocity.y
+		_grind_data[base + 18] = velocity.z
+		_grind_data[base + 19] = birth
+	_grind_next_change = next_change
+	if changed or written != _grind_written:
+		_grind_version += 1
+	_grind_written = written
+
+
+func get_grind_data() -> PackedFloat32Array:
+	return _grind_data
+
+
+func get_grind_written() -> int:
+	return _grind_written
+
+
+func get_grind_version() -> int:
+	return _grind_version
+
+
 func _clear_pools() -> void:
 	_spark_birth.fill(NO_TIME)
 	_trail_birth.fill(NO_TIME)
@@ -478,6 +644,11 @@ func _clear_pools() -> void:
 	_spark_dirty = true
 	_trail_dirty = true
 	_accent_dirty = true
+	_grind_birth.fill(NO_TIME)
+	_grind_next = 0
+	_grind_newest = NO_TIME
+	_grind_held_index.fill(-1)
+	_grind_dirty = true
 
 
 ## Writes the instance data of the live particles of the moment drawn last (KI-071): the sparks of

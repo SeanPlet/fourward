@@ -18,6 +18,10 @@ extends RacerStandIn
 ## Nothing here writes simulation state (R6). The pose is a function of what is drawn: the
 ## animation player is in manual process mode, so it never advances by itself, and every frame
 ## it is set to the clip and the time that the selector gives.
+##
+## On a rail the model leans (task 03-traversal-feedback; `RacerLean`): a roll of the model node
+## about the forward axis at the feet, eased by drawn time and capped, over the clip of the
+## selector; no new animation asset.
 
 const MODEL_SCENE_PATH: String = "res://scenes/characters/placeholder_racer.tscn"
 const MODEL_NODE_NAME: String = "PlaceholderRacer"
@@ -45,12 +49,22 @@ var _selector: RacerClipSelector = RacerClipSelector.new()
 var _model_tried: bool = false
 var _model_problems: PackedStringArray = PackedStringArray()
 var _model_ready: bool = false
+## The lean on a rail, the transform of the model as it was loaded, the roll drawn last, and the
+## seconds of one tick (for the drawn moment of a frame).
+var _lean: RacerLean = RacerLean.new()
+var _model_base: Transform3D = Transform3D.IDENTITY
+var _drawn_roll: float = 0.0
+var _tick_seconds: float = 1.0 / 60.0
 
 
 ## Builds the box of the base class, and once the model; takes the tunables of the race for the
 ## clip choice and forgets the race before.
 func configure(params: MovementParams) -> void:
 	super.configure(params)
+	if params.tick_seconds > 0.0:
+		_tick_seconds = params.tick_seconds
+	_lean.reset()
+	_apply_roll(0.0)
 	if not _model_tried:
 		_model_tried = true
 		_model_problems = _load_model()
@@ -72,6 +86,26 @@ func show_racer(course: RaceCourse, previous: RacerState, current: RacerState,
 		current_tick: int, fraction: float) -> void:
 	show_motion(course, previous.motion, current.motion, fraction)
 	pose(previous.motion, current.motion, current_tick, fraction)
+	_apply_roll(_lean.update((float(current_tick - 1) + clampf(fraction, 0.0, 1.0))
+			* _tick_seconds, previous.motion, current.motion, current.grind))
+
+
+## The lean on a rail: the model drawn with this roll (radians) about the forward axis at the feet.
+func _apply_roll(roll: float) -> void:
+	if roll == _drawn_roll:
+		return
+	_drawn_roll = roll
+	if _model != null:
+		_model.transform = Transform3D(Basis(Vector3.BACK, roll), Vector3.ZERO) * _model_base
+
+
+## The roll of the model drawn last (radians; 0 upright) and the lean that gives it.
+func get_drawn_roll() -> float:
+	return _drawn_roll
+
+
+func get_lean() -> RacerLean:
+	return _lean
 
 
 ## Poses the model only: the clip and its time for the moment between two ticks.
@@ -159,6 +193,7 @@ func _load_model() -> PackedStringArray:
 	model.name = MODEL_NODE_NAME
 	add_child(model)
 	_model = model
+	_model_base = model.transform
 	_player = model.get_node_or_null(PLAYER_PATH) as AnimationPlayer
 	_skeleton = model.get_node_or_null(SKELETON_PATH) as Skeleton3D
 	_mesh_instance = model.get_node_or_null(MESH_PATH) as MeshInstance3D

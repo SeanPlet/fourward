@@ -147,3 +147,76 @@ four combinations of the two forks. The kinds of the committed scripts behave as
   elevated_shortcut_plain 55.717 s; written into `docs/BALANCE_NOTES.md` section 6.
 - A `grep` through Bash was denied by the permission rules (no approval surface); the Grep tool was used instead.
 - Not yet run in this session: `tools/dev/import` and the whole `tools/dev/run_tests`.
+
+## 7. Session 6 (2027-01-01): verification, the time probe of shared data, the registers, the final runs
+
+Code unchanged since session 5 (no file under `tests/` or `resources/` edited in this session).
+
+- `tools/dev/import` -> exit 0, no error line (first scan, editor layout ready).
+- `tools/dev/run_tests` (the tree as left by session 5) -> exit 0:
+  `TESTS_DURATION run_msec=59993 since_engine_start_msec=60220`, `TESTS_INFO passed=1049 skipped=0 engine_warnings=0`,
+  `TESTS_SUMMARY suites=146 tests=1049 failed=0`, `TESTS_HELD files=88 changed=0`, `TESTS_LONG held_back=21
+  included=0`. Suite times: hygiene/test_scripts 5014 ms (its load test passed), track_generation/test_route_runs
+  1025 ms. 7 ms under 60 s.
+- `tools/dev/run_tests -- --filter=track_generation/test_route_runs --long` -> exit 0,
+  `TESTS_SUMMARY suites=1 tests=6 failed=0`, suite 4815 ms, `TESTS_LONG held_back=0 included=2`, `run_msec=13490`:
+  with `PLAIN_SHORTCUT` of session 5 the pilot still presses the four committed scripts exactly, and the second
+  runs give the same hashes.
+- Probe `share_probe.gd` (this folder, evidence only; is the slow side-by-side stepping caused by shared data?):
+  `tools/dev/godot --headless -s res://development/autonomy/evidence/03-route-runs/share_probe.gd` -> exit 0:
+
+  ```
+  SHARE_PROBE way=shared prepare_usec=48642 side_by_side_usec=941278 same_finishes=true
+  SHARE_PROBE way=course prepare_usec=49680 side_by_side_usec=950784 same_finishes=true
+  SHARE_PROBE way=all prepare_usec=55289 side_by_side_usec=938906 same_finishes=true
+  SHARE_PROBE way=shared prepare_usec=41339 side_by_side_usec=938817 same_finishes=true
+  SHARE_PROBE way=course prepare_usec=57496 side_by_side_usec=936084 same_finishes=true
+  SHARE_PROBE way=all prepare_usec=48625 side_by_side_usec=941491 same_finishes=true
+  ```
+
+  Each race with its own deep copy of the course (`duplicate_deep(Resource.DEEP_DUPLICATE_ALL)`), or of the
+  course, the movement and the tick settings, steps as fast as with the shared data (936 to 951 against 939 to
+  941 ms), with the same finishes and hashes. Together with `pool_probe.gd` (high priority with 8 tasks slower than
+  the default group) the cost lies in the stepping itself, in the simulation (`scripts/race`, outside the scope).
+  `copy_racer_to` already copies the progress fields only (`RacerState.copy_progress_from`), so the per-tick part of
+  the kit (about 50 ms of a 120 Hz race alone, `step_probe.gd`) would give under 0.1 s of wall time at most; no code
+  was changed for time.
+- Correction of section 5: its "4705 to 4771 ms in the last runs before this task" for the hygiene suite was
+  written from the output of runs that were not kept as logs. The recorded values before this task are those of
+  task `03-traversal-validation` (its `COMMANDS.md`: 4143, 4249, 4377, 4362 and 4593 ms; 4593 ms in its session 7);
+  KI-080 cites those.
+- Registers and documents written in this session (none is read by a test; `docs/TECHNICAL_PLAN.md`, which tests
+  parse, was not edited in this session): `docs/KNOWN_ISSUES.md` (top note of the task; KI-079 and KI-080 new in
+  section C; KI-066 paragraph and impact; KI-073 measured cost; KI-077 item (2) and its unblock; the row of section
+  J; counts checked by section: 6 BLOCKED, 9 UNVERIFIED, 38 + 3 OPEN, 24 resolved, 80 entries),
+  `docs/TRACK_SEGMENT_GUIDE.md` (head note; section 13: the run bullet and KI-079), `docs/DEVELOPMENT_STATUS.md` (the
+  row of the task in the Phase 03 task log).
+- Facts checked against their sources for the registers: the fork ticks of the technical run (`route_changes` of
+  `route_comparison.jsonl`: way 0.19999999999998863 m at 60 and 0.09999999999999432 m at 120 ticks/s, into route 1
+  at 0.0406 / 0.0579 m and route 2 at 0.1367 / 0.0535 m); `CleanFinishChecker.observe` counts `motion.s <=
+  _previous_s` whatever the route (`scripts/race/clean_finish_checker.gd` line 106); the crash costs of
+  `docs/BALANCE_NOTES.md` 6.6 finding 1 from `FINISHES` of `tests/race/test_recorded_scripts.gd` (60 ticks/s: minor
+  3801 + 0.5714 against 3794 + 0.5373, 0.117 s; major 3881 + 0.8060, 1.455 s; fall 3942 + 0.5373, 2.467 s).
+
+### 7.1 Final runs (after the last document edit)
+
+- `tools/dev/import` -> exit 0, no error line.
+- `tools/dev/run_tests` -> exit 0, the last lines:
+
+  ```
+  TESTS_HELD files=88 changed=0
+  TESTS_SLOWEST rank=1 msec=5018 suite=res://tests/hygiene/test_scripts.gd
+  TESTS_SLOWEST rank=2 msec=3228 suite=res://tests/race/test_recorded_scripts.gd
+  TESTS_LONG held_back=21 included=0
+  TESTS_DURATION run_msec=59169 since_engine_start_msec=59392
+  TESTS_INFO passed=1049 skipped=0 engine_warnings=0 filter=<none>
+  TESTS_SUMMARY suites=146 tests=1049 failed=0
+  ```
+
+  `TEST_SUITE res://tests/track_generation/test_route_runs.gd tests=4 failed=0 skipped=0`, suite 1010 ms. The
+  three `ERROR:` blocks are the probes that tests provoke on purpose (`test_scripted_race_runs.gd` twice,
+  `test_racer_visual.gd` once); no `SCRIPT ERROR:` or `Parse Error:` line.
+
+`run_msec` of this task: 57830 before it (section 1); 59624 and 59249 (each with one failing hygiene check, since
+fixed), then 59811, 59993 and 59169 on its final code, each green: 0.19, 0.007 and 0.83 s under the rule of 60 s.
+The hygiene suite: 4979, 5014 and 5018 ms in those green runs (the load test passed in each; KI-080).

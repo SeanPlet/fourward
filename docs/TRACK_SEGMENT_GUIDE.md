@@ -15,6 +15,11 @@ surface and differ in height only where they lie beside each other: U06, R04 and
 knots of its centrelines (section 6.5), and rule 19 of section 9 with its check `RouteClearance` keeps the room
 between routes. A registry with a problem of its own no longer yields a course (section 5)._
 
+_Updated by task `03-route-runs` on 2027-01-01 (TD-062; gate criterion G1 of `docs/plans/PHASE_03.md` section
+4.1): section 13 records the recorded runs of the whole course and KI-079. No template, row, rail or connector was
+changed, so the course, its fingerprint and the pins of the traversal suites are those of task
+`03-traversal-validation`._
+
 ## 1. What a segment template is
 
 Metro Madness is assembled from **segment templates** (03: 28 of them, four districts). A template is one
@@ -667,8 +672,9 @@ the interface document.
 
 Listed in `docs/KNOWN_ISSUES.md` as KI-077 (segments), KI-078 (what the reachability checker and the guards do
 not cover), KI-050 (the placement is not yet captured in a rendered race), KI-073 (skill opportunities and
-launches on route 0 only) and KI-074 (the world mapping of a course with branches is data that a check reads;
-nothing draws it yet):
+launches on route 0 only), KI-074 (the world mapping of a course with branches is data that a check reads;
+nothing draws it yet) and KI-079 (`CleanFinishChecker` counts every fork tick as a tick without progress; the
+route kits of `tests/track_generation` measure the way along the route graph instead):
 
 - Nothing draws a template yet and the application does not play the Phase 03 course: task
   `03-route-visuals-camera`. The curves, the swings, the previews and the bounds are data that no picture has
@@ -683,11 +689,20 @@ nothing draws it yet):
   not cover (KI-078): it proves baseline movement in the lanes and modes that the movement has, at the base
   speeds 12 and 18 m/s and at three sub-tick phases, not every speed between; the C6 fuzz is random, not
   exhaustive.
-- No recorded script runs the course from start to finish yet (task `03-route-runs`); the stepped tests place a
-  racer before the element that they test, and the fuzz of the tool runs whole races with random presses.
+- Recorded runs of the whole course: done by task `03-route-runs` (TD-062; gate criterion G1 of
+  `docs/plans/PHASE_03.md` section 4.1). Four scripts of `resources/maps/phase03_scripts/`, pressed by the pilot
+  `tests/track_generation/route_run_pilot.gd`, reach a validated finish at 60 and 120 ticks per second and are
+  replayed to pinned finishes and hashes by `tests/track_generation/test_route_runs.gd`: `route_safe` and
+  `route_safe_cap` (18 m/s) on the main route, `route_technical` (the U06 technical connector, the rails of R02
+  and R03, the R03 transfer, the R04 merge and drop, the F01 shortcut) and `route_recovery` (one minor hit on the
+  elevated branch, recovered on it). `tests/track_generation/route_comparison.gd` compares the routes
+  (`docs/BALANCE_NOTES.md` section 6). Left open: no run with a major hit or a fall (KI-050), and no run of a
+  person (KI-007). A template change that moves a row, a rail or a connector changes those finishes: record the
+  scripts again (`tests/track_generation/record_route_runs.gd`) and re-pin the suite (its head says how).
 - The rails, the transfer and the technical fork of the course are reached and left by baseline movement (rule
   I5, `test_traversal_rules.gd`) and crossed by the placed windows of `test_checkpoint_guards.gd`; their FLOW
-  rules are proven on the fixture courses of task `03-rail-grinding`.
+  rules are proven on the fixture courses of task `03-rail-grinding`, and on this course in the technical run of
+  task `03-route-runs` (every rail, the transfer and the route transition credited once, at both rates).
 - `difficulty`, `traversal_seconds`, `min_reaction_seconds` (1.0 s), the lengths and the rows are plan values that
   no person has played (KI-007).
 - The `DROP` connector is used by no template (TD-060 item 6).

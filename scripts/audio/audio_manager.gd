@@ -215,6 +215,9 @@ func _change_loop(change: AudioCueRouter.Loop) -> void:
 				_pool.renew(_loop_voice, _bank.cue_of(String(AudioCueSet.GRIND_LOOP_CUE))
 						.playing_seconds())
 				return
+			if _loop_voice != AudioVoicePool.NO_VOICE:
+				# A loop whose hold ran out in this frame: its player stops before a new one.
+				_end_loop()
 			var voice: int = _start(AudioCueSet.GRIND_LOOP_CUE, 0)
 			if voice != AudioVoicePool.NO_VOICE:
 				_loop_voice = voice

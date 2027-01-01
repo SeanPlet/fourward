@@ -8,9 +8,9 @@ extends "res://tests/harness/suite.gd"
 ## race, no prediction, no repeated id); the loop stops at the exit, the hop, a hit, a fall, the
 ## finish, the end of the race, a state copy off the rail and the end of its hold; the cap and the
 ## priority of a hit over every traversal cue; a refused and a repeated transfer grant of a real
-## race play nothing; and a scripted race of two racers with a grind, a transfer and a draft gives
-## the state hashes of the same race without audio in every tick. Headless: the audio driver is
-## the dummy one, so what a person hears is not tested (docs/KNOWN_ISSUES.md KI-007).
+## race play nothing; and a scripted race of two racers with a grind, a transfer, a draft and a hop
+## gives the state hashes of the same race without audio in every tick. Headless: the audio driver
+## is the dummy one, so what a person hears is not tested (docs/KNOWN_ISSUES.md KI-007).
 
 const RaceKit := preload("res://tests/race/race_kit.gd")
 const FlowKit := preload("res://tests/flow/flow_kit.gd")
@@ -73,7 +73,6 @@ func tear_down() -> void:
 ## no further than two neighbouring samples inside it; the 18 streams of Phase 02 are unchanged.
 func test_the_traversal_cues_are_synthesised_repeatably_below_full_scale() -> void:
 	var bank: AudioCueBank = _audio.get_bank()
-	var again: AudioCueBank = AudioCueBank.build(_cue_set)
 	for key: String in TRAVERSAL_CUES:
 		var cue: AudioCue = bank.cue_of(key)
 		if not check_not_null(cue, "the bank has %s" % key):
@@ -85,9 +84,12 @@ func test_the_traversal_cues_are_synthesised_repeatably_below_full_scale() -> vo
 		check_eq(AudioCueSynth.sample_count(bytes), roundi(cue.note_seconds * _cue_set.sample_rate)
 				* cue.notes_hz.size(), "%s: samples" % key)
 		var peak: float = AudioCueSynth.peak_of(bytes)
-		check(peak < 1.0 and peak <= AudioCue.PEAK_MAX, "%s: peak %s below full scale" % [key, peak])
+		check(peak < 1.0 and peak <= AudioCue.PEAK_MAX,
+				"%s: peak %s below full scale" % [key, peak])
 		check_near(peak, cue.peak, 1.0 / AudioCueSynth.FULL_SCALE, "%s: the peak of the data" % key)
-		check_eq(AudioCueSynth.sha256_of(again.stream_of(key).data), AudioCueSynth.sha256_of(bytes),
+		# Only the new streams are made again here (tests/audio/test_audio_cues.gd makes the set).
+		var again: AudioStreamWAV = AudioCueSynth.stream_of(cue, _cue_set.sample_rate)
+		check_eq(AudioCueSynth.sha256_of(again.data), AudioCueSynth.sha256_of(bytes),
 				"%s: a second generation gives the same bytes" % key)
 		check_eq(cue.priority, AudioCue.Priority.SKILL, "%s is a skill cue" % key)
 		check_eq(cue.loop, key == "grind_loop", "%s: a loop only for the grind loop" % key)
@@ -189,7 +191,8 @@ func test_each_traversal_cue_plays_only_for_its_confirmed_event_of_the_local_rac
 func test_the_grind_loop_stops_at_exit_hop_fall_and_finish() -> void:
 	var stops: Array[Array] = [
 		[RaceEvents.GRIND_ENDED, &"completed"], [RaceEvents.GRIND_ENDED, &"hop"],
-		[RaceEvents.GRIND_ENDED, RaceEvents.TAG_MINOR], [RaceEvents.GRIND_ENDED, RaceEvents.TAG_MAJOR],
+		[RaceEvents.GRIND_ENDED, RaceEvents.TAG_MINOR],
+		[RaceEvents.GRIND_ENDED, RaceEvents.TAG_MAJOR],
 		[RaceEvents.FELL, &""], [RaceEvents.HIT, RaceEvents.TAG_MAJOR], [RaceEvents.FINISHED, &""],
 		[RaceEvents.RACE_ENDED, RaceEvents.TAG_TIME_LIMIT],
 	]
@@ -206,22 +209,30 @@ func test_the_grind_loop_stops_at_exit_hop_fall_and_finish() -> void:
 		if stop[0] == RaceEvents.RACE_ENDED:
 			event.actor_slot = -1
 		_bus.publish(event)
-		check(not _audio.is_loop_playing() and not _audio.is_voice_active(voice),
+		# The hit may take the voice that the loop left; it plays the hit then.
+		var freed: bool = (not _audio.is_voice_active(voice)
+				or _audio.get_voice_cue(voice) != AudioCueSet.GRIND_LOOP_CUE)
+		check(not _audio.is_loop_playing() and freed,
 				"%s %s stops the loop and frees its voice" % stop)
 		check_eq(_stopped, PackedStringArray(["grind_loop"]), "one stop at %s" % stop[0])
 		check_eq(_played.count("hit"), 1 if stop[0] == RaceEvents.HIT else 0, "the hit still plays")
 	# State copies: on the rail they renew the hold for seconds; off it they stop the loop.
 	_new_race()
-	var state: RaceState = RaceKit.read_state(FlowKit.open_race(RATE,
-			PackedInt32Array([LOCAL_SLOT])))
-	var motion: MotionState = state.racer_of_slot(LOCAL_SLOT).motion
+	# A plain state copy of the race with the local racer: only its mode matters here.
+	var state: RaceState = RaceState.new()
+	state.race_id = RaceKit.RACE_ID
+	var racer: RacerState = RacerState.new()
+	racer.slot = LOCAL_SLOT
+	state.racers.append(racer)
+	var motion: MotionState = racer.motion
 	_bus.publish(_event(RaceEvents.GRIND_STARTED, &"route", 703.0))
 	var hold: float = _cue_set.cue_of(&"grind_loop").hold_seconds
 	motion.mode = MotionState.Mode.GRINDING
 	for frame: int in ceili(3.0 * hold / FRAME_SECONDS):
 		_audio.show_state(state)
 		_audio.advance(FRAME_SECONDS)
-	check(_audio.is_loop_playing(), "state copies on the rail hold the loop for %s s" % (3.0 * hold))
+	check(_audio.is_loop_playing(),
+			"state copies on the rail hold the loop for %s s" % (3.0 * hold))
 	motion.mode = MotionState.Mode.AIRBORNE
 	_audio.show_state(state)
 	check(not _audio.is_loop_playing() and not _audio.is_grinding(), "a copy off the rail stops it")
@@ -268,7 +279,8 @@ func test_the_cap_holds_and_a_hit_is_never_dropped_for_a_traversal_cue() -> void
 	check_eq(_dropped, PackedStringArray(), "the hit was not dropped")
 	for voice: int in cap:
 		var cue: AudioCue = _cue_set.cue_of(_audio.get_voice_cue(voice))
-		check_eq(_audio.get_player(voice).volume_db, cue.volume_db, "voice %d is not ducked" % voice)
+		check_eq(_audio.get_player(voice).volume_db, cue.volume_db,
+				"voice %d is not ducked" % voice)
 	# Every voice a hit: each traversal cue finds no voice.
 	for index: int in cap:
 		_bus.publish(_event(RaceEvents.HIT, RaceEvents.TAG_MINOR, 1.0))
@@ -316,7 +328,10 @@ func test_a_refused_or_repeated_transfer_grant_plays_no_transfer_cue() -> void:
 	bus.publish_all(events)
 	check_eq(Rails.tagged(events, RaceEvents.PERFECT_ACTION, Rails.TRANSFER,
 			&"route_transition").size(), 1, "the transfer is paid")
-	check_eq(_traversal(_played), PackedStringArray(["rail_transfer"]), "one transfer cue")
+	# The racer was written on to rail A: the grind_started of rail B starts the loop, no one-shot.
+	var heard: PackedStringArray = _traversal(_played)
+	check_eq(heard.count("rail_transfer"), 1, "one transfer cue in %s" % [heard])
+	check_eq(heard.count("grind_start"), 0, "no grind start at the transfer in %s" % [heard])
 	_played.clear()
 	bus.publish_all(events)
 	check_eq(_played, PackedStringArray(), "repeated events play nothing")
@@ -340,26 +355,37 @@ func _traversal(played: PackedStringArray) -> PackedStringArray:
 
 ## A scripted race of two racers on the rail fixture at 60 ticks per second: the local racer runs
 ## 5 m behind its rival on the same line; both jump on to rail A, transfer to rail B at its window
-## and ride it to its end; the local racer drafts its rival. The race is played without audio (the
-## pilot below presses the inputs and they are kept), then the kept inputs again with an
-## AudioManager on the bus of its events and the state copy of every tick: the state hash is the
-## same after every tick. The cues of the local racer are exactly those of its events, nothing of
-## the rival plays, and the loop plays in exactly the ticks in which the local racer grinds.
+## and the local racer drafts its rival; the local racer hops off rail B at `Rails.HOP_S` (as in
+## `Rails.play_window`) while the rival rides on. Two copies of the race run in step with the same
+## inputs (the pilot below presses them from the state of the heard copy): one without audio, one
+## with an AudioManager on the bus of its events and the state copy of every tick. The state
+## hashes of the two are the same after every tick up to the landing of the hop of the local
+## racer. The cues of the local racer are exactly those of its events, nothing of the rival plays,
+## and the loop plays in exactly the ticks in which the local racer grinds.
 func test_a_scripted_race_with_a_grind_a_transfer_and_a_draft_gives_the_same_hashes() -> void:
-	var first: RaceSimulation = _pair_race()
-	if not check_not_null(first, "the race of two is set up"):
+	var quiet: RaceSimulation = _pair_race()
+	var heard: RaceSimulation = _pair_race()
+	if not check(quiet != null and heard != null, "the two races of two are set up"):
 		return
-	var pressed: Array[PackedInt32Array] = [PackedInt32Array(), PackedInt32Array()]
-	var hashes: PackedInt64Array = PackedInt64Array()
+	var bus: RaceEventBus = RaceEventBus.new()
+	_audio.begin_race(bus, LOCAL_SLOT, RaceKit.RACE_ID)
+	_played.clear()
+	_dropped.clear()
 	var events: Array[RaceEvent] = []
-	var jump_s: float = Rails.A_ENTRY - float(Rails.jump_snap_ticks(first.get_params(),
-			Rails.RAIL_HEIGHT)) * SPEED * first.get_params().tick_seconds
+	var jump_s: float = Rails.A_ENTRY - float(Rails.jump_snap_ticks(quiet.get_params(),
+			Rails.RAIL_HEIGHT)) * SPEED * quiet.get_params().tick_seconds
 	var jumped: PackedInt32Array = PackedInt32Array([0, 0])
 	var transferred: PackedInt32Array = PackedInt32Array([0, 0])
 	var state: RaceState = RaceState.new()
+	heard.copy_state_to(state)
 	var inputs: Array[InputFrame] = [null, null]
-	while first.get_phase() != RaceState.Phase.ENDED and hashes.size() < Rails.LINE_LIMIT_TICKS:
-		first.copy_state_to(state)
+	var ticks: int = 0
+	var hashes_differ: int = 0
+	var loop_ticks_wrong: int = 0
+	var grind_ticks: int = 0
+	var hopped: bool = false
+	while (not (hopped and _local_mode(state) == MotionState.Mode.GROUNDED)
+			and heard.get_phase() != RaceState.Phase.ENDED and ticks < Rails.LINE_LIMIT_TICKS):
 		for slot: int in 2:
 			var motion: MotionState = state.racer_of_slot(slot).motion
 			var bits: int = 0
@@ -370,41 +396,35 @@ func test_a_scripted_race_with_a_grind_a_transfer_and_a_draft_gives_the_same_has
 					and motion.s >= Rails.TRANSFER_S):
 				bits = InputFrame.LANE_RIGHT
 				transferred[slot] = 1
-			pressed[slot].append(bits)
-			inputs[slot] = InputFrame.create(first.get_tick(), bits)
-		events.append_array(first.step(inputs))
-		hashes.append(first.state_hash())
-	# The second run with audio, from the same start, with the kept inputs.
-	var second: RaceSimulation = _pair_race()
-	var bus: RaceEventBus = RaceEventBus.new()
-	_audio.begin_race(bus, LOCAL_SLOT, RaceKit.RACE_ID)
-	_played.clear()
-	_dropped.clear()
-	var with_audio: PackedInt64Array = PackedInt64Array()
-	var loop_ticks_wrong: int = 0
-	var grind_ticks: int = 0
-	for index: int in hashes.size():
-		for slot: int in 2:
-			inputs[slot] = InputFrame.create(second.get_tick(), pressed[slot][index])
-		bus.publish_all(second.step(inputs))
-		second.copy_state_to(state)
+			elif (slot == LOCAL_SLOT and transferred[slot] == 1 and not hopped
+					and motion.mode == MotionState.Mode.GRINDING and motion.s >= Rails.HOP_S
+					and not motion.is_changing_lane()):
+				bits = InputFrame.JUMP_CONTEXT
+				hopped = true
+			inputs[slot] = InputFrame.create(quiet.get_tick(), bits)
+		events.append_array(quiet.step(inputs))
+		bus.publish_all(heard.step(inputs))
+		heard.copy_state_to(state)
 		_audio.show_state(state)
 		_audio.advance(FRAME_SECONDS)
-		with_audio.append(second.state_hash())
+		ticks += 1
+		hashes_differ += 1 if heard.state_hash() != quiet.state_hash() else 0
 		var grinding: bool = (state.racer_of_slot(LOCAL_SLOT).motion.mode
 				== MotionState.Mode.GRINDING)
 		grind_ticks += 1 if grinding else 0
 		loop_ticks_wrong += 1 if _audio.is_loop_playing() != grinding else 0
 	check_eq(take_engine_errors(), PackedStringArray(), "engine errors")
-	check(first.get_phase() == RaceState.Phase.ENDED, "the race ended in %d ticks" % hashes.size())
-	check_eq(with_audio, hashes, "the state hash of every tick with audio and without it")
-	check_eq(second.state_hash(), first.state_hash(), "the hash at the end")
+	check(hopped and _local_mode(state) == MotionState.Mode.GROUNDED,
+			"the local racer hopped off rail B and landed in %d ticks" % ticks)
+	check_eq(hashes_differ, 0, "ticks of %d whose state hash with audio differs" % ticks)
+	check_eq(heard.get_tick(), quiet.get_tick(), "the two races stand at the same tick")
 	# The race holds what the test is about, for the local racer and for its rival.
 	var expected: Dictionary[String, int] = {
 		"grind_start": 0, "rail_transfer": 0, "route_transition": 0, "draft_start": 0,
 	}
 	var rival_facts: int = 0
 	var transfers: int = 0
+	var hops: int = 0
 	for event: RaceEvent in events:
 		var tag: StringName = event.context_tags[0] if not event.context_tags.is_empty() else &""
 		var traversal: bool = true
@@ -418,7 +438,7 @@ func test_a_scripted_race_with_a_grind_a_transfer_and_a_draft_gives_the_same_has
 					key = "rail_transfer" if of_transfer else "route_transition"
 			RaceEvents.DRAFT_STARTED:
 				key = "draft_start"
-			RaceEvents.TRANSFER_STARTED:
+			RaceEvents.TRANSFER_STARTED, RaceEvents.GRIND_ENDED:
 				pass
 			_:
 				traversal = false
@@ -428,20 +448,27 @@ func test_a_scripted_race_with_a_grind_a_transfer_and_a_draft_gives_the_same_has
 			rival_facts += 1
 			continue
 		transfers += 1 if event.type == RaceEvents.TRANSFER_STARTED else 0
+		hops += 1 if event.type == RaceEvents.GRIND_ENDED and tag == &"hop" else 0
 		if key != "":
 			expected[key] += 1
 	check(expected["grind_start"] >= 1 and expected["rail_transfer"] >= 1
-			and expected["draft_start"] >= 1 and transfers >= 1,
-			"the local racer grinds, transfers and drafts: %s, %d transfer" % [expected, transfers])
+			and expected["draft_start"] >= 1 and transfers >= 1 and hops == 1,
+			"the local racer grinds, transfers, drafts and hops: %s, %d transfer, %d hop"
+			% [expected, transfers, hops])
 	check(rival_facts >= 3, "the rival grinds and transfers too: %d traversal events" % rival_facts)
 	for key: String in expected:
 		check_eq(_audio.get_count_of(key), expected[key], "the %s cues of the local racer" % key)
 	check_eq(_audio.get_count_of("grind_loop"), expected["grind_start"], "a loop per grind")
 	check(grind_ticks > 0 and loop_ticks_wrong == 0, ("the loop plays exactly while the racer"
 			+ " grinds: %d ticks on a rail, %d ticks differ") % [grind_ticks, loop_ticks_wrong])
-	check(not _audio.is_loop_playing(), "no loop after the race")
+	check(not _audio.is_loop_playing(), "no loop after the landing")
 	check_eq(_dropped, PackedStringArray(), "no cue was dropped")
 	check(_audio.get_most_voices() <= _audio.get_voice_cap(), "within the cap")
+
+
+## The mode of the local racer in a state copy.
+func _local_mode(state: RaceState) -> MotionState.Mode:
+	return state.racer_of_slot(LOCAL_SLOT).motion.mode
 
 
 ## A new race on a new bus for the AudioManager; the signal logs are emptied.
@@ -476,7 +503,8 @@ func _event(type: StringName, tag: StringName = &"", magnitude: float = 0.0,
 func _transfer(simulation: RaceSimulation) -> Array[RaceEvent]:
 	Rails.put_on_rail(simulation, Rails.RAIL_A, Rails.TRANSFER_S, SPEED)
 	var events: Array[RaceEvent] = Rails.step(simulation, InputFrame.LANE_RIGHT)
-	events.append_array(RaceKit.step_idle(simulation, simulation.get_params().lane_change_ticks - 1))
+	var ticks: int = simulation.get_params().lane_change_ticks - 1
+	events.append_array(RaceKit.step_idle(simulation, ticks))
 	return events
 
 

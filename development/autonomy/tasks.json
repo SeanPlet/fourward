@@ -22856,7 +22856,7 @@
       "root": "03-traversal-audio-cues",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -22872,6 +22872,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-opus-5-5/xhigh"
+        },
+        {
+          "at": "2027-01-01T10:21:48Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Run tools/dev/import and then tools/dev/run_tests, and fix any failures: script parse errors, the 100-column hygiene limit, the R6 scan of scripts/audio, the Phase 02 digest pin and the assumptions of"
+        },
+        {
+          "at": "2027-01-01T10:21:49Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/xhigh"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -22879,10 +22891,80 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/handovers/03-traversal-audio-cues.md",
+        "resources/audio/feedback_cues.tres",
+        "scripts/audio/audio_cue.gd",
+        "scripts/audio/audio_cue_bank.gd",
+        "scripts/audio/audio_cue_router.gd",
+        "scripts/audio/audio_cue_set.gd",
+        "scripts/audio/audio_cue_synth.gd",
+        "scripts/audio/audio_manager.gd",
+        "scripts/audio/audio_voice_pool.gd",
+        "tests/audio/test_audio_cues.gd",
+        "tests/audio/test_traversal_cues.gd"
+      ],
       "id": "03-traversal-audio-cues",
       "phase": "03",
-      "lineage_started_at": "2027-01-01T10:05:36Z"
+      "lineage_started_at": "2027-01-01T10:05:36Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 stopped at the supervisor's 78 % context message. The code, the data and a new test suite for the five traversal cues are written, but nothing has been imported or tested since the edits, so nothing here is verified.\n\nThe five new cues are grind_start, grind_loop, rail_transfer, route_transition and draft_start. They are synthesised at run time and appended to resources/audio/feedback_cues.tres. The grind loop is a seamless looped stream: it starts at grind_started, continues through a transfer, and stops at the exit, a hop, a hit, a fall, the finish, race_ended, a state copy off the rail, or when its 0.5 s hold runs out without a renewal. rail_transfer and route_transition answer the confirmed perfect_action grants; a transfer is recognised from the local racer's transfer_started. Hazard priority and no ducking are unchanged. All changes are additive; no public signature, simulation file or budget changed.\n\nBefore any change the baseline was green: suites=152, tests=1068, failed=0, run_msec=59083, which leaves only about 0.9 s under the 60 s rule. The new suite therefore uses a short two-racer race on the rail fixture course.\n\nNot done yet: the data suite and its TD-065 table, the cue_report runs and the CUES.md/COMMANDS.md evidence, and every docs update. The handover lists the exact next steps.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Baseline before any edit: import finished (first_scan_filesystem DONE, loading_editor_layout DONE), exit 0"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Baseline before any edit: TESTS_SUMMARY suites=152 tests=1068 failed=0; TESTS_DURATION run_msec=59083; tests/audio/test_audio_cues.gd msec=482"
+          },
+          {
+            "command": "tools/dev/import (after edits)",
+            "result": "not_run",
+            "evidence": "Stopped at the supervisor's 78 % context message"
+          },
+          {
+            "command": "tools/dev/run_tests (after edits)",
+            "result": "not_run",
+            "evidence": "Stopped at the supervisor's 78 % context message; the new suite tests/audio/test_traversal_cues.gd has never been run"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "Each new cue plays only for its confirmed event of the local racer; never for a refused grant, a repeated id or a rival; the loop stops at exit, hop, fall and finish",
+            "status": "unverified",
+            "evidence": "Implemented in AudioCueRouter and AudioManager, with event-fixture and real-race tests written in tests/audio/test_traversal_cues.gd; not yet run"
+          },
+          {
+            "criterion": "The voice cap holds and a hit is never dropped for a Phase 03 cue; synthesis gives identical bytes on every generation with peaks below full scale",
+            "status": "unverified",
+            "evidence": "Tests written (test_the_cap_holds_..., test_the_traversal_cues_are_synthesised_...); not yet run"
+          },
+          {
+            "criterion": "A scripted race with a grind, a transfer and a draft gives the same hashes with audio as without; the R6 scan passes",
+            "status": "unverified",
+            "evidence": "Two-racer rail-fixture race test written; not yet run"
+          },
+          {
+            "criterion": "import and run_tests exit 0 with failed=0; run_msec under 60 s; hearing reported as unverified (KI-007)",
+            "status": "unverified",
+            "evidence": "Only the baseline before the edits was run (59083 ms); docs not yet updated"
+          }
+        ],
+        "next_action": "Run tools/dev/import and then tools/dev/run_tests, and fix any failures: script parse errors, the 100-column hygiene limit, the R6 scan of scripts/audio, the Phase 02 digest pin and the assumptions of the new suite. Then add tests/data/test_traversal_cue_defaults.gd with a TD-065 table, run tests/audio/cue_report.gd twice for CUES.md and COMMANDS.md, update the listed docs, and record run_msec under 60 s.",
+        "commit_message": "feat(audio): add synthesised grind, transfer, route transition and draft cues",
+        "evidence": [
+          "Baseline run_tests on HEAD 504df15 before edits: suites=152 tests=1068 failed=0 run_msec=59083",
+          "Phase 02 stream digest to pin (from development/autonomy/evidence/02-flow-audio-cues/COMMANDS.md): f979c7d97aea9613c662f720098b7b426cee184c8984587658a2b4112513912a",
+          "development/autonomy/handovers/03-traversal-audio-cues.md holds the design, the list of changes and the next actions"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

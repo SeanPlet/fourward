@@ -277,6 +277,31 @@ ready (TD-056). Sample rate, length, peak and the SHA-256 of the samples of ever
 | Status | verified: loaded and checked (`problems()`) by `tests/audio/test_audio_cues.gd` in every test run | verified: two generations give the same bytes (`CUES.md`); peaks below full scale; what a person hears is unverified (KI-007) | verified: the files are in the folder |
 | Added | 2026-12-26, task `02-flow-audio-cues`, the commit of that task | the same | the same |
 
+### 2.10 The traversal cues: synthesised at run time, no audio file (task `03-traversal-audio-cues`)
+
+_Added by task `03-traversal-audio-cues` on 2027-01-01, before the first use of the cues (rules 2, 7 and 8 of section
+5; TD-065). Evidence: `development/autonomy/evidence/03-traversal-audio-cues/COMMANDS.md` and `CUES.md`._
+
+**The five cues are synthesised at run time, as those of section 2.9.** No audio file exists and none was
+recorded, downloaded or taken from the engine, Blender or a third party: five more recipes in the same data file,
+computed in memory by the same `AudioCueSynth`. One of them, the grind loop, is a stream that the player repeats
+(`AudioStreamWAV.LOOP_FORWARD`): one segment made so that every harmonic and its tremolo make whole cycles and its
+seeded noise repeats. The 18 streams of section 2.9 keep their bytes (the digest of their hashes in `CUES.md` is the
+one of the evidence of task `02-flow-audio-cues`).
+
+| Field | Cue data | The made streams (in memory only) | Logs and tools |
+|---|---|---|---|
+| Path | `resources/audio/feedback_cues.tres` (the same file as section 2.9; five sub-resources appended) | None: 5 more `AudioStreamWAV` objects of `AudioCueBank` (23 in all), never saved | `development/autonomy/evidence/03-traversal-audio-cues/`: `COMMANDS.md`, `CUES.md`; the report tool `tests/audio/cue_report.gd` (prints, writes no file) |
+| What it is | The recipes of `grind_start`, `grind_loop`, `rail_transfer`, `route_transition` and `draft_start` (`AudioCue`, with the loop fields `loop`, `hold_seconds`, `tremolo_hz` and `tremolo_depth`) | A short bright two-note clack (odd harmonics and noise) for the start of a grind, a repeating metallic bed with a rattle while the racer grinds, a two-note glide for a rail transfer, a three-note figure for a perfect route transition, and a quiet, dull swell for the start of a draft | The record of the runs of the task |
+| Origin | Original work: written by the worker of task `03-traversal-audio-cues` | Computed by project code (additive sine harmonics, a seeded linear congruential noise generator, envelopes, a tremolo) from the cue data; no sample of any other origin | Written by the engine runs of the task and by the worker |
+| Source files | None | The cue data and `scripts/audio/audio_cue_synth.gd` | None |
+| Licence | Project's own work; no licence file exists for the project (section 2.4, KI-021) | Project's own output | Project's own work |
+| Attribution | None needed | None needed | None needed |
+| Ships | Yes: the race screen loads it in every build | Made in every build at run time; nothing extra ships | No: evidence under `development/` (`.gdignore`) and a test tool |
+| Placeholder | **Yes, temporary**: the first traversal cues of Phase 03; the final audio and music are Phase 10 | The same | Not an asset |
+| Status | verified: loaded and checked (`problems()`) by `tests/audio/test_traversal_cues.gd` and `tests/data/test_traversal_cue_defaults.gd` in every test run | verified: two generations give the same bytes (`CUES.md`; the test run regenerates each); peaks below full scale; what a person hears is unverified (KI-007) | verified: the files are in the folder |
+| Added | 2027-01-01, task `03-traversal-audio-cues`, the commit of that task | the same | the same |
+
 ## 3. The engine and what it bundles
 
 ### 3.1 Godot Engine

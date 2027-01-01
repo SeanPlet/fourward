@@ -4477,6 +4477,82 @@ file and no simulation file._
 - **Links.** TD-040, TD-053, TD-054, TD-057, TD-058, TD-059, TD-063; 01; 08 section 5; MASTER 14; 09; KI-071, KI-075,
   KI-076.
 
+### TD-065 Traversal cues: grind start, a bounded grind loop, rail transfer, route transition and a quiet draft start
+
+_Appended by task `03-traversal-audio-cues` on 2027-01-01. Extends TD-056; changes no public interface, no simulation
+file, no budget and no setting of the project file._
+
+- **Context.** 01 "HUD and audiovisual feedback" and "Rail grinding and parkour"; MASTER section 10 ("distinct audio
+  for perfect actions") and 13 (event-driven sounds that never set the timing of an input; hazard sounds first). The
+  rail events of TD-058 (`grind_started`, `grind_ended`, `transfer_started`, `perfect_action` with the tags
+  `rail_grind` and `route_transition`) and the draft events of TD-059 (`draft_started`, `draft_ended`) had no cue
+  (KI-075 item 4, KI-076 item 1). No sound may be recorded or downloaded (risk P9).
+- **Decision.**
+  1. *Five more recipes, same synthesis.* `grind_start`, `grind_loop`, `rail_transfer`, `route_transition` and
+     `draft_start` are `AudioCue` data in `resources/audio/feedback_cues.tres`, appended after the 14 cues of
+     TD-056 (`AudioCueSet.REQUIRED_CUES`), made at run time by `AudioCueSynth` like them. The bank holds 23 streams;
+     the 18 streams of TD-056 keep their bytes (the digest of their hashes stays
+     `f979c7d97aea9613c662f720098b7b426cee184c8984587658a2b4112513912a`), because a one-shot cue with a tremolo depth
+     of 0 takes the path of TD-056 unchanged. The bank of 23 streams took 114 to 159 ms in the two builds of
+     `tests/audio/cue_report.gd` on the reference PC.
+  2. *A loop cue.* `AudioCue.loop` marks the one cue that repeats (`AudioCueSet.problems` allows it for `grind_loop`
+     only): one note of `note_seconds` without attack, decay or fade, in which every harmonic and the tremolo make a
+     whole number of cycles (each frequency moved to the nearest such one) and the seeded noise is periodic (one
+     segment of raw noise through the filter twice, the second pass kept), so the stream repeats
+     (`AudioStreamWAV.LOOP_FORWARD`, the whole segment) without a seam. A loop has one note, no glide and a hold of
+     more than 0 and at most `AudioCue.HOLD_SECONDS_MAX` (2 s); only a loop has a hold.
+  3. *Which cue answers what* (`AudioCueRouter`; confirmed events of the local racer of the race only, as TD-056
+     item 2): `grind_start` and the start of the loop at `grind_started` with the tag `jump` or `route`; at
+     `grind_started` with the tag `transfer` no one-shot, and the loop goes on (it starts only if none plays);
+     `rail_transfer` at `perfect_action` with the tag `route_transition` whose id (the magnitude) is a rail transfer
+     that the local racer started in this race (`transfer_started`); `route_transition` at the same tag with any
+     other id (a technical connector); `draft_start` at `draft_started`. A `perfect_action` with the tag
+     `rail_grind` plays no cue (the task names none; the combo cue of TD-056 may still play for its step). A refused
+     grant publishes no event and a repeated id is dropped, as in TD-056; a rival's `transfer_started` is not noted.
+  4. *The loop is bounded.* At most one voice plays it. It stops at `grind_ended` with the tag `completed`, `hop`,
+     `minor` or `major` (not `transfer`), at `fell`, `hit` and `finished` of the local racer, at `race_ended` of the
+     race, at a state copy that shows the local racer out of the mode `GRINDING`, and at `begin_race`. A state copy
+     that shows it grinding renews its hold; without a renewal the pool frees its voice when the hold runs out and
+     `AudioManager.advance` stops the player. A stopped loop plays again only from the next `grind_started`; a state
+     copy never starts one.
+  5. *Pool, priority, no ducking.* The five cues are SKILL. A hit (HAZARD) takes the voice of any of them in a full
+     pool, the loop's included (the loop is then over), and no traversal cue takes the voice of a hit or of a
+     readiness chime. Nothing is ducked (TD-056 item 3).
+  6. *Layers.* As TD-056 item 5: `scripts/audio` reads events and state copies and writes no simulation state (R6).
+  7. *Plan values* (the pack names the effects, not numbers; `tests/data/test_traversal_cue_defaults.gd` compares
+     the data file with this table). "Played peak" is the peak of the samples in dBFS plus `volume_db`:
+
+     | Value | Plan value | Why |
+     |---|---|---|
+     | `grind_loop`: `loop` | true | The one cue that lasts as long as its fact |
+     | `grind_loop`: `hold_seconds` | 0.5 | 30 frames at 60 FPS: each state copy renews it, so a lost end event leaves the loop at most 0.5 s; a frame longer than that ends it |
+     | `grind_loop`: `tremolo_hz` | 25 | A rattle of the shoes on the rail, far below the pitch of the loop |
+     | `grind_loop`: `tremolo_depth` | 0.35 | The rattle is heard without gaps in the bed |
+     | `grind_loop`: played peak | at least 6 dB below the quietest played peak of the other one-shot cues | A bed under the cues, never over a perfect action |
+     | `draft_start`: played peak | at least 6 dB below the quietest played peak of the other one-shot cues | The task asks for a quiet draft start |
+     | priorities of the five cues | SKILL | Hazard sounds first (MASTER section 13) |
+
+     The recipes of the five cues (notes, harmonics, envelopes, noise) are sound design of the task, checked for
+     their limits by `AudioCue.problems`, not pinned.
+- **Alternatives.** Recorded or downloaded samples: forbidden (risk P9). A grind loop made of repeated one-shot cues:
+  a gap or a click at every repeat and a new voice each time. A loop that only events stop: a lost or reordered
+  event would leave it playing; the hold bounds it. A cue for the rail grind grant: not named by the task; the grind
+  start already marks the rail. Telling a rail transfer from a technical connector by the ids of the course (as the
+  HUD does, TD-064 item 1): `AudioManager.begin_race` has no course and its interface is unchanged; the
+  `transfer_started` of the same racer names the same id.
+- **Consequences.** While the local racer grinds one of the 8 voices holds the loop. A frame longer than 0.5 s (a
+  hitch) ends the loop until the next `grind_started`. What a person hears is unverified (KI-007); the open points
+  are KI-081.
+- **Status.** Implemented and tested: `tests/audio/test_traversal_cues.gd` (data and synthesis, the 18 streams of
+  TD-056 unchanged to the byte; event fixtures for each cue and for rivals, other races, predictions and repeated
+  ids; every end of the loop; the cap and a hit in a pool of traversal cues; a refused and a duplicate transfer grant
+  of a real race; a scripted race of two racers with a grind, a transfer, a draft and a hop whose state hashes with
+  audio equal those without it in every tick), `tests/audio/test_audio_cues.gd` (the loop mode of every stream),
+  `tests/data/test_traversal_cue_defaults.gd` (item 7). Evidence:
+  `development/autonomy/evidence/03-traversal-audio-cues/` (`COMMANDS.md`, `CUES.md`).
+- **Links.** TD-056, TD-058, TD-059, TD-064; 01; MASTER sections 10 and 13; `docs/FLOW_SYSTEM.md` section 23;
+  `docs/ASSET_LICENSES.md`; KI-007, KI-075, KI-076, KI-081.
+
 ## 3. Technical approach per phase, mapped to the gates of 05
 
 The gate text is quoted from `05_IMPLEMENTATION_PHASES.md`. Every phase also carries the performance regression

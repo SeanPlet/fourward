@@ -24,8 +24,11 @@ C08 and E02 stay Phase 08 acceptance (VRM rows C08 and E02).
 - 1920x1080: every shot was opened at full size in the first run of the session (`logs/route_capture_1920x1080.txt`);
   p01 and p08 again at full size in the final run (the only shots whose tick changed), and all ten final files
   through `contact/contact_shots_1920x1080.png`. The sheet for `01_player_perspective.png` was opened at full size
-  in its final form; the page 8 sheet at full size in its first form (p01 at tick 1044) and in its final form
-  only at the 1280x720 and 2560x1080 sizes (the 1920 final page 8 sheet itself was not opened).
+  in its final form; the page 8 sheet at full size in its first form (p01 at tick 1044) and, in session 9, in its
+  final form: the page top left, p01 at tick 1050 top right (the sliding racer whole above the blue sign, the
+  lanes bending left into route 1 behind the yellow divider), the notes bottom left, p02 at tick 1286 bottom right
+  (the racer on the deck, the red blockers of the main route lower at the left), the two header lines, the in-engine
+  label at the top centre of each panel and no HUD panel covered.
 - 1280x720: all ten through `contact/contact_shots_1280x720.png`, p07 at full size; both sheets through
   `contact/contact_sheets_1280x720_2560x1080.png`.
 - 2560x1080: all ten through `contact/contact_shots_2560x1080.png` (made first from the same run's files before

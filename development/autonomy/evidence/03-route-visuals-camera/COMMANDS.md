@@ -211,4 +211,16 @@ re-wrap of one comment); the next session runs `tools/dev/import` and `tools/dev
 | # | Command | Outcome |
 |---|---|---|
 | 72 | `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --course=phase03 --script-runs=2 --out=res://development/autonomy/evidence/03-route-visuals-camera/rendered_phase03_runs.jsonl` | exit 0; `RACE_RUNS_SUMMARY races=2 clean=2 node_growth=0 dropped_ticks=0`; route_safe finish 3594, hash `2065c226dd4e67a6`, samples `3e1bee605094b788`; route_technical finish 3386, hash `7b220ce95c8d8d35`, samples `0d90838da1b35d2a`: both equal the headless pins (row 30) (`logs/rendered_phase03_runs.txt`) |
-| 73 | `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/03-route-visuals-camera/rendered_greybox_runs.jsonl` (in the background: ten races of about 63 s) | **outcome not read in session 8** (the session ended at the supervisor's request while it ran); the next session reads `rendered_greybox_runs.jsonl` or runs it again |
+| 73 | `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/03-route-visuals-camera/rendered_greybox_runs.jsonl` (in the background: ten races of about 63 s) | **outcome not read in session 8** (the session ended at the supervisor's request while it ran). Read in session 9: the file held 4 lines only (`clean_01` to `clean_04`, each finish 3794, clean): the run had stopped with the session |
+
+## Session 9 (2027-01-01, claude-opus-5-5, effort max)
+
+| # | Command | Outcome |
+|---|---|---|
+| 74 | row 73 again, in the background | exit 0; `RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 tick_rate=60 nodes_first=254 nodes_most=254 node_growth=0 max_ticks_in_frame=3 dropped_ticks=0`; each of `clean_01` to `clean_10` finishes at tick 3794 (fraction 0.537312303970785), clean, `hashes_equal` true, and its final hash is in the pinned table of `tests/race/test_recorded_scripts.gd` (lines 56 to 60; Grep of the ten hashes, 10 matches) (`logs/rendered_greybox_runs.txt`, `rendered_greybox_runs.jsonl`) |
+| 75 | `git diff --stat` and `git diff --stat -- docs/` | exit 0; the files of this task (no file outside its scope besides the supervisor's ledgers) |
+
+Documents written in session 9 (no code or test changed): TD-063 in `docs/TECHNICAL_PLAN.md`; `docs/KNOWN_ISSUES.md`
+(KI-067 and KI-074 moved to section E as resolved; section I row of KI-067; KI-075 and KI-077 updated);
+`docs/ARCHITECTURE.md` (section 4.31 and section 5); `README.md` (three rows); `CAPTURES.md` (the final 1920x1080
+page 8 sheet opened and described). Not run in session 9: `tools/dev/import`, `tools/dev/run_tests`.

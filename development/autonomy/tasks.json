@@ -24693,7 +24693,7 @@
           "reference": "docs/plans/PHASE_03.md section 3 convention 6; gate G7"
         }
       ],
-      "status": "RUNNING",
+      "status": "PASSED",
       "sessions": 1,
       "failures": 0,
       "fingerprints": {},
@@ -24710,6 +24710,12 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T06:43:00Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "checks passed; awaiting lineage re-review"
         }
       ],
       "created_by": "review:REV-03-route-visuals-camera",
@@ -24717,9 +24723,104 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-2/COMMANDS.md",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-2/logs/run_tests_session1.txt",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-2/rendered_greybox_runs_10.jsonl",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-2/rendered_phase03_runs.jsonl",
+        "development/autonomy/handovers/03-route-visuals-camera-fix1-2.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/TECHNICAL_PLAN.md"
+      ],
       "id": "03-route-visuals-camera-fix1-2",
-      "phase": "03"
+      "phase": "03",
+      "last_result": {
+        "status": "complete",
+        "summary": "Repair of review REV-03-route-visuals-camera (cycle 1), minor findings ISS-6 and ISS-7. The first repair (03-route-visuals-camera-fix1-1) had already done most of this work; this task verified it, finished it and re-checked the tree.\n\nISS-6: the thirteen superseded capture files are still on disk: the ten p01..p10_phase03_<state>_2560x1080.png without the uw_ prefix, p08_phase03_s-curve_1920x1080 and _1280x720, and uw_p08_phase03_s-curve_2560x1080. A worker cannot delete them. rm and mv are denied by config.json. The supervisor's delete_files (supervisor.py:941-946) removes only files that git tracks and whose path matches the task scope by the glob of util.py:188. No file of the captures folder is tracked (git ls-files prints nothing; git status shows every file as ??), and the scope entry '.../captures/' matches only the folder, not the files in it. I did not work around this. The review's expected outcome allows 'or the duplicates are explicitly marked superseded'. I wrote captures/SUPERSEDED.md beside the files: for each file its size, when it was written, why it is superseded and the file that counts. They are also marked in CAPTURES.md (by the first repair). All thirteen are listed in delete_files, which the supervisor will skip while they stay untracked. Side observation: because of the same glob, the capture files that fix1-1 created in captures/ (p08 f01-swing, p11, p12) are in no task's changed_files. They are still committed through LEDGER_GLOBS (development/autonomy/**).\n\nISS-7: I checked TD-063 and KI-050 against the tree and the course data. U05 heading knots are at 75/105/135 m of the main route and the R04 blocker at 470 m, lane 2 (TRACK_SEGMENT_GUIDE sections 5 and 8). 2 of the 9 view tests run in the default run. The windows of route_view_kit.gd and every constant that TD-063 cites match the code. The four statements the review named had been corrected by fix1-1. KI-050 now names the two tests that measure the placement cut (default run: 12 m/s in frames of 1/60 s; long run: 12 and 18 m/s in four frame sequences). Its column of what unblocks it now says what is left: only a recorded script with a major hit. TD-063's status and evidence name this repair. I added a KI-066 note, a section J row and a DEVELOPMENT_STATUS row.\n\nFresh checks on this tree: import exit 0. Default run exit 0, 150 suites, 1061 tests, failed=0, run_msec=59516, with test_route_view tests=2. Long route-view suite 9/9 pass. The headless shell on the Phase 03 course gives SHELL_READY course=metro_phase03. Rendered Phase 03 runs match the pins: route_safe 3594 2065c226dd4e67a6, route_technical 3386 7b220ce95c8d8d35. All ten rendered greybox runs finish at tick 3794 with their pinned hashes, clean, 0 dropped ticks. No code, test, scene, resource or capture changed.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0, no error line (COMMANDS.md row 8)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "exit 0; TESTS_SUMMARY suites=150 tests=1061 failed=0; TESTS_DURATION run_msec=59516; TESTS_HELD files=89 changed=0; TESTS_LONG held_back=32; engine_warnings=0; test_route_view.gd tests=2, test_route_visuals.gd tests=3, test_route_camera.gd tests=6 (logs/run_tests_session1.txt, COMMANDS.md row 9)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/camera/test_route_view --long",
+            "result": "pass",
+            "evidence": "exit 0; test_route_view.gd tests=9 failed=0 (21333 ms); TESTS_LONG held_back=0 included=7 (COMMANDS.md row 11)"
+          },
+          {
+            "command": "tools/dev/godot --headless --quit-after 120 -- --run=race --course=phase03",
+            "result": "pass",
+            "evidence": "exit 0; SHELL_READY screen=race mode=local debug_tools=loaded tick_rate=60 course=metro_phase03 (row 13)"
+          },
+          {
+            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --course=phase03 --script-runs=2 --out=res://development/autonomy/evidence/03-route-visuals-camera-fix1-2/rendered_phase03_runs.jsonl",
+            "result": "pass",
+            "evidence": "exit 0; route_safe 3594 / 0.5373123040162597 / 2065c226dd4e67a6; route_technical 3386 / 0.3637355731591779 / 7b220ce95c8d8d35; RACE_RUNS_SUMMARY races=2 clean=2 node_growth=0 dropped_ticks=0 (row 12)"
+          },
+          {
+            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/03-route-visuals-camera-fix1-2/rendered_greybox_runs_10.jsonl",
+            "result": "pass",
+            "evidence": "exit 0; RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 node_growth=0 dropped_ticks=0; clean_01..clean_10 each at finish tick 3794 with the final hash equal to its pin in tests/race/test_recorded_scripts.gd:56-60 (row 14)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --long",
+            "result": "not_run",
+            "evidence": "No test or code changed; the long view suite was re-run alone (row 11); the first repair's whole long run: 1093 tests, failed=0"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "tests/environment checks every route surface, rail, divider, preview marker and proxy mesh against its data on every route, and that the two sides of every fork, merge and drop coincide within a stated tolerance",
+            "status": "pass",
+            "evidence": "test_route_visuals.gd tests=3 failed=0 in the default run (329 ms); no code or test changed since the reviewed and repaired suite (COINCIDE_M 0.001, VERTEX_M 0.0001 verified in the source)"
+          },
+          {
+            "criterion": "tests/camera shows V1 to V7 on the S-curve, at forks, merges, drops and rails at 12 and 18 m/s in four frame sequences, V2/V5/V7 during boost and Overdrive, no cut at a route change, the placement cut still happens",
+            "status": "pass",
+            "evidence": "default run: test_route_view 2/2, test_route_camera 6/6; long filter: test_route_view 9/9 (21333 ms, included=7), with the u05_s_curve window and the hazard non-vacuity checks of fix1-1"
+          },
+          {
+            "criterion": "The Phase 03 course plays from the documented command; its rendered safe and technical runs give the headless finishes and hashes; the ten rendered greybox finishes keep tick 3794 and their hashes",
+            "status": "pass",
+            "evidence": "rows 12-14: SHELL_READY course=metro_phase03; route_safe 3594 2065c226dd4e67a6 and route_technical 3386 7b220ce95c8d8d35, clean=2; ten greybox runs at 3794 with the ten pinned hashes, clean=10, dropped_ticks=0"
+          },
+          {
+            "criterion": "Captures and comparison sheets at three sizes saved; CAPTURES.md describes each opened image and its differences; KI-048, KI-050 and KI-067 updated",
+            "status": "pass",
+            "evidence": "captures and sheets of fix1-1 unchanged (12 shots x 3 sizes, described in CAPTURES.md); the superseded files are marked in CAPTURES.md and captures/SUPERSEDED.md; KI-050 refined by this repair; KI-048 and KI-067 updated by the lineage"
+          },
+          {
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
+            "status": "pass",
+            "evidence": "import exit 0; run_tests exit 0, failed=0, run_msec=59516 (0.48 s of room; runs of one tree differ by about 1 s, KI-066)"
+          },
+          {
+            "criterion": "All listed defects are fixed with fresh evidence",
+            "status": "pass",
+            "evidence": "ISS-6: the expected outcome's second form, 'explicitly marked superseded', holds: SUPERSEDED.md beside the files plus CAPTURES.md. Deletion is impossible in a worker's authority (rm/mv denied; delete_files skips untracked files and the folder-only scope glob) and was not worked around. ISS-7: TD-063 and KI-050 checked against the code and the guide, with KI-050 refined (COMMANDS.md rows 5-7)"
+          }
+        ],
+        "next_action": "Supervisor: run godot_import and godot_tests, then send the lineage to the fresh independent re-review (REV-03-route-visuals-camera cycle 2). The 13 superseded capture files listed in delete_files are untracked, and the scope entry 'development/autonomy/evidence/03-route-visuals-camera/captures/' matches no file under the supervisor's glob (it would need '.../captures/**'), so delete_files will skip them. If they should go, the supervisor or the owner deletes exactly those 13 files and captures/SUPERSEDED.md; until then they stay explicitly marked superseded.",
+        "commit_message": "docs(route-visuals): mark the superseded captures and correct TD-063 and KI-050",
+        "evidence": [
+          "development/autonomy/evidence/03-route-visuals-camera-fix1-2/COMMANDS.md (rows 1-14)",
+          "development/autonomy/evidence/03-route-visuals-camera-fix1-2/logs/run_tests_session1.txt",
+          "development/autonomy/evidence/03-route-visuals-camera-fix1-2/rendered_phase03_runs.jsonl",
+          "development/autonomy/evidence/03-route-visuals-camera-fix1-2/rendered_greybox_runs_10.jsonl",
+          "development/autonomy/evidence/03-route-visuals-camera/captures/SUPERSEDED.md (ISS-6 marking)",
+          "docs/KNOWN_ISSUES.md KI-050, KI-066 and the section J row of 03-route-visuals-camera-fix1-2; docs/TECHNICAL_PLAN.md TD-063 status; docs/DEVELOPMENT_STATUS.md row 03-route-visuals-camera-fix1-2"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     }
   ],
   "phases": {

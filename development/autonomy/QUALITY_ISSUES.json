@@ -1192,6 +1192,148 @@
       "status": "CLOSED_BY_PASSING_REVIEW",
       "recorded_at": "2027-01-01T01:05:25Z",
       "closed_at": "2027-01-01T01:05:25Z"
+    },
+    {
+      "review": "REV-03-route-visuals-camera",
+      "root": "03-route-visuals-camera",
+      "phase": "03",
+      "id": "ISS-1",
+      "fingerprint": "route-view-v7-hazard-check-vacuous",
+      "severity": "major",
+      "requirement": "AC2: tests/camera shows V7 ('each hazard inside the frame while it is between 27 m and 2 m ahead', docs/plans/PHASE_01.md 4.3) on the Phase 03 windows at 12 and 18 m/s, four sequences, and during boost and Overdrive",
+      "reference": "docs/plans/PHASE_01.md section 4.3 V7; development/autonomy/evidence/REV-03-route-visuals-camera/REVIEW_NOTES.md rows 6, 12, 14",
+      "actual_evidence": "tests/camera/route_view_kit.gd:591 '(_hazard_s[proxy.route_id] as PackedFloat64Array).append(proxy.s_min)' appends to a copy, so _hazard_s stays empty. hazard_probe.gd: kept_s=0 on routes 0/1/2 (kept_corners 38/7/3); hazards_ahead returns 0; hazard_frames=0 in all 10 windows. tests/camera/test_route_view.gd:268 checks only hazard_outside_frames == 0, and no test requires hazard_frames > 0.",
+      "expected": "The hazard tables are filled. Every line and window that has hazards ahead measures hazard frames, asserted > 0, with hazard_outside_frames == 0 at both speeds, in all four sequences and in the boost/Overdrive schedules.",
+      "fix_hypothesis": "In _prepare_course, read the packed array into a local, append to it, and assign it back to the Dictionary, or store an Array[float] instead. Add non-vacuity checks (hazard_frames > 0 per line, and per window where the data puts hazards ahead) next to _check_view, following test_stable_view.gd:298,318. hazard_fixed_probe.gd shows V7 then holds with no camera change (91539 hazard frames, 0 outside, min margin 0.0889). Keep the checks in LONG_TESTS so the default run stays under 60 s.",
+      "files": [
+        "tests/camera/route_view_kit.gd",
+        "tests/camera/test_route_view.gd"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2027-01-01T04:56:01Z",
+      "closed_at": "2027-01-01T07:06:11Z"
+    },
+    {
+      "review": "REV-03-route-visuals-camera",
+      "root": "03-route-visuals-camera",
+      "phase": "03",
+      "id": "ISS-2",
+      "fingerprint": "u05-s-curve-not-in-camera-windows",
+      "severity": "major",
+      "requirement": "AC2: V1 to V7 'on the S-curve' (plan 4.6 template 2, U05 S-curve: curved centreline; PHASE_03 risk P9)",
+      "reference": "docs/plans/PHASE_03.md sections 4.6 and 8 (P9); docs/TRACK_SEGMENT_GUIDE.md section 5 (U05) and section 8",
+      "actual_evidence": "U05 is main 60-150 m, with heading knots 0/24/0 degrees (docs/TRACK_SEGMENT_GUIDE.md:168-171, 388). TECHNICAL_WINDOWS and SAFE_WINDOWS (route_view_kit.gd:48-61) start at 170 m. The window named 's_curve' is main 530-640 m, which is the F01 swing (guide:217-218). TD-063 (docs/TECHNICAL_PLAN.md:4234) calls 544-620 m 'the S-curve' and leaves U05 out. u05_probe.gd shows V2, V5 and the surface part of V7 hold on U05, but no committed test covers it.",
+      "expected": "Committed camera windows cover U05 (about 55-160 m of the main route) for the safe and technical lines at 12 and 18 m/s, in the four sequences. They check V2/V5/V7 (including hazards once ISS-1 is fixed), V2/V5/V7 under boost and Overdrive, V3 lane changes, V4 and V6. The F01 window is named as what it is.",
+      "fix_hypothesis": "Add a window such as ['u05_s_curve', 0, 55.0, 0, 160.0] to TECHNICAL_WINDOWS and SAFE_WINDOWS; the long tests iterate every window, so they cover it automatically. Rename 's_curve' to something like 'f01_swing'. Update the kit and test headers and TD-063 (context and item 9). Re-run tools/dev/run_tests -- --long, then the default run, which must stay under 60 s. My probes show the U05 window passes: hazard margins 0.165-0.256, lane changes settle with overshoot 0.0000.",
+      "files": [
+        "tests/camera/route_view_kit.gd",
+        "tests/camera/test_route_view.gd",
+        "docs/TECHNICAL_PLAN.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2027-01-01T04:56:01Z",
+      "closed_at": "2027-01-01T07:06:11Z"
+    },
+    {
+      "review": "REV-03-route-visuals-camera",
+      "root": "03-route-visuals-camera",
+      "phase": "03",
+      "id": "ISS-3",
+      "fingerprint": "captures-md-p01-route-direction-reversed",
+      "severity": "minor",
+      "requirement": "AC4: CAPTURES.md describes each opened image with what it shows",
+      "reference": "docs/TRACK_SEGMENT_GUIDE.md section 5 (U06); docs/VISUAL_REFERENCE_MAP.md 4.6-4.7",
+      "actual_evidence": "CAPTURES.md:42 (p01) says 'the five lanes bend left into the three lanes of the elevated branch ... the main route goes on straight', and :28 says 'the lanes bending left into route 1'. The data (guide:176-178) and p01_phase03_route-split_1920x1080.png show the main route swinging three lanes to the left while the branch runs straight on past the yellow divider.",
+      "expected": "The description matches the data and the picture.",
+      "fix_hypothesis": "Correct the p01 row and the comparison-sheet paragraph of CAPTURES.md.",
+      "files": [
+        "development/autonomy/evidence/03-route-visuals-camera/CAPTURES.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2027-01-01T04:56:01Z",
+      "closed_at": "2027-01-01T07:06:11Z"
+    },
+    {
+      "review": "REV-03-route-visuals-camera",
+      "root": "03-route-visuals-camera",
+      "phase": "03",
+      "id": "ISS-4",
+      "fingerprint": "s-curve-capture-is-f01-swing-not-u05",
+      "severity": "minor",
+      "requirement": "AC4 and the task description: captures of '... the S-curve ...' at 1920x1080, 1280x720 and 2560x1080",
+      "reference": "tasks.json 03-route-visuals-camera description (capture list); docs/TRACK_SEGMENT_GUIDE.md section 8",
+      "actual_evidence": "p08 'phase03_s-curve' (tick 3018) is route 0 at 564.7 m, the F01 swing, with gate 2 and the shortcut walls in view. No capture shows U05 (60-150 m). CAPTURES.md p05 says the track 'leads into the S-curve', which also means the F01 swing.",
+      "expected": "A capture of the U05 S-curve at the three sizes (uw_ at 2560x1080), opened and described in CAPTURES.md, with the F01 shot labelled as the F01 swing.",
+      "fix_hypothesis": "Add a U05 shot rule to scripts/capture/route_capture.gd (route_safe or route_technical, around 90-130 m, using the clear-view rule). Rename p08's state, update tests/capture/test_route_capture.gd, re-capture at the three sizes, rebuild the contact sheets and describe the new shot.",
+      "files": [
+        "scripts/capture/route_capture.gd",
+        "tests/capture/test_route_capture.gd",
+        "development/autonomy/evidence/03-route-visuals-camera/CAPTURES.md",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2027-01-01T04:56:01Z",
+      "closed_at": "2027-01-01T07:06:11Z"
+    },
+    {
+      "review": "REV-03-route-visuals-camera",
+      "root": "03-route-visuals-camera",
+      "phase": "03",
+      "id": "ISS-5",
+      "fingerprint": "branch-preview-arrows-not-captured",
+      "severity": "minor",
+      "requirement": "Task description: 'branch preview arrows that use shape and not colour alone (03)'; 13 section 3 track readability; C08 'route split with a visible branch choice'",
+      "reference": "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md (hazard readability); docs/VISUAL_REFERENCE_MAP.md C08",
+      "actual_evidence": "The preview markers stand at 158 m (U06) and 512 m (F01). p01 is at 179.2 m and p06 on route 2 at 16.1 m, so no capture shows an arrow. Only tests/environment/test_route_visuals.gd:424-448 checks, by outline point counts, that the two arrow shapes differ.",
+      "expected": "At least one in-engine capture at the three sizes shows the preview arrows of a fork, and CAPTURES.md states whether the shape difference reads.",
+      "fix_hypothesis": "Add a shot on route_technical at about 140-155 m (and/or before 512 m), using the clear-view rule, and describe it.",
+      "files": [
+        "scripts/capture/route_capture.gd",
+        "tests/capture/test_route_capture.gd",
+        "development/autonomy/evidence/03-route-visuals-camera/CAPTURES.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2027-01-01T04:56:01Z",
+      "closed_at": "2027-01-01T07:06:11Z"
+    },
+    {
+      "review": "REV-03-route-visuals-camera",
+      "root": "03-route-visuals-camera",
+      "phase": "03",
+      "id": "ISS-6",
+      "fingerprint": "superseded-non-uw-2560-captures-kept",
+      "severity": "minor",
+      "requirement": "docs/VISUAL_REFERENCE_MAP.md 4.3 (ultrawide check named uw_...) and evidence hygiene (4.7)",
+      "reference": "docs/VISUAL_REFERENCE_MAP.md sections 4.3 and 4.7",
+      "actual_evidence": "captures/p01..p10_phase03_<state>_2560x1080.png remain in the snapshot next to uw_p01..uw_p10 with identical sizes (e.g. 201013 bytes for p01). COMMANDS.md row 71 declares them superseded.",
+      "expected": "Only the uw_ ultrawide files remain, or the duplicates are explicitly marked superseded.",
+      "fix_hypothesis": "Delete the ten non-uw 2560x1080 files in the repair task.",
+      "files": [
+        "development/autonomy/evidence/03-route-visuals-camera/captures/"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2027-01-01T04:56:01Z",
+      "closed_at": "2027-01-01T07:06:11Z"
+    },
+    {
+      "review": "REV-03-route-visuals-camera",
+      "root": "03-route-visuals-camera",
+      "phase": "03",
+      "id": "ISS-7",
+      "fingerprint": "docs-stale-td063-ki050-statements",
+      "severity": "minor",
+      "requirement": "Gate G7 and conventions: documents accurate, no unverified or stale claims",
+      "reference": "docs/plans/PHASE_03.md section 3 convention 6; gate G7",
+      "actual_evidence": "docs/TECHNICAL_PLAN.md:4343 says 'The default run carries three tests of the view suite', but the default run shows test_route_view.gd tests=2. Line 4234 leaves U05 out of the heading knots (see ISS-2). In docs/KNOWN_ISSUES.md:436 (KI-050), the impact column still says 'The cut at a placement is test evidence on a synthetic course, not on the course of the gate', although test_route_view.gd now measures that cut on the Phase 03 course. The same row places the R04 blocker 'at 456 m', against guide:392 and p09 (470 m).",
+      "expected": "TD-063 and KI-050 agree with the tree and the course data.",
+      "fix_hypothesis": "Correct these sentences together with the ISS-2 documentation update.",
+      "files": [
+        "docs/TECHNICAL_PLAN.md",
+        "docs/KNOWN_ISSUES.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2027-01-01T04:56:01Z",
+      "closed_at": "2027-01-01T07:06:11Z"
     }
   ]
 }

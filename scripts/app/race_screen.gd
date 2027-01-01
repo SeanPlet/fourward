@@ -68,6 +68,7 @@ var _end_pending: bool = false
 var _watched_bus: RaceEventBus = null
 var _rival_slots: PackedInt32Array = PackedInt32Array()
 var _placements: Array[OffscreenIndicators.Placement] = []
+var _marker_places: PackedVector3Array = PackedVector3Array()
 
 
 func _ready() -> void:
@@ -77,7 +78,7 @@ func _ready() -> void:
 	_visuals = CourseVisuals.new()
 	_visuals.name = "CourseVisuals"
 	add_child(_visuals)
-	_visuals.build(context.course, context.simulation_config)
+	_visuals.build(context.course, context.simulation_config, context.branch_previews)
 	_racer = RacerVisual.new()
 	_racer.name = "Racer"
 	add_child(_racer)
@@ -334,6 +335,7 @@ func _provide_inputs(tick: int, inputs: Array[InputFrame]) -> void:
 func _show_markers(previous: RaceState, current: RaceState, fraction: float) -> void:
 	_rival_slots.clear()
 	_placements.clear()
+	_marker_places.clear()
 	var view: Vector2 = get_viewport().get_visible_rect().size
 	if view.y <= 0.0:
 		return
@@ -342,17 +344,33 @@ func _show_markers(previous: RaceState, current: RaceState, fraction: float) -> 
 		if racer.slot == _slot:
 			continue
 		var before: RacerState = previous.racer_of_slot(racer.slot)
-		var motion: MotionState = racer.motion
-		var place: Vector3 = context.course.to_world(motion.route_id, motion.s, motion.lateral,
-				maxf(motion.height, 0.0) + MARKER_HEIGHT_M)
-		if before != null and before.motion.route_id == motion.route_id:
-			place = place.lerp(context.course.to_world(motion.route_id, before.motion.s,
-					before.motion.lateral, maxf(before.motion.height, 0.0) + MARKER_HEIGHT_M),
-					1.0 - weight)
+		var place: Vector3 = marker_place(context.course,
+				before.motion if before != null else null, racer.motion, weight)
 		_rival_slots.append(racer.slot)
+		_marker_places.append(place)
 		_placements.append(OffscreenIndicators.locate(_camera.global_transform, _camera.fov,
 				view.x / view.y, place, MARKER_INSET))
 	_hud.show_markers(_rival_slots, _placements)
+
+
+## Where the offscreen indicator of a rival points: `MARKER_HEIGHT_M` above its feet on its own
+## route (`RaceCourse.to_world` of its route, place and height: on a branch, an elevated deck, a
+## rail or in the air; task 03-route-visuals-camera), between its states of the last two ticks
+## while both lie on one route, and at its later state across a connector.
+static func marker_place(course: RaceCourse, before: MotionState, now: MotionState,
+		weight: float) -> Vector3:
+	var place: Vector3 = course.to_world(now.route_id, now.s, now.lateral,
+			maxf(now.height, 0.0) + MARKER_HEIGHT_M)
+	if before != null and before.route_id == now.route_id:
+		place = place.lerp(course.to_world(now.route_id, before.s, before.lateral,
+				maxf(before.height, 0.0) + MARKER_HEIGHT_M), 1.0 - weight)
+	return place
+
+
+## The places at which the offscreen indicators of the rivals pointed in the last frame, in the
+## order of the rivals in the state.
+func get_marker_places() -> PackedVector3Array:
+	return _marker_places
 
 
 ## Follows the confirmed events of `bus`: a hit of the shown racer shakes the camera.

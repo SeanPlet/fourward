@@ -1,0 +1,36 @@
+Task 03-route-visuals-camera-fix1-2, session 1, 2027-01-01. Verbatim result lines of the tool output
+(the full output was shown to the worker; the lines below are copied from it unchanged).
+
+== tools/dev/import ==
+exit 0; output ends with "[ DONE ] first_scan_filesystem" and "[ DONE ] loading_editor_layout"; no ERROR line.
+
+== tools/dev/run_tests (default run, after the edits of TD-063 and KI-050; no code or test changed) ==
+exit 0
+TEST_SUITE res://tests/camera/test_route_camera.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/camera/test_route_camera.gd msec=78
+TEST_SUITE res://tests/camera/test_route_view.gd tests=2 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/camera/test_route_view.gd msec=592
+TEST_SUITE res://tests/capture/test_route_capture.gd tests=1 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/capture/test_route_capture.gd msec=35
+TEST_SUITE res://tests/environment/test_route_visuals.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/environment/test_route_visuals.gd msec=329
+TEST_SUITE res://tests/debug/test_collision_display.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_game_manager.gd tests=8 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_scripted_race_runs.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_camera_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE res://tests/data/test_course_data.gd tests=9 failed=0 skipped=0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/hygiene/test_scripts.gd msec=4697
+TESTS_HELD files=89 changed=0
+TESTS_SLOWEST rank=1 msec=4697 suite=res://tests/hygiene/test_scripts.gd
+TESTS_SLOWEST rank=2 msec=3159 suite=res://tests/race/test_recorded_scripts.gd
+TESTS_SLOWEST rank=3 msec=2157 suite=res://tests/movement/test_no_tunnelling.gd
+TESTS_LONG held_back=32 included=0
+TESTS_DURATION run_msec=59516 since_engine_start_msec=59734
+TESTS_INFO passed=1061 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=150 tests=1061 failed=0
+
+The three ERROR lines of the output are the expected probes of the suites that test error logging
+(tests/app/test_scripted_race_runs.gd:299 and :307, tests/racers/test_racer_visual.gd:141); every suite
+passed (failed=0), as in every earlier default run of this tree.

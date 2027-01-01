@@ -8,8 +8,14 @@ extends Node
 ##
 ## User arguments (after `--`; the boot scene passes them on, docs/TESTING_GUIDE.md):
 ##   (none)                    the playable greybox race
-##   --script-runs=<1..10>     the scripted mode of the race screen: that many recorded clean
-##                             scripts of the course, one race after another in one process
+##   --course=<name>           the course of the race: `greybox` (the default, the hand-authored
+##                             greybox course) or `phase03` (the Phase 03 course of Metro Madness,
+##                             assembled from its segments, drawn as temporary greybox; task
+##                             03-route-visuals-camera)
+##   --script-runs=<n>         the scripted mode of the race screen: that many recorded clean
+##                             scripts of the course, one race after another in one process;
+##                             1 to 10 on the greybox course, 1 to 2 on the Phase 03 course
+##                             (`ScriptedRaceRuns.run_limit`)
 ##   --out=<file>.jsonl        with --script-runs: the log, one JSON line per race
 ## The shell prints one line that starts with SHELL_READY. A wrong argument, or data that does
 ## not load, prints one line that starts with SHELL_FAILED and quits with exit code 1. The
@@ -28,6 +34,15 @@ const MOVEMENT_CONFIG_PATH: String = "res://resources/movement/movement_config.t
 ## The FLOW tunables of every race (KI-064).
 const FLOW_CONFIG_PATH: String = "res://resources/flow/flow_config.tres"
 const COURSE_PATH: String = "res://resources/maps/greybox_course.tres"
+## The Phase 03 course: its ordered segments and the templates they name (TD-060), joined by
+## `TrackAssembler.assemble` when the shell starts.
+const PHASE03_LAYOUT_PATH: String = "res://resources/maps/phase03_course.tres"
+const SEGMENT_REGISTRY_PATH: String = "res://resources/maps/segments/registry.tres"
+## The names of `--course`, the first of them the default.
+const COURSE_GREYBOX: String = "greybox"
+const COURSE_PHASE03: String = ScriptedRaceRuns.PHASE03_COURSE_NAME
+const COURSE_NAMES: PackedStringArray = [COURSE_GREYBOX, COURSE_PHASE03]
+const ARG_COURSE: String = "course"
 const ARG_SCRIPT_RUNS: String = "script-runs"
 const ARG_OUT: String = "out"
 const OUT_SUFFIX: String = ".jsonl"
@@ -57,6 +72,7 @@ var _context: AppContext = null
 var _transitions: SceneTransitionManager = null
 var _race_screen: RaceScreen = null
 var _scripted_runs: ScriptedRaceRuns = null
+var _course_name: String = COURSE_GREYBOX
 var _script_runs: int = 0
 var _out_path: String = ""
 var _finished: bool = false
@@ -117,15 +133,21 @@ func get_exit_code() -> int:
 func _read_arguments() -> PackedStringArray:
 	var runs_requested: bool = user_args.has(ARG_SCRIPT_RUNS)
 	var runs: int = user_args.get_int(ARG_SCRIPT_RUNS, 0)
+	var course_name: String = user_args.get_text(ARG_COURSE, COURSE_GREYBOX)
 	var problems: PackedStringArray = user_args.problems()
-	for unknown: String in user_args.unknown_names([ARG_SCRIPT_RUNS, ARG_OUT]):
+	for unknown: String in user_args.unknown_names([ARG_COURSE, ARG_SCRIPT_RUNS, ARG_OUT]):
 		problems.append("unknown argument: --%s" % unknown)
 	for stray: String in user_args.positional():
 		problems.append("unexpected argument: %s" % stray)
+	if not COURSE_NAMES.has(course_name):
+		problems.append("--%s needs one of %s, got \"%s\"" % [ARG_COURSE,
+				", ".join(COURSE_NAMES), course_name])
+		course_name = COURSE_GREYBOX
+	var limit: int = ScriptedRaceRuns.run_limit(course_name)
 	if (runs_requested and user_args.get_text(ARG_SCRIPT_RUNS).is_valid_int()
-			and (runs < 1 or runs > ScriptedRaceRuns.MAX_RUNS)):
+			and (runs < 1 or runs > limit)):
 		problems.append("--%s needs a whole number from 1 to %d, got %d"
-				% [ARG_SCRIPT_RUNS, ScriptedRaceRuns.MAX_RUNS, runs])
+				% [ARG_SCRIPT_RUNS, limit, runs])
 	var out_path: String = user_args.get_text(ARG_OUT)
 	if runs_requested != user_args.has(ARG_OUT):
 		problems.append("--%s=<n> and --%s=<file>%s are given together or not at all"
@@ -135,6 +157,7 @@ func _read_arguments() -> PackedStringArray:
 		problems.append("--%s needs a path that ends with %s, got \"%s\""
 				% [ARG_OUT, OUT_SUFFIX, out_path])
 	if problems.is_empty():
+		_course_name = course_name
 		_script_runs = runs
 		_out_path = out_path
 	return problems
@@ -148,8 +171,15 @@ func _build_context() -> PackedStringArray:
 	context.simulation_config = (simulation_config_override if simulation_config_override != null
 			else load(SIMULATION_CONFIG_PATH) as SimulationConfig)
 	context.movement_config = load(MOVEMENT_CONFIG_PATH) as MovementConfig
-	context.course = (course_override if course_override != null
-			else load(COURSE_PATH) as RaceCourse)
+	context.course_name = _course_name
+	if course_override != null:
+		context.course = course_override
+	elif _course_name == COURSE_PHASE03:
+		problems.append_array(_assemble_phase03(context))
+	else:
+		context.course = load(COURSE_PATH) as RaceCourse
+		if context.course == null:
+			problems.append("%s does not load" % COURSE_PATH)
 	context.camera_config = load(FollowCamera.CONFIG_PATH) as FollowCameraConfig
 	context.flow_config = load(FLOW_CONFIG_PATH) as FlowConfig
 	context.input_settings = InputSettings.new()
@@ -158,8 +188,6 @@ func _build_context() -> PackedStringArray:
 		problems.append("%s does not load" % SIMULATION_CONFIG_PATH)
 	if context.movement_config == null:
 		problems.append("%s does not load" % MOVEMENT_CONFIG_PATH)
-	if context.course == null:
-		problems.append("%s does not load" % COURSE_PATH)
 	if context.camera_config == null:
 		problems.append("%s does not load" % FollowCamera.CONFIG_PATH)
 	else:
@@ -172,6 +200,30 @@ func _build_context() -> PackedStringArray:
 			problems.append("%s: %s" % [FLOW_CONFIG_PATH, problem])
 	if problems.is_empty():
 		_context = context
+	return problems
+
+
+## The Phase 03 course into `context`: its layout joined with the templates of the registry, and
+## the previews of its forks for the race screen. Returns why no race can run on it.
+func _assemble_phase03(context: AppContext) -> PackedStringArray:
+	var layout: SegmentCourseLayout = load(PHASE03_LAYOUT_PATH) as SegmentCourseLayout
+	var registry: SegmentRegistry = load(SEGMENT_REGISTRY_PATH) as SegmentRegistry
+	var problems: PackedStringArray = PackedStringArray()
+	if layout == null:
+		problems.append("%s does not load" % PHASE03_LAYOUT_PATH)
+	if registry == null:
+		problems.append("%s does not load" % SEGMENT_REGISTRY_PATH)
+	if not problems.is_empty():
+		return problems
+	var assembly: CourseAssembly = TrackAssembler.assemble(layout, registry)
+	if not assembly.is_valid():
+		for problem: String in assembly.problems:
+			problems.append("%s: %s" % [PHASE03_LAYOUT_PATH, problem])
+		if problems.is_empty():
+			problems.append("%s: the segments cannot be joined" % PHASE03_LAYOUT_PATH)
+		return problems
+	context.course = assembly.course
+	context.branch_previews = assembly.previews
 	return problems
 
 

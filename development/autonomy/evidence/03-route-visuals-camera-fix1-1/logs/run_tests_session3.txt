@@ -1,0 +1,94 @@
+Task 03-route-visuals-camera-fix1-1, session 3 (2027-01-01). Lines copied verbatim from the tool output; the
+full output of a default run is about 25 KB and is not kept (only these lines).
+
+== Row 25: tools/dev/import -> exit 0 (no error line)
+
+== Row 26: tools/dev/run_tests (tree of the end of session 2) -> exit 1
+TEST_FAIL res://tests/architecture/test_interface_document.gd::test_every_block_of_an_existing_class_equals_its_script -- RoutePieces (res://scripts/environment/route_pieces.gd): only in the script: const BATCH_RAMPS: StringName = &"launch_ramps"
+TEST_FAIL_MORE res://tests/architecture/test_interface_document.gd::test_every_block_of_an_existing_class_equals_its_script -- RoutePieces (res://scripts/environment/route_pieces.gd): only in the script: const BATCH_LANDINGS: StringName = &"landing_marks"
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=1 skipped=0
+TESTS_DURATION run_msec=59158 since_engine_start_msec=59376
+TESTS_INFO passed=1059 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=150 tests=1061 failed=2
+(the second failure was in the truncated middle of the output; row 27 names it)
+
+== Row 27: tools/dev/run_tests -- --filter=tests/hygiene -> exit 1
+TEST_FAIL res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://tests/camera/test_route_view.gd:103 has 101 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE ... res://tests/capture/test_route_capture.gd:88 has 101 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE ... res://tests/environment/test_route_visuals.gd:404 has 102 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE ... res://tests/environment/test_route_visuals.gd:415 has 102 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE ... res://tests/environment/test_route_visuals.gd:422 has 101 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE ... res://tests/environment/test_route_visuals.gd:423 has 104 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE ... res://tests/environment/test_route_visuals.gd:438 has 104 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE ... res://tests/environment/test_route_visuals.gd:439 has 104 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE ... res://tests/environment/test_route_visuals.gd:442 has 101 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE ... res://tests/environment/test_route_visuals.gd:460 has 105 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE ... findings (the first 30 are listed): expected <0> (int) but got <10> (int)
+TESTS_SUMMARY suites=1 tests=7 failed=1
+
+Fix: the ten lines rewrapped (two locals `top0`/`top1`, `inside`, `mark`; one condition split); the two
+constants added to the RoutePieces block of docs/ARCHITECTURE.md with a doc comment.
+
+== Row 28: tools/dev/run_tests -- --filter=tests/hygiene -> exit 0
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TESTS_SUMMARY suites=1 tests=7 failed=0
+
+== Row 29: tools/dev/run_tests -- --filter=tests/architecture -> exit 0
+TEST_SUITE res://tests/architecture/test_interface_document.gd tests=6 failed=0 skipped=0
+TESTS_SUMMARY suites=3 tests=33 failed=0
+
+== Row 30: tools/dev/run_tests -- --filter=tests/environment -> exit 0
+TEST_SUITE_TIME res://tests/environment/test_route_visuals.gd msec=700
+TESTS_SUMMARY suites=3 tests=17 failed=0
+
+== Row 31: tools/dev/run_tests -> exit 0, but over the rule of 60 s
+TEST_SUITE_TIME res://tests/camera/test_route_view.gd msec=590   (tests=2)
+TEST_SUITE_TIME res://tests/environment/test_route_visuals.gd msec=713
+TEST_SUITE_TIME res://tests/debug/test_collision_display.gd msec=659
+TEST_SUITE_TIME res://tests/hygiene/test_scripts.gd msec=4678
+TESTS_HELD files=89 changed=0
+TESTS_LONG held_back=32 included=0
+TESTS_DURATION run_msec=60241 since_engine_start_msec=60459
+TESTS_INFO passed=1061 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=150 tests=1061 failed=0
+(Before the repair: test_route_visuals 653 and 673 ms, run_msec 59367 and 59003, EV/03-route-visuals-camera/
+logs/run_tests_session10.txt; the review: 59177. The repair's launch checks added about 50 ms; the rest of the
+0.9 to 1.2 s is the spread of runs of one tree, KI-066.)
+
+Saving: tests/environment/test_route_visuals.gd `_in_hole` called `_holes(course)` (that is
+`course.build_proxies()`, every proxy of the course built anew) once per call, for every lane line of every
+surface piece. The holes are now built once per test and passed in; the checks are the same.
+
+== Row 32: tools/dev/run_tests -- --filter=tests/environment -> exit 0
+TEST_SUITE_TIME res://tests/environment/test_route_visuals.gd msec=351
+TESTS_SUMMARY suites=3 tests=17 failed=0
+
+== Row 34: tools/dev/run_tests -- --long (final code) -> exit 0
+TEST_SUITE res://tests/camera/test_route_view.gd tests=9 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/camera/test_route_view.gd msec=21535
+TEST_SUITE res://tests/camera/test_route_camera.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/capture/test_route_capture.gd tests=2 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/capture/test_route_capture.gd msec=2121
+TEST_SUITE res://tests/environment/test_route_visuals.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/debug/test_collision_display.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/app/test_scripted_race_runs.gd tests=5 failed=0 skipped=0
+TESTS_HELD files=89 changed=0
+TESTS_LONG held_back=0 included=32
+TESTS_DURATION run_msec=132653 since_engine_start_msec=132872
+TESTS_INFO passed=1093 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=150 tests=1093 failed=0
+
+== Row 33: tools/dev/run_tests (final code) -> exit 0
+TEST_SUITE res://tests/camera/test_route_view.gd tests=2 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/camera/test_route_view.gd msec=593
+TEST_SUITE res://tests/camera/test_route_camera.gd tests=6 failed=0 skipped=0
+TEST_SUITE res://tests/capture/test_route_capture.gd tests=1 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/debug/test_collision_display.gd msec=663
+TEST_SUITE res://tests/environment/test_route_visuals.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/environment/test_route_visuals.gd msec=324
+TEST_SUITE_TIME res://tests/hygiene/test_scripts.gd msec=4649
+TESTS_HELD files=89 changed=0
+TESTS_LONG held_back=32 included=0
+TESTS_DURATION run_msec=58489 since_engine_start_msec=58711
+TESTS_INFO passed=1061 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=150 tests=1061 failed=0

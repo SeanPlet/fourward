@@ -9,6 +9,11 @@ extends Node3D
 ## its proxy shows as a box beside the mesh. The racer volume comes from the movement tunables
 ## of the race and stands where the racer is drawn. The display reads the race screen through
 ## its accessors and holds no way to change a race (layer rules R6 and R9).
+##
+## The route display (MASTER 15; task 03-route-visuals-camera): the lines of `RouteLines` in the
+## node `RouteLines`, one colour per kind: the centreline and the edges of every route, the two
+## sides of every connector, every rail at the height of its profile and the frame of every gate
+## of every route.
 
 const COLOR_RACER: Color = Color(0.2, 1.0, 0.3)
 const COLOR_FALLBACK: Color = Color(1.0, 1.0, 1.0)
@@ -32,6 +37,8 @@ var _proxies: Array[CollisionProxy] = []
 var _screen: RaceScreen = null
 var _material: StandardMaterial3D = null
 var _static_instance: MeshInstance3D = null
+var _route_instance: MeshInstance3D = null
+var _route_lines: RouteLines = null
 var _moving_instance: MeshInstance3D = null
 var _moving_mesh: ImmediateMesh = null
 var _static_count: int = 0
@@ -90,6 +97,7 @@ func build(course: RaceCourse, simulation: SimulationConfig) -> void:
 		mesh.surface_set_material(0, _material)
 		_static_instance.mesh = mesh
 	add_child(_static_instance)
+	_add_route_lines()
 	_moving_mesh = ImmediateMesh.new()
 	_moving_instance = MeshInstance3D.new()
 	_moving_instance.name = "MovingBoxes"
@@ -186,6 +194,47 @@ func drawn_box(proxy_id: int) -> PackedFloat64Array:
 ## The racer volume as it was drawn last, in the same order; empty while no race is watched.
 func drawn_racer_box() -> PackedFloat64Array:
 	return _racer_box
+
+
+## The segment end points of one kind of the route display (`RouteLines.KINDS`), in the world.
+func route_lines(kind: StringName) -> PackedVector3Array:
+	return _route_lines.lines_of(kind) if _route_lines != null else PackedVector3Array()
+
+
+## The line vertices of the node `RouteLines`: those of every kind, in the order of the kinds.
+func route_vertex_count() -> int:
+	if _route_instance == null or _route_instance.mesh == null:
+		return 0
+	var arrays: Array = _route_instance.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	return vertices.size()
+
+
+## The route display: one line mesh of every kind of `RouteLines`, each in its colour.
+func _add_route_lines() -> void:
+	_route_lines = RouteLines.new()
+	_route_lines.build(_course)
+	var vertices: PackedVector3Array = PackedVector3Array()
+	var colors: PackedColorArray = PackedColorArray()
+	for kind: StringName in RouteLines.KINDS:
+		var points: PackedVector3Array = _route_lines.lines_of(kind)
+		vertices.append_array(points)
+		var color: Color = RouteLines.COLORS[kind]
+		for index: int in points.size():
+			colors.append(color)
+	_route_instance = MeshInstance3D.new()
+	_route_instance.name = "RouteLines"
+	_route_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if not vertices.is_empty():
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_COLOR] = colors
+		var mesh: ArrayMesh = ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, arrays)
+		mesh.surface_set_material(0, _material)
+		_route_instance.mesh = mesh
+	add_child(_route_instance)
 
 
 func _add_lines(route_id: int, box: PackedFloat64Array, color: Color) -> void:

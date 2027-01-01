@@ -1,0 +1,86 @@
+03-route-visuals-camera, session 10 (2027-01-01): the default runs of `tools/dev/run_tests`, in order.
+Lines copied from the tool output (the full output was shown to the session, not redirected).
+
+Run A: tree of session 9 (documents only since session 8), before any change of session 10
+  exit 1
+  TEST_FAIL res://tests/architecture/test_interface_document.gd::test_every_block_of_an_existing_class_equals_its_script
+    -- RoutePieces (res://scripts/environment/route_pieces.gd): only in the document: static func make_piece(... , ...)
+    (and: the public constants of RoutePieces and RouteLines, corners with Dictionary[int, Dictionary], cuts,
+    steps and across were only in the scripts: the blocks of docs/ARCHITECTURE.md section 4.31 written in
+    session 9 were abbreviated)
+  (summary lines truncated in the tool display)
+
+Fix: both blocks of section 4.31 list every public declaration of their scripts.
+`tools/dev/run_tests -- --filter=tests/architecture/`
+  TESTS_DURATION run_msec=10961 since_engine_start_msec=11169
+  TESTS_INFO passed=33 skipped=0 engine_warnings=0 filter=tests/architecture/
+  TESTS_SUMMARY suites=3 tests=33 failed=0
+
+Run B: same tree after the fix
+  exit 0
+  TESTS_HELD files=89 changed=0
+  TESTS_SLOWEST rank=1 msec=4773 suite=res://tests/hygiene/test_scripts.gd
+  TEST_SUITE_TIME res://tests/camera/test_route_view.gd msec=932 (3 tests)
+  TEST_SUITE_TIME res://tests/environment/test_route_visuals.gd msec=701
+  TESTS_LONG held_back=31 included=0
+  TESTS_DURATION run_msec=62412 since_engine_start_msec=62649
+  TESTS_INFO passed=1062 skipped=0 engine_warnings=0 filter=<none>
+  TESTS_SUMMARY suites=150 tests=1062 failed=0
+
+Run C: same tree, run again at once
+  exit 0
+  TESTS_HELD files=89 changed=0
+  TESTS_SLOWEST rank=1 msec=4759 suite=res://tests/hygiene/test_scripts.gd
+  TEST_SUITE_TIME res://tests/camera/test_route_view.gd msec=925 (3 tests)
+  TESTS_LONG held_back=31 included=0
+  TESTS_DURATION run_msec=65161 since_engine_start_msec=65383
+  TESTS_INFO passed=1062 skipped=0 engine_warnings=0 filter=<none>
+  TESTS_SUMMARY suites=150 tests=1062 failed=0
+  Reading: the heavy suites took what they took in sessions 4 to 8 (hygiene 4641 to 5002 ms), but many small
+  suites took about 100 ms more than in run B (test_latency_args 14 -> 120 ms, test_latency_probe 28 -> 120,
+  test_placeholder_racer_asset 6 -> 120, test_route_validation 38 -> 123): stalls of the machine, not of a suite.
+  The sum of the suite times of run C is about 60.0 s.
+
+Room made (docs/TESTING_GUIDE.md section 5 rule 5): `test_v2_v5_and_v7_hold_on_the_technical_line_at_12_mps_in_frames_of_one_60th`
+of tests/camera/test_route_view.gd moved to its LONG_TESTS (the default run still shows a fork without a cut or
+a step, a rail landing and a drop without a step and V2 on a curve on the fixture courses of
+tests/camera/test_route_camera.gd; the suite header says so).
+`tools/dev/run_tests -- --filter=tests/camera/test_route_view` before: TEST_SUITE_TIME msec=952 (3 tests),
+  TESTS_LONG held_back=6; after: msec=620 (2 tests), TESTS_LONG held_back=7: about 330 ms less.
+
+Run E: `tools/dev/run_tests -- --long` on the final tree (after run D)
+  exit 0
+  TEST_SUITE res://tests/camera/test_route_view.gd tests=9 failed=0 skipped=0   (msec=17413)
+  TEST_SUITE res://tests/capture/test_route_capture.gd tests=2 failed=0 skipped=0   (msec=2162)
+  TEST_SUITE res://tests/capture/test_camera_capture.gd tests=2 failed=0 skipped=0   (msec=1501)
+  TEST_SUITE res://tests/capture/test_race_capture.gd tests=2 failed=0 skipped=0   (msec=1390)
+  TEST_SUITE res://tests/app/test_scripted_race_runs.gd tests=5 failed=0 skipped=0   (msec=2002)
+  TESTS_HELD files=89 changed=0
+  TESTS_LONG held_back=0 included=32
+  TESTS_DURATION run_msec=128778 since_engine_start_msec=128993
+  TESTS_INFO passed=1093 skipped=0 engine_warnings=0 filter=<none>
+  TESTS_SUMMARY suites=150 tests=1093 failed=0
+
+Run D: final tree (the move above)
+  exit 0
+  TESTS_HELD files=89 changed=0
+  TESTS_SLOWEST rank=1 msec=4664 suite=res://tests/hygiene/test_scripts.gd
+  TEST_SUITE_TIME res://tests/camera/test_route_view.gd msec=594 (2 tests)
+  TEST_SUITE_TIME res://tests/environment/test_route_visuals.gd msec=653
+  TEST_SUITE_TIME res://tests/debug/test_collision_display.gd msec=638
+  TESTS_LONG held_back=32 included=0
+  TESTS_DURATION run_msec=59367 since_engine_start_msec=59593
+  TESTS_INFO passed=1061 skipped=0 engine_warnings=0 filter=<none>
+  TESTS_SUMMARY suites=150 tests=1061 failed=0
+
+Run F: `tools/dev/import` (exit 0) then `tools/dev/run_tests` on the final tree, after the last edit of a document
+that a suite reads (docs/TECHNICAL_PLAN.md, TD-063 item 9)
+  exit 0
+  TESTS_HELD files=89 changed=0
+  TESTS_SLOWEST rank=1 msec=4660 suite=res://tests/hygiene/test_scripts.gd
+  TEST_SUITE_TIME res://tests/camera/test_route_view.gd msec=598 (2 tests)
+  TEST_SUITE_TIME res://tests/environment/test_route_visuals.gd msec=673
+  TESTS_LONG held_back=32 included=0
+  TESTS_DURATION run_msec=59003 since_engine_start_msec=59224
+  TESTS_INFO passed=1061 skipped=0 engine_warnings=0 filter=<none>
+  TESTS_SUMMARY suites=150 tests=1061 failed=0

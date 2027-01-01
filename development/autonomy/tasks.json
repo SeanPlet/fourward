@@ -21864,7 +21864,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "88965f93fcab951d1a817f44aeeddb7cf36bdabf",
       "snapshot": "688f209867e86b1fff7dcbd5f07b1c9aafafbf6d",
       "verdicts": [],
       "history": [
@@ -22134,26 +22134,366 @@
       "review_of": null,
       "root": "03-route-visuals-camera",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 10,
       "failures": 0,
-      "fingerprints": {},
+      "fingerprints": {
+        "review:route-view-v7-hazard-check-vacuous": 1,
+        "review:u05-s-curve-not-in-camera-windows": 1,
+        "review:captures-md-p01-route-direction-reversed": 1,
+        "review:s-curve-capture-is-f01-swing-not-u05": 1,
+        "review:branch-preview-arrows-not-captured": 1,
+        "review:superseded-non-uw-2560-captures-kept": 1,
+        "review:docs-stale-td063-ki050-statements": 1
+      },
       "wait_until": null,
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
       "commit": null,
-      "snapshot": null,
+      "snapshot": "7cdeaa9497ddff28a6f489ac42dd9ebca3e5d8ab",
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2027-01-01T01:05:30Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T01:10:23Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 2, following the NEXT ACTION of development/autonomy/handovers/03-route-visuals-camera.md: (1) run tools/dev/import and tools/dev/run_tests for the baseline and record run_msec and the time of"
+        },
+        {
+          "at": "2027-01-01T01:10:24Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T01:33:22Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 3: run tools/dev/import and tools/dev/run_tests first and record run_msec and the hygiene time. Then follow NEXT ACTION in development/autonomy/handovers/03-route-visuals-camera.md: unit tests"
+        },
+        {
+          "at": "2027-01-01T01:33:22Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T01:59:12Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 4: run tools/dev/import and tools/dev/run_tests. Make room in the default run (the capture suites) or use LONG_TESTS, then build tests/camera/test_route_view.gd and its kit (V1 to V7 with the "
+        },
+        {
+          "at": "2027-01-01T01:59:13Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T02:24:54Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 5: run tools/dev/import, tools/dev/run_tests and tools/dev/run_tests -- --long (record each). Then build the course seam: AppContext.branch_previews, GameManager --course=phase03 via TrackAsse"
+        },
+        {
+          "at": "2027-01-01T02:24:54Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 5 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T02:44:17Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 6: tools/dev/import, then tools/dev/run_tests on the final tree (must be exit 0 with run_msec under 60 s; the margin is about 0.9 s). Then build tests/camera/test_route_view.gd with its own ro"
+        },
+        {
+          "at": "2027-01-01T02:44:18Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 6 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T03:08:41Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Run tools/dev/import and tools/dev/run_tests (it must exit 0 with run_msec under 60000; if it is over, move the technical 1/60 test to LONG_TESTS). Then run v4_probe.gd and fix the 0.08 m V4 deviation"
+        },
+        {
+          "at": "2027-01-01T03:08:42Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 7 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T03:30:39Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 8: run tools/dev/import, then tools/dev/run_tests and record run_msec; if it reaches 60000, move the technical 1/60 view test of tests/camera/test_route_view.gd to LONG_TESTS. Then take the re"
+        },
+        {
+          "at": "2027-01-01T03:30:40Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 8 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T03:54:54Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Follow 'FIRST STEPS OF SESSION 9' in development/autonomy/handovers/03-route-visuals-camera.md:\n1. Read rendered_greybox_runs.jsonl. It must hold 10 clean races, each finishing at tick 3794 with the p"
+        },
+        {
+          "at": "2027-01-01T03:54:55Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 9 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T04:06:31Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 10: read rendered_greybox_runs.jsonl. If it has fewer than 10 lines, rerun the COMMANDS.md row 73 command in the background and run no other engine command until it ends; then write logs/rende"
+        },
+        {
+          "at": "2027-01-01T04:06:32Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 10 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T04:27:17Z",
+          "from": "RUNNING",
+          "to": "REVIEW",
+          "note": "awaiting independent review"
+        },
+        {
+          "at": "2027-01-01T07:06:11Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
+        }
+      ],
       "created_by": "plan:PLAN-03",
       "priority": 0,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "README.md",
+        "development/autonomy/evidence/03-route-visuals-camera/CAPTURES.md",
+        "development/autonomy/evidence/03-route-visuals-camera/COMMANDS.md",
+        "development/autonomy/evidence/03-route-visuals-camera/cache_probe.gd",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p01_phase03_route-split_1280x720.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p01_phase03_route-split_1920x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p01_phase03_route-split_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p02_phase03_elevated-branch_1280x720.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p02_phase03_elevated-branch_1920x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p02_phase03_elevated-branch_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p03_phase03_rail-grind_1280x720.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p03_phase03_rail-grind_1920x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p03_phase03_rail-grind_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p04_phase03_rail-transfer_1280x720.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p04_phase03_rail-transfer_1920x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p04_phase03_rail-transfer_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p05_phase03_drop_1280x720.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p05_phase03_drop_1920x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p05_phase03_drop_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p06_phase03_risky-shortcut_1280x720.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p06_phase03_risky-shortcut_1920x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p06_phase03_risky-shortcut_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p07_phase03_route-display_1280x720.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p07_phase03_route-display_1920x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p07_phase03_route-display_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p08_phase03_s-curve_1280x720.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p08_phase03_s-curve_1920x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p08_phase03_s-curve_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p09_phase03_major-hit_1280x720.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p09_phase03_major-hit_1920x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p09_phase03_major-hit_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p10_phase03_placement_1280x720.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p10_phase03_placement_1920x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/p10_phase03_placement_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/uw_p01_phase03_route-split_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/uw_p02_phase03_elevated-branch_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/uw_p03_phase03_rail-grind_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/uw_p04_phase03_rail-transfer_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/uw_p05_phase03_drop_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/uw_p06_phase03_risky-shortcut_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/uw_p07_phase03_route-display_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/uw_p08_phase03_s-curve_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/uw_p09_phase03_major-hit_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/uw_p10_phase03_placement_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/comparisons/cmp_p01-p02_01-player-perspective_1280x720.png",
+        "development/autonomy/evidence/03-route-visuals-camera/comparisons/cmp_p01-p02_01-player-perspective_1920x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/comparisons/cmp_p01-p02_01-player-perspective_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/comparisons/cmp_p01-p02_page-08_1280x720.png",
+        "development/autonomy/evidence/03-route-visuals-camera/comparisons/cmp_p01-p02_page-08_1920x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/comparisons/cmp_p01-p02_page-08_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/contact/README.md",
+        "development/autonomy/evidence/03-route-visuals-camera/contact/contact_sheets_1280x720_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/contact/contact_shots_1280x720.png",
+        "development/autonomy/evidence/03-route-visuals-camera/contact/contact_shots_1920x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/contact/contact_shots_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera/cost_probe.gd",
+        "development/autonomy/evidence/03-route-visuals-camera/course_probe.gd",
+        "development/autonomy/evidence/03-route-visuals-camera/fast_technical_probe.gd",
+        "development/autonomy/evidence/03-route-visuals-camera/logs/camera_long_session7.txt",
+        "development/autonomy/evidence/03-route-visuals-camera/logs/ki067_launch_view_probe_session7.txt",
+        "development/autonomy/evidence/03-route-visuals-camera/logs/rendered_greybox_runs.txt",
+        "development/autonomy/evidence/03-route-visuals-camera/logs/rendered_phase03_runs.txt",
+        "development/autonomy/evidence/03-route-visuals-camera/logs/route_capture_1280x720.txt",
+        "development/autonomy/evidence/03-route-visuals-camera/logs/route_capture_1920x1080.txt",
+        "development/autonomy/evidence/03-route-visuals-camera/logs/route_capture_1920x1080_final.txt",
+        "development/autonomy/evidence/03-route-visuals-camera/logs/route_capture_2560x1080.txt",
+        "development/autonomy/evidence/03-route-visuals-camera/logs/run_tests_session10.txt",
+        "development/autonomy/evidence/03-route-visuals-camera/rendered_greybox_runs.jsonl",
+        "development/autonomy/evidence/03-route-visuals-camera/rendered_phase03_runs.jsonl",
+        "development/autonomy/evidence/03-route-visuals-camera/v4_probe.gd",
+        "development/autonomy/evidence/03-route-visuals-camera/view_probe.gd",
+        "development/autonomy/evidence/03-route-visuals-camera/view_probe_baseline.txt",
+        "development/autonomy/handovers/03-route-visuals-camera.md",
+        "docs/ARCHITECTURE.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/TECHNICAL_PLAN.md",
+        "scenes/capture/route_capture.tscn",
+        "scripts/app/app_context.gd",
+        "scripts/app/game_manager.gd",
+        "scripts/app/race_screen.gd",
+        "scripts/app/scripted_race_runs.gd",
+        "scripts/camera/follow_camera_model.gd",
+        "scripts/capture/route_capture.gd",
+        "scripts/capture/route_capture.gd.uid",
+        "scripts/debug/collision_display.gd",
+        "scripts/debug/route_lines.gd",
+        "scripts/debug/route_lines.gd.uid",
+        "scripts/environment/course_visuals.gd",
+        "scripts/environment/route_pieces.gd",
+        "scripts/environment/route_pieces.gd.uid",
+        "tests/app/test_game_manager.gd",
+        "tests/app/test_scripted_race_runs.gd",
+        "tests/camera/route_view_kit.gd",
+        "tests/camera/route_view_kit.gd.uid",
+        "tests/camera/test_route_camera.gd",
+        "tests/camera/test_route_camera.gd.uid",
+        "tests/camera/test_route_view.gd",
+        "tests/camera/test_route_view.gd.uid",
+        "tests/capture/test_camera_capture.gd",
+        "tests/capture/test_race_capture.gd",
+        "tests/capture/test_route_capture.gd",
+        "tests/capture/test_route_capture.gd.uid",
+        "tests/debug/test_collision_display.gd",
+        "tests/environment/test_route_visuals.gd",
+        "tests/environment/test_route_visuals.gd.uid"
+      ],
       "id": "03-route-visuals-camera",
-      "phase": "03"
+      "phase": "03",
+      "lineage_started_at": "2027-01-01T01:05:30Z",
+      "last_result": {
+        "status": "complete",
+        "summary": "The Phase 03 course is drawn as temporary greybox from its data (TD-011 tier A; TD-063). RoutePieces gives every route curved and sloped surfaces without gaps, plus lane lines, edges, the narrow walls of the shortcut, the deck and its supports, the gates of every route, fork and merge dividers, the drop lip, and rails with posts and the transfer cue. Branch-preview arrows differ by shape, not only colour. Every solid piece has a camera collider (TD-038). The F3 collision display shows routes, connectors, rails and gates (RouteLines). The shell plays the course with `--course=phase03`; the greybox course stays the default. The rendered safe and technical runs match their headless finishes and hashes, and the ten rendered greybox runs keep tick 3794 and their pinned hashes. The follow camera crosses forks, merges, drops and rails without a cut, follows the surface under the racer and what it stands on (KI-067 resolved), and stands along the look chord on curves. A placement still cuts. V1 to V7 hold on every window at 12 and 18 m/s in the four frame sequences, and V2, V5 and V7 hold during boost and Overdrive. Offscreen indicators place rivals on any route and height. There are ten captures at 1920x1080, 1280x720 and 2560x1080 (`uw_`) and comparison sheets beside pitch page 8 and 01_player_perspective.png, each opened and described in CAPTURES.md. Session 10 problems: (1) the first default run failed tests/architecture/test_interface_document.gd because the session-9 ARCHITECTURE 4.31 blocks for RoutePieces and RouteLines were abbreviated; they now list every public declaration. (2) Two green runs of that tree took 62412 and 65161 ms during machine stalls. One whole-line camera test (the 12 m/s technical-line V2/V5/V7) moved to LONG_TESTS under rule 5, about 330 ms saved; its statement is still shown by the fixture courses of test_route_camera.gd. The final tree then ran at 59367 and 59003 ms. The long run passes with 1093 tests. Documents: TD-063, ARCHITECTURE 4.31 and section 5, README, KNOWN_ISSUES (KI-067 and KI-074 resolved; KI-048, 050, 051, 066, 075, 077 and 080 updated; section J), and the DEVELOPMENT_STATUS Phase 03 row.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0 at the start of session 10 and again on the final tree (COMMANDS.md rows 77 and 91)"
+          },
+          {
+            "command": "tools/dev/godot --headless --quit-after 120 -- --run=race --course=phase03",
+            "result": "pass",
+            "evidence": "exit 0; SHELL_READY screen=race mode=local debug_tools=loaded tick_rate=60 course=metro_phase03 (row 78)"
+          },
+          {
+            "command": "tools/dev/run_tests (run A, tree of session 9)",
+            "result": "fail",
+            "evidence": "exit 1: test_interface_document.gd::test_every_block_of_an_existing_class_equals_its_script (abbreviated ARCHITECTURE 4.31 blocks); fixed, see the next entries (rows 79-81)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/architecture/",
+            "result": "pass",
+            "evidence": "exit 0; TESTS_SUMMARY suites=3 tests=33 failed=0 (row 81)"
+          },
+          {
+            "command": "tools/dev/run_tests (runs B and C, before the last move)",
+            "result": "pass",
+            "evidence": "exit 0 both; suites=150 tests=1062 failed=0; run_msec=62412 and 65161 (over 60 s; machine stalls, rows 82-83)"
+          },
+          {
+            "command": "tools/dev/run_tests (run D)",
+            "result": "pass",
+            "evidence": "exit 0; TESTS_SUMMARY suites=150 tests=1061 failed=0; TESTS_HELD files=89 changed=0; TESTS_LONG held_back=32; run_msec=59367 (row 86)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --long",
+            "result": "pass",
+            "evidence": "exit 0; TESTS_SUMMARY suites=150 tests=1093 failed=0; included=32; run_msec=128778; test_route_view.gd 9 tests 17413 ms (row 87)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/data/ ; -- --filter=tests/project/ ; -- --filter=tests/flow/test_skill_opportunities",
+            "result": "pass",
+            "evidence": "exit 0 each: 57, 10 and 5 tests, failed=0, after the TECHNICAL_PLAN sentence edit (rows 88-90)"
+          },
+          {
+            "command": "tools/dev/run_tests (run F, final tree)",
+            "result": "pass",
+            "evidence": "exit 0; TESTS_SUMMARY suites=150 tests=1061 failed=0; TESTS_INFO passed=1061 engine_warnings=0; TESTS_HELD files=89 changed=0; TESTS_LONG held_back=32; TESTS_DURATION run_msec=59003 (row 92)"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "tests/environment checks every route surface, rail, divider, preview marker and proxy mesh against its data (proxy against mesh) on every route, and the two sides of every fork, merge and drop coincide within a stated tolerance",
+            "status": "pass",
+            "evidence": "tests/environment/test_route_visuals.gd (3 tests in the default run; vertices within VERTEX_M 0.0001 m, connector sides within COINCIDE_M 0.001 m); passes in runs D, E and F"
+          },
+          {
+            "criterion": "tests/camera shows V1 to V7 on the S-curve, at forks, merges and drops and on rails at 12 and 18 m/s with the four frame sequences, and V2, V5 and V7 during boost and Overdrive; no cut at a route change; the cut at a placement still happens",
+            "status": "pass",
+            "evidence": "tests/camera/test_route_view.gd: 9 tests, 7 of them in the long run; long run E exit 0 with 1093 tests and the suite at 17413 ms. tests/camera/test_route_camera.gd: 6 tests in the default run, fixture courses. The placement test at 12 m/s runs in the default run"
+          },
+          {
+            "criterion": "The Phase 03 course plays from the documented command; its rendered scripted runs of the safe and technical scripts give the headless finishes and hashes; the ten rendered greybox finishes keep tick 3794 and their hashes",
+            "status": "pass",
+            "evidence": "Row 78: SHELL_READY ... course=metro_phase03. Row 72: route_safe 3594 / 2065c226dd4e67a6 and route_technical 3386 / 7b220ce95c8d8d35, equal to the headless pins. Row 74: races=10 clean=10, each finishing at 3794 with its pinned hash, node_growth=0, dropped_ticks=0"
+          },
+          {
+            "criterion": "Captures and comparison sheets at 1920x1080, 1280x720 and 2560x1080 are saved, and CAPTURES.md describes each opened image with what it shows and how it differs from the references; KI-048, KI-050 and KI-067 are updated",
+            "status": "pass",
+            "evidence": "saved=12 of=12 failed_checks=0 at each size (rows 66-71). CAPTURES.md has a row per shot, the comparison sheets, the findings and how each picture was opened. KNOWN_ISSUES: KI-048 and KI-050 updated, KI-067 resolved (section E), plus the section J row"
+          },
+          {
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
+            "status": "pass",
+            "evidence": "Final tree: import exit 0; run_tests exit 0, 150 suites, 1061 tests, failed=0, run_msec=59003 (run F) and 59367 (run D). Two earlier green runs of the tree before the last move took 62412 and 65161 ms; all are recorded in logs/run_tests_session10.txt and KI-066"
+          }
+        ],
+        "next_action": "Supervisor: run godot_import and godot_tests, delete the ten superseded non-uw 2560x1080 captures listed in delete_files, commit, and send the task to independent review. The default run has under about 1 s of room (59.0 to 59.4 s on the final tree; KI-066), so the next task that adds tests must make room first.",
+        "commit_message": "feat(phase-03): draw the Phase 03 course as greybox and follow route changes with the camera",
+        "evidence": [
+          "development/autonomy/evidence/03-route-visuals-camera/COMMANDS.md (rows 1-92, sessions 1-10)",
+          "development/autonomy/evidence/03-route-visuals-camera/CAPTURES.md",
+          "development/autonomy/evidence/03-route-visuals-camera/captures/ (p01-p10 at 1920x1080 and 1280x720, uw_p01-uw_p10 at 2560x1080)",
+          "development/autonomy/evidence/03-route-visuals-camera/comparisons/ (cmp_p01-p02_page-08_* and cmp_p01-p02_01-player-perspective_* at the three sizes)",
+          "development/autonomy/evidence/03-route-visuals-camera/contact/",
+          "development/autonomy/evidence/03-route-visuals-camera/logs/run_tests_session10.txt (runs A-F)",
+          "development/autonomy/evidence/03-route-visuals-camera/logs/camera_long_session7.txt",
+          "development/autonomy/evidence/03-route-visuals-camera/logs/ki067_launch_view_probe_session7.txt",
+          "development/autonomy/evidence/03-route-visuals-camera/logs/route_capture_1920x1080_final.txt, route_capture_1280x720.txt, route_capture_2560x1080.txt",
+          "development/autonomy/evidence/03-route-visuals-camera/rendered_phase03_runs.jsonl and logs/rendered_phase03_runs.txt (safe 3594 / 2065c226dd4e67a6, technical 3386 / 7b220ce95c8d8d35)",
+          "development/autonomy/evidence/03-route-visuals-camera/rendered_greybox_runs.jsonl and logs/rendered_greybox_runs.txt (10/10 clean at 3794, pinned hashes)",
+          "development/autonomy/evidence/03-route-visuals-camera/view_probe_baseline.txt and the probes course_probe.gd, cache_probe.gd, view_probe.gd, cost_probe.gd, fast_technical_probe.gd, v4_probe.gd"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",
@@ -23816,6 +24156,698 @@
         "blocker": null,
         "verdict": "PASS",
         "reason": "Every acceptance criterion passes on current, reproduced evidence. I re-ran the comparison tool and its output is byte-identical to the builder's JSONL apart from the summary line. An independent probe (own step loop, per-tick hash repeat, own draft and ranking judge) and a race speed probe found no failure.\n\n- **AC1:** the safe, technical and 18 m/s cap scripts finish validated and clean at 60 and 120 ticks/s, and repeats give equal hashes.\n- **AC2:** the technical finish is 3.470 s (60) and 3.471 s (120) before the safe one. Forward speed never exceeds 18 m/s in any run.\n- **AC3:** the recovery run takes one minor hit on the elevated branch, recovers on it in the same stage, rejoins and finishes validated at 54.08 s.\n- **AC4:** draft FLOW is paid only behind a same-route leader, and no merge swaps a pair.\n- **AC5:** the default-run suite replays all eight pinned finishes and hashes. BALANCE_NOTES §6 holds the route tables and findings with proposals. Import and the default run exit 0 with failed=0 and run_msec under 60 s (59169 recorded, 59547 reproduced).\n\nScope is respected: no scripts/ or scenes/ change, the pilot is rule-based rather than an AI, and the G1 definition is unchanged. There is one minor non-blocking issue: a filtered hygiene run now fails its 5000 ms load-time limit (KI-080). It lies outside this task's scope and is recorded by the builder."
+      }
+    },
+    {
+      "kind": "review",
+      "title": "Independent review of 03-route-visuals-camera",
+      "description": "",
+      "class": "F2",
+      "prereqs": [
+        "03-route-visuals-camera-fix1-1",
+        "03-route-visuals-camera-fix1-2"
+      ],
+      "scope": [],
+      "spec_refs": [
+        "Fourward_Development_Pack_V5_3/MASTER_PROMPT.md",
+        "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md",
+        "Fourward_Development_Pack_V5_3/08_APPROVED_ART_AND_UI.md",
+        "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+        "Fourward_Development_Pack_V5_3/13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md",
+        "docs/plans/PHASE_03.md",
+        "docs/VISUAL_REFERENCE_MAP.md"
+      ],
+      "acceptance": [
+        "tests/environment checks every route surface, rail, divider, preview marker and proxy mesh against its data (proxy against mesh) on every route, and that the world positions of the two sides of every fork, merge and drop coincide within a stated tolerance",
+        "tests/camera shows V1 to V7 on the S-curve, at forks, merges and drops and on rails at 12 and 18 m/s with the four frame sequences, and V2, V5 and V7 during boost and Overdrive there; there is no cut at a route change, and the cut at a placement still happens",
+        "The Phase 03 course plays from the documented command; its rendered scripted runs of the safe and technical scripts give the headless finishes and hashes; the ten rendered greybox finishes keep tick 3794 and their hashes",
+        "Captures and comparison sheets at 1920x1080, 1280x720 and 2560x1080 are saved, and CAPTURES.md describes each opened image with what it shows and how it differs from the references; KI-048, KI-050 and KI-067 are updated",
+        "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s"
+      ],
+      "checks": [],
+      "evidence": [],
+      "major": false,
+      "visual": true,
+      "external_criteria": [],
+      "review_of": "03-route-visuals-camera",
+      "root": "03-route-visuals-camera",
+      "issues": [],
+      "status": "PASSED",
+      "sessions": 3,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "NEEDS_FIX",
+          "valid": true,
+          "at": "2027-01-01T04:56:01Z",
+          "sha": "3be541fc1f82eee0e63436e4daff90fd2a51c02c",
+          "record": "development/autonomy/reviews/REV-03-route-visuals-camera-1.json"
+        },
+        {
+          "n": 2,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2027-01-01T07:06:10Z",
+          "sha": "43dacc3135dfd5afacd43ca2573568e4d5a6827a",
+          "record": "development/autonomy/reviews/REV-03-route-visuals-camera-2.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2027-01-01T04:28:26Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T04:37:05Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Schedule a repair of ISS-1 and ISS-2 in the tests/camera scope: fix the _hazard_s fill, require hazard_frames > 0, add a U05 window, and re-run the long suite and the default run under 60 s. Also repa"
+        },
+        {
+          "at": "2027-01-01T04:37:06Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T04:56:01Z",
+          "from": "RUNNING",
+          "to": "PENDING",
+          "note": "NEEDS_FIX: repairs ['03-route-visuals-camera-fix1-1', '03-route-visuals-camera-fix1-2']"
+        },
+        {
+          "at": "2027-01-01T06:44:09Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T07:06:10Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
+      "created_by": "supervisor:03-route-visuals-camera",
+      "priority": 8,
+      "repair_cycle": 1,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [
+        "development/autonomy/evidence/REV-03-route-visuals-camera/REVIEW_NOTES.md",
+        "development/autonomy/evidence/REV-03-route-visuals-camera/hazard_fixed_probe.gd",
+        "development/autonomy/evidence/REV-03-route-visuals-camera/hazard_probe.gd",
+        "development/autonomy/evidence/REV-03-route-visuals-camera/rendered_greybox_runs_rev.jsonl",
+        "development/autonomy/evidence/REV-03-route-visuals-camera/rendered_greybox_runs_rev3.jsonl",
+        "development/autonomy/evidence/REV-03-route-visuals-camera/rendered_phase03_runs_rev.jsonl",
+        "development/autonomy/evidence/REV-03-route-visuals-camera/rendered_phase03_runs_rev3.jsonl",
+        "development/autonomy/evidence/REV-03-route-visuals-camera/u05_probe.gd",
+        "development/autonomy/handovers/REV-03-route-visuals-camera.md"
+      ],
+      "id": "REV-03-route-visuals-camera",
+      "phase": "03",
+      "under_review_sha": "43dacc3135dfd5afacd43ca2573568e4d5a6827a",
+      "under_review_tree": "0ae15e89f3205002f72983cd10be99b2a26c4231",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Accept 03-route-visuals-camera. When committing, the supervisor or owner may delete the 13 superseded capture files and captures/SUPERSEDED.md, as that note lists them; they are marked non-evidence. Note for later tasks: the default run has only about 0.8 s of headroom under 60 s (KI-066), so any new default-run test needs a matching saving.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "This re-review covers the snapshot after repairs fix1-1 and fix1-2 of review 1. The work tree equals the snapshot: the only tracked differences are in supervisor ledgers, and 13 key untracked files match their blob sizes. All seven review-1 issues are repaired with current evidence. (ISS-1) The V7 hazard tables in route_view_kit.gd are now filled (38/7/3 entries, equal to the standing proxies). The view suite now requires measured hazard frames per window, per line and sequence, and per boost/Overdrive schedule. A mutation check shows the new checks catch the old bug. (ISS-2) The U05 S-curve window covers all four lines. My probe shows V2/V5/V7 holding there with hazards actually measured, no cuts or steps, and lane changes settling. The F01 window is correctly named. (ISS-3 to ISS-5) CAPTURES.md corrects p01 and adds p11 (U05) and p12 (preview arrows). I opened these at all three sizes: the arrow shapes (single-head straight vs double-head turned) read clearly. (ISS-6) The superseded files are explicitly marked in SUPERSEDED.md, which review 1 allowed. (ISS-7) TD-063 and KI-050 agree with the tree and the data. The repair also found and fixed a real defect the first review missed: the R04 ramp was drawn 1.6 m too high. It is now tested against the launch data. Reproduced on the snapshot: import exit 0; default run exit 0 with 1061 tests, failed=0, run_msec=59243 (< 60 s); long route-view suite 9/9; capture fixture long test 2/2; shell starts with --course=phase03; both rendered Phase 03 runs and all ten rendered greybox runs match their pinned finishes and hashes; KI-067 probe holds. The captures are real, correctly labelled temporary greybox for the mechanics gate only. Final art and performance are outside this task."
+      }
+    },
+    {
+      "kind": "repair",
+      "title": "Repair review findings for 03-route-visuals-camera (cycle 1)",
+      "description": "Fix the defects found by independent review REV-03-route-visuals-camera of 03-route-visuals-camera. Original objective: Presentation of the Phase 03 course as temporary greybox drawn from data (TD-011 tier A). CourseVisuals draws every route of a multi-route course through centerline_transform: curved surfaces, lane lines, edges, elevation with supports, fork and merge dividers, branch preview arrows that use shape and not colour alone (03), gates across all routes, rails with their transfer cue, drops and the narrow walls of the risky shortcut, with the camera colliders that TD-038 needs. The debug collision display (F3) shows routes, connectors, rails and gates (the route display of MASTER 15). The race screen and the scripted runs can play the Phase 03 course by a documented user argument through the GameManager course seam; the greybox course stays the default. The follow camera (MASTER 6: 'smoothly follows curves and branches') follows curves, forks, merges, drops and rails without a cut; it cuts only at a placement. It keeps the view criteria V1 to V7 of docs/plans/PHASE_01.md section 4.3 at 12 and 18 m/s with the four frame sequences, also during boost and Overdrive (03: 'track visibility at max boost'). Judge KI-048 near elevated structures, and KI-067. Offscreen indicators stay correct for rivals on other routes and heights. Take captures with the committed scripts of task 03-route-runs at 1920x1080, 1280x720 and 2560x1080: the route split, the elevated branch, a rail grind, the transfer, the drop, the S-curve, the risky shortcut and the KI-050 placement, each labelled in-engine as temporary greybox. Make comparison sheets beside pitch page 8 and the pack reference 01_player_perspective.png, as first greybox evidence only; C08 and E02 stay Phase 08 acceptance (docs/VISUAL_REFERENCE_MAP.md).",
+      "class": "F2",
+      "prereqs": [],
+      "scope": [
+        "scripts/environment/**",
+        "scripts/camera/**",
+        "scripts/app/**",
+        "scripts/debug/**",
+        "scripts/capture/**",
+        "scenes/capture/**",
+        "scenes/race/**",
+        "scenes/debug/**",
+        "scenes/track_segments/**",
+        "resources/camera/**",
+        "tests/environment/**",
+        "tests/camera/**",
+        "tests/app/**",
+        "tests/debug/**",
+        "tests/capture/**",
+        "README.md",
+        "docs/ARCHITECTURE.md",
+        "docs/TECHNICAL_PLAN.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "development/autonomy/evidence/03-route-visuals-camera/CAPTURES.md",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/",
+        "scripts/capture/route_capture.gd",
+        "tests/camera/route_view_kit.gd",
+        "tests/camera/test_route_view.gd",
+        "tests/capture/test_route_capture.gd"
+      ],
+      "spec_refs": [
+        "Fourward_Development_Pack_V5_3/MASTER_PROMPT.md",
+        "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md",
+        "Fourward_Development_Pack_V5_3/08_APPROVED_ART_AND_UI.md",
+        "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+        "Fourward_Development_Pack_V5_3/13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md",
+        "docs/plans/PHASE_03.md",
+        "docs/VISUAL_REFERENCE_MAP.md"
+      ],
+      "acceptance": [
+        "tests/environment checks every route surface, rail, divider, preview marker and proxy mesh against its data (proxy against mesh) on every route, and that the world positions of the two sides of every fork, merge and drop coincide within a stated tolerance",
+        "tests/camera shows V1 to V7 on the S-curve, at forks, merges and drops and on rails at 12 and 18 m/s with the four frame sequences, and V2, V5 and V7 during boost and Overdrive there; there is no cut at a route change, and the cut at a placement still happens",
+        "The Phase 03 course plays from the documented command; its rendered scripted runs of the safe and technical scripts give the headless finishes and hashes; the ten rendered greybox finishes keep tick 3794 and their hashes",
+        "Captures and comparison sheets at 1920x1080, 1280x720 and 2560x1080 are saved, and CAPTURES.md describes each opened image with what it shows and how it differs from the references; KI-048, KI-050 and KI-067 are updated",
+        "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
+        "All listed defects are fixed with fresh evidence"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [],
+      "major": false,
+      "visual": true,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "03-route-visuals-camera",
+      "issues": [
+        {
+          "id": "ISS-1",
+          "severity": "major",
+          "fingerprint": "route-view-v7-hazard-check-vacuous",
+          "requirement": "AC2: tests/camera shows V7 ('each hazard inside the frame while it is between 27 m and 2 m ahead', docs/plans/PHASE_01.md 4.3) on the Phase 03 windows at 12 and 18 m/s, four sequences, and during boost and Overdrive",
+          "actual_evidence": "tests/camera/route_view_kit.gd:591 '(_hazard_s[proxy.route_id] as PackedFloat64Array).append(proxy.s_min)' appends to a copy, so _hazard_s stays empty. hazard_probe.gd: kept_s=0 on routes 0/1/2 (kept_corners 38/7/3); hazards_ahead returns 0; hazard_frames=0 in all 10 windows. tests/camera/test_route_view.gd:268 checks only hazard_outside_frames == 0, and no test requires hazard_frames > 0.",
+          "expected": "The hazard tables are filled. Every line and window that has hazards ahead measures hazard frames, asserted > 0, with hazard_outside_frames == 0 at both speeds, in all four sequences and in the boost/Overdrive schedules.",
+          "fix_hypothesis": "In _prepare_course, read the packed array into a local, append to it, and assign it back to the Dictionary, or store an Array[float] instead. Add non-vacuity checks (hazard_frames > 0 per line, and per window where the data puts hazards ahead) next to _check_view, following test_stable_view.gd:298,318. hazard_fixed_probe.gd shows V7 then holds with no camera change (91539 hazard frames, 0 outside, min margin 0.0889). Keep the checks in LONG_TESTS so the default run stays under 60 s.",
+          "files": [
+            "tests/camera/route_view_kit.gd",
+            "tests/camera/test_route_view.gd"
+          ],
+          "reference": "docs/plans/PHASE_01.md section 4.3 V7; development/autonomy/evidence/REV-03-route-visuals-camera/REVIEW_NOTES.md rows 6, 12, 14"
+        },
+        {
+          "id": "ISS-2",
+          "severity": "major",
+          "fingerprint": "u05-s-curve-not-in-camera-windows",
+          "requirement": "AC2: V1 to V7 'on the S-curve' (plan 4.6 template 2, U05 S-curve: curved centreline; PHASE_03 risk P9)",
+          "actual_evidence": "U05 is main 60-150 m, with heading knots 0/24/0 degrees (docs/TRACK_SEGMENT_GUIDE.md:168-171, 388). TECHNICAL_WINDOWS and SAFE_WINDOWS (route_view_kit.gd:48-61) start at 170 m. The window named 's_curve' is main 530-640 m, which is the F01 swing (guide:217-218). TD-063 (docs/TECHNICAL_PLAN.md:4234) calls 544-620 m 'the S-curve' and leaves U05 out. u05_probe.gd shows V2, V5 and the surface part of V7 hold on U05, but no committed test covers it.",
+          "expected": "Committed camera windows cover U05 (about 55-160 m of the main route) for the safe and technical lines at 12 and 18 m/s, in the four sequences. They check V2/V5/V7 (including hazards once ISS-1 is fixed), V2/V5/V7 under boost and Overdrive, V3 lane changes, V4 and V6. The F01 window is named as what it is.",
+          "fix_hypothesis": "Add a window such as ['u05_s_curve', 0, 55.0, 0, 160.0] to TECHNICAL_WINDOWS and SAFE_WINDOWS; the long tests iterate every window, so they cover it automatically. Rename 's_curve' to something like 'f01_swing'. Update the kit and test headers and TD-063 (context and item 9). Re-run tools/dev/run_tests -- --long, then the default run, which must stay under 60 s. My probes show the U05 window passes: hazard margins 0.165-0.256, lane changes settle with overshoot 0.0000.",
+          "files": [
+            "tests/camera/route_view_kit.gd",
+            "tests/camera/test_route_view.gd",
+            "docs/TECHNICAL_PLAN.md"
+          ],
+          "reference": "docs/plans/PHASE_03.md sections 4.6 and 8 (P9); docs/TRACK_SEGMENT_GUIDE.md section 5 (U05) and section 8"
+        },
+        {
+          "id": "ISS-3",
+          "severity": "minor",
+          "fingerprint": "captures-md-p01-route-direction-reversed",
+          "requirement": "AC4: CAPTURES.md describes each opened image with what it shows",
+          "actual_evidence": "CAPTURES.md:42 (p01) says 'the five lanes bend left into the three lanes of the elevated branch ... the main route goes on straight', and :28 says 'the lanes bending left into route 1'. The data (guide:176-178) and p01_phase03_route-split_1920x1080.png show the main route swinging three lanes to the left while the branch runs straight on past the yellow divider.",
+          "expected": "The description matches the data and the picture.",
+          "fix_hypothesis": "Correct the p01 row and the comparison-sheet paragraph of CAPTURES.md.",
+          "files": [
+            "development/autonomy/evidence/03-route-visuals-camera/CAPTURES.md"
+          ],
+          "reference": "docs/TRACK_SEGMENT_GUIDE.md section 5 (U06); docs/VISUAL_REFERENCE_MAP.md 4.6-4.7"
+        },
+        {
+          "id": "ISS-4",
+          "severity": "minor",
+          "fingerprint": "s-curve-capture-is-f01-swing-not-u05",
+          "requirement": "AC4 and the task description: captures of '... the S-curve ...' at 1920x1080, 1280x720 and 2560x1080",
+          "actual_evidence": "p08 'phase03_s-curve' (tick 3018) is route 0 at 564.7 m, the F01 swing, with gate 2 and the shortcut walls in view. No capture shows U05 (60-150 m). CAPTURES.md p05 says the track 'leads into the S-curve', which also means the F01 swing.",
+          "expected": "A capture of the U05 S-curve at the three sizes (uw_ at 2560x1080), opened and described in CAPTURES.md, with the F01 shot labelled as the F01 swing.",
+          "fix_hypothesis": "Add a U05 shot rule to scripts/capture/route_capture.gd (route_safe or route_technical, around 90-130 m, using the clear-view rule). Rename p08's state, update tests/capture/test_route_capture.gd, re-capture at the three sizes, rebuild the contact sheets and describe the new shot.",
+          "files": [
+            "scripts/capture/route_capture.gd",
+            "tests/capture/test_route_capture.gd",
+            "development/autonomy/evidence/03-route-visuals-camera/CAPTURES.md",
+            "development/autonomy/evidence/03-route-visuals-camera/captures/"
+          ],
+          "reference": "tasks.json 03-route-visuals-camera description (capture list); docs/TRACK_SEGMENT_GUIDE.md section 8"
+        },
+        {
+          "id": "ISS-5",
+          "severity": "minor",
+          "fingerprint": "branch-preview-arrows-not-captured",
+          "requirement": "Task description: 'branch preview arrows that use shape and not colour alone (03)'; 13 section 3 track readability; C08 'route split with a visible branch choice'",
+          "actual_evidence": "The preview markers stand at 158 m (U06) and 512 m (F01). p01 is at 179.2 m and p06 on route 2 at 16.1 m, so no capture shows an arrow. Only tests/environment/test_route_visuals.gd:424-448 checks, by outline point counts, that the two arrow shapes differ.",
+          "expected": "At least one in-engine capture at the three sizes shows the preview arrows of a fork, and CAPTURES.md states whether the shape difference reads.",
+          "fix_hypothesis": "Add a shot on route_technical at about 140-155 m (and/or before 512 m), using the clear-view rule, and describe it.",
+          "files": [
+            "scripts/capture/route_capture.gd",
+            "tests/capture/test_route_capture.gd",
+            "development/autonomy/evidence/03-route-visuals-camera/CAPTURES.md"
+          ],
+          "reference": "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md (hazard readability); docs/VISUAL_REFERENCE_MAP.md C08"
+        }
+      ],
+      "status": "PASSED",
+      "sessions": 3,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [
+        {
+          "at": "2027-01-01T04:56:07Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T05:17:50Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Follow 'Next actions' in development/autonomy/handovers/03-route-visuals-camera-fix1-1.md:\n1. Open the contact sheets and new comparison sheets in fix1-1.\n2. Update CAPTURES.md: the p01 fix (ISS-3), p"
+        },
+        {
+          "at": "2027-01-01T05:17:51Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T05:38:52Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 3, following the handover's 'NEXT ACTIONS FOR SESSION 3'. (1) Glob captures/ to confirm the deletions; re-list any file still present. (2) Update docs/DEVELOPMENT_STATUS.md: the S-curve and te"
+        },
+        {
+          "at": "2027-01-01T05:38:53Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T06:12:22Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "checks passed; awaiting lineage re-review"
+        }
+      ],
+      "created_by": "review:REV-03-route-visuals-camera",
+      "priority": 9,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [
+        "README.md",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/COMMANDS.md",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/comparisons/cmp_p01-p02_01-player-perspective_1280x720.png",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/comparisons/cmp_p01-p02_01-player-perspective_1920x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/comparisons/cmp_p01-p02_01-player-perspective_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/comparisons/cmp_p01-p02_page-08_1280x720.png",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/comparisons/cmp_p01-p02_page-08_1920x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/comparisons/cmp_p01-p02_page-08_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/contact/README.md",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/contact/contact_sheets_1280x720_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/contact/contact_shots_1280x720.png",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/contact/contact_shots_1920x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/contact/contact_shots_2560x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/crops/README.md",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/crops/crop_p05_beyond-lip_1920x1080.png",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/greybox_ten_probe.gd",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/logs/camera_view_long.txt",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/logs/route_capture_1280x720.txt",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/logs/route_capture_1920x1080.txt",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/logs/route_capture_2560x1080.txt",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/logs/run_tests_session3.txt",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/logs/window_probe.txt",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/rendered_greybox_runs.jsonl",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/rendered_greybox_runs_10.jsonl",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/rendered_phase03_runs.jsonl",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-1/window_probe.gd",
+        "development/autonomy/evidence/03-route-visuals-camera/CAPTURES.md",
+        "development/autonomy/handovers/03-route-visuals-camera-fix1-1.md",
+        "docs/ARCHITECTURE.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/TECHNICAL_PLAN.md",
+        "scripts/camera/follow_camera_model.gd",
+        "scripts/capture/route_capture.gd",
+        "scripts/environment/course_visuals.gd",
+        "scripts/environment/route_pieces.gd",
+        "tests/camera/route_view_kit.gd",
+        "tests/camera/test_route_view.gd",
+        "tests/capture/test_route_capture.gd",
+        "tests/environment/test_route_visuals.gd"
+      ],
+      "id": "03-route-visuals-camera-fix1-1",
+      "phase": "03",
+      "last_result": {
+        "status": "complete",
+        "summary": "Repair of review REV-03-route-visuals-camera (cycle 1). All listed defects are fixed at their root cause and verified with fresh evidence.\n\nISS-1 (major): route_view_kit.gd appended to a copy of a packed array, so the V7 hazard tables were never filled. They are now filled (38/7/3 near faces on routes 0/1/2). test_route_view.gd checks the tables in the default run. In the long run it requires hazard frames > 0 per line and sequence, per boost/Overdrive schedule, and in every window that has hazards ahead. Probe: 91539 hazard frames, 0 outside, smallest margin 0.0889. With the old code, 4 of the 9 tests fail.\n\nISS-2 (major): the window u05_s_curve (main 55-160 m) is in both window lists; s_curve is renamed f01_swing.\n\nISS-3: the p01 description is corrected.\n\nISS-4/ISS-5: route_capture.gd now takes 12 shots. p08 is now f01-swing, p11 is the U05 S-curve and p12 is the branch preview, whose arrow shapes read at all three sizes. All shots were re-captured at 1920x1080, 1280x720 and 2560x1080 (14/14 files each, failed_checks=0), with new comparison and contact sheets.\n\nISS-6: the 13 superseded files are marked in CAPTURES.md and listed in delete_files.\n\nISS-7: TD-063 and KI-050 are corrected.\n\nFound by the repair: on a course of pieces, the ramp of the R04 drop was drawn 1.6 m too high at its lip and hid the F01 arrows. Ramps and landing marks are now RoutePieces batches that follow LaunchRamp.surface_height, tested against the launch data; the old geometry fails the test.\n\nSession 3: the first default run failed twice. The RoutePieces interface block in ARCHITECTURE.md lacked the two new constants, and ten test lines were over 100 columns; both are fixed. One green run took 60241 ms, over the 60 s rule. The cause was found in test_route_visuals (`_in_hole` rebuilt every proxy of the course on each call); fixing it cut the suite from 700 ms to 324 ms with the same checks. Final default run: 58489 ms. Long run: 1093 tests, failed=0. Rendered runs after the ramp fix match the pins: Phase 03 route_safe 3594 / 2065c226dd4e67a6 and route_technical 3386 / 7b220ce95c8d8d35. All ten greybox finishes are at 3794 with their pinned hashes. No simulation code, tunable, state byte, template or pinned hash changed.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0, no error line (COMMANDS.md rows 25 and 40)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Final code (row 33): exit 0, suites=150 tests=1061 failed=0, engine_warnings=0, TESTS_HELD files=89 changed=0, TESTS_LONG held_back=32, run_msec=58489. Earlier in session 3: 59158 with failed=2 (interface block, 10 lines over 100 columns; both fixed), then 60241 green but over 60 s before the test_route_visuals saving (logs/run_tests_session3.txt)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --long",
+            "result": "pass",
+            "evidence": "exit 0, suites=150 tests=1093 failed=0, included=32, run_msec=132653; test_route_view.gd 9/9 (21535 ms), test_route_capture.gd 2/2, test_route_camera.gd 6/6, test_route_visuals.gd 3/3 (row 34)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/camera/test_route_view --long",
+            "result": "pass",
+            "evidence": "Session 1: tests=9 failed=0 (21418 ms). With the original ISS-1 defect restored for one run (mutation check): tests=9 failed=4; after restoring the fix: 9/9 (rows 3-5, logs/camera_view_long.txt)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=test_route_capture --long",
+            "result": "pass",
+            "evidence": "tests=2 failed=0 (rows 7, 9); also 2/2 in the long run of row 34"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/environment",
+            "result": "pass",
+            "evidence": "suites=3 tests=17 failed=0; test_route_visuals 351 ms after the saving (row 32). Mutation in session 2: the old ramp geometry fails the launch check, 'top 1.6000 m at the start and 4.8000 m at the lip' (row 18)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/hygiene",
+            "result": "pass",
+            "evidence": "tests=7 failed=0 (rows 28, 41)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/architecture",
+            "result": "pass",
+            "evidence": "suites=3 tests=33 failed=0 (row 29)"
+          },
+          {
+            "command": "tools/dev/capture res://scenes/capture/route_capture.tscn --resolution 1920x1080|1280x720|2560x1080 -- --out-dir=res://development/autonomy/evidence/03-route-visuals-camera/captures --cmp-dir=res://development/autonomy/evidence/03-route-visuals-camera-fix1-1/comparisons --commit=88965f9+uncommitted",
+            "result": "pass",
+            "evidence": "each exit 0, ROUTE_CAPTURE_RESULT shots=12 comparisons=2 saved=14 of=14 failed_checks=0; p01-p10 at their earlier ticks; p11 tick 645 (90.093 m); p12 tick 898 (148.134 m, arrows=5,0) (rows 20-22, logs/route_capture_<size>.txt)"
+          },
+          {
+            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --course=phase03 --script-runs=2 --out=res://development/autonomy/evidence/03-route-visuals-camera-fix1-1/rendered_phase03_runs.jsonl",
+            "result": "pass",
+            "evidence": "SHELL_READY course=metro_phase03; route_safe 3594 / 0.5373123040162597 / 2065c226dd4e67a6; route_technical 3386 / 0.3637355731591779 / 7b220ce95c8d8d35; races=2 clean=2 node_growth=0 dropped_ticks=0 (row 36)"
+          },
+          {
+            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/03-route-visuals-camera-fix1-1/rendered_greybox_runs_10.jsonl",
+            "result": "pass",
+            "evidence": "RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 node_growth=0 dropped_ticks=0 (row 38); greybox_ten_probe.gd: GREYBOX_TEN_SUMMARY runs=10 holds=10 of=10, each run at tick 3794 with its pinned hash (row 39)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-route-visuals-camera-fix1-1/window_probe.gd",
+            "result": "pass",
+            "evidence": "tables 38/7/3; every window of every line has hazard states (6-452) and hazard frames in all 12 replays; 91539 hazard frames, 0 outside, smallest margin 0.0889; U05 window V2 x 0.368..0.591 y 0.564..0.747, no cut, no step (row 2, logs/window_probe.txt)"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "tests/environment checks every route surface, rail, divider, preview marker and proxy mesh against its data on every route, and that the two sides of every fork, merge and drop coincide within a stated tolerance",
+            "status": "pass",
+            "evidence": "test_route_visuals.gd 3/3 in default and long runs (COINCIDE_M 0.001 m, VERTEX_M 0.0001 m); the launch pieces are now checked too (mutation of the old geometry fails)"
+          },
+          {
+            "criterion": "tests/camera shows V1-V7 on the S-curve, at forks, merges, drops and on rails at 12 and 18 m/s in the four frame sequences, V2/V5/V7 during boost and Overdrive, no cut at a route change, the placement cut still happens",
+            "status": "pass",
+            "evidence": "u05_s_curve window added, f01_swing renamed; hazard tables filled with non-vacuity checks; long view suite 9/9 (21535 ms); mutation with the old bug: 4 of 9 fail; default run test_route_view 2/2"
+          },
+          {
+            "criterion": "The Phase 03 course plays from the documented command; its rendered safe and technical runs give the headless finishes and hashes; the ten rendered greybox finishes keep tick 3794 and their hashes",
+            "status": "pass",
+            "evidence": "rows 36-39: SHELL_READY course=metro_phase03; route_safe 3594 2065c226dd4e67a6 and route_technical 3386 7b220ce95c8d8d35; ten greybox runs at 3794 with pinned hashes (holds=10 of=10). The headless play command itself was last run by the review, not in this repair"
+          },
+          {
+            "criterion": "Captures and comparison sheets at 1920x1080, 1280x720 and 2560x1080 are saved; CAPTURES.md describes each opened image and its differences to the references; KI-048, KI-050 and KI-067 updated",
+            "status": "pass",
+            "evidence": "14/14 per size, failed_checks=0; CAPTURES.md has 12 rows (p01 corrected, p11 U05, p12 arrows, p08 f01-swing); all shots and all six sheets opened; KI-048 and KI-050 updated in this repair, KI-067 resolved by the original task"
+          },
+          {
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
+            "status": "pass",
+            "evidence": "import exit 0; default run exit 0, failed=0, run_msec=58489 on the final code. One earlier green run of this session took 60241 ms, before a 0.35 s saving in this task's own suite; runs of one tree spread about 1 s (KI-066)"
+          },
+          {
+            "criterion": "All listed defects fixed with fresh evidence",
+            "status": "pass",
+            "evidence": "ISS-1 to ISS-5 fixed with tests, captures and logs; ISS-6 files marked superseded and listed in delete_files; ISS-7 docs corrected"
+          }
+        ],
+        "next_action": "Supervisor: delete the 13 superseded capture files in delete_files, run godot_import and godot_tests, then send the repair to a fresh independent re-review (REV-03-route-visuals-camera cycle 2).",
+        "commit_message": "fix(route-visuals): fill the V7 hazard tables, cover the U05 S-curve and draw the drop ramp level",
+        "evidence": [
+          "development/autonomy/evidence/03-route-visuals-camera-fix1-1/COMMANDS.md (rows 1-41, sessions 1-3)",
+          "development/autonomy/evidence/03-route-visuals-camera-fix1-1/logs/run_tests_session3.txt (verbatim result lines of every session 3 test run, including the failing and the over-60 s run)",
+          "development/autonomy/evidence/03-route-visuals-camera-fix1-1/logs/window_probe.txt, camera_view_long.txt, route_capture_1920x1080.txt, route_capture_1280x720.txt, route_capture_2560x1080.txt",
+          "development/autonomy/evidence/03-route-visuals-camera-fix1-1/rendered_phase03_runs.jsonl, rendered_greybox_runs.jsonl, rendered_greybox_runs_10.jsonl, greybox_ten_probe.gd, window_probe.gd",
+          "development/autonomy/evidence/03-route-visuals-camera-fix1-1/comparisons/ (6 sheets; the 1920x1080 ones opened at full size in session 3), contact/ (contact sheets, all opened), crops/crop_p05_beyond-lip_1920x1080.png (the ramp defect)",
+          "development/autonomy/evidence/03-route-visuals-camera/CAPTURES.md (12 rows, findings 1-8, superseded files marked) and captures/ (12 shots x 3 sizes)",
+          "docs/DEVELOPMENT_STATUS.md row 03-route-visuals-camera-fix1-1; docs/KNOWN_ISSUES.md KI-048, KI-050, KI-051, KI-066, KI-080 and section J row; docs/TECHNICAL_PLAN.md TD-063; docs/ARCHITECTURE.md RoutePieces block"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
+    },
+    {
+      "kind": "repair",
+      "title": "Repair review findings for 03-route-visuals-camera (cycle 1)",
+      "description": "Fix the defects found by independent review REV-03-route-visuals-camera of 03-route-visuals-camera. Original objective: Presentation of the Phase 03 course as temporary greybox drawn from data (TD-011 tier A). CourseVisuals draws every route of a multi-route course through centerline_transform: curved surfaces, lane lines, edges, elevation with supports, fork and merge dividers, branch preview arrows that use shape and not colour alone (03), gates across all routes, rails with their transfer cue, drops and the narrow walls of the risky shortcut, with the camera colliders that TD-038 needs. The debug collision display (F3) shows routes, connectors, rails and gates (the route display of MASTER 15). The race screen and the scripted runs can play the Phase 03 course by a documented user argument through the GameManager course seam; the greybox course stays the default. The follow camera (MASTER 6: 'smoothly follows curves and branches') follows curves, forks, merges, drops and rails without a cut; it cuts only at a placement. It keeps the view criteria V1 to V7 of docs/plans/PHASE_01.md section 4.3 at 12 and 18 m/s with the four frame sequences, also during boost and Overdrive (03: 'track visibility at max boost'). Judge KI-048 near elevated structures, and KI-067. Offscreen indicators stay correct for rivals on other routes and heights. Take captures with the committed scripts of task 03-route-runs at 1920x1080, 1280x720 and 2560x1080: the route split, the elevated branch, a rail grind, the transfer, the drop, the S-curve, the risky shortcut and the KI-050 placement, each labelled in-engine as temporary greybox. Make comparison sheets beside pitch page 8 and the pack reference 01_player_perspective.png, as first greybox evidence only; C08 and E02 stay Phase 08 acceptance (docs/VISUAL_REFERENCE_MAP.md).",
+      "class": "F2",
+      "prereqs": [],
+      "scope": [
+        "scripts/environment/**",
+        "scripts/camera/**",
+        "scripts/app/**",
+        "scripts/debug/**",
+        "scripts/capture/**",
+        "scenes/capture/**",
+        "scenes/race/**",
+        "scenes/debug/**",
+        "scenes/track_segments/**",
+        "resources/camera/**",
+        "tests/environment/**",
+        "tests/camera/**",
+        "tests/app/**",
+        "tests/debug/**",
+        "tests/capture/**",
+        "README.md",
+        "docs/ARCHITECTURE.md",
+        "docs/TECHNICAL_PLAN.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "development/autonomy/evidence/03-route-visuals-camera/captures/"
+      ],
+      "spec_refs": [
+        "Fourward_Development_Pack_V5_3/MASTER_PROMPT.md",
+        "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md",
+        "Fourward_Development_Pack_V5_3/08_APPROVED_ART_AND_UI.md",
+        "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+        "Fourward_Development_Pack_V5_3/13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md",
+        "docs/plans/PHASE_03.md",
+        "docs/VISUAL_REFERENCE_MAP.md"
+      ],
+      "acceptance": [
+        "tests/environment checks every route surface, rail, divider, preview marker and proxy mesh against its data (proxy against mesh) on every route, and that the world positions of the two sides of every fork, merge and drop coincide within a stated tolerance",
+        "tests/camera shows V1 to V7 on the S-curve, at forks, merges and drops and on rails at 12 and 18 m/s with the four frame sequences, and V2, V5 and V7 during boost and Overdrive there; there is no cut at a route change, and the cut at a placement still happens",
+        "The Phase 03 course plays from the documented command; its rendered scripted runs of the safe and technical scripts give the headless finishes and hashes; the ten rendered greybox finishes keep tick 3794 and their hashes",
+        "Captures and comparison sheets at 1920x1080, 1280x720 and 2560x1080 are saved, and CAPTURES.md describes each opened image with what it shows and how it differs from the references; KI-048, KI-050 and KI-067 are updated",
+        "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
+        "All listed defects are fixed with fresh evidence"
+      ],
+      "checks": [
+        "godot_tests"
+      ],
+      "evidence": [],
+      "major": false,
+      "visual": true,
+      "external_criteria": [],
+      "review_of": null,
+      "root": "03-route-visuals-camera",
+      "issues": [
+        {
+          "id": "ISS-6",
+          "severity": "minor",
+          "fingerprint": "superseded-non-uw-2560-captures-kept",
+          "requirement": "docs/VISUAL_REFERENCE_MAP.md 4.3 (ultrawide check named uw_...) and evidence hygiene (4.7)",
+          "actual_evidence": "captures/p01..p10_phase03_<state>_2560x1080.png remain in the snapshot next to uw_p01..uw_p10 with identical sizes (e.g. 201013 bytes for p01). COMMANDS.md row 71 declares them superseded.",
+          "expected": "Only the uw_ ultrawide files remain, or the duplicates are explicitly marked superseded.",
+          "fix_hypothesis": "Delete the ten non-uw 2560x1080 files in the repair task.",
+          "files": [
+            "development/autonomy/evidence/03-route-visuals-camera/captures/"
+          ],
+          "reference": "docs/VISUAL_REFERENCE_MAP.md sections 4.3 and 4.7"
+        },
+        {
+          "id": "ISS-7",
+          "severity": "minor",
+          "fingerprint": "docs-stale-td063-ki050-statements",
+          "requirement": "Gate G7 and conventions: documents accurate, no unverified or stale claims",
+          "actual_evidence": "docs/TECHNICAL_PLAN.md:4343 says 'The default run carries three tests of the view suite', but the default run shows test_route_view.gd tests=2. Line 4234 leaves U05 out of the heading knots (see ISS-2). In docs/KNOWN_ISSUES.md:436 (KI-050), the impact column still says 'The cut at a placement is test evidence on a synthetic course, not on the course of the gate', although test_route_view.gd now measures that cut on the Phase 03 course. The same row places the R04 blocker 'at 456 m', against guide:392 and p09 (470 m).",
+          "expected": "TD-063 and KI-050 agree with the tree and the course data.",
+          "fix_hypothesis": "Correct these sentences together with the ISS-2 documentation update.",
+          "files": [
+            "docs/TECHNICAL_PLAN.md",
+            "docs/KNOWN_ISSUES.md"
+          ],
+          "reference": "docs/plans/PHASE_03.md section 3 convention 6; gate G7"
+        }
+      ],
+      "status": "PASSED",
+      "sessions": 1,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [
+        {
+          "at": "2027-01-01T06:13:31Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T06:43:00Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "checks passed; awaiting lineage re-review"
+        }
+      ],
+      "created_by": "review:REV-03-route-visuals-camera",
+      "priority": 9,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-2/COMMANDS.md",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-2/logs/run_tests_session1.txt",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-2/rendered_greybox_runs_10.jsonl",
+        "development/autonomy/evidence/03-route-visuals-camera-fix1-2/rendered_phase03_runs.jsonl",
+        "development/autonomy/handovers/03-route-visuals-camera-fix1-2.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/TECHNICAL_PLAN.md"
+      ],
+      "id": "03-route-visuals-camera-fix1-2",
+      "phase": "03",
+      "last_result": {
+        "status": "complete",
+        "summary": "Repair of review REV-03-route-visuals-camera (cycle 1), minor findings ISS-6 and ISS-7. The first repair (03-route-visuals-camera-fix1-1) had already done most of this work; this task verified it, finished it and re-checked the tree.\n\nISS-6: the thirteen superseded capture files are still on disk: the ten p01..p10_phase03_<state>_2560x1080.png without the uw_ prefix, p08_phase03_s-curve_1920x1080 and _1280x720, and uw_p08_phase03_s-curve_2560x1080. A worker cannot delete them. rm and mv are denied by config.json. The supervisor's delete_files (supervisor.py:941-946) removes only files that git tracks and whose path matches the task scope by the glob of util.py:188. No file of the captures folder is tracked (git ls-files prints nothing; git status shows every file as ??), and the scope entry '.../captures/' matches only the folder, not the files in it. I did not work around this. The review's expected outcome allows 'or the duplicates are explicitly marked superseded'. I wrote captures/SUPERSEDED.md beside the files: for each file its size, when it was written, why it is superseded and the file that counts. They are also marked in CAPTURES.md (by the first repair). All thirteen are listed in delete_files, which the supervisor will skip while they stay untracked. Side observation: because of the same glob, the capture files that fix1-1 created in captures/ (p08 f01-swing, p11, p12) are in no task's changed_files. They are still committed through LEDGER_GLOBS (development/autonomy/**).\n\nISS-7: I checked TD-063 and KI-050 against the tree and the course data. U05 heading knots are at 75/105/135 m of the main route and the R04 blocker at 470 m, lane 2 (TRACK_SEGMENT_GUIDE sections 5 and 8). 2 of the 9 view tests run in the default run. The windows of route_view_kit.gd and every constant that TD-063 cites match the code. The four statements the review named had been corrected by fix1-1. KI-050 now names the two tests that measure the placement cut (default run: 12 m/s in frames of 1/60 s; long run: 12 and 18 m/s in four frame sequences). Its column of what unblocks it now says what is left: only a recorded script with a major hit. TD-063's status and evidence name this repair. I added a KI-066 note, a section J row and a DEVELOPMENT_STATUS row.\n\nFresh checks on this tree: import exit 0. Default run exit 0, 150 suites, 1061 tests, failed=0, run_msec=59516, with test_route_view tests=2. Long route-view suite 9/9 pass. The headless shell on the Phase 03 course gives SHELL_READY course=metro_phase03. Rendered Phase 03 runs match the pins: route_safe 3594 2065c226dd4e67a6, route_technical 3386 7b220ce95c8d8d35. All ten rendered greybox runs finish at tick 3794 with their pinned hashes, clean, 0 dropped ticks. No code, test, scene, resource or capture changed.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0, no error line (COMMANDS.md row 8)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "exit 0; TESTS_SUMMARY suites=150 tests=1061 failed=0; TESTS_DURATION run_msec=59516; TESTS_HELD files=89 changed=0; TESTS_LONG held_back=32; engine_warnings=0; test_route_view.gd tests=2, test_route_visuals.gd tests=3, test_route_camera.gd tests=6 (logs/run_tests_session1.txt, COMMANDS.md row 9)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/camera/test_route_view --long",
+            "result": "pass",
+            "evidence": "exit 0; test_route_view.gd tests=9 failed=0 (21333 ms); TESTS_LONG held_back=0 included=7 (COMMANDS.md row 11)"
+          },
+          {
+            "command": "tools/dev/godot --headless --quit-after 120 -- --run=race --course=phase03",
+            "result": "pass",
+            "evidence": "exit 0; SHELL_READY screen=race mode=local debug_tools=loaded tick_rate=60 course=metro_phase03 (row 13)"
+          },
+          {
+            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --course=phase03 --script-runs=2 --out=res://development/autonomy/evidence/03-route-visuals-camera-fix1-2/rendered_phase03_runs.jsonl",
+            "result": "pass",
+            "evidence": "exit 0; route_safe 3594 / 0.5373123040162597 / 2065c226dd4e67a6; route_technical 3386 / 0.3637355731591779 / 7b220ce95c8d8d35; RACE_RUNS_SUMMARY races=2 clean=2 node_growth=0 dropped_ticks=0 (row 12)"
+          },
+          {
+            "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/03-route-visuals-camera-fix1-2/rendered_greybox_runs_10.jsonl",
+            "result": "pass",
+            "evidence": "exit 0; RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 node_growth=0 dropped_ticks=0; clean_01..clean_10 each at finish tick 3794 with the final hash equal to its pin in tests/race/test_recorded_scripts.gd:56-60 (row 14)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --long",
+            "result": "not_run",
+            "evidence": "No test or code changed; the long view suite was re-run alone (row 11); the first repair's whole long run: 1093 tests, failed=0"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "tests/environment checks every route surface, rail, divider, preview marker and proxy mesh against its data on every route, and that the two sides of every fork, merge and drop coincide within a stated tolerance",
+            "status": "pass",
+            "evidence": "test_route_visuals.gd tests=3 failed=0 in the default run (329 ms); no code or test changed since the reviewed and repaired suite (COINCIDE_M 0.001, VERTEX_M 0.0001 verified in the source)"
+          },
+          {
+            "criterion": "tests/camera shows V1 to V7 on the S-curve, at forks, merges, drops and rails at 12 and 18 m/s in four frame sequences, V2/V5/V7 during boost and Overdrive, no cut at a route change, the placement cut still happens",
+            "status": "pass",
+            "evidence": "default run: test_route_view 2/2, test_route_camera 6/6; long filter: test_route_view 9/9 (21333 ms, included=7), with the u05_s_curve window and the hazard non-vacuity checks of fix1-1"
+          },
+          {
+            "criterion": "The Phase 03 course plays from the documented command; its rendered safe and technical runs give the headless finishes and hashes; the ten rendered greybox finishes keep tick 3794 and their hashes",
+            "status": "pass",
+            "evidence": "rows 12-14: SHELL_READY course=metro_phase03; route_safe 3594 2065c226dd4e67a6 and route_technical 3386 7b220ce95c8d8d35, clean=2; ten greybox runs at 3794 with the ten pinned hashes, clean=10, dropped_ticks=0"
+          },
+          {
+            "criterion": "Captures and comparison sheets at three sizes saved; CAPTURES.md describes each opened image and its differences; KI-048, KI-050 and KI-067 updated",
+            "status": "pass",
+            "evidence": "captures and sheets of fix1-1 unchanged (12 shots x 3 sizes, described in CAPTURES.md); the superseded files are marked in CAPTURES.md and captures/SUPERSEDED.md; KI-050 refined by this repair; KI-048 and KI-067 updated by the lineage"
+          },
+          {
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
+            "status": "pass",
+            "evidence": "import exit 0; run_tests exit 0, failed=0, run_msec=59516 (0.48 s of room; runs of one tree differ by about 1 s, KI-066)"
+          },
+          {
+            "criterion": "All listed defects are fixed with fresh evidence",
+            "status": "pass",
+            "evidence": "ISS-6: the expected outcome's second form, 'explicitly marked superseded', holds: SUPERSEDED.md beside the files plus CAPTURES.md. Deletion is impossible in a worker's authority (rm/mv denied; delete_files skips untracked files and the folder-only scope glob) and was not worked around. ISS-7: TD-063 and KI-050 checked against the code and the guide, with KI-050 refined (COMMANDS.md rows 5-7)"
+          }
+        ],
+        "next_action": "Supervisor: run godot_import and godot_tests, then send the lineage to the fresh independent re-review (REV-03-route-visuals-camera cycle 2). The 13 superseded capture files listed in delete_files are untracked, and the scope entry 'development/autonomy/evidence/03-route-visuals-camera/captures/' matches no file under the supervisor's glob (it would need '.../captures/**'), so delete_files will skip them. If they should go, the supervisor or the owner deletes exactly those 13 files and captures/SUPERSEDED.md; until then they stay explicitly marked superseded.",
+        "commit_message": "docs(route-visuals): mark the superseded captures and correct TD-063 and KI-050",
+        "evidence": [
+          "development/autonomy/evidence/03-route-visuals-camera-fix1-2/COMMANDS.md (rows 1-14)",
+          "development/autonomy/evidence/03-route-visuals-camera-fix1-2/logs/run_tests_session1.txt",
+          "development/autonomy/evidence/03-route-visuals-camera-fix1-2/rendered_phase03_runs.jsonl",
+          "development/autonomy/evidence/03-route-visuals-camera-fix1-2/rendered_greybox_runs_10.jsonl",
+          "development/autonomy/evidence/03-route-visuals-camera/captures/SUPERSEDED.md (ISS-6 marking)",
+          "docs/KNOWN_ISSUES.md KI-050, KI-066 and the section J row of 03-route-visuals-camera-fix1-2; docs/TECHNICAL_PLAN.md TD-063 status; docs/DEVELOPMENT_STATUS.md row 03-route-visuals-camera-fix1-2"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
       }
     }
   ],

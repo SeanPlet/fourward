@@ -32,7 +32,22 @@ const HEADLESS_FINISH_TICK: Dictionary[int, int] = {60: 3794}
 const RENDERED_KEYS: PackedStringArray = [
 	"race_index", "frames", "ticks", "max_ticks_in_frame", "max_ticks_frame_end_tick",
 	"dropped_ticks", "frames_drawn", "nodes_at_start", "nodes_at_end", "viewport", "time_scale",
-	"display", "driver", "wall_seconds", "audio_driver", "audio_cues",
+	"display", "driver", "wall_seconds", "audio_driver", "audio_cues", "fork_ticks",
+]
+## Task 03-route-visuals-camera: the two G1 runs of the Phase 03 course (`--course=phase03`) at the
+## tick rate of the data: finish tick, fraction, hash at the finish and digest of every hash sample,
+## the pins of tests/track_generation/test_route_runs.gd (`PINS[60]`, task 03-route-runs), and the
+## routes that each takes. Both scripts play whole races in the shell: a test of the long run
+## (docs/TESTING_GUIDE.md section 5 rule 5). In the default run test_route_runs.gd plays the same
+## scripts against the same pins, and `test_the_set_up_of_a_script_is_the_one_of_the_headless_runs`
+## shows that the shell sets their races up as the headless runs do.
+const PHASE03_PINS: Dictionary[String, Array] = {
+	"route_safe": [3594, 0.5373123040162597, "2065c226dd4e67a6", "3e1bee605094b788"],
+	"route_technical": [3386, 0.3637355731591779, "7b220ce95c8d8d35", "0d90838da1b35d2a"],
+}
+const PHASE03_PIN_RATE: int = 60
+const LONG_TESTS: PackedStringArray = [
+	"test_the_phase03_course_plays_its_two_route_scripts_as_their_headless_runs",
 ]
 const HEADLESS_KEYS: PackedStringArray = [
 	"script", "course", "seed", "tick_rate", "base_speed_mps", "start_tick", "finish_tick",
@@ -132,6 +147,7 @@ func test_one_scripted_race_is_clean_and_equals_the_headless_run_of_its_script()
 	# neither E nor Shift, earn no FLOW and are hit by nothing, so no cue began.
 	check_eq(line["audio_driver"], AudioServer.get_driver_name(), "audio driver")
 	check_eq(line["audio_cues"], 0, "feedback cues of a clean script")
+	check_eq(line["fork_ticks"], 0, "a course of one route has no fork tick")
 	# The file holds the same line.
 	var text: String = FileAccess.get_file_as_string(LOG_PATH).strip_edges()
 	check_eq(text.count("\n"), 0, "the log file holds one line")
@@ -169,6 +185,85 @@ func test_the_set_up_of_a_script_is_the_one_of_the_headless_runs() -> void:
 		check_eq(race_setup.movement.base_speed_mps, recording.recorded_speed_mps,
 				"%s: recorded base speed" % script_name)
 	check_eq(context.movement_config.base_speed_mps, speed_before, "base speed of the context")
+	# The scripts of each course, in the order of their races (task 03-route-visuals-camera): the
+	# ten clean scripts of the greybox course, and the two G1 runs of the Phase 03 course, recorded
+	# on that course with the seed, the slot and the base speed that its set-up takes.
+	var greybox: PackedStringArray = ScriptedRaceRuns.script_paths(GameManager.COURSE_GREYBOX)
+	check_eq(greybox.size(), ScriptedRaceRuns.MAX_RUNS, "scripts of the greybox course")
+	for number: int in greybox.size():
+		check_eq(greybox[number], ScriptedRaceRuns.SCRIPT_FOLDER
+				+ ScriptedRaceRuns.script_name_of(number + 1) + ".tres",
+				"greybox script %d" % number)
+	check_eq(ScriptedRaceRuns.script_paths(""), greybox, "a context without a name: the greybox")
+	var phase03: PackedStringArray = ScriptedRaceRuns.script_paths(GameManager.COURSE_PHASE03)
+	check_eq(phase03, PackedStringArray([
+		"res://resources/maps/phase03_scripts/route_safe.tres",
+		"res://resources/maps/phase03_scripts/route_technical.tres",
+	]), "scripts of the Phase 03 course")
+	check_eq(ScriptedRaceRuns.run_limit(GameManager.COURSE_PHASE03), 2, "races on Phase 03")
+	check_eq(ScriptedRaceRuns.run_limit(GameManager.COURSE_GREYBOX), 10, "races on the greybox")
+	for path: String in phase03:
+		var recording: RaceInputScript = load(path) as RaceInputScript
+		if not check_not_null(recording, "%s loads" % path):
+			continue
+		check_eq(recording.course_id, &"metro_phase03",
+				"%s: recorded on the Phase 03 course" % path)
+		check_eq(recording.problems(), PackedStringArray(), "%s: problems" % path)
+		var race_setup: RaceSetup = ScriptedRaceRuns.setup_for(recording, context)
+		check_eq(race_setup.race_seed, recording.race_seed, "%s: seed" % path)
+		check_eq(race_setup.racer_slots, PackedInt32Array([recording.slot]), "%s: slot" % path)
+		check_eq(race_setup.movement.base_speed_mps, recording.recorded_speed_mps,
+				"%s: recorded base speed" % path)
+
+
+## The rendered runs of the Phase 03 course, played headless on the real shell with
+## `--course=phase03` (see `PHASE03_PINS`): both races are clean on the route graph and replay to
+## the finishes and hashes of the headless G1 runs; the technical run forks twice.
+func test_the_phase03_course_plays_its_two_route_scripts_as_their_headless_runs() -> void:
+	if not _start_shell(["--course=phase03", "--script-runs=2", "--out=" + LOG_PATH]):
+		return
+	var runs: ScriptedRaceRuns = _shell.get_scripted_runs()
+	var screen: RaceScreen = _shell.get_race_screen()
+	if not check(runs != null and screen != null, "the shell runs the scripted mode"):
+		return
+	var config: SimulationConfig = screen.get_simulation_config()
+	var driver: SimulationDriver = screen.get_driver()
+	driver.auto_advance = false
+	var frame_seconds: float = float(config.max_ticks_per_frame) * config.tick_seconds()
+	var frame_limit: int = config.seconds_to_ticks(400.0)
+	var frames: int = 0
+	while not _shell.is_finished() and frames < frame_limit:
+		driver.advance(frame_seconds)
+		screen.refresh_view()
+		runs.step_frame()
+		frames += 1
+	if not check(_shell.is_finished(), "the runs are over after %d frames" % frames):
+		return
+	check_eq(_exit_code, 0, "exit code of: %s" % _report_line)
+	check(_report_line.begins_with("RACE_RUNS_SUMMARY races=2 clean=2 not_clean=0 "),
+			"report line: %s" % _report_line)
+	check_contains(_report_line, " node_growth=0 ", "report line")
+	if not check_eq(runs.get_lines().size(), 2, "log lines"):
+		return
+	var forks: Dictionary[String, int] = {"route_safe": 0, "route_technical": 2}
+	for index: int in 2:
+		var line: Dictionary = runs.get_lines()[index]
+		var script_name: String = ScriptedRaceRuns.PHASE03_SCRIPTS[index]
+		check_eq(line["script"], script_name, "script of race %d" % (index + 1))
+		check_eq(line["course"], "metro_phase03", "%s: course" % script_name)
+		check_eq(line["clean"], true, "%s: clean; problems: %s" % [script_name, line["problems"]])
+		check_eq(line["hashes_equal"], true,
+				"%s: the second run gives the same hashes" % script_name)
+		check_eq(line["fork_ticks"], forks[script_name], "%s: fork ticks" % script_name)
+		check_eq(line["stalled_ticks"], forks[script_name],
+				"%s: the checker counts the fork ticks alone" % script_name)
+		if config.ticks_per_second != PHASE03_PIN_RATE:
+			continue
+		var pin: Array = PHASE03_PINS[script_name]
+		check_eq(line["finish_tick"], pin[0], "%s: finish tick" % script_name)
+		check_eq(line["finish_fraction"], pin[1], "%s: finish fraction" % script_name)
+		check_eq(line["final_hash"], pin[2], "%s: hash at the finish" % script_name)
+		check_eq(line["samples_hash"], pin[3], "%s: digest of the hash samples" % script_name)
 
 
 func test_runs_that_cannot_start_say_why() -> void:

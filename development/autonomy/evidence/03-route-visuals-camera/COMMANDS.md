@@ -135,3 +135,12 @@ to `CourseVisuals.build`), `scripts/app/scripted_race_runs.gd` (scripts by cours
 
 Not run after row 42 in session 5: the whole default run on the final tree (the change after row 41 is the
 re-wrap of one comment); the next session runs `tools/dev/import` and `tools/dev/run_tests` first.
+
+## Session 6 (2027-01-01, claude-opus-5-5, effort max)
+
+### Baseline of the session (tree of session 5)
+
+| # | Command | Outcome |
+|---|---|---|
+| 43 | `tools/dev/import` | exit 0 |
+| 44 | `tools/dev/run_tests` | exit 0; `TESTS_SUMMARY suites=148 tests=1058 failed=0`; `TESTS_INFO passed=1058 engine_warnings=0`; `TESTS_LONG held_back=24 included=0`; **`TESTS_DURATION run_msec=58810`**; hygiene `msec=4793` |

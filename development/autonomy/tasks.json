@@ -22135,7 +22135,7 @@
       "root": "03-route-visuals-camera",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 5,
+      "sessions": 6,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -22199,6 +22199,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 5 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T02:44:17Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 6: tools/dev/import, then tools/dev/run_tests on the final tree (must be exit 0 with run_msec under 60 s; the margin is about 0.9 s). Then build tests/camera/test_route_view.gd with its own ro"
+        },
+        {
+          "at": "2027-01-01T02:44:18Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 6 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -22209,85 +22221,92 @@
       "changed_files": [
         "development/autonomy/evidence/03-route-visuals-camera/COMMANDS.md",
         "development/autonomy/evidence/03-route-visuals-camera/cache_probe.gd",
+        "development/autonomy/evidence/03-route-visuals-camera/cost_probe.gd",
         "development/autonomy/evidence/03-route-visuals-camera/course_probe.gd",
         "development/autonomy/evidence/03-route-visuals-camera/view_probe.gd",
         "development/autonomy/evidence/03-route-visuals-camera/view_probe_baseline.txt",
         "development/autonomy/handovers/03-route-visuals-camera.md",
+        "scripts/app/app_context.gd",
+        "scripts/app/game_manager.gd",
+        "scripts/app/race_screen.gd",
+        "scripts/app/scripted_race_runs.gd",
         "scripts/camera/follow_camera_model.gd",
+        "scripts/debug/collision_display.gd",
+        "scripts/debug/route_lines.gd",
+        "scripts/debug/route_lines.gd.uid",
         "scripts/environment/course_visuals.gd",
         "scripts/environment/route_pieces.gd",
         "scripts/environment/route_pieces.gd.uid",
+        "tests/app/test_game_manager.gd",
+        "tests/app/test_scripted_race_runs.gd",
         "tests/camera/test_route_camera.gd",
         "tests/camera/test_route_camera.gd.uid",
         "tests/capture/test_camera_capture.gd",
         "tests/capture/test_race_capture.gd",
-        "tests/environment/test_route_visuals.gd"
+        "tests/debug/test_collision_display.gd",
+        "tests/environment/test_route_visuals.gd",
+        "tests/environment/test_route_visuals.gd.uid"
       ],
       "id": "03-route-visuals-camera",
       "phase": "03",
       "lineage_started_at": "2027-01-01T01:05:30Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 4 of the task. The session opened with the default run at 60447 ms, over the 60 s rule, so I first made room. Two whole-race capture fixture tests moved to the long run (`LONG_TESTS` in tests/capture/test_race_capture.gd and test_camera_capture.gd). Each carries a comment saying where the default run still shows the same statement.\n\nAdded the greybox drawing of courses with routes:\n- scripts/environment/route_pieces.gd (class `RoutePieces`, data only) builds the pieces of every route straight from the course data: surfaces with the gaps cut out, lane lines, edges, and walls on the narrow shortcut. It also builds gates on every route, supports under elevated decks, fork and merge dividers, drop lips, rails with posts and transfer cues, and branch preview arrows. The arrows are told apart by shape, not colour alone: one head on lanes that stay, two heads turned 30° toward the branch on lanes the fork takes.\n- CourseVisuals draws these pieces as one mesh per batch. Every solid piece (gates, walls, supports, elevated decks) gets a convex collider on layer 2 for the camera. The greybox course is drawn exactly as before.\n- The new tests/environment/test_route_visuals.gd checks every piece and mesh vertex against the course data on every route, plus colliders, arrows, proxies and ramp wedges. It also checks that both sides of every fork and merge (Phase 03 course) and of a drop (a small data-only course) coincide within 1 mm.\n\nStill open:\n- The GameManager `--course=phase03` seam and the Phase 03 scripted runs\n- The F3 route display\n- The offscreen-indicator test for rivals on other routes and heights\n- The route view tests V1 to V7\n- The captures and comparison sheets\n- The docs and KI updates\n\nThe assumed triangle winding of the new meshes is not yet checked on a rendered capture.",
+        "summary": "Session 5 (stopped at the supervisor's wrap-up at 76 % context). Done and tested this session:\n\n(1) The Phase 03 course can now be played through the shell with `--course=greybox|phase03`, and greybox stays the default. The shell assembles the course from resources/maps/phase03_course.tres and the segment registry, refuses unknown course names, and limits script runs per course (greybox 10, phase03 2). AppContext gained `course_name` and `branch_previews`, and the race screen passes the previews to CourseVisuals. ScriptedRaceRuns now chooses its scripts by course (Phase 03: route_safe, route_technical). It reads each run along the route graph the way tests/track_generation/route_run_kit.gd does (`RouteWays`): a fork tick with positive way is not counted as a stall. Each log line gains a new `fork_ticks` field. A long test plays both Phase 03 scripts in the shell and matches the headless pins exactly (3594 / 2065c226dd4e67a6 / 3e1bee605094b788 and 3386 / 7b220ce95c8d8d35 / 0d90838da1b35d2a).\n\n(2) Drawing the Phase 03 course (`CourseVisuals.build`) dropped from 141-192 ms to 50-57 ms. `RoutePieces.corners` now takes two centreline frames per piece, with a cache shared across one build; the formula is the same as `to_world`, and the environment suites still pass.\n\n(3) The F3 debug display now shows routes, connectors, rails and gates. A new `RouteLines` class draws, from the course data, the centreline and edges of every route, both sides of every connector, every rail at its height profile and a frame at every gate. A new test checks every point against the data on the Phase 03 course, including that the two sides of each fork and merge coincide.\n\n(4) Offscreen indicators: `RaceScreen.marker_place` is now a static function with the same arithmetic as before, plus `get_marker_places()`. A test puts a rival onto the elevated branch at heights 0 and 1.5 m and checks where its indicator points, and separately checks the rule across a connector.\n\nLatest whole run (row 41): exit 1, failed only because one comment line was 101 columns. I re-wrapped it and the hygiene suite then passed (row 42). That run passed 1057 of 1058 tests, run_msec=59085, with no engine warnings. The whole run on the final tree was not rerun.\n\nStill open for later sessions: the camera view suite (V1-V7 on the S-curve, forks, merges, drops and rails, four frame sequences, boost and Overdrive), the Phase 03 capture fixture with captures at three resolutions, comparison sheets and CAPTURES.md, the rendered scripted runs as evidence, and the docs (TD entry, KI-048/050/067 and others, ARCHITECTURE, DEVELOPMENT_STATUS, README).",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0 at session start and after adding class RoutePieces (COMMANDS.md rows 19, 22)"
+            "evidence": "exit 0 at session start (row 28) and after adding class RouteLines (row 36)"
           },
           {
-            "command": "tools/dev/run_tests (session start, tree of session 3)",
+            "command": "tools/dev/run_tests (baseline, row 29)",
             "result": "pass",
-            "evidence": "exit 0, suites=147 tests=1055 failed=0, but run_msec=60447 (over 60 s); row 20"
+            "evidence": "TESTS_SUMMARY suites=148 tests=1056 failed=0; run_msec=59094"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=test_route_visuals",
+            "command": "tools/dev/run_tests -- --filter=tests/app/ --long (row 30)",
             "result": "pass",
-            "evidence": "exit 0, tests=3 failed=0, 1028 ms (row 24, after two failing iterations recorded there)"
+            "evidence": "suites=5 tests=52 failed=0; the long Phase 03 scripted test matched the headless pins for route_safe and route_technical"
           },
           {
-            "command": "tools/dev/run_tests (final tree of session 4)",
+            "command": "tools/dev/run_tests -- --filter=tests/environment/ (row 35)",
             "result": "pass",
-            "evidence": "exit 0; TESTS_SUMMARY suites=148 tests=1056 failed=0; TESTS_DURATION run_msec=58626; TESTS_LONG held_back=23; hygiene 4762 ms; TESTS_HELD files=88 changed=0; engine_warnings=0 (row 27)"
+            "evidence": "suites=3 tests=17 failed=0"
           },
           {
-            "command": "tools/dev/run_tests -- --long",
+            "command": "tools/dev/run_tests -- --filter=tests/debug/ (row 37)",
+            "result": "pass",
+            "evidence": "suites=2 tests=7 failed=0"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/app/test_game_manager (row 40)",
+            "result": "pass",
+            "evidence": "tests=8 failed=0"
+          },
+          {
+            "command": "tools/dev/run_tests (row 41)",
+            "result": "fail",
+            "evidence": "exit 1 only because of the hygiene test (one comment line of 101 columns in tests/app/test_game_manager.gd, re-wrapped afterwards); passed=1057 of 1058, run_msec=59085, engine_warnings=0"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/hygiene/ (row 42, after the re-wrap)",
+            "result": "pass",
+            "evidence": "tests=7 failed=0"
+          },
+          {
+            "command": "tools/dev/run_tests (final tree)",
             "result": "not_run",
-            "evidence": "the two tests moved to the long run were not run in this session"
+            "evidence": "the only change after row 41 is the comment re-wrap; the next session runs it first"
           }
         ],
-        "self_check": [
-          {
-            "criterion": "tests/environment checks every route surface, rail, divider, preview marker and proxy mesh against its data on every route, and that both sides of every fork, merge and drop coincide within a stated tolerance",
-            "status": "pass",
-            "evidence": "tests/environment/test_route_visuals.gd, 3 tests passing in the whole run (row 27); tolerance COINCIDE_M 0.001 m; the drop is checked on a small data-only course because the Phase 03 course has none"
-          },
-          {
-            "criterion": "tests/camera shows V1 to V7 on the S-curve, at forks, merges, drops and on rails at 12 and 18 m/s with the four frame sequences, and V2/V5/V7 during boost and Overdrive; no cut at a route change, cut at a placement",
-            "status": "fail",
-            "evidence": "only the unit suite tests/camera/test_route_camera.gd exists (fork without a cut, placement cut, ramp, rail, drop, curve); the route view suite is not written yet"
-          },
-          {
-            "criterion": "The Phase 03 course plays from the documented command; its rendered safe and technical runs give the headless finishes and hashes; the ten greybox finishes keep tick 3794",
-            "status": "fail",
-            "evidence": "course seam not built yet"
-          },
-          {
-            "criterion": "Captures and comparison sheets at 1920x1080, 1280x720 and 2560x1080 with CAPTURES.md; KI-048, KI-050, KI-067 updated",
-            "status": "fail",
-            "evidence": "not started"
-          },
-          {
-            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec under 60 s",
-            "status": "pass",
-            "evidence": "import exit 0 (row 22); run_tests exit 0, failed=0, run_msec=58626 (row 27)"
-          }
-        ],
-        "next_action": "Session 5: run tools/dev/import, tools/dev/run_tests and tools/dev/run_tests -- --long (record each). Then build the course seam: AppContext.branch_previews, GameManager --course=phase03 via TrackAssembler.assemble, RaceScreen passing the previews to CourseVisuals, ScriptedRaceRuns scripts per course, and cheap tests/app checks. After that: the F3 route display, the offscreen-indicator test, tests/camera/test_route_view.gd (mostly in LONG_TESTS), the Phase 03 capture fixture with captures at three resolutions plus comparison sheets and CAPTURES.md, and the docs. Full plan in the handover.",
-        "commit_message": "feat(environment): draw routes, rails, dividers and branch previews of multi-route courses",
+        "self_check": null,
+        "next_action": "Session 6: tools/dev/import, then tools/dev/run_tests on the final tree (must be exit 0 with run_msec under 60 s; the margin is about 0.9 s). Then build tests/camera/test_route_view.gd with its own route-aware kit (V1-V7 on the S-curve at 544-630, forks 190/544, merges 454/620, drop 478-530, rails on route 1 55-210; 12 and 18 m/s; four frame sequences; boost and Overdrive), mostly as LONG_TESTS with a cheap default subset. Then the Phase 03 capture fixture, the captures at 1920x1080, 1280x720 and 2560x1080, the comparison sheets, CAPTURES.md and the rendered scripted runs, and finally the docs. Details are in the handover.",
+        "commit_message": "feat(app): add the Phase 03 course seam, the F3 route display and route-aware offscreen indicators",
         "evidence": [
-          "development/autonomy/evidence/03-route-visuals-camera/COMMANDS.md (rows 19-27, session 4)",
-          "development/autonomy/handovers/03-route-visuals-camera.md (exact state and next actions)"
+          "development/autonomy/evidence/03-route-visuals-camera/COMMANDS.md rows 28-42 (session 5)",
+          "development/autonomy/evidence/03-route-visuals-camera/cost_probe.gd (measured build cost: 141-192 ms before, 50-57 ms after; 1200 pieces, 136 solid)",
+          "development/autonomy/handovers/03-route-visuals-camera.md (exact state and next action)"
         ],
         "blocker": null,
         "verdict": null,

@@ -26,7 +26,28 @@ MERGED), KI-066 (test time).
 - New suite tests/benchmark/test_bench_traversal_corridor.gd (4 tests, 204 ms): preset/race/course data,
   check applicability/judging, box_in_view, traversal corridor census. test_bench_flow_corridor: phase03
   additions checks on stress_flow. Filtered run tests/benchmark: 15 suites 119 tests, only the (then
-  unpinned) hash failed; after pinning not yet re-run in full.
+  unpinned) hash failed; pinned; `--filter=tests/benchmark/test_bench_stress_corridor --long` 14 tests ok.
+- Full default run after those (CHECKPOINT): exit 0, 155 suites, 1081 tests, failed 0, BUT run_msec=60730
+  (hygiene 4957 vs 4687 in s6: noise is +-0.5 s). Then (3) tests/racers/test_racer_effects.gd: 60-s race
+  test -> LONG_TESTS (comment names where the default run shows its statements) -> racers filter: 6 suites,
+  30 tests, failed 0, held_back=2, test_racer_effects 358 -> 182 ms.
+- DONE: COMMANDS 3.0.2 logs all of the above. Full `tools/dev/run_tests` after change (3): exit 0, 155 suites,
+  1080 tests, failed 0, TESTS_LONG held_back=35, run_msec=59792 (0.21 s margin only; test_racer_effects 111 ms).
+  No .gd file changed after that run.
+- Further saving candidates (NOT done; each needs a pin so the second build can go long, rule 5):
+  test_bench_corridor `test_the_same_seed_and_preset_give_the_same_composition` (2 greybox builds; pin the
+  SHA-256 composition hash + layer hashes, move the second build to LONG), test_bench_stress_corridor
+  `test_the_seed_decides_the_hash_and_not_the_counts` (same idea). ~60 ms each.
+- NEXT SESSION (exact), only once the export is permitted: (1) `tools/dev/export release "Windows Desktop"
+  perf_phase03` and `tools/dev/export debug "Windows Desktop" perf_phase03_debug`; (2) preflight 3 s each
+  (command in the "SESSION 6" NEXT ACTION below); (3) campaign block 1 in R24 order, each run logged in
+  COMMANDS 3.1+; (4) evidence tools copy_results.gd / compare_batch.gd / check_runs.gd (not written yet);
+  (5) budget file + its test, PERFORMANCE_BUDGETS section 10, REPORT entry 4, KI-064/066/069/071, BENCHMARKING
+  16.15; (6) import + full run_tests under 60 s. If the export is denied again: blocked (permission) again.
+- SESSION 7 END (done): COMMANDS 3.0.2 has the last full run (59792); `tools/dev/import` exit 0 after all
+  edits; KNOWN_ISSUES KI-030 updated (probable cause: deny `Bash(export *)` in config.json, unverified).
+  Returned BLOCKED kind permission. KI-066 note (the two moved tests) still to be written into
+  KNOWN_ISSUES with the final run of the task. New file tests/benchmark/test_bench_traversal_corridor.gd(.uid).
 
 ## SESSION 6 END STATE
 - COMMANDS 1.8 (session 6 log) and section 2 (rules R23-R30) WRITTEN before any export/run. Section 3.0: BOTH

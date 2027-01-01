@@ -599,3 +599,109 @@ One call of this session was made by mistake (a wrong command for a read; it mea
 --help-nothing` — exit 0, `KI064_PROBE flow_file=res://resources/flow/flow_config.tres ticks=6600
 first_difference_tick=-1 hash_file=76367dbc078f26ac hash_null=76367dbc078f26ac` (the line of section 1.1: the
 KI-064 change still leaves the Phase 01 race unchanged on the tree of section 3.0).
+
+### 3.0.2 Session 7: the tests of this task and room for them in the default run (no build exists)
+
+Since no build exists, the freeze of R23 item 2 has not begun; nothing below changes a rule of section 2, the
+harness, the game or their data (the one file under `scripts/` is an entry of the tool folder, which no build holds).
+
+Per-test times (measuring tool of `03-traversal-validation`, evidence only):
+
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/03-traversal-validation/case_times.gd -- res://tests/benchmark/test_bench_stress_corridor.gd res://tests/benchmark/test_bench_corridor.gd res://tests/benchmark/test_bench_result.gd res://tests/benchmark/test_bench_flow_corridor.gd res://tests/benchmark/test_bench_tools.gd
+
+Exit 0, `CASE_TIMES_SUMMARY run_msec=4903 failed=0`; slowest: `test_the_tool_entry_scripts_follow_the_script_conventions`
+381 ms (it compiled the recorder kit through the entry's `preload`), `test_a_flow_corridor_records_its_effects_cues_and_additions`
+230, `test_the_race_runs_on_the_simulation_at_the_speed_cap_and_repeats` 206 (two races of 6 s), ...
+
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/03-traversal-validation/case_times.gd -- (the nine suites of `tests/environment` and `tests/racers`)
+
+Exit 0, `CASE_TIMES_SUMMARY run_msec=3554 failed=0`; slowest: `test_every_effect_stays_at_or_below_its_cap_over_a_scripted_race_of_60_s`
+276 ms, `test_the_three_recoveries_choose_by_state` 251 (three different scripts: kept),
+`test_every_mesh_collider_arrow_and_proxy_is_drawn_from_its_data` 221.
+
+Changes (TESTING_GUIDE section 5 rule 5: "a test of whole-race length, or a second run in one process of what a
+pinned value already shows, may leave the default run for the long run"):
+
+1. `scripts/benchmark/tools/record_stress_traversal.gd` loads the kit when it runs instead of preloading it, so
+   that compiling the entry (as `test_bench_tools.gd` does) no longer compiles the kit.
+2. `tests/benchmark/test_bench_stress_corridor.gd`: the race test is split into
+   `test_the_race_runs_on_the_simulation_at_the_speed_cap` (one race, every check as before, its state hash
+   against the pinned `RACE_HASH = "03504e247c7d902b"`) and `test_a_second_run_of_the_race_gives_the_same_state_hash`
+   (long: two races in one process, equal to each other and to the pin).
+3. `tests/racers/test_racer_effects.gd`: `test_every_effect_stays_at_or_below_its_cap_over_a_scripted_race_of_60_s`
+   (a race of 60 s) is long; its comment names the two tests by which the default run still shows its statements.
+4. New suite `tests/benchmark/test_bench_traversal_corridor.gd` (4 tests): the preset, the race, the effects and the
+   course of the traversal corridor (route 0 the stress course, a branch of three lanes rising to 3.6 m and curving, a
+   technical fork and a merge of lanes 1 to 3, two rails on each route, two transfers on route 0 and one on the branch,
+   one preview, only the grind-spark clock changed); `BenchTraversalCheck`: which items apply to which switches, the
+   judging of the split, the grinds and transfers, the effects and the cues; `box_in_view` with planes facing out and
+   in; a built traversal corridor: its `phase03_additions` (the pieces of the five batches, five arrows, the draft
+   indicator, 64 grind sparks, the totals as sums, the colliders split between the traversal items and route 0) and
+   the items that apply without the audio.
+5. `tests/benchmark/test_bench_flow_corridor.gd`: on `stress_flow`, `phase03_additions` holds the grind sparks of four
+   racers and no traversal item, there is no `phase03_check`, and `audio.voices_max_without_phase03_cues` is recorded.
+
+$ tools/dev/run_tests -- --filter=tests/benchmark (before the pin)
+
+```
+TEST_FAIL res://tests/benchmark/test_bench_stress_corridor.gd::test_the_race_runs_on_the_simulation_at_the_speed_cap -- the race gives its pinned state hash: expected <> (String) but got <03504e247c7d902b> (String)
+TEST_SUITE_TIME res://tests/benchmark/test_bench_tools.gd msec=177
+TEST_SUITE res://tests/benchmark/test_bench_traversal_corridor.gd tests=4 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_bench_traversal_corridor.gd msec=204
+TESTS_LONG held_back=2 included=0
+TESTS_DURATION run_msec=12536 since_engine_start_msec=12750
+TESTS_SUMMARY suites=15 tests=119 failed=1
+```
+
+Exit 1 by the empty pin alone (the value was read from this line and pinned).
+
+$ tools/dev/run_tests -- --filter=tests/benchmark/test_bench_stress_corridor --long
+
+```
+TEST_SUITE res://tests/benchmark/test_bench_stress_corridor.gd tests=14 failed=0 skipped=0
+TESTS_LONG held_back=0 included=1
+TESTS_SUMMARY suites=1 tests=14 failed=0
+```
+
+$ tools/dev/run_tests (after changes 1, 2, 4 and 5)
+
+```
+TEST_SUITE_TIME res://tests/benchmark/test_bench_stress_corridor.gd msec=1064
+TEST_SUITE_TIME res://tests/benchmark/test_bench_tools.gd msec=184
+TEST_SUITE_TIME res://tests/benchmark/test_bench_traversal_corridor.gd msec=154
+TEST_SUITE_TIME res://tests/hygiene/test_scripts.gd msec=4957
+TESTS_HELD files=98 changed=0
+TESTS_LONG held_back=34 included=0
+TESTS_DURATION run_msec=60730 since_engine_start_msec=60951
+TESTS_INFO passed=1081 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=155 tests=1081 failed=0
+```
+
+Exit 0, failed 0, but `run_msec=60730`, 0.73 s over the rule of 60 s (the hygiene suite alone took 270 ms more than
+in section 3.0); hence change 3:
+
+$ tools/dev/run_tests -- --filter=tests/racers
+
+```
+TEST_SUITE_TIME res://tests/racers/test_racer_effects.gd msec=182
+TESTS_LONG held_back=2 included=0
+TESTS_SUMMARY suites=6 tests=30 failed=0
+```
+
+$ tools/dev/run_tests (after changes 1 to 5; no script changed after it)
+
+```
+TEST_SUITE_TIME res://tests/benchmark/test_bench_stress_corridor.gd msec=1044
+TEST_SUITE_TIME res://tests/benchmark/test_bench_traversal_corridor.gd msec=149
+TEST_SUITE_TIME res://tests/hygiene/test_scripts.gd msec=4870
+TEST_SUITE_TIME res://tests/racers/test_racer_effects.gd msec=111
+TESTS_HELD files=98 changed=0
+TESTS_LONG held_back=35 included=0
+TESTS_DURATION run_msec=59792 since_engine_start_msec=60015
+TESTS_INFO passed=1080 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=155 tests=1080 failed=0
+```
+
+Exit 0 (155 suites, 1080 tests, failed 0); `run_msec=59792`, 0.21 s under the rule of 60 s. The margin is smaller than
+the variation between runs of one tree (sections 3.0 and 3.0.2: the hygiene suite alone took 4687, 4957 and 4870 ms),
+so a further run can pass 60 s (KI-066); the budget-file test of R28 is still to come.

@@ -24175,8 +24175,8 @@
       "review_of": "03-route-visuals-camera",
       "root": "03-route-visuals-camera",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -24186,7 +24186,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2027-01-01T04:28:26Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        }
+      ],
       "created_by": "supervisor:03-route-visuals-camera",
       "priority": 8,
       "repair_cycle": 0,
@@ -24194,7 +24201,9 @@
       "last_failure": null,
       "changed_files": [],
       "id": "REV-03-route-visuals-camera",
-      "phase": "03"
+      "phase": "03",
+      "under_review_sha": "62ab5303a268613d829ad441459b218ec9a8dd8d",
+      "under_review_tree": "1cde1f5b412c67ca26a03aa632863551f4affd7a"
     }
   ],
   "phases": {

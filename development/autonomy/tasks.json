@@ -22856,7 +22856,7 @@
       "root": "03-traversal-audio-cues",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 2,
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -22884,6 +22884,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-opus-5-5/xhigh"
+        },
+        {
+          "at": "2027-01-01T10:41:01Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: 1. Run tools/dev/import, then tools/dev/run_tests twice.\n2. Run cue_report in a second process and write evidence/03-traversal-audio-cues/CUES.md and COMMANDS.md; the run numbers are in the handover.\n"
+        },
+        {
+          "at": "2027-01-01T10:41:02Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/xhigh"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -22893,6 +22905,11 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/handovers/03-traversal-audio-cues.md",
+        "docs/ARCHITECTURE.md",
+        "docs/ASSET_LICENSES.md",
+        "docs/FLOW_SYSTEM.md",
+        "docs/KNOWN_ISSUES.md",
+        "docs/TECHNICAL_PLAN.md",
         "resources/audio/feedback_cues.tres",
         "scripts/audio/audio_cue.gd",
         "scripts/audio/audio_cue_bank.gd",
@@ -22901,65 +22918,83 @@
         "scripts/audio/audio_cue_synth.gd",
         "scripts/audio/audio_manager.gd",
         "scripts/audio/audio_voice_pool.gd",
+        "tests/audio/cue_report.gd",
         "tests/audio/test_audio_cues.gd",
-        "tests/audio/test_traversal_cues.gd"
+        "tests/audio/test_traversal_cues.gd",
+        "tests/audio/test_traversal_cues.gd.uid",
+        "tests/data/test_traversal_cue_defaults.gd"
       ],
       "id": "03-traversal-audio-cues",
       "phase": "03",
       "lineage_started_at": "2027-01-01T10:05:36Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1 stopped at the supervisor's 78 % context message. The code, the data and a new test suite for the five traversal cues are written, but nothing has been imported or tested since the edits, so nothing here is verified.\n\nThe five new cues are grind_start, grind_loop, rail_transfer, route_transition and draft_start. They are synthesised at run time and appended to resources/audio/feedback_cues.tres. The grind loop is a seamless looped stream: it starts at grind_started, continues through a transfer, and stops at the exit, a hop, a hit, a fall, the finish, race_ended, a state copy off the rail, or when its 0.5 s hold runs out without a renewal. rail_transfer and route_transition answer the confirmed perfect_action grants; a transfer is recognised from the local racer's transfer_started. Hazard priority and no ducking are unchanged. All changes are additive; no public signature, simulation file or budget changed.\n\nBefore any change the baseline was green: suites=152, tests=1068, failed=0, run_msec=59083, which leaves only about 0.9 s under the 60 s rule. The new suite therefore uses a short two-racer race on the rail fixture course.\n\nNot done yet: the data suite and its TD-065 table, the cue_report runs and the CUES.md/COMMANDS.md evidence, and every docs update. The handover lists the exact next steps.",
+        "summary": "Session 2 (stopped at the SUPERVISOR 75 % message). The code, tests and docs are written. Evidence files and final runs are still to do.\n\n- **Fixes:** I fixed the session-1 test failures: a hit may reuse the voice the loop freed; a transfer of a racer written onto rail A starts the loop with no grind_start one-shot; five lines were over 100 columns. I also fixed a manager edge case: a stale loop whose hold ran out is now stopped before a new loop starts.\n- **Faster traversal suite (857 ms to about 379 ms):** only the 5 new streams are generated a second time. The scripted race now runs as two races in step, and the local racer hops off rail B and the race ends at its landing. The renewal checks use a plain RaceState.\n- **New data suite:** added tests/data/test_traversal_cue_defaults.gd, checked against the new table of TD-065 item 7.\n- **Report tool:** cue_report.gd now prints a loop column and a digest of the first 18 streams. That digest matches the Phase 02 digest (f979c7d9…), so the 18 Phase 02 streams are unchanged.\n- **Docs written:** TD-065 (technical plan), FLOW_SYSTEM.md section 23 and its cross-references, ASSET_LICENSES.md section 2.10, the ARCHITECTURE.md audio rows, and KNOWN_ISSUES.md (KI-007, KI-066, KI-075, KI-076 and KI-080 updated, new KI-081).\n- **Open:** the last two full runs both passed (failed=0) but took 60570 and 60598 ms, over the 60 s rule. The two new suites cost about 0.44 s. Without them the run would have taken about 60.16 s, against 59083 ms at the session-1 baseline, so the machine was running about 1.1 s slower.\n- **Not done:** the evidence files COMMANDS.md and CUES.md, the section J row in KNOWN_ISSUES.md, the DEVELOPMENT_STATUS.md row, and import and test runs after the doc edits. What a person hears stays unverified (KI-007).\n- **Denied command:** a Bash awk call to read the end of a long line was denied because it needed approval; I read the file with Read instead.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Baseline before any edit: import finished (first_scan_filesystem DONE, loading_editor_layout DONE), exit 0"
+            "evidence": "exit 0 at the start of session 2 (no parse errors); not re-run after the doc edits"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "fail",
+            "evidence": "run A: failed=3 (2 traversal test checks, 5 lines over 100 columns), run_msec=59614"
           },
           {
             "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "Baseline before any edit: TESTS_SUMMARY suites=152 tests=1068 failed=0; TESTS_DURATION run_msec=59083; tests/audio/test_audio_cues.gd msec=482"
+            "evidence": "run B: suites=153 tests=1074 failed=0, run_msec=60570 (over 60 s)"
           },
           {
-            "command": "tools/dev/import (after edits)",
-            "result": "not_run",
-            "evidence": "Stopped at the supervisor's 78 % context message"
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "run C: suites=154 tests=1077 failed=0, run_msec=60598 (over 60 s); test_traversal_cues 379 ms, test_traversal_cue_defaults 60 ms, hygiene 4935 ms"
           },
           {
-            "command": "tools/dev/run_tests (after edits)",
-            "result": "not_run",
-            "evidence": "Stopped at the supervisor's 78 % context message; the new suite tests/audio/test_traversal_cues.gd has never been run"
+            "command": "tools/dev/run_tests -- --filter=cue",
+            "result": "pass",
+            "evidence": "suites=5 tests=19 failed=0"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/hygiene",
+            "result": "fail",
+            "evidence": "load test took 5048 ms, over its 5000 ms limit in a filtered run (KI-080); the 100-column findings were fixed afterwards; it passed in every full run"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://tests/audio/cue_report.gd",
+            "result": "pass",
+            "evidence": "23 streams, digest f3c78cfa...; CUE_SET_FIRST 18 streams f979c7d9... (= Phase 02); build_usec 113947/158772; problems=0"
           }
         ],
         "self_check": [
           {
-            "criterion": "Each new cue plays only for its confirmed event of the local racer; never for a refused grant, a repeated id or a rival; the loop stops at exit, hop, fall and finish",
-            "status": "unverified",
-            "evidence": "Implemented in AudioCueRouter and AudioManager, with event-fixture and real-race tests written in tests/audio/test_traversal_cues.gd; not yet run"
+            "criterion": "Each new cue plays only for its confirmed event of the local racer, never for a refused grant, a repeated id or a rival; the grind loop stops at exit, hop, fall and finish",
+            "status": "pass",
+            "evidence": "tests/audio/test_traversal_cues.gd: event fixtures, loop-stop and refused/duplicate transfer tests pass"
           },
           {
-            "criterion": "The voice cap holds and a hit is never dropped for a Phase 03 cue; synthesis gives identical bytes on every generation with peaks below full scale",
-            "status": "unverified",
-            "evidence": "Tests written (test_the_cap_holds_..., test_the_traversal_cues_are_synthesised_...); not yet run"
+            "criterion": "Voice cap holds, a hit is never dropped for a Phase 03 cue; synthesis bytes identical on every generation, peaks below full scale",
+            "status": "pass",
+            "evidence": "cap/hit test and synthesis test pass; cue_report problems=0"
           },
           {
-            "criterion": "A scripted race with a grind, a transfer and a draft gives the same hashes with audio as without; the R6 scan passes",
-            "status": "unverified",
-            "evidence": "Two-racer rail-fixture race test written; not yet run"
+            "criterion": "Scripted race with a grind, a transfer and a draft gives the same hashes with and without audio; R6 scan passes",
+            "status": "pass",
+            "evidence": "the scripted race test passes (hashes_differ 0); test_architecture_scan and test_layer_rules pass"
           },
           {
-            "criterion": "import and run_tests exit 0 with failed=0; run_msec under 60 s; hearing reported as unverified (KI-007)",
-            "status": "unverified",
-            "evidence": "Only the baseline before the edits was run (59083 ms); docs not yet updated"
+            "criterion": "import and run_tests exit 0 with failed=0; run_msec recorded under 60 s; hearing reported unverified",
+            "status": "fail",
+            "evidence": "the last two full runs had failed=0 but took 60570 and 60598 ms; not re-run after the doc edits"
           }
         ],
-        "next_action": "Run tools/dev/import and then tools/dev/run_tests, and fix any failures: script parse errors, the 100-column hygiene limit, the R6 scan of scripts/audio, the Phase 02 digest pin and the assumptions of the new suite. Then add tests/data/test_traversal_cue_defaults.gd with a TD-065 table, run tests/audio/cue_report.gd twice for CUES.md and COMMANDS.md, update the listed docs, and record run_msec under 60 s.",
-        "commit_message": "feat(audio): add synthesised grind, transfer, route transition and draft cues",
+        "next_action": "1. Run tools/dev/import, then tools/dev/run_tests twice.\n2. Run cue_report in a second process and write evidence/03-traversal-audio-cues/CUES.md and COMMANDS.md; the run numbers are in the handover.\n3. Add the KNOWN_ISSUES.md section J row and the DEVELOPMENT_STATUS.md Phase 03 row.\n4. If no full run is under 60 s, report deferrable for KI-066 with the measured values.",
+        "commit_message": "feat(audio): add synthesised grind, rail transfer, route transition and draft cues",
         "evidence": [
-          "Baseline run_tests on HEAD 504df15 before edits: suites=152 tests=1068 failed=0 run_msec=59083",
-          "Phase 02 stream digest to pin (from development/autonomy/evidence/02-flow-audio-cues/COMMANDS.md): f979c7d97aea9613c662f720098b7b426cee184c8984587658a2b4112513912a",
-          "development/autonomy/handovers/03-traversal-audio-cues.md holds the design, the list of changes and the next actions"
+          "development/autonomy/handovers/03-traversal-audio-cues.md (all run numbers of session 2)",
+          "Phase 02 stream digest unchanged: f979c7d97aea9613c662f720098b7b426cee184c8984587658a2b4112513912a",
+          "Played peaks: grind_loop -21.12 dBFS, draft_start -22.46 dBFS, quietest other one-shot -12.94 dBFS"
         ],
         "blocker": null,
         "verdict": null,

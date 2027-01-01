@@ -27,7 +27,7 @@ const TRAVERSAL_CUES: PackedStringArray = [
 ]
 ## The 18 streams of task 02-flow-audio-cues, and the digest over their hashes that its evidence
 ## recorded in two processes (development/autonomy/evidence/02-flow-audio-cues/COMMANDS.md
-## sections 3.4 and 4.3; tests/audio/cue_report.gd computes it the same way).
+## sections 3.4 and 4.4; tests/audio/cue_report.gd computes it the same way).
 const PHASE_02_STREAMS: int = 18
 const PHASE_02_DIGEST: String = "f979c7d97aea9613c662f720098b7b426cee184c8984587658a2b4112513912a"
 ## A technical connector id of the fixtures that no racer started as a transfer.

@@ -18,6 +18,10 @@ const SCRIPT_FOLDER: String = "res://resources/maps/greybox_scripts/"
 const MATCH_ID: int = 1
 const RACE_ID: int = 1
 const RACE_SEED: int = 20261224
+## The FLOW tunables of the race: the data file, as the races of the application take it
+## (KI-064; task 03-phase03-performance). It equals the defaults of `FlowConfig` value for value
+## (tests/data/test_flow_defaults.gd), so the race behaves as before.
+const FLOW_CONFIG_PATH: String = "res://resources/flow/flow_config.tres"
 ## The frame of the 120 FPS cap of the L3 condition, in microseconds: shares are of this frame.
 const FRAME_USEC_AT_120: float = 1000000.0 / 120.0
 
@@ -53,6 +57,11 @@ func configure(config: SimulationConfig, movement: MovementConfig,
 	_setup.movement = movement
 	_setup.course = course
 	_setup.racer_slots = SLOTS
+	_setup.flow = load(FLOW_CONFIG_PATH) as FlowConfig
+	if _setup.flow == null:
+		_problems.append("the FLOW tunables %s do not load" % FLOW_CONFIG_PATH)
+	else:
+		_problems.append_array(_setup.flow.problems())
 	_replay_ticks = maxi(1, config.max_replay_ticks)
 	_recordings.clear()
 	for script_name: String in FOUR_SCRIPTS:

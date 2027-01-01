@@ -22855,7 +22855,7 @@
       "review_of": null,
       "root": "03-traversal-audio-cues",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 3,
       "failures": 0,
       "fingerprints": {},
@@ -22863,7 +22863,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "6bc8146b20f48f1cc8e0a8dbb01441fd108f1c79",
       "snapshot": "0ea971a11ba8fc9e48d8c1c7b583399586a42caa",
       "verdicts": [],
       "history": [
@@ -22902,6 +22902,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2027-01-01T11:03:44Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -23058,8 +23064,8 @@
       "review_of": null,
       "root": "03-phase03-performance",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -23069,7 +23075,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2027-01-01T11:03:49Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        }
+      ],
       "created_by": "plan:PLAN-03",
       "priority": 0,
       "repair_cycle": 0,
@@ -23077,7 +23090,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "03-phase03-performance",
-      "phase": "03"
+      "phase": "03",
+      "lineage_started_at": "2027-01-01T11:03:49Z"
     },
     {
       "kind": "build",
@@ -25640,8 +25654,8 @@
       "review_of": "03-traversal-audio-cues",
       "root": "03-traversal-audio-cues",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -25650,16 +25664,56 @@
       "blocker": null,
       "commit": null,
       "snapshot": null,
-      "verdicts": [],
-      "history": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2027-01-01T11:03:44Z",
+          "sha": "9d10ed54c96e7d5e2ae56ac85bd1baf2f03a19cd",
+          "record": "development/autonomy/reviews/REV-03-traversal-audio-cues-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2027-01-01T10:52:21Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T11:03:44Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
       "created_by": "supervisor:03-traversal-audio-cues",
       "priority": 8,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/REV-03-traversal-audio-cues/REVIEW_COMMANDS.md",
+        "development/autonomy/evidence/REV-03-traversal-audio-cues/course_audio_probe.gd",
+        "development/autonomy/handovers/REV-03-traversal-audio-cues.md"
+      ],
       "id": "REV-03-traversal-audio-cues",
-      "phase": "03"
+      "phase": "03",
+      "under_review_sha": "9d10ed54c96e7d5e2ae56ac85bd1baf2f03a19cd",
+      "under_review_tree": "5ec65677d92ad62ed191d4c6589a223d92f339f1",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Supervisor: accept 03-traversal-audio-cues at snapshot 9d10ed54c96e7d5e2ae56ac85bd1baf2f03a19cd, make the green checkpoint, and schedule the next eligible task (03-phase03-performance once its other prerequisites are PASSED). The default run has under 1 s of room below the 60 s rule (KI-066), so the next task that adds tests must budget for it.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "All four acceptance criteria pass on current evidence that I reproduced. Import exits 0. The full default run exits 0 with failed=0 (154 suites, 1077 tests) in 59,869 ms, under 60 s. The cue report in a third process gives the builder's digests exactly, the 18 Phase 02 streams are byte-identical, and the highest peak is 0.70. The router plays the five traversal cues only for confirmed events of the local racer in its own race. Rivals, other races, predictions and repeated event ids play nothing, and refused or duplicate grants publish no event, so they play nothing either. The grind loop stops at every end of a grind, including the state-copy and hold-expiry backstops. Hits keep priority, the cap holds and nothing is ducked. An independent probe of the real Phase 03 course at both rates showed equal hashes with and without audio in every tick, cue counts matching the events, and the loop playing in exactly the grinding ticks. The R6 scan of scripts/audio passes and no simulation file changed. What a person hears is reported as unverified (KI-007, KI-081). Non-blocking notes: the run-time margin is thin (KI-066 OPEN); the rail-grind grant has no cue of its own, because the task names none (KI-081); and AudioManager.configure would not stop a playing loop if it were called mid-grind, which no code path does today."
+      }
     }
   ],
   "phases": {

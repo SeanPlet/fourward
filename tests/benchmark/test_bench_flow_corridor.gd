@@ -79,8 +79,14 @@ func test_the_flow_preset_and_race_add_only_the_flow() -> void:
 	check_eq(ids, PackedStringArray(["stress_flow_0", "stress_flow_1", "stress_flow_2",
 			"stress_flow_3"]), "the four FLOW scripts")
 	check_eq(race.slots(), PackedInt32Array([0, 1, 2, 3]), "slots 0 to 3")
-	check_null(BenchStressRace.load_default().flow, "the Phase 01 race keeps the FLOW defaults")
-	check_null(BenchStressRace.load_default().effects, "the Phase 01 race keeps its effects")
+	# KI-064 (task 03-phase03-performance): the Phase 01 race takes the FLOW data file, which equals
+	# the defaults of FlowConfig value for value (tests/data/test_flow_defaults.gd).
+	var phase01_race: BenchStressRace = BenchStressRace.load_default()
+	check_eq(phase01_race.flow.resource_path if phase01_race.flow != null else "",
+			"res://resources/flow/flow_config.tres", "the Phase 01 race takes the FLOW data file")
+	check_eq(LatencyCost.FLOW_CONFIG_PATH, "res://resources/flow/flow_config.tres",
+			"the cost mode of the latency instrument takes the FLOW data file")
+	check_null(phase01_race.effects, "the Phase 01 race keeps its effects")
 
 
 ## The benchmark tunables of the FLOW race (task 02-phase02-performance-fix1-1, REV-02-PERF-3) are

@@ -23,8 +23,14 @@ extends Node3D
 ## names; it stays the default until the performance task of Phase 03 moves the harness. `MERGED`
 ## draws the same instances with three multimeshes: "Sparks" (every spark, the shape of an
 ## instance chosen by the drawing from one mesh of all shapes, `merged_mesh`), "Pips" (the lit and
-## the unlit pips) and "Streaks" (the bands of an Overdrive, then the streaks of the trail). The
-## race screen uses `MERGED`. The layout is set before the first `configure`.
+## the unlit pips) and "Streaks" (the streaks of the trail, then the bands of an Overdrive over
+## them, the order in which the renderer drew the two multimeshes of `PER_SHAPE`). The race screen
+## uses `MERGED`. The layout is set before the first `configure`.
+##
+## The grind sparks of a rail (task 03-traversal-feedback; TD-064) are drawn in the layout `MERGED`
+## only, by "Sparks" after the sparks of the tiers, as pink stars (the shape `GRIND_SHAPE` of the
+## merged spark mesh, `grind_spark_mesh`); `PER_SHAPE` keeps the nine multimeshes of Phase 02 and
+## draws none.
 
 enum Layout { PER_SHAPE, MERGED }
 
@@ -38,6 +44,10 @@ const PART_NAMES: PackedStringArray = [
 ]
 ## The three multimeshes of the layout `MERGED`.
 const MERGED_NAMES: PackedStringArray = ["Sparks", "Pips", "Streaks"]
+## The grind sparks as a part of "Sparks" (`get_drawn_count`), and their shape in the merged spark
+## mesh, after the three tier shapes.
+const GRIND_PART: String = "GrindSparks"
+const GRIND_SHAPE: int = 3
 const SPARK_SHADER: Shader = preload("res://assets/effects/racer_effect_spark.gdshader")
 const FADE_SHADER: Shader = preload("res://assets/effects/racer_effect_fade.gdshader")
 const MERGED_SPARK_SHADER: Shader = preload(
@@ -65,6 +75,7 @@ var _source_colors: Array[Color] = []
 var _boost_color: Color
 var _overdrive_color: Color
 var _unlit_color: Color
+var _grind_color: Color
 var _built: bool = false
 ## One material for the sparks of the three tiers, one for the streaks and the bands.
 var _spark_material: ShaderMaterial = null
@@ -75,6 +86,7 @@ var _drawn_now: float = RacerEffectsModel.NO_TIME
 var _spark_versions: PackedInt32Array = PackedInt32Array([-1, -1, -1])
 var _trail_version: int = -1
 var _accent_version: int = -1
+var _grind_version: int = -1
 ## The counts of drawn pips handed to the multimeshes (lit pips by tier, then the unlit ones).
 var _pip_counts: PackedInt32Array = PackedInt32Array([0, 0, 0, 0])
 ## The layout `MERGED`: its three multimeshes, the shape handed to each pip instance last (-1:
@@ -100,6 +112,7 @@ func configure(config: RacerEffectsConfig, racer_seed: int, accent: Color) -> vo
 	_boost_color = UiTheme.color(config.boost_color)
 	_overdrive_color = UiTheme.color(config.overdrive_color)
 	_unlit_color = UiTheme.color(config.unlit_color)
+	_grind_color = UiTheme.color(config.grind_spark_color)
 	_source_colors.clear()
 	for source: int in RacerEffectsModel.TrailSource.size():
 		_source_colors.append(source_color(source as RacerEffectsModel.TrailSource))
@@ -114,7 +127,11 @@ func configure(config: RacerEffectsConfig, racer_seed: int, accent: Color) -> vo
 	var reach: float = (config.spark_speed_mps * config.spark_seconds
 			+ 0.5 * config.spark_gravity_mps2 * config.spark_seconds * config.spark_seconds)
 	if _merged_sparks != null:
-		(get_node(MERGED_NAMES[0]) as GeometryInstance3D).extra_cull_margin = reach
+		# "Sparks" also draws the grind sparks, which may leave the rail faster.
+		var grind_reach: float = (config.grind_spark_speed_mps * config.spark_seconds
+				+ 0.5 * config.spark_gravity_mps2 * config.spark_seconds * config.spark_seconds)
+		(get_node(MERGED_NAMES[0]) as GeometryInstance3D).extra_cull_margin = maxf(reach,
+				grind_reach)
 		# The colours and shapes of the pips are handed over again with the next frame.
 		_merged_pip_shapes.fill(-1)
 		return
@@ -150,11 +167,14 @@ func _build(config: RacerEffectsConfig) -> void:
 
 
 ## The three multimeshes of the layout `MERGED`, with as many instances as the caps of their parts:
-## the sparks (one pool of every tier, `spark_cap`), the pips (three: as many lit as the charge and
-## the others unlit) and the streaks (the bands of an Overdrive, then the streaks of the trail).
+## the sparks (one pool of every tier, `spark_cap`, then the grind sparks, `grind_spark_cap`), the
+## pips (three: as many lit as the charge and the others unlit) and the streaks (the streaks of the
+## trail, then the bands of an Overdrive).
 func _build_merged(config: RacerEffectsConfig) -> void:
-	_merged_sparks = _add_instances(MERGED_NAMES[0], merged_mesh(tier_meshes()), config.spark_cap,
-			_spark_material)
+	var spark_shapes: Array[Mesh] = tier_meshes()
+	spark_shapes.append(grind_spark_mesh())
+	_merged_sparks = _add_instances(MERGED_NAMES[0], merged_mesh(spark_shapes),
+			config.spark_cap + config.grind_spark_cap, _spark_material)
 	var pip_shapes: Array[Mesh] = tier_meshes()
 	pip_shapes.append(ring_mesh())
 	var pip_material: ShaderMaterial = ShaderMaterial.new()
@@ -177,18 +197,19 @@ static func ring_mesh() -> TorusMesh:
 	return ring
 
 
-## One mesh that holds every shape of `shapes` (each a `PrimitiveMesh` of one surface), in its own
-## place: every vertex of shape N carries N in UV2.x, so that the drawing of the layout `MERGED`
-## shows the shape of an instance and draws the vertices of the others as one point
-## (racer_effect_spark_merged.gdshader, racer_effect_pip_merged.gdshader). The triangles of each
-## shape are those of its own mesh.
+## One mesh that holds every shape of `shapes` (each a `PrimitiveMesh` or an `ArrayMesh` of one
+## surface), in its own place: every vertex of shape N carries N in UV2.x, so that the drawing of
+## the layout `MERGED` shows the shape of an instance and draws the vertices of the others as one
+## point (racer_effect_spark_merged.gdshader, racer_effect_pip_merged.gdshader). The triangles of
+## each shape are those of its own mesh.
 static func merged_mesh(shapes: Array[Mesh]) -> ArrayMesh:
 	var vertices: PackedVector3Array = PackedVector3Array()
 	var normals: PackedVector3Array = PackedVector3Array()
 	var tags: PackedVector2Array = PackedVector2Array()
 	var indices: PackedInt32Array = PackedInt32Array()
 	for shape: int in shapes.size():
-		var arrays: Array = (shapes[shape] as PrimitiveMesh).get_mesh_arrays()
+		var arrays: Array = ((shapes[shape] as PrimitiveMesh).get_mesh_arrays()
+				if shapes[shape] is PrimitiveMesh else shapes[shape].surface_get_arrays(0))
 		var base: int = vertices.size()
 		var shape_vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		vertices.append_array(shape_vertices)
@@ -207,6 +228,31 @@ static func merged_mesh(shapes: Array[Mesh]) -> ArrayMesh:
 	surface[Mesh.ARRAY_VERTEX] = vertices
 	surface[Mesh.ARRAY_NORMAL] = normals
 	surface[Mesh.ARRAY_TEX_UV2] = tags
+	surface[Mesh.ARRAY_INDEX] = indices
+	var mesh: ArrayMesh = ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
+	return mesh
+
+
+## The shape of a grind spark at unit size: a star of two thin crossed bars, one across and one up,
+## so that it differs by shape from the cube, the prism and the diamond of the tiers.
+static func grind_spark_mesh() -> ArrayMesh:
+	var vertices: PackedVector3Array = PackedVector3Array()
+	var normals: PackedVector3Array = PackedVector3Array()
+	var indices: PackedInt32Array = PackedInt32Array()
+	for bar: Vector3 in [Vector3(1.0, 0.22, 0.22), Vector3(0.22, 1.0, 0.22)]:
+		var box: BoxMesh = BoxMesh.new()
+		box.size = bar
+		var arrays: Array = box.get_mesh_arrays()
+		var base: int = vertices.size()
+		vertices.append_array(arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+		normals.append_array(arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array)
+		for index: int in (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array):
+			indices.append(base + index)
+	var surface: Array = []
+	surface.resize(Mesh.ARRAY_MAX)
+	surface[Mesh.ARRAY_VERTEX] = vertices
+	surface[Mesh.ARRAY_NORMAL] = normals
 	surface[Mesh.ARRAY_INDEX] = indices
 	var mesh: ArrayMesh = ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
@@ -256,7 +302,7 @@ func show_frame(drawn_seconds: float, place: Transform3D, motion: MotionState,
 func get_drawn_count(node_name: String) -> int:
 	var holder: MultiMeshInstance3D = get_node_or_null(node_name) as MultiMeshInstance3D
 	if holder == null or holder.multimesh == null:
-		if _merged_sparks != null and PART_NAMES.has(node_name):
+		if _merged_sparks != null and (PART_NAMES.has(node_name) or node_name == GRIND_PART):
 			return _part_counts.get(node_name, 0)
 		return -1
 	return holder.multimesh.visible_instance_count
@@ -302,6 +348,7 @@ func _draw_model() -> void:
 		_spark_material.set_shader_parameter(&"now", now)
 		_fade_material.set_shader_parameter(&"now", now)
 	if _merged_sparks != null:
+		_model.write_grind_instances(_grind_color)
 		_draw_merged()
 		return
 	for tier: int in RacerEffectsConfig.TIER_COUNT:
@@ -346,9 +393,12 @@ func _draw_pips() -> void:
 
 
 ## The layout `MERGED`: the instance data of the model in three multimeshes. The sparks of the
-## tiers 1 to 3 are handed over one after the other in one buffer, each with the index of its shape
-## in the alpha of its colour, and the bands of an Overdrive, then the streaks of the trail, in
-## another; each buffer only when a version of its parts moved, as in the layout `PER_SHAPE`.
+## tiers 1 to 3 and then the grind sparks are handed over one after the other in one buffer, each
+## with the index of its shape in the alpha of its colour, and the streaks of the trail, then the
+## bands of an Overdrive, in
+## another (a multimesh draws its instances in order: the bands lie over the streaks, as the
+## renderer drew the multimeshes "Trail" and "Accent" of `PER_SHAPE`); each buffer only when a
+## version of its parts moved, as in the layout `PER_SHAPE`.
 func _draw_merged() -> void:
 	var sparks_moved: bool = false
 	for tier: int in RacerEffectsConfig.TIER_COUNT:
@@ -356,6 +406,9 @@ func _draw_merged() -> void:
 		if version != _spark_versions[tier]:
 			_spark_versions[tier] = version
 			sparks_moved = true
+	if _model.get_grind_version() != _grind_version:
+		_grind_version = _model.get_grind_version()
+		sparks_moved = true
 	if sparks_moved:
 		var stride: int = RacerEffectsModel.STRIDE
 		var data: PackedFloat32Array = PackedFloat32Array()
@@ -369,6 +422,13 @@ func _draw_merged() -> void:
 			for at: int in range(count, count + written):
 				data[at * stride + 15] = SHAPE_ALPHA_STEP * float(tier)
 			count += written
+		var grind: int = _model.get_grind_written()
+		_part_counts[GRIND_PART] = grind
+		if grind > 0:
+			data.append_array(_model.get_grind_data().slice(0, grind * stride))
+			for at: int in range(count, count + grind):
+				data[at * stride + 15] = SHAPE_ALPHA_STEP * float(GRIND_SHAPE)
+			count += grind
 		data.resize(_merged_sparks.instance_count * stride)
 		_merged_buffers[MERGED_NAMES[0]] = data
 		_hand_over(_merged_sparks, data, count)
@@ -382,8 +442,8 @@ func _draw_merged() -> void:
 		var streaks: int = _model.get_trail_written()
 		_part_counts["Accent"] = bands
 		_part_counts["Trail"] = streaks
-		var data: PackedFloat32Array = _model.get_accent_data().slice(0, bands * stride)
-		data.append_array(_model.get_trail_data().slice(0, streaks * stride))
+		var data: PackedFloat32Array = _model.get_trail_data().slice(0, streaks * stride)
+		data.append_array(_model.get_accent_data().slice(0, bands * stride))
 		data.resize(_merged_streaks.instance_count * stride)
 		_merged_buffers[MERGED_NAMES[2]] = data
 		_hand_over(_merged_streaks, data, bands + streaks)

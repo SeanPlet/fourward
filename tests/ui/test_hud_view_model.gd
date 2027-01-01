@@ -125,6 +125,9 @@ func test_the_speed_is_the_forward_speed_in_km_per_hour() -> void:
 		check_eq(model.get_speed_text(), case[2], "text at %s m/s" % case[0])
 
 
+## The progress is the mapped progress of the racer over the finish (task 03-traversal-feedback:
+## the shared progress of every route, so it never jumps at a merge); on the course of one route it
+## equals the progress of the stage and its share (`HudFormat.course_progress`).
 func test_the_progress_is_the_stage_progress_of_the_real_course() -> void:
 	if not check_not_null(_course, "the course loads"):
 		return
@@ -140,13 +143,19 @@ func test_the_progress_is_the_stage_progress_of_the_real_course() -> void:
 		var note: String = "stage %d at %.2f" % [case[0], case[1]]
 		check_near(HudFormat.course_progress(_course, case[0], case[1]), case[2] / 720.0,
 				0.0000001, note)
+		check_near(HudFormat.mapped_share(_course, case[2]), case[2] / 720.0, 0.0000001,
+				"the mapped share, %s" % note)
 		var racer: RacerState = state.racer_of_slot(3)
 		racer.stage_index = case[0]
 		racer.stage_progress = case[1]
+		racer.mapped_progress = case[2]
 		model.update(state)
 		check_eq(model.get_stage_index(), racer.stage_index, "stage of the model, %s" % note)
 		check_eq(model.get_stage_progress(), racer.stage_progress, "stage progress, %s" % note)
 		check_near(model.get_progress(), case[2] / 720.0, 0.0000001, "progress, %s" % note)
+	# Before the start and beyond the finish the share stays inside 0 to 1.
+	check_eq([HudFormat.mapped_share(_course, -4.0), HudFormat.mapped_share(_course, 760.0),
+			HudFormat.mapped_share(_course, NAN)], [0.0, 1.0, 0.0], "the share is clamped")
 	var gates: PackedFloat64Array = model.get_gate_shares()
 	check_eq(gates.size(), 4, "gates: three checkpoints and the finish")
 	for index: int in gates.size():

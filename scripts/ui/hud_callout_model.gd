@@ -8,8 +8,12 @@ extends RefCounted
 ## A callout comes only from a confirmed event of the local racer (docs/FLOW_SYSTEM.md section
 ## 9): `perfect_action` with the tag `perfect_dodge`, `perfect_slide`, `trick` or
 ## `perfect_landing` (CLEAN LANDING), and `powerstep_qualified` with the tag `gold_step`. A
-## refused grant publishes no event, so it never shows one. GRIND comes with the rails of Phase
-## 03. The FLOW of a callout is the FLOW that the `flow_granted` events of the local racer paid in
+## refused grant publishes no event, so it never shows one. The rails of Phase 03 (task
+## 03-traversal-feedback; TD-064): GRIND from `perfect_action` with the tag `rail_grind` (the
+## grant of a rail grind); from `perfect_action` with the tag `route_transition` RAIL TRANSFER
+## when its id (`magnitude`) is the id of a rail transfer of the course (`set_transfer_ids`), else
+## ROUTE TRANSITION (the perfect transition of a technical connector; the ids of both lie apart).
+## The FLOW of a callout is the FLOW that the `flow_granted` events of the local racer paid in
 ## the tick of its event: they come first in the order of the catalogue (`RaceEvents.ORDER`).
 ## The first callout of a tick takes that FLOW; a second one of the same tick (a Gold Step that
 ## shared the reward group of a perfect dodge) was paid nothing more and shows its label alone.
@@ -19,18 +23,24 @@ extends RefCounted
 
 signal callouts_changed
 
-enum Kind { PERFECT_DODGE, PERFECT_SLIDE, TRICK, CLEAN_LANDING, GOLD_STEP }
+enum Kind {
+	PERFECT_DODGE, PERFECT_SLIDE, TRICK, CLEAN_LANDING, GOLD_STEP, GRIND, RAIL_TRANSFER,
+	ROUTE_TRANSITION,
+}
 
-const KIND_COUNT: int = 5
+const KIND_COUNT: int = 8
 ## The text of each kind, in the order of `Kind`.
 const TEXT_KEYS: Array[StringName] = [
 	&"HUD_CALLOUT_PERFECT_DODGE", &"HUD_CALLOUT_PERFECT_SLIDE", &"HUD_CALLOUT_TRICK",
-	&"HUD_CALLOUT_CLEAN_LANDING", &"HUD_CALLOUT_GOLD_STEP",
+	&"HUD_CALLOUT_CLEAN_LANDING", &"HUD_CALLOUT_GOLD_STEP", &"HUD_CALLOUT_GRIND",
+	&"HUD_CALLOUT_RAIL_TRANSFER", &"HUD_CALLOUT_ROUTE_TRANSITION",
 ]
-## The tag of the confirmed event of each kind, in the order of `Kind`: the first four are tags of
-## `perfect_action`, the last one of `powerstep_qualified`.
+## The tag of the confirmed event of each kind, in the order of `Kind`: tags of `perfect_action`,
+## except that of GOLD STEP (`powerstep_qualified`); RAIL TRANSFER and ROUTE TRANSITION share
+## theirs and are told apart by the id.
 const EVENT_TAGS: Array[StringName] = [
 	&"perfect_dodge", &"perfect_slide", &"trick", &"perfect_landing", &"gold_step",
+	&"rail_grind", &"route_transition", &"route_transition",
 ]
 const UNKNOWN: int = -2
 
@@ -45,6 +55,8 @@ var _serials: PackedInt64Array = PackedInt64Array()
 var _next_serial: int = 1
 var _flow_tick: int = UNKNOWN
 var _flow_paid: int = 0
+## The ids of the rail transfers of the course, as keys.
+var _transfer_ids: Dictionary = {}
 
 
 ## How long a callout lasts, in seconds, and how many are shown at most.
@@ -52,6 +64,23 @@ func configure(seconds: float, capacity: int) -> void:
 	_seconds = seconds
 	_capacity = maxi(1, capacity)
 	_trim()
+
+
+## The ids of the rail transfers of the course (`RailTransfer.id`): a perfect route transition
+## with one of them shows RAIL TRANSFER.
+func set_transfer_ids(ids: PackedInt32Array) -> void:
+	_transfer_ids.clear()
+	for id: int in ids:
+		_transfer_ids[id] = true
+
+
+## The ids of the rail transfers of a course.
+static func transfer_ids_of(course: RaceCourse) -> PackedInt32Array:
+	var ids: PackedInt32Array = PackedInt32Array()
+	if course != null:
+		for transfer: RailTransfer in course.rail_transfers:
+			ids.append(transfer.id)
+	return ids
 
 
 ## Forgets the callouts of the race before. Events of another race than `race_id` or of another
@@ -66,14 +95,18 @@ func begin_race(local_slot: int, race_id: int) -> void:
 		callouts_changed.emit()
 
 
-## The kind of callout of a confirmed event, or -1 if it shows none.
-static func kind_of(event: RaceEvent) -> int:
+## The kind of callout of a confirmed event, or -1 if it shows none; `transfer_ids` holds the ids
+## of the rail transfers of the course as keys (`set_transfer_ids`).
+static func kind_of(event: RaceEvent, transfer_ids: Dictionary = {}) -> int:
 	if event == null or event.context_tags.is_empty():
 		return -1
 	var tag: StringName = event.context_tags[0]
 	if event.type == RaceEvents.PERFECT_ACTION:
+		if tag == EVENT_TAGS[Kind.ROUTE_TRANSITION]:
+			return (Kind.RAIL_TRANSFER if transfer_ids.has(roundi(event.magnitude))
+					else Kind.ROUTE_TRANSITION)
 		var index: int = EVENT_TAGS.find(tag)
-		return index if index >= 0 and index < Kind.GOLD_STEP else -1
+		return index if index >= 0 and index != Kind.GOLD_STEP else -1
 	if event.type == RaceEvents.POWERSTEP_QUALIFIED and tag == EVENT_TAGS[Kind.GOLD_STEP]:
 		return Kind.GOLD_STEP
 	return -1
@@ -89,7 +122,7 @@ func observe_event(event: RaceEvent) -> void:
 			_flow_paid = 0
 		_flow_paid += maxi(0, roundi(event.magnitude))
 		return
-	var kind: int = kind_of(event)
+	var kind: int = kind_of(event, _transfer_ids)
 	if kind < 0:
 		return
 	var amount: int = 0

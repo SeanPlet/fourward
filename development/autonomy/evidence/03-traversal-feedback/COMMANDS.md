@@ -85,3 +85,50 @@ accent bands and the trail streaks overlap: in "Streaks" the bands are drawn fir
 in PER_SHAPE the renderer sorted the two multimeshes. NOT FIXED YET (session 3): look at
 `captures/phase02_effects_*/frame_2350.png` and `comparisons/phase02_effects_diff/diff_2350.png`, try
 the streaks first and the bands after (or the order that PER_SHAPE drew), capture again, diff again.
+
+## Session 3 (2027-01-01)
+
+### 3.1 The order of "Streaks" fixed
+Seen in `captures/phase02_effects_per_shape/frame_2350.png` against the merged one of 2.3: in
+PER_SHAPE the accent band lies over the yellow trail streaks (the streaks show tinted by the band
+colour); in MERGED (2.3) the yellow streaks lay over the band. Changed `RacerEffects._draw_merged`:
+"Streaks" now holds the streaks of the trail first, then the bands of an Overdrive (a multimesh draws
+its instances in order), with the comments; `_check_merged_data` of
+`tests/racers/test_racer_effects.gd` checks that order.
+
+`tools/dev/capture res://development/autonomy/evidence/03-traversal-feedback/capture_effects.gd --resolution 1280x720 -- --label=merged --layout=merged`
+(the PER_SHAPE pictures of 2.3 kept as the "before"): `saved=4 multimeshes_per_racer=3`, drawn counts
+identical to 2.3 at all four frames.
+
+`tools/dev/godot --headless -s res://development/autonomy/evidence/03-traversal-feedback/compare_images.gd -- --before=per_shape --after=merged` exit 0:
+```
+IMAGE_DIFF frame=400 size=1280x720 pixels=921600 differing=0 beyond_2_levels=0 max_level=0 box=none
+IMAGE_DIFF frame=1250 size=1280x720 pixels=921600 differing=0 beyond_2_levels=0 max_level=0 box=none
+IMAGE_DIFF frame=2350 size=1280x720 pixels=921600 differing=0 beyond_2_levels=0 max_level=0 box=none
+IMAGE_DIFF frame=3290 size=1280x720 pixels=921600 differing=0 beyond_2_levels=0 max_level=0 box=none
+IMAGE_DIFF_DONE before=per_shape after=merged frames=4 missing=0
+```
+The four Phase 02 effect states are pixel-identical in both layouts (before the grind sparks).
+
+### 3.2 Grind sparks, rail lean, rail callouts, draft indicator, progress binding (code)
+Changed/new: `scripts/racers/racer_effects_config.gd` (grind spark tunables, script defaults only),
+`racer_effects_model.gd` (grind spark pool), `racer_effects.gd` (MERGED draws them, star shape 3),
+`assets/effects/racer_effect_spark_merged.gdshader` (comment), new `scripts/racers/racer_lean.gd`,
+`racer_visual.gd` (roll of the model on a rail), `scripts/ui/hud_callout_model.gd` (GRIND, RAIL
+TRANSFER, ROUTE TRANSITION), `hud_callout_row.gd`, new `scripts/ui/hud_draft_indicator.gd`,
+`race_hud.gd`, `hud_format.gd` (`mapped_share`), `hud_view_model.gd` (progress = mapped share),
+`scripts/capture/hud_capture.gd` (expectation), `resources/ui/fourward_theme.tres` (styles
+callout_grind, callout_transfer, callout_route, draft_mark), `resources/ui/ui_text_en.tres` (4 texts);
+tests `tests/racers/test_racer_effects.gd`, `tests/ui/test_flow_hud.gd`, `tests/ui/test_race_hud.gd`,
+`tests/ui/test_hud_view_model.gd`.
+
+- `tools/dev/run_tests -- --filter=res://tests/racers/test_racer_effects.gd` exit 0: tests=6 failed=0,
+  459 ms; `RACER_EFFECTS_MERGED ... "GrindSparks": 12` (cap 16); Phase 02 line unchanged
+  (`most={ &"sparks": 19, &"pips": 3, &"trail": 20, &"accent": 13 }`).
+- `tools/dev/import` exit 0 twice (RacerLean, then HudDraftIndicator registered; no error line).
+- `tools/dev/run_tests -- --filter=res://tests/ui` exit 0: suites=6 tests=29 failed=0
+  (test_flow_hud 353 ms with the three rail callouts: own labels, own shapes, outside the centre
+  corridor and inside the margin at 1920x1080, 1280x720, 2560x1080; test_race_hud 207 ms with the
+  progress source = mapped share; test_hud_view_model 49 ms).
+- NOT YET RUN: the full default run, the draft indicator test, the Phase 03 progress test, the F5
+  read-out, the technical race test, captures and the draw-call probe.

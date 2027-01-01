@@ -3,10 +3,10 @@
 // here is final art.
 //
 // The arithmetic of racer_effect_spark.gdshader, for one multimesh that holds the sparks of every kind:
-// its mesh holds every spark shape (`RacerEffects.merged_mesh`), each vertex with the index of its shape
-// in UV2.x, and the alpha of the instance colour holds the shape of the spark (index x 0.25; every spark
-// is born with alpha 1, so the drawing takes alpha 1). The vertices of the other shapes are drawn as one
-// point, so they cover no pixel.
+// its mesh holds every spark shape (`RacerEffects.merged_mesh`: the three tier shapes, then the star of
+// a grind spark), each vertex with the index of its shape in UV2.x, and the alpha of the instance colour
+// holds the shape of the spark (index x 0.25; every spark is born with alpha 1, so the drawing takes
+// alpha 1). The vertices of the other shapes are drawn as one point, so they cover no pixel.
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_disabled, unshaded, world_vertex_coords;
 

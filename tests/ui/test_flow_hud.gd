@@ -3,10 +3,11 @@ extends "res://tests/harness/suite.gd"
 ## 02-flow-hud-feedback; 08 section 5; 01 "HUD and audiovisual feedback"): over 600 frames of a
 ## real race with grants, a boost and an Overdrive no node is rebuilt and each text or style is
 ## assigned only on frames where its source changed; each callout (PERFECT DODGE, PERFECT SLIDE,
-## TRICK, CLEAN LANDING, GOLD STEP) comes only from its confirmed event, shows the FLOW paid, has
-## its own label and shape, disappears after `HudConfig.callout_seconds` and stays outside the
-## centre corridor at 1920x1080, 1280x720 and 2560x1080; and in a scripted race on the greybox
-## course a callout comes in exactly the ticks of the confirmed events, never for a refusal.
+## TRICK, CLEAN LANDING, GOLD STEP, and since task 03-traversal-feedback GRIND, RAIL TRANSFER and
+## ROUTE TRANSITION) comes only from its confirmed event, shows the FLOW paid, has its own label
+## and shape, disappears after `HudConfig.callout_seconds` and stays outside the centre corridor at
+## 1920x1080, 1280x720 and 2560x1080; and in a scripted race on the greybox course a callout comes
+## in exactly the ticks of the confirmed events, never for a refusal.
 
 const FlowKit := preload("res://tests/flow/flow_kit.gd")
 const Kit := preload("res://tests/race/race_kit.gd")
@@ -30,18 +31,26 @@ const FRAME_SECONDS: float = 1.0 / 72.0
 const GRANT_TICKS: Dictionary[int, Array] = {
 	20: [15, 1, &"perfect_dodge"], 70: [15, 2, &"perfect_slide"], 110: [10, 3, &"trick"],
 	111: [15, 4, &"perfect_landing"], 260: [40, 5, &""], 275: [40, 6, &""],
-	290: [40, 7, &"gold_step"],
+	290: [40, 7, &"gold_step"], 360: [10, 8, &"rail_grind"], 390: [20, TRANSFER_ID,
+	&"route_transition"], 420: [20, 10, &"route_transition"],
 }
+## The id that the tests give a rail transfer of the course (`HudCalloutModel.set_transfer_ids`): a
+## perfect route transition with it shows RAIL TRANSFER, with another id ROUTE TRANSITION.
+const TRANSFER_ID: int = 9
 const PRESS_TICKS: PackedInt32Array = [150, 330]
 const KEYS: Array[StringName] = [&"flow_value", &"flow_segments", &"flow_status", &"flow_accent",
 		&"flow_combo", &"flow_tier", &"callout"]
-## The skill callout of each kind: the type and the tag of its confirmed event, and its label.
+## The skill callout of each kind: the type, the tag and the magnitude (the id) of its confirmed
+## event, and its label.
 const CALLOUTS: Array[Array] = [
-	[&"perfect_action", &"perfect_dodge", "PERFECT DODGE"],
-	[&"perfect_action", &"perfect_slide", "PERFECT SLIDE"],
-	[&"perfect_action", &"trick", "TRICK"],
-	[&"perfect_action", &"perfect_landing", "CLEAN LANDING"],
-	[&"powerstep_qualified", &"gold_step", "GOLD STEP"],
+	[&"perfect_action", &"perfect_dodge", "PERFECT DODGE", 7.0],
+	[&"perfect_action", &"perfect_slide", "PERFECT SLIDE", 7.0],
+	[&"perfect_action", &"trick", "TRICK", 7.0],
+	[&"perfect_action", &"perfect_landing", "CLEAN LANDING", 7.0],
+	[&"powerstep_qualified", &"gold_step", "GOLD STEP", 7.0],
+	[&"perfect_action", &"rail_grind", "GRIND", 7.0],
+	[&"perfect_action", &"route_transition", "RAIL TRANSFER", float(TRANSFER_ID)],
+	[&"perfect_action", &"route_transition", "ROUTE TRANSITION", 7.0],
 ]
 
 var _holder: Control = null
@@ -71,6 +80,7 @@ func test_over_600_frames_no_node_is_rebuilt_and_flow_values_are_set_only_on_cha
 	var simulation: RaceSimulation = FlowKit.open_race(60, PackedInt32Array([0]))
 	var bus: RaceEventBus = RaceEventBus.new()
 	_hud.begin_race(bus, 0, Kit.RACE_ID)
+	_hud.get_callout_model().set_transfer_ids(PackedInt32Array([TRANSFER_ID]))
 	var state: RaceState = RaceState.new()
 	simulation.copy_state_to(state)
 	var first_tick: int = state.tick
@@ -155,6 +165,7 @@ func test_each_callout_comes_from_its_confirmed_event_and_shows_the_flow_paid() 
 	var bus: RaceEventBus = RaceEventBus.new()
 	_hud.begin_race(bus, 2, 5)
 	var model: HudCalloutModel = _hud.get_callout_model()
+	model.set_transfer_ids(PackedInt32Array([TRANSFER_ID]))
 	var stack: HudCalloutStack = _hud.get_callouts()
 	# What publishes no callout: a grant alone, another skill event, another racer, another race.
 	_publish(bus, RaceEvents.FLOW_GRANTED, 2, 5, 10, &"paid", 15.0)
@@ -170,7 +181,7 @@ func test_each_callout_comes_from_its_confirmed_event_and_shows_the_flow_paid() 
 	for kind: int in CALLOUTS.size():
 		var tick: int = 100 + kind
 		_publish(bus, RaceEvents.FLOW_GRANTED, 2, 5, tick, &"paid", 10.0 + kind)
-		_publish(bus, CALLOUTS[kind][0], 2, 5, tick, CALLOUTS[kind][1], 7.0)
+		_publish(bus, CALLOUTS[kind][0], 2, 5, tick, CALLOUTS[kind][1], CALLOUTS[kind][3])
 		_hud.advance(FRAME_SECONDS)
 		var row: HudCalloutRow = stack.get_row(0)
 		check_eq([row.visible, row.get_kind(), row.get_label_text(), row.get_amount_text()],
@@ -187,6 +198,17 @@ func test_each_callout_comes_from_its_confirmed_event_and_shows_the_flow_paid() 
 			check_ne(shapes[index], shapes[other], "the shapes of %s and %s differ, not only "
 					% [labels[index], labels[other]] + "their colours")
 	check_eq(stack.get_shown_rows().size(), stack.get_row_count(), "the newest three are shown")
+	await _check_layout()
+	# The three callouts of the rails (task 03-traversal-feedback) as the newest three: each outside
+	# the centre corridor and inside the margin at the three sizes.
+	for kind: int in [HudCalloutModel.Kind.GRIND, HudCalloutModel.Kind.RAIL_TRANSFER,
+			HudCalloutModel.Kind.ROUTE_TRANSITION]:
+		_publish(bus, CALLOUTS[kind][0], 2, 5, 200 + kind, CALLOUTS[kind][1], CALLOUTS[kind][3])
+	var newest: Array[String] = []
+	for row: HudCalloutRow in stack.get_shown_rows():
+		newest.append(row.get_label_text())
+	newest.sort()
+	check_eq(newest, ["GRIND", "RAIL TRANSFER", "ROUTE TRANSITION"], "the rail callouts shown")
 	await _check_layout()
 	# The callouts disappear after their duration, the newest last.
 	var seconds: float = 0.0
@@ -323,10 +345,10 @@ func _check_layout() -> void:
 static func _shape_of(box: StyleBoxFlat) -> String:
 	if box == null:
 		return "none"
-	return "skew %.2f radius %d margins %.0f/%.0f borders %d/%d/%d/%d" % [box.skew.x,
-			box.corner_radius_top_left, box.expand_margin_left, box.expand_margin_top,
-			box.border_width_left, box.border_width_top, box.border_width_right,
-			box.border_width_bottom]
+	return "skew %.2f/%.2f radius %d margins %.0f/%.0f borders %d/%d/%d/%d centre %s" % [
+			box.skew.x, box.skew.y, box.corner_radius_top_left, box.expand_margin_left,
+			box.expand_margin_top, box.border_width_left, box.border_width_top,
+			box.border_width_right, box.border_width_bottom, box.draw_center]
 
 
 func _publish(bus: RaceEventBus, type: StringName, slot: int, race_id: int, tick: int,

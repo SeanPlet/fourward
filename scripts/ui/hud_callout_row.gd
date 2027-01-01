@@ -2,13 +2,15 @@ class_name HudCalloutRow
 extends PanelContainer
 ## One skill callout of the live HUD (`HudCalloutStack`): a shape, the label of the skill and the
 ## FLOW that it paid ("+15 FLOW"). Each kind has its own label and its own shape (a style of the
-## theme: slanted bar, flat bar, disc, grounded box, outlined bar the other way), as well as its
-## colour (01: "tier colour plus shape/label communicates state"). The athlete colour is not used:
-## it stays the identity of the racer.
+## theme: slanted bar, flat bar, disc, grounded box, outlined bar the other way; for the rails of
+## Phase 03 a rounded rail that climbs, two rails side by side, and a turning corner), as well as
+## its colour (01: "tier colour plus shape/label communicates state"). The athlete colour is not
+## used: it stays the identity of the racer.
 
 ## The style of the shape of each kind, in the order of `HudCalloutModel.Kind`.
 const ICON_STYLES: Array[StringName] = [
 	&"callout_dodge", &"callout_slide", &"callout_trick", &"callout_landing", &"callout_gold",
+	&"callout_grind", &"callout_transfer", &"callout_route",
 ]
 
 var _icon: Panel = null

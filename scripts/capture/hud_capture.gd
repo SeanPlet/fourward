@@ -586,9 +586,9 @@ func _measure(planned: Dictionary, size: Vector2i) -> Dictionary:
 	if absi(time_ms - expected_ms) > (FINISH_TOLERANCE_MS if racer.finished else 0):
 		problems.append("time: shows %d ms, the state says %d ms" % [time_ms, expected_ms])
 	_expect(problems, "time text", race_panel.get_time_text(), HudFormat.time_text_ms(time_ms))
+	# The progress bar shows the mapped progress (task 03-traversal-feedback).
 	_expect(problems, "progress", race_panel.get_progress_bar().get_progress(),
-			HudFormat.course_progress(_shell.get_context().course, racer.stage_index,
-			racer.stage_progress))
+			HudFormat.mapped_share(_shell.get_context().course, racer.mapped_progress))
 	_expect(problems, "speed", speed_panel.get_speed_text(), HudFormat.speed_text(
 			HudFormat.kmh(racer.motion.forward_speed), hud_config.speed_digits))
 	_expect(problems, "countdown", countdown, expected_countdown)

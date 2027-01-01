@@ -451,7 +451,8 @@ func _sources(state: RaceState) -> Dictionary:
 		"place": state.place_of(LOCAL_SLOT), "count": state.racers.size(),
 		"ranking": state.ranking.duplicate(), "race": state.race_id,
 		"time": HudFormat.time_ms(state.tick - state.start_tick, _simulation.ticks_per_second),
-		"stage": [racer.stage_index, racer.stage_progress],
+		# The progress bar shows the mapped progress (task 03-traversal-feedback).
+		"stage": HudFormat.mapped_share(_course, racer.mapped_progress),
 		"kmh": HudFormat.kmh(racer.motion.forward_speed),
 		"countdown": HudFormat.countdown_value(state, _simulation.ticks_per_second,
 				_simulation.seconds_to_ticks(_config.go_seconds)),

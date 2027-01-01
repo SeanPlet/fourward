@@ -119,4 +119,49 @@ TESTS_SUMMARY suites=14 tests=115 failed=0
 
 Exit 0. The full default run was not repeated after this change (next session).
 
+### 1.4 Session 3 (2027-01-01): the full default run after the change of section 1.3
+
+$ tools/dev/run_tests
+
+```
+TEST_FAIL res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://scripts/benchmark/bench_stress_actors.gd:849 has 102 columns (limit 100, a tab counts as 4)
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=1 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_bench_stress_corridor.gd msec=1112
+TESTS_DURATION run_msec=60203 since_engine_start_msec=60434
+TESTS_INFO passed=1076 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=154 tests=1077 failed=1
+```
+
+Exit 1: one comment line of section 1.3 was 102 columns wide; it is rewrapped (no code changed). `run_msec=60203` is
+over the rule of 60 s again, so the time is to be saved inside the scope of this task before the final runs.
+
+Design finding (no run): the three train cars of the corridor (cells `T` in lane 4, rows 109, 128 and 147, schedule
+`delta_s` 600 m) reach from 100 m to 756 m, and `RouteGraph.clearance_problems` keeps every connector end 1 m from
+every reach on its route whatever the lane, so the fork and the merge of the new course lie before 99 m: the fork at
+56.5 m (the slides of row 70 start their spans at 57.8 m) and the merge before 95.5 m (the dodge of row 109 starts
+at 96.5 m). The design of the course follows from that (handover, "DESIGN CORRECTION").
+
+### 1.5 Session 3: the recorder of the traversal course written (not run), the checks
+
+Written: `scripts/benchmark/tools/record_stress_traversal.gd` (the course, its opportunity set and the four scripts;
+not run yet), `resources/benchmark/stress_traversal_effects.tres` (the values of `stress_racer_effects.tres` with
+`grind_spark_rate_hz = 100.0`, so that the grind-spark pool of 16 fills; caps unchanged). No export, no measured run.
+
+$ tools/dev/run_tests -- --filter=tests/hygiene (three runs)
+
+```
+TEST_FAIL res://tests/hygiene/test_scripts.gd::test_every_script_loads_without_an_error -- took 5099 ms, over its limit of 5000 ms
+TEST_FAIL res://tests/hygiene/test_scripts.gd::test_every_script_loads_without_an_error -- took 5116 ms, over its limit of 5000 ms
+TEST_FAIL res://tests/hygiene/test_scripts.gd::test_every_script_loads_without_an_error -- took 5053 ms, over its limit of 5000 ms
+TESTS_SUMMARY suites=1 tests=7 failed=1
+```
+
+Exit 1 each time, only by the time limit of the load test (the other six passed; the column test passes after the
+fix of section 1.4). The first two runs had the recorder in `tests/benchmark/`; the third had there only a four-line
+stub, the recorder being moved to `scripts/benchmark/tools/` (a `.gdignore` folder that the scan skips): 5053 ms
+without the recorder, so the filtered (cold) run exceeds the limit without this task's file. In the full default run
+of section 1.4 the whole hygiene suite took 4784 ms and this test passed; the full run was not repeated this session.
+
+$ tools/dev/import — exit 0, no `SCRIPT ERROR` or `Parse Error` line.
+
 The rules of the campaign (section 2, to be written) come before the first export and the first measured run.

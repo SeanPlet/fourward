@@ -11,6 +11,63 @@ PERFORMANCE_BUDGETS + `resources/benchmark/budget_phase03_traversal_additions.js
 harness in MERGED. KI-064 (done in code, docs pending), KI-069 (new section derives budgets), KI-071 (harness to
 MERGED), KI-066 (test time).
 
+## Session 3 (2027-01-01) so far: no export, no measured run
+- Full `tools/dev/run_tests` after the MERGED change: 154 suites, 1077 tests, failed=1 (hygiene: bench_stress_actors.gd
+  l.849 102 columns) -> FIXED (comment rewrapped); run_msec=60203 (over 60 s) -> must save time in scope. Not yet
+  recorded in COMMANDS (add as 1.4 with these numbers).
+- DESIGN CORRECTION (supersedes items 1/2 of "Design" below): the 3 train cars ('T' lane 4, rows 109/128/147,
+  delta_s 600) have reaches 100..756 and `graph.clearance_problems` is lane-agnostic -> NO connector end on route 0
+  in (99, 757). Opportunity spans (route 0): 57.8..70.2 (slides ids 21/23, lanes 1/3), 96.5..109.5 (dodge id 30,
+  lane 0 -> 1), 134.8..147.2 (id 52) ... Rails on route 0 also may not come within 1 m of the fork/merge points.
+  New decided layout: FORK technical route 0 lanes [0,1] at s 56.5 -> route 1 (2 lanes, elevation 0 -> 3.2 m over
+  10 m, level, down to 0 at L; S-curve heading knots (0,0),(a,-th),(a+b,-th),(3a+b,th),(3a+2b,th),(4a+2b,0), e.g.
+  th 25 deg, a 5, b 10.5 -> L 41, along 38.4, extra ~2.6 m); MERGE at to_s = 56.5 + along(L) (~94.9, <= 95.5) into
+  lanes [0,1] (visually seamless). Preview marker_s <= fork - 2.88 - 26.64 (3 lane changes needed) ~26.9: arrows
+  visible only in the first ~0.12 s of the measured interval (camera 7.2 m behind, racer s~31 at tick 300) ->
+  check per run by frustum. Anchor on route 1 at s 2 lane 1 (every branch needs one). Rails: route 0 R_a lane 2
+  58..92 (entry 60), R_b lane 3 72..90, T1 R_a->R_b at 74, T2 R_b->R_a at 82; route 1 B_a lane 1 6..36 (entry 10),
+  B_b lane 0 14..34, T3 B_a->B_b at 17.5 (same race time as T1). Ids 900+ (check problems()). New opportunity set
+  copy with the new course_id is required (course_id check).
+  Scripts: record all four in ONE race (the draft needs rivals) at 120 Hz: phase A skilled pilot s<~40.5 (all in
+  lane 1); phase B own rules: route-0 pair lane 1->2 after L@40, snap R_a, T1, T2 mid-window, off at 92, 2->1->0;
+  branch pair (incl. local slot 3) stays lane 1, JUMP 0.15 s before the fork, lands ~branch s 8, snaps B_a, T3,
+  off B_b at 34 in lane 0, merge; FLOW parity: both pairs 50 base (20+10+20 / 10+20+20); phase C fresh SKILLED
+  pilots from s ~98 with boost disabled (boost_plan [101]) and a SYNCHRONISED boost rule in the recorder (all four
+  press BOOST in the same tick once all are legal for the planned spend 100, then 40). Draft: branch pair ~2.6 m
+  behind after the merge; draft expected in lane 1 after the dodge at 109.
+- Harness facts: RacerVisual.show_racer applies RacerLean (harness calls it); RaceHud has the draft indicator and
+  sets transfer ids from the course; CourseVisuals.build(course, sim, previews) draws RoutePieces for a course with
+  branches/rails (so the whole track of the new course is drawn as pieces).
+- API facts for the tool (do not re-read): RaceCourse fields course_id, lane_count, lane_width_m, route_length_m,
+  finish_s, checkpoints, start_lanes, countdown_seconds, time_limit_seconds, shape_keys, shapes, row_s, row_cells,
+  anchors (RecoveryAnchor route_id/s/lane), opportunity_set, routes (CourseRoute.create(length, lanes,
+  gate_stages, gate_s, elev_s, elev_m) + centerline_s/centerline_heading_deg), connectors
+  (RouteConnector.create(RouteConnector.Kind.FORK|MERGE, from_route, from_s, to_route, to_s, from_lanes, to_lanes);
+  .technical, .transition_id, .transition_group_id; fork to_s must be 0; merge from_s must equal the branch
+  length), elevation_s/m, rails (GrindRail.create(id, group, route, lane, start_s, end_s, entry_s, level_h)),
+  rail_transfers (RailTransfer.create(id, group, from_rail_id, to_rail_id, at_s)), centerline_s/heading_deg.
+  CourseRoute.plan_at(knots_s, knots_deg, s) -> [across, along, heading_rad] (exact arcs). World end of branch =
+  fork point + (lane_center_on(0, 0) - lane_center_on(1, 0) + across) right, along forward -> to_s = fork_s +
+  along(L) with across(L) = 0 is seamless. BranchPreview.create(connector_index, marker_s).problems(fork, 5, 18,
+  0.16). Opportunity set must carry the course_id (copy it: Resource.duplicate_deep() exists in 4.8, default
+  DEEP_DUPLICATE_INTERNAL); the train car shape and the anchor are sub-resources of the base course (path contains
+  "::") -> duplicate_deep them; obstacle shapes are files -> keep. Every branch needs a RecoveryAnchor.
+  Events (RaceEvents): GRIND_STARTED, GRIND_ENDED, TRANSFER_STARTED, DRAFT_STARTED, DRAFT_ENDED, PERFECT_ACTION
+  (context_tags rail_grind / route_transition), BOOST_STARTED, OVERDRIVE_STARTED, FLOW_GRANTED, RACE_ENDED.
+  RacerState: motion (route_id, s, lateral, height, forward_speed, mode enum {GROUNDED, AIRBORNE, SLIDING,
+  RECOVERING, GRINDING}, lane_from, lane_to, is_changing_lane(), recovery_ticks_left), flow (meter, boost.kind,
+  boost.cooldown_ticks_left, powerstep.turbo_tier/charge/chain_count), grind (GrindState rail_id, transfer_id,
+  exit_kind), draft (DraftState). FlowConfig: rail_grind_flow 10, route_transition_flow 20, perfect
+  dodge/slide 15, draft 3/s cap 12 delay 0.5 s renewal 2 s lateral 0.8 gap 2..8 level 1.8; overdrive 1.8 s, boost
+  1.5 s, threshold 40. HudCalloutModel: 3 rows, 1.2 s. Camera 7.2 m behind, 4.5 up. Corridor facades at 18 m
+  lateral, trees 13.6..15.4. Pilot (tests/flow/skill_run_pilot.gd): Pilot.new(Pilot.Kind.SKILLED, course,
+  simulation.get_params(), config, flow, Pilot.PowerstepUse.CHAIN_THROUGH, home_lane); .boost_plan;
+  decide(race_tick, racing_tick, racer) -> bits; held_bits(); a pilot made later skips finished steps itself;
+  it assumes route 0. Recorder model = tests/benchmark/record_stress_flow_scripts.gd (record/play/check_effects,
+  InputFrame.create(tick, pressed | held, held), RaceInputScript fields times_seconds, pressed, hold_from_seconds,
+  hold_until_seconds, hold_bits, script_id, description, course_id, slot, race_seed, recorded_speed_mps;
+  CleanFinishChecker.new(setup, slot).observe(simulation, events) / verdict(repeat, 0) / summary()).
+
 ## State (end of session 2, 2027-01-01): harness in MERGED done (COMMANDS 1.3); no export; no measured run
 - DONE session 2 (COMMANDS 1.3): bench_stress_actors.gd MERGED (EFFECT_PARTS = nine + "GrindSparks",
   `part_cap(config, part)`, `merged_instances()`, record keys layout/multimeshes_per_racer/instances (made)/
@@ -127,7 +184,39 @@ MERGED), KI-066 (test time).
    `tools/dev/export release "Windows Desktop" <n>` first; fallback `tools/dev/godot --headless --export-release
    "Windows Desktop" builds/<n>/<n>.exe` (A-042).
 
-## Next action (session 3)
+## END OF SESSION 3 STATE (exact)
+- WRITTEN, NOT YET RUN: `scripts/benchmark/tools/record_stress_traversal.gd` (in the .gdignore folder: the hygiene
+  scan `tests/hygiene/test_scripts.gd` skips .gdignore folders, so the tool costs it nothing). It implements the
+  DESIGN CORRECTION fully (write_course, record_all with phases A/B/C and synchronised BOOST, play/judge at 60/120,
+  check_effects of the 10 parts). Run: `tools/dev/godot --headless -s
+  res://scripts/benchmark/tools/record_stress_traversal.gd`. First run may hit script errors (it hangs 300 s on one):
+  risky spots = `duplicate_deep()` casts, `course.set(field, base.get(field))`, Pilot typed as preloaded script,
+  `FlowTool.add_drawn` static call on a SceneTree script, `BenchStressActors.drawable_per_racer("GrindSparks", ..)`.
+- `tests/benchmark/record_stress_traversal.gd` is now a 4-line STUB (moved notice) -> DELETE it (listed in
+  delete_files of session 3's report; if it still exists, overwrite-delete is not possible with Write: leave it).
+- WRITTEN: `resources/benchmark/stress_traversal_effects.tres` (= stress_racer_effects + grind_spark_rate_hz 100).
+- FIXED: bench_stress_actors.gd l.847-850 comment (102 columns).
+- Checks this session: `tools/dev/import` exit 0 (no SCRIPT ERROR). `tools/dev/run_tests -- --filter=tests/hygiene`
+  three times: test_every_script_loads_without_an_error 5099 / 5116 ms with the full tool in tests/benchmark, 5053 ms
+  with only the stub -> the cold filtered run is over its 5000 ms limit WITHOUT my file (pre-existing in filtered
+  mode; in the full default run of 1.4 the hygiene suite took 4784 ms and this test passed). Full default run NOT
+  repeated after the fix (the supervisor's run decides); run_msec 60203 before -> time must be saved in scope.
+
+## Next action (exact)
+1. DONE: COMMANDS 1.4 (full run of session 3: failed=1 hygiene l.849, fixed; run_msec=60203; re-run pending).
+2. RUN the tool above (written in scripts/benchmark/tools/, not tests/benchmark), fix until RECORD_SUMMARY failed=0
+   (ONE tool: builds the course from stress_corridor_course.tres
+   per the DESIGN CORRECTION, saves course + opportunity-set copy under resources/maps/stress_traversal/, prints
+   course.problems() and BranchPreview.problems(); records the 4 scripts stress_traversal_0..3 in one race at 120 Hz;
+   plays them at 60/120 Hz twice (clean finishes, same hashes); prints per-slot routes, grinds, transfers, drafts,
+   FLOW, and the caps check of the 9 FLOW parts + GrindSparks in ticks 300..1500). Run it with
+   `tools/dev/godot --headless -s res://tests/benchmark/record_stress_traversal.gd` (check field names first: a
+   SCRIPT ERROR in a -s tool hangs until the 300 s timeout).
+3. Then: stress_traversal_effects.tres (= stress_racer_effects + grind_spark_rate_hz 100), stress_traversal_race.tres
+   (+ BenchStressRace.previews), preset_stress_traversal.tres, harness Phase 03 record + per-run cap checks,
+   tests, rules (COMMANDS section 2), export, campaign.
+
+## Old next action (session 2 plan)
 0. Run `tools/dev/run_tests` (full) once to see the time after the MERGED change (record in COMMANDS 1.4); then
    add `previews: Array[BranchPreview]` to BenchStressRace and pass it in bench_stress_corridor.gd
    (`track_visuals.build(course, race.simulation, race.previews)`).

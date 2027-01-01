@@ -23064,14 +23064,17 @@
       "review_of": null,
       "root": "03-phase03-performance",
       "issues": [],
-      "status": "RUNNING",
+      "status": "BLOCKED",
       "sessions": 7,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
       "unknown_waits": 0,
       "transient_retries": 0,
-      "blocker": null,
+      "blocker": {
+        "detail": "{\"kind\": \"permission\", \"detail\": \"Both exports were denied in session 6 and again in session 7, before anything ran: `tools/dev/export release \\\"Windows Desktop\\\" perf_phase03` and `tools/dev/export debug \\\"Windows Desktop\\\" perf_phase03_debug` ('Permission to use Bash with command ... has been denied.'). The acceptance requires builds made with tools/dev/export, and the contract says a denial is final, so the A-042 engine command was not used. No build exists and no judged run can be made. Probable cause, read from development/autonomy/config.json and not verified by any call: permissions.bash_allow holds `Bash(tools/dev/export *)`, but permissions.deny holds `Bash(export *)` (meant for the shell builtin `export`). A deny rule wins over an allow rule, and the wrapper's base name is `export`. The same denial met every worker since Phase 00 (KI-030), while tools/dev/run_build, tools/dev/capture and tools/dev/godot run. Needed from the owner or supervisor: narrow or remove the `Bash(export *)` deny rule, or add a rule for the wrapper that takes precedence; or an owner decision that builds made with the A-042 engine command satisfy the acceptance criterion. Everything up to the export is ready: harness, data, tests, and the rules written before any export or run.\"}",
+        "at": "2027-01-01T13:25:42Z"
+      },
       "commit": null,
       "snapshot": null,
       "verdicts": [],
@@ -23153,6 +23156,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 7 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T13:25:42Z",
+          "from": "RUNNING",
+          "to": "BLOCKED",
+          "note": "{\"kind\": \"permission\", \"detail\": \"Both exports were denied in session 6 and again in session 7, before anything ran: `tools/dev/export release \\\"Windows Desktop\\\" perf_phase03` and `tools/dev/export d"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -23172,6 +23181,7 @@
         "development/autonomy/evidence/03-phase03-performance/probe_ki064.gd",
         "development/autonomy/evidence/03-phase03-performance/record_stress_traversal.log",
         "development/autonomy/handovers/03-phase03-performance.md",
+        "docs/KNOWN_ISSUES.md",
         "resources/benchmark/preset_stress_traversal.tres",
         "resources/benchmark/stress_race.tres",
         "resources/benchmark/stress_traversal_effects.tres",
@@ -23194,74 +23204,94 @@
         "tests/benchmark/record_stress_traversal.gd",
         "tests/benchmark/record_stress_traversal.gd.uid",
         "tests/benchmark/test_bench_flow_corridor.gd",
-        "tests/benchmark/test_bench_tools.gd"
+        "tests/benchmark/test_bench_stress_corridor.gd",
+        "tests/benchmark/test_bench_tools.gd",
+        "tests/benchmark/test_bench_traversal_corridor.gd",
+        "tests/benchmark/test_bench_traversal_corridor.gd.uid",
+        "tests/racers/test_racer_effects.gd"
       ],
       "id": "03-phase03-performance",
       "phase": "03",
       "lineage_started_at": "2027-01-01T11:03:49Z",
       "last_result": {
-        "status": "partial",
-        "summary": "Session 6 finished the harness and wrote the campaign rules, but no build exists and no run has been measured. Both export calls were denied by the session's permission rules: `tools/dev/export release \"Windows Desktop\" perf_phase03` and `tools/dev/export debug \"Windows Desktop\" perf_phase03_debug`. I did not work around the denial. The engine command of A-042 was not used, because the contract says a denial is final and the acceptance criteria require `tools/dev/export`.\n\nHarness fixes made before any export, each confirmed by an editor-binary probe (diagnostics only, in no table):\n1. **Colliders.** `colliders.collision_shapes` read 37 against the Phase 01 limit of 12. The record `phase03_additions` now counts the camera colliders of the traversal pieces (25 shapes), so 37 − 25 = 12. It also counts the meshes and materials that only the additions use (`scene_new`, 7 of each). The route-0 gate colliders (9) are recorded beside the total, not in it.\n2. **Record on every run.** `phase03_additions` is now in every corridor result. On `stress_flow` the Phase 02 row `hud_layer.nodes` reads 100 against 96, of which 4 are the Phase 03 draft indicator, and this lets that row be accounted for from the same result.\n3. **Preview arrows.** Layer runs without the simulation never have the preview arrows in view, so the check failed there. The arrows are now a separate check item, `preview_arrows_in_view`, which applies when the simulation runs.\n4. **Audio voices.** New record `audio.voices_max_without_phase03_cues`, so the Phase 02 row `audio.voices_max` can be judged on the Phase 02 cues alone.\n\nCOMMANDS.md now holds the session log (1.8), the rules R23 to R30 in section 2 (written before any export or run) and the export denial (3.0). The rules fix:\n- the builds and the freeze after the export;\n- the configurations: the Phase 02 set on the traversal preset plus `p02_composition`, four density-4 configurations and three race configurations;\n- the per-run checks (the ten FLOW effect parts at their caps and `phase03_check.holds`);\n- close points decided by the median of nine warm runs, and the two sweeps;\n- the breach items and the exact accounting against the Phase 01 and Phase 02 files;\n- how the Phase 03 additions file is derived, the comparisons, the re-judgment of the deferred item and the G6 verdict.\n\nChecks: import exits 0. The full default test run first failed on two comment lines of 101 columns; after rewrapping them it exits 0 with 154 suites, 1077 tests, failed=0, but `run_msec=59993` is only 7 ms under the 60 s rule. The tests of this task still have to be written, and time has to be saved in scope first.",
+        "status": "blocked",
+        "summary": "Session 7 is blocked on permissions, as in session 6. Both export calls were denied again: `tools/dev/export release \"Windows Desktop\" perf_phase03` and `tools/dev/export debug \"Windows Desktop\" perf_phase03_debug` (COMMANDS.md 3.0.1). I did not work around the denial, and I did not use the A-042 engine command: the acceptance requires tools/dev/export. No build exists, no run was measured, and no campaign rule (COMMANDS.md section 2) changed.\n\nProbable cause (read-only, unverified): development/autonomy/config.json allows `Bash(tools/dev/export *)` but its deny list holds `Bash(export *)`, which is meant for the shell builtin. A deny rule wins over an allow rule, and the wrapper's base name is `export`. Recorded under KI-030.\n\nWork done without a build:\n1. New suite tests/benchmark/test_bench_traversal_corridor.gd, 4 tests:\n   - the preset, race, effects and course data of the traversal corridor;\n   - which items of BenchTraversalCheck apply to which switches, and how they are judged;\n   - box_in_view;\n   - the census of a built traversal corridor: phase03_additions totals, the collider split, and which items apply.\n2. test_bench_flow_corridor: checks of phase03_additions and voices_max_without_phase03_cues on stress_flow.\n3. Room in the default test run (TESTING_GUIDE rule 5):\n   - the recorder entry loads its kit at run time instead of preloading it (test_bench_tools 321 -> 177 ms);\n   - the stress race test now checks one race against a pinned hash (03504e247c7d902b); the second run moved to the long run;\n   - the 60-s scripted effects race moved to the long run, with a comment naming the default-run tests that still show its statements.\n\nOne command ran by mistake (a wrong command in place of a file read): the read-only probe_ki064.gd. It gave the same hashes as session 1 and is logged in COMMANDS.md 3.0.1.\n\nChecks:\n- tools/dev/import: exit 0.\n- full tools/dev/run_tests: exit 0, 155 suites, 1080 tests, failed 0, run_msec=59792. That is 0.21 s under 60 s, a margin smaller than the run-to-run variation (KI-066). An earlier run this session took 60730 before the third saving.",
         "tests": [
           {
-            "command": "tools/dev/import",
-            "result": "pass",
-            "evidence": "exit 0 after each harness edit (three times this session); no SCRIPT ERROR or Parse Error line"
+            "command": "tools/dev/export release \"Windows Desktop\" perf_phase03",
+            "result": "not_run",
+            "evidence": "Permission to use Bash with command tools/dev/export release \"Windows Desktop\" perf_phase03 has been denied. (COMMANDS.md 3.0.1)"
+          },
+          {
+            "command": "tools/dev/export debug \"Windows Desktop\" perf_phase03_debug",
+            "result": "not_run",
+            "evidence": "Permission to use Bash with command tools/dev/export debug \"Windows Desktop\" perf_phase03_debug has been denied. (COMMANDS.md 3.0.1)"
           },
           {
             "command": "tools/dev/run_tests -- --filter=tests/benchmark",
-            "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=14 tests=115 failed=0, run_msec=12514 (COMMANDS.md 1.8)"
+            "result": "fail",
+            "evidence": "Before the hash was pinned: 15 suites, 119 tests, failed=1, only because the pin was still empty: expected <> but got <03504e247c7d902b>. The value was then pinned. New suite test_bench_traversal_corridor: 4 tests, failed 0, 204 ms. run_msec=12536 (COMMANDS.md 3.0.2)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/hygiene",
-            "result": "fail",
-            "evidence": "two comment lines of 101 columns (bench_stress_actors.gd:952, bench_traversal_check.gd:4), since rewrapped; the load test took 5091 ms in this filtered run (KI-080, known). COMMANDS.md 3.0"
+            "command": "tools/dev/run_tests -- --filter=tests/benchmark/test_bench_stress_corridor --long",
+            "result": "pass",
+            "evidence": "TEST_SUITE tests=14 failed=0; TESTS_LONG held_back=0 included=1; TESTS_SUMMARY suites=1 tests=14 failed=0"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/racers",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=6 tests=30 failed=0; TESTS_LONG held_back=2; test_racer_effects.gd 182 ms"
           },
           {
             "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "after the fix: exit 0, TESTS_SUMMARY suites=154 tests=1077 failed=0, TESTS_DURATION run_msec=59993, TESTS_HELD files=98 changed=0 (COMMANDS.md 3.0). The earlier run, before the fix, read failed=1 and run_msec=60512"
+            "evidence": "Exit 0; TESTS_SUMMARY suites=155 tests=1080 failed=0; TESTS_LONG held_back=35; TESTS_DURATION run_msec=59792; TESTS_HELD files=98 changed=0. An earlier run of this session, before the 60-s effects race moved to the long run, was exit 0, failed 0, run_msec=60730 (COMMANDS.md 3.0.2)"
+          },
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "Exit 0; first_scan_filesystem, update_scripts_classes (BenchStressActors, BenchTraversalCheck) and loading_editor_layout reached [ DONE ]; no SCRIPT ERROR or Parse Error line"
           }
         ],
         "self_check": [
           {
-            "criterion": "Campaign rules stand in COMMANDS.md before the first export and the first measured run; none changed after a run",
+            "criterion": "The rules of the campaign stand in COMMANDS.md before the first export and the first measured run, and no rule, limit, budget, target, statistic or count changes after a run",
             "status": "pass",
-            "evidence": "COMMANDS.md section 2 (R23-R30) was written before both export attempts; no run has been measured"
+            "evidence": "COMMANDS.md section 2 (R23-R30) was written in session 6; no export or measured run exists; section 2 was not edited in session 7"
           },
           {
-            "criterion": "Release and debug builds made with tools/dev/export; every judged run uses tools/dev/run_build; Phase 03 items and FLOW effects at their caps checked per run",
+            "criterion": "Exported release and debug builds are made with tools/dev/export, and every judged run uses tools/dev/run_build; in every judged run of the traversal preset, every Phase 03 item and FLOW effect is shown at its cap (checked per run)",
             "status": "fail",
-            "evidence": "both export calls were denied (COMMANDS.md 3.0); the per-run checks are implemented (R25, phase03_check, colliders_matched) but no judged run exists yet"
+            "evidence": "Both tools/dev/export calls were denied by the session's permission rules (COMMANDS.md 3.0.1); no build and no judged run exist. The per-run check (phase03_check.holds, R25) is implemented, and test_bench_traversal_corridor tests which of its items apply"
           },
           {
-            "criterion": "PERFORMANCE_REPORT entry 4 against entry 3 and the three budget files; new dated section 10 of PERFORMANCE_BUDGETS with a Phase 03 additions file and its test",
-            "status": "unverified",
-            "evidence": "not started: this depends on the campaign runs"
-          },
-          {
-            "criterion": "R19 item 3 of the deferred item re-judged on the new builds; KI-064 and KI-069 updated",
-            "status": "unverified",
-            "evidence": "the re-judgment rule is written (R30 item 1); the KI-064 code is done (COMMANDS.md 1.1) but the register is not yet updated; no build exists"
-          },
-          {
-            "criterion": "G6 outcome stated by the written rules; import and run_tests exit 0 with failed=0; run_msec under 60 s",
+            "criterion": "docs/PERFORMANCE_REPORT.md entry 4 compares against entry 3 and the Phase 01, Phase 02 and new Phase 03 budget files with the comparison tool; docs/PERFORMANCE_BUDGETS.md gets a new dated section with the machine-readable Phase 03 additions file and a test of that file; sections 1 to 9 and the earlier files are unchanged",
             "status": "fail",
-            "evidence": "import and run_tests pass (failed=0, run_msec=59993, under 60 s with 7 ms to spare); the G6 outcome cannot be stated without the campaign"
+            "evidence": "Needs the campaign runs (the budget is the maximum of the nine warm runs at the budget density, R28). Not started; sections 1-9 and the earlier files are untouched"
+          },
+          {
+            "criterion": "R19 item 3 of the deferred item 02-phase02-performance-fix1-2 is re-judged on the new builds and recorded either as closed with its evidence or as still OPEN with the measured gap; KI-064 and KI-069 are updated",
+            "status": "fail",
+            "evidence": "The re-judgment needs d4_p02_composition runs on the new builds (R30). KI-064 is done in code (COMMANDS 1.1; the probe was re-confirmed in 3.0.1), but its KNOWN_ISSUES text and KI-069 are not yet updated"
+          },
+          {
+            "criterion": "The G6 outcome is stated by the written rules (inside the budgets, or blocked/deferrable with measured value, target, evidence path and next fix); tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
+            "status": "unverified",
+            "evidence": "No G6 outcome: no runs. tools/dev/import exit 0; full tools/dev/run_tests exit 0, 1080 tests, failed 0, run_msec=59792 (under 60 s by 0.21 s; an earlier run of this session was 60730 before the last saving)"
           }
         ],
-        "next_action": "Next session, first: run `tools/dev/export release \"Windows Desktop\" perf_phase03`, then `tools/dev/export debug \"Windows Desktop\" perf_phase03_debug`. If either is denied again, report blocked (kind permission). Once both builds exist, nothing under scripts/, scenes/, resources/ or assets/ may change (rule R23 item 2). Then:\n1. A 3 s preflight on each build with `tools/dev/run_build`, checking the new record keys.\n2. Campaign block 1 in the R24 order, each run logged in COMMANDS.md section 3.1 and later.\n3. Write `copy_results.gd`, `compare_batch.gd` and `check_runs.gd` (which writes `tables.md`) in the evidence folder; index the runs into `bench/INDEX.md`.\n4. Save test time inside tests/benchmark, tests/environment or tests/racers, then add the cheap tests: traversal preset and race data, `BenchTraversalCheck` applicability, the Phase 03 budget file test.\n5. Blocks 2 and 3, `races_d<bd>` and the step cost; then docs (entry 4, PERFORMANCE_BUDGETS section 10, the Phase 03 additions file, KI-064, KI-066, KI-069, KI-071).",
-        "commit_message": "feat(benchmark): count Phase 03 colliders, materials and voices, and write the G6 campaign rules",
+        "next_action": "Once tools/dev/export is permitted to workers: (1) run `tools/dev/export release \"Windows Desktop\" perf_phase03` and `tools/dev/export debug \"Windows Desktop\" perf_phase03_debug`; (2) run a 3 s preflight of each build with tools/dev/run_build; (3) run campaign block 1 in the R24 order, logging each run in COMMANDS 3.1+ (nothing under scripts/, scenes/, resources/ or assets/ may change after the export); (4) write the evidence tools copy_results.gd, compare_batch.gd and check_runs.gd; (5) write the Phase 03 budget file and its test, BUDGETS section 10, REPORT entry 4, the re-judgment of R19 item 3, KI-064/066/069/071 and BENCHMARKING 16.15; (6) run import and a full run_tests under 60 s. Saving candidates are in the handover. If the export is denied again, report blocked (permission) again.",
+        "commit_message": "test(benchmark): add the traversal corridor suite and free time in the default run",
         "evidence": [
-          "development/autonomy/evidence/03-phase03-performance/COMMANDS.md sections 1.8 (session 6 probes and fixes), 2 (rules R23-R30, written before any export or run), 3.0 (export denial, test runs)",
-          "development/autonomy/evidence/03-phase03-performance/probe/probe_traversal_editor_s6b.json: phase03_additions.traversal_colliders 25 shapes, route_0_colliders 9, colliders_matched true, total 39 nodes / 10 surfaces / 25 shapes, scene_new 7 meshes / 7 materials; colliders.collision_shapes 37",
-          "development/autonomy/evidence/03-phase03-performance/probe/probe_traversal_l1_s6.json: preview arrows 0 measured frames without the simulation (pieces_in_view failed there); probe_traversal_l1_s6b.json: phase03_check holds true with the new item preview_arrows_in_view (applies false)",
-          "Bash denials: 'Permission to use Bash with command tools/dev/export release \"Windows Desktop\" perf_phase03 has been denied.' and the same for 'tools/dev/export debug \"Windows Desktop\" perf_phase03_debug'"
+          "development/autonomy/evidence/03-phase03-performance/COMMANDS.md section 2 (rules R23-R30, written before any export or run and unchanged)",
+          "development/autonomy/evidence/03-phase03-performance/COMMANDS.md section 3.0.1 (both export denials of session 7, the probable cause, and the accidental probe call)",
+          "development/autonomy/evidence/03-phase03-performance/COMMANDS.md section 3.0.2 (per-test times, the five test changes, filtered runs and the full runs 60730 and 59792)",
+          "docs/KNOWN_ISSUES.md KI-030 (dated update of 2027-01-01 with the probable cause, marked not verified)",
+          "development/autonomy/handovers/03-phase03-performance.md (SESSION 7 state and the exact next action)"
         ],
         "blocker": {
           "kind": "permission",
-          "detail": "Both exports were denied by the session's permission rules: `tools/dev/export release \"Windows Desktop\" perf_phase03` and `tools/dev/export debug \"Windows Desktop\" perf_phase03_debug`. D-022 lists the wrapper on the allow list, and `02-phase02-performance-fix1-2` met the same denial (its COMMANDS.md section 7.0). Without exported builds no judged run can be made, because the acceptance criteria require builds made with tools/dev/export and runs made with tools/dev/run_build. I did not use a workaround such as the A-042 engine command. Everything up to the export is ready: the harness is final and the rules are written before any export or run (COMMANDS.md section 2). Needed: permission for tools/dev/export in the next session."
+          "detail": "Both exports were denied in session 6 and again in session 7, before anything ran: `tools/dev/export release \"Windows Desktop\" perf_phase03` and `tools/dev/export debug \"Windows Desktop\" perf_phase03_debug` ('Permission to use Bash with command ... has been denied.'). The acceptance requires builds made with tools/dev/export, and the contract says a denial is final, so the A-042 engine command was not used. No build exists and no judged run can be made. Probable cause, read from development/autonomy/config.json and not verified by any call: permissions.bash_allow holds `Bash(tools/dev/export *)`, but permissions.deny holds `Bash(export *)` (meant for the shell builtin `export`). A deny rule wins over an allow rule, and the wrapper's base name is `export`. The same denial met every worker since Phase 00 (KI-030), while tools/dev/run_build, tools/dev/capture and tools/dev/godot run. Needed from the owner or supervisor: narrow or remove the `Bash(export *)` deny rule, or add a rule for the wrapper that takes precedence; or an owner decision that builds made with the A-042 engine command satisfy the acceptance criterion. Everything up to the export is ready: harness, data, tests, and the rules written before any export or run."
         },
         "verdict": null,
         "reason": null

@@ -1,23 +1,26 @@
-# Final mission report (STOPPED)
+# Final mission report (BLOCKED)
 
-Written: 2026-12-26 17:54:13 SAST
-Reason: explicit stop requested
+Written: 2027-01-01 15:25:42 SAST
+Reason: no eligible task: remaining work is blocked or depends on blocked work (blocked: 03-phase03-performance; see BLOCKERS.md)
 
 ```
-Fourward supervisor status @ 2026-12-26 17:54:13 SAST
-  mission: RUNNING  (02-phase02-performance-fix1-2 session 1)
-  arm: stopped; expiry 2027-01-03 23:59:00 SAST
-  supervisor process: running (pid 14640)
-  tasks: {"PASSED": 69, "PENDING": 19, "REVIEW": 1, "CHECKPOINTED": 1}
-  last green commit: 0f4f098661e7 feat(audio): add AudioManager with synthesised feedback cues for skill, combo, boost and Overdrive
-  remote green: 1cc514be36a5 at 2026-12-26 05:56:53 SAST; WIP: 1ba5c69d5b73 at 2026-12-26 17:54:09 SAST; backup lag 0.0 min
-  usage (observed 2026-12-26 17:54:07 SAST): five_hour 24.0% (resets 2026-12-26 18:40:00 SAST), seven_day 89.0% (resets 2026-12-30 09:00:00 SAST); overage=rejected using=False
-  usage waits: {'scope:264d05e766ec': '2026-12-30T07:05:00Z'}
-  check godot_import: pass (exit 0, 3.9s) [02-phase02-performance]
-  check godot_tests: pass (exit 0, 59.4s) [02-phase02-performance]
+Fourward supervisor status @ 2027-01-01 15:25:42 SAST
+  mission: RUNNING  (03-phase03-performance session 7)
+  arm: armed; expiry 2027-01-03 23:59:00 SAST
+  supervisor process: running (pid 27976)
+  tasks: {"PASSED": 106, "PENDING": 16, "BLOCKED": 1}
+  BLOCKED: 03-phase03-performance: {"kind": "permission", "detail": "Both exports were denied in session 6 and again in session 7, before anything ran: `tools/dev/export release \"Windows Desktop
+  DEFERRED (open, D-030): 02-phase02-performance-fix1-2: Gate G6 is not passed, because of one internal measured budget. R19 item 3: render_counts.draw_calls.max of density_4_scale1_warm3 = 311 on the exported release
+  DEFERRED (open, D-030): 03-test-time-budget: Missed target: TESTS_DURATION run_msec must be at most 50000 in each of three consecutive default runs. Measured on the final code tree: 51906, 52792 and 55924;
+  last green commit: 6bc8146b20f4 feat(audio): add synthesised grind, rail transfer, route transition and draft cues
+  remote green: 6bc8146b20f4 at 2027-01-01 13:03:45 SAST; WIP: 3f17f72dac51 at 2027-01-01 15:25:39 SAST; backup lag 0.0 min
+  usage (observed 2027-01-01 15:25:37 SAST): five_hour 59.0% (resets 2027-01-01 16:00:00 SAST), seven_day 80.0% (resets 2027-01-06 09:00:00 SAST); overage=rejected using=False
+  check godot_import: pass (exit 0, 4.1s) [03-traversal-audio-cues]
+  check godot_tests: pass (exit 0, 60.4s) [03-traversal-audio-cues]
   phase 00: ACCEPTED accepted 2026-12-23 11:41:45 SAST
   phase 01: ACCEPTED accepted 2026-12-25 10:38:08 SAST
-  phase 02: OPEN accepted -
+  phase 02: ACCEPTED accepted 2026-12-27 01:49:20 SAST with deferred items ['02-phase02-performance-fix1-2']
+  phase 03: OPEN accepted -
 ```
 
 ## Tasks
@@ -26,8 +29,8 @@ Fourward supervisor status @ 2026-12-26 17:54:13 SAST
 - PLAN-01 [PASSED] Plan phase 01: Runner fundamentals | commit b71c817dba | Phase 01 (Runner fundamentals) is planned as twelve tasks in dependency order. docs/plans/PHASE_01.md gives the gate, the Phase 00 hand-offs with an owner each, the conventions binding every task, the
 - GATE-01 [PASSED] Phase 01 acceptance gate: Runner fundamentals | commit a0948a0bbc | 
 - PLAN-02 [PASSED] Plan phase 02: Skill and FLOW | commit b3eb72387a | Phase 02 (Skill and FLOW) is planned. docs/plans/PHASE_02.md explains the decomposition, ordering, risks P1-P11 and how each gate criterion will be evidenced. It covers G1-G3 of 05, the standing crite
-- GATE-02 [PENDING] Phase 02 acceptance gate: Skill and FLOW | commit None | 
-- PLAN-03 [PENDING] Plan phase 03: Advanced traversal | commit None | 
+- GATE-02 [PASSED] Phase 02 acceptance gate: Skill and FLOW | commit 4dfbb29cd0 | 
+- PLAN-03 [PASSED] Plan phase 03: Advanced traversal | commit 1706b89dc9 | Planned Phase 03 (Advanced traversal) in docs/plans/PHASE_03.md: gate rows G1-G7 and EXT1 (the 05 gate split into G1 route runs, G2 no checkpoint skip, G3 no impossible input), hand-offs from Phase 02
 - GATE-03 [PENDING] Phase 03 acceptance gate: Advanced traversal | commit None | 
 - PLAN-04 [PENDING] Plan phase 04: Procedural circuit | commit None | 
 - GATE-04 [PENDING] Phase 04 acceptance gate: Procedural circuit | commit None | 
@@ -114,8 +117,8 @@ scripts/flow (layer S, rule R12) ho
 - 02-skilled-vs-safe [PASSED] Skilled run beats safe run (G2), 06 experiments 1 to 3 and BALANCE_NOTES.md | commit ed9cab9b0a | G2 holds as plan section 4.2 defines it, and I left section 4.2 untouched (its git diff is empty). The pilot tool tests/flow/record_skill_runs.gd, using tests/flow/skill_run_pilot.gd (every press foll
 - 02-flow-hud-feedback [PASSED] FLOW panel binding, skill callouts, Powerstep and boost effects, camera feedback and debug read-out | commit a23db224b7 | The FLOW loop is now visible, and the change is presentation only. No file in scripts/core, scripts/movement, scripts/flow or scripts/race changed, and every race pin holds. FLOW panel: the Phase 01 H
 - 02-flow-audio-cues [PASSED] AudioManager with original generated feedback cues for skill, combo, boost and Overdrive | commit 0f4f098661 | The task is complete. Session 3 only edited documents: the code, tests, rendered run and CUES.md were finished in session 2. This session added this task's timings to the KI-066 row and the task table
-- 02-phase02-performance [REVIEW] Phase 02 performance entry on the exported build with FLOW in the stress corridor | commit None | Phase 02 performance entry (gate criterion G6) is finished. Sessions 1-8 built the FLOW stress corridor, ran 116 benchmark runs as separate processes (112 on the exported release build in 28 configura
-- 02-status-docs [PENDING] Gate-ready status, known issues, README, GAME_DESIGN and roadmap for Phase 02 | commit None | 
+- 02-phase02-performance [PASSED] Phase 02 performance entry on the exported build with FLOW in the stress corridor | commit 10729bc1ce | Phase 02 performance entry (gate criterion G6) is finished. Sessions 1-8 built the FLOW stress corridor, ran 116 benchmark runs as separate processes (112 on the exported release build in 28 configura
+- 02-status-docs [PASSED] Gate-ready status, known issues, README, GAME_DESIGN and roadmap for Phase 02 | commit 32666ca543 | Phase 02 documents are in gate-ready form and the checks pass. Import and tests exit 0 on the final tree: 118 suites, 868 tests, 0 failed, run_msec 59868. The gate-readiness matrix covers G1 to G7 and
 - REV-02-test-time-budget [PASSED] Independent review of 02-test-time-budget | commit None | 
 - REV-02-flow-meter-boost [PASSED] Independent review of 02-flow-meter-boost | commit None | 
 - REV-02-perfect-dodge-slide [PASSED] Independent review of 02-perfect-dodge-slide | commit None | 
@@ -126,15 +129,61 @@ scripts/flow (layer S, rule R12) ho
 - REV-02-skilled-vs-safe [PASSED] Independent review of 02-skilled-vs-safe | commit None | 
 - REV-02-flow-hud-feedback [PASSED] Independent review of 02-flow-hud-feedback | commit None | 
 - REV-02-flow-audio-cues [PASSED] Independent review of 02-flow-audio-cues | commit None | 
-- REV-02-phase02-performance [PENDING] Independent review of 02-phase02-performance | commit None | 
+- REV-02-phase02-performance [PASSED] Independent review of 02-phase02-performance | commit None | 
 - 02-phase02-performance-fix1-1 [PASSED] Repair review findings for 02-phase02-performance (cycle 1) | commit None | All five review findings are repaired with fresh evidence. The performance gate G6 is still recorded as BLOCKED (rule R20, KI-071), so the task does not report complete.
 
 The repair:
 - **REV-02-PERF-3
-- 02-phase02-performance-fix1-2 [CHECKPOINTED] Repair the remaining G6 GPU-proxy breach of 02-phase02-performance (D-029) | commit None | Session 1, stopped at the owner's request (supervisor stop). I added a diagnostic benchmark argument `--phase02-off=<csv>` (additions only) that stops drawing the chosen Phase 02 parts (sparks, pips, 
+- 02-phase02-performance-fix1-2 [PASSED] Repair the remaining G6 GPU-proxy breach of 02-phase02-performance (D-029) | commit None | Session 8 re-checked the finished work of the D-029 follow-up repair on the final tree. Nothing in the game, harness, data, tests or documents changed in this session; only COMMANDS.md section 9.9 and
+- REV-02-status-docs [PASSED] Independent review of 02-status-docs | commit None | 
+- 02-status-docs-fix1-1 [PASSED] Repair review findings for 02-status-docs (cycle 1) | commit None | All five review defects are repaired in documents only. One source gap is left: the KI-043 "five frames over 33 ms" claim has no primary source I could find, and is labelled "carried, not re-checked".
+- 02-status-docs-fix1-2 [PASSED] Repair review findings for 02-status-docs (cycle 1) | commit None | Fixed both findings. SD-6 needed no edit: the three mentions of the GAME_DESIGN section range in docs/DEVELOPMENT_STATUS.md (lines 26, 48 and 514) already read "sections 10 to 15 new", because fix1-1 
+- 02-status-docs-fix2-1 [PASSED] Repair review findings for 02-status-docs (cycle 2) | commit None | Repaired all four review findings of REV-02-status-docs-2. REV-02-SD2-2, -3 and -4 were fixed in session 1 in STATUS G5, GAME_DESIGN section 15 and the GAME_DESIGN header. For REV-02-SD2-1 I built a l
+- 02-status-docs-fix3-1 [PASSED] Repair review findings for 02-status-docs (cycle 3) | commit None | I fixed both review findings. REV-02-SD3-1: the Source cells of ST:55 and ST:57 in section 11 of consistency_check.md now cite exact lines (SD2/stress.json:758-790 and the Phase 01 stress_status_smoke
+- GATE-02-fix1-1 [PASSED] Repair review findings for GATE-02 (cycle 1) | commit None | I fixed both GATE-02 review findings by editing documents only. No code, test, tunable, budget, limit or measured value changed.
+
+GATE-02-1 (major): three places said that the lineage re-review of 02-
+- 03-test-time-budget [PASSED] Default test run back to at most 50 s with every proof kept (KI-066) | commit 0d2fab85ff | The default test run is now about 7 s faster, but it does not meet the 50 s target. It dropped from 59649 ms before the task (PLAN-03 read 59745) to 51906, 52792 and 55924 ms in three consecutive runs
+- 03-route-graph [PASSED] Route graph: branches, connectors, lane counts, elevation, gates on every route and progress across routes | commit 9935af8d95 | The route graph is in the deterministic simulation and every acceptance criterion is met; the final default run is green (911 tests, failed=0, run_msec=55569; 52095 before the task).
+
+What exists: a c
+- 03-rail-grinding [PASSED] Rail grinding, grind hop, rail transfers and technical connectors with their FLOW rewards | commit fc17aa11ae | Rails, the grind hop, rail transfers and technical connectors are built on the route graph, with the rail grind (10 base FLOW) and the perfect route transition (20) paid through the ledger, the reward
+- 03-slipstream [PASSED] Slipstream drafting as passive FLOW with its exploit guards | commit dda06cf27f | Slipstream drafting is implemented as passive FLOW with guards D1 to D6 proved, and the last open acceptance point (default run under 60 s) is now met, but with almost no headroom.
+
+**Time of the defa
+- 03-segment-templates [PASSED] TrackSegmentDefinition, registry, assembler and eight authored greybox segments as the Phase 03 course | commit 98bd159b33 | Session 7 ran the three final commands that session 6 had left open, all green, and found every deliverable in place. No script, test or data file was changed in this session.
+
+**What the task deliver
+- 03-traversal-validation [PASSED] First reachability checker and the validation suites for no checkpoint skip and no impossible input | commit 9b78c3653d | Session 11 ran the final checks the handover asked for, re-ran both guard-tool runs on the final tree and recorded everything in COMMANDS.md section 11. Import exited 0. The whole default run passed t
+- 03-route-runs [PASSED] Safe baseline and technical route runs, the route comparison tool and the 06 route experiment | commit 88965f93fc | G1 of docs/plans/PHASE_03.md section 4.1 is delivered. Four RaceInputScript scripts under resources/maps/phase03_scripts/ are pressed by the route pilot tests/track_generation/route_run_pilot.gd (no A
+- 03-route-visuals-camera [PASSED] Greybox drawing of curves, routes and rails, the Phase 03 course in the shell, and the camera across curves and route changes | commit 6eeceeafe6 | The Phase 03 course is drawn as temporary greybox from its data (TD-011 tier A; TD-063). RoutePieces gives every route curved and sloped surfaces without gaps, plus lane lines, edges, the narrow walls
+- 03-traversal-feedback [PASSED] Feedback for grinds, transfers, route transitions and drafting; FLOW effects in at most three multimeshes per racer (KI-071) | commit 504df15696 | All acceptance criteria are met. Session 6 added the last documents and ran the final checks; no code, test, scene or resource changed in sessions 5 and 6. What the task built (sessions 1-4, TD-064): 
+- 03-traversal-audio-cues [PASSED] Synthesised feedback cues for grind, rail transfer, route transition and drafting | commit 6bc8146b20 | The five traversal cues are done: grind start, a bounded grind loop, rail transfer, perfect route transition and a quiet draft start. They are synthesised at run time from resources/audio/feedback_cue
+- 03-phase03-performance [BLOCKED] Phase 03 performance on exported builds: traversal stress corridor, Phase 03 budgets and the deferred draw-call item | commit None | Session 7 is blocked on permissions, as in session 6. Both export calls were denied again: `tools/dev/export release "Windows Desktop" perf_phase03` and `tools/dev/export debug "Windows Desktop" perf_
+- 03-status-docs [PENDING] Gate-ready status, known issues, game design, roadmap and README for Phase 03 | commit None | 
+- REV-03-test-time-budget [PASSED] Independent review of 03-test-time-budget | commit None | 
+- REV-03-route-graph [PASSED] Independent review of 03-route-graph | commit None | 
+- REV-03-rail-grinding [PASSED] Independent review of 03-rail-grinding | commit None | 
+- 03-rail-grinding-fix1-1 [PASSED] Repair review findings for 03-rail-grinding (cycle 1) | commit None | Review finding REV-03-rail-grinding-1 (minor, missed-transfer-record-loses-id-at-rail-end) is fixed at its root cause and all checks pass.
+
+Fix (sessions 1-2, re-read and verified on disk in session 3
+- REV-03-slipstream [PASSED] Independent review of 03-slipstream | commit None | 
+- REV-03-segment-templates [PASSED] Independent review of 03-segment-templates | commit None | 
+- 03-segment-templates-fix1-1 [PASSED] Repair review findings for 03-segment-templates (cycle 1) | commit None | All three findings of review REV-03-segment-templates are fixed, and the import and the whole test run pass on the final tree (140 suites, 1025 tests, failed=0, run_msec 58911 and 59000). The two file
+- REV-03-traversal-validation [PASSED] Independent review of 03-traversal-validation | commit None | 
+- REV-03-route-runs [PASSED] Independent review of 03-route-runs | commit None | 
+- REV-03-route-visuals-camera [PASSED] Independent review of 03-route-visuals-camera | commit None | 
+- 03-route-visuals-camera-fix1-1 [PASSED] Repair review findings for 03-route-visuals-camera (cycle 1) | commit None | Repair of review REV-03-route-visuals-camera (cycle 1). All listed defects are fixed at their root cause and verified with fresh evidence.
+
+ISS-1 (major): route_view_kit.gd appended to a copy of a pac
+- 03-route-visuals-camera-fix1-2 [PASSED] Repair review findings for 03-route-visuals-camera (cycle 1) | commit None | Repair of review REV-03-route-visuals-camera (cycle 1), minor findings ISS-6 and ISS-7. The first repair (03-route-visuals-camera-fix1-1) had already done most of this work; this task verified it, fin
+- REV-03-traversal-feedback [PASSED] Independent review of 03-traversal-feedback | commit None | 
+- 03-traversal-feedback-fix1-1 [PASSED] Repair review findings for 03-traversal-feedback (cycle 1) | commit None | ISSUE-1 of REV-03-traversal-feedback (callout-flow-misattributed-at-rail-transfer) is fixed at its root cause. HudCalloutModel used to add up every flow_granted of the local racer in a tick and give t
+- REV-03-traversal-audio-cues [PASSED] Independent review of 03-traversal-audio-cues | commit None | 
 
 ## Restore
 git clone --branch dev/fourward-autonomy https://github.com/SeanPlet/fourward.git
 WIP (unreviewed) work: branch backup/fourward-autonomy-wip
 
 Unverified items (Steam, human playtest, unavailable hardware) are listed as BLOCKED/EXTERNAL in reviews/.
+Open deferred targets (owner decision D-030) are listed in DEFERRED.md and are not passed.

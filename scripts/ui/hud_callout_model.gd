@@ -21,14 +21,14 @@ extends RefCounted
 ## the action of the grant (`SkillActionId`). So the model keeps the `flow_granted` events and the
 ## callout events of the local racer, and `update` takes the state copy after their ticks: each
 ## callout takes the FLOW of the grant of its tick whose key has its id and the action of its kind
-## (`action_code_of`); a GOLD STEP, whose event carries the charge, the grant of the Powerstep action
-## that is as many before it in its tick as its `powerstep_qualified` is among those of the tick.
-## A callout whose grant paid 0 (a Gold Step that shared the reward group of a perfect dodge, a full
-## meter) shows its label alone. A grant of another action (a draft point, a cashout, a token, a
-## Powerstep below GOLD STEP) is never added to a callout. The callouts of a frame appear when the HUD
-## takes the state of the frame (`RaceHud.show_state`, before `advance`), in the order of their
-## events; if the ledger keys of the ticks do not match the grants taken (a grant that was never
-## published, a restored state), the callouts show their labels alone.
+## (`action_code_of`); a GOLD STEP, whose event carries the charge, the grant of the Powerstep
+## action that is as many before it in its tick as its `powerstep_qualified` is among those of the
+## tick. A callout whose grant paid 0 (a Gold Step that shared the reward group of a perfect dodge,
+## a full meter) shows its label alone. A grant of another action (a draft point, a cashout, a
+## token, a Powerstep below GOLD STEP) is never added to a callout. The callouts of a frame appear
+## when the HUD takes the state of the frame (`RaceHud.show_state`, before `advance`), in the order
+## of their events; if the ledger keys of the ticks do not match the grants taken (a grant that was
+## never published, a restored state), the callouts show their labels alone.
 ##
 ## A callout lasts `HudConfig.callout_seconds` of frame time; the newest is first. At most
 ## `capacity` are shown; a new one pushes out the oldest.

@@ -305,8 +305,8 @@ func test_each_callout_shows_the_flow_of_its_own_grant_in_a_tick_of_several_gran
 		check_eq(_newest_texts(model, case[3].size()), case[3], "the callouts of %s" % case[0])
 		check_eq(model.get_waiting_count(), 0, "none waits after the state, %s" % case[0])
 		tick += 10
-	# A ledger that does not hold the key of a published grant (a grant never published, a
-	# restored state): no amount is shown that the state cannot prove; the next tick is paired again.
+	# A ledger that does not hold the key of a published grant (a grant never published, a restored
+	# state): no amount that the state cannot prove is shown; the next tick is paired again.
 	_observe(model, RaceEvents.FLOW_GRANTED, 0, 3, tick, &"paid", 15.0)
 	_observe(model, RaceEvents.PERFECT_ACTION, 0, 3, tick, &"perfect_dodge", 47.0)
 	state.tick = tick + 1

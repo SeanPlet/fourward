@@ -10,6 +10,14 @@ for the traversal pictures and the sheets, sessions 2 to 4 and again session 5 f
 carries the in-engine label "PROTOTYPE | TEMPORARY GREYBOX, PLACEHOLDER RACERS | task 03-traversal-feedback: <shot> |
 mechanics evidence only, not production art". Valid for mechanics gates only (13 section 3).
 
+**Retake (task `03-traversal-feedback-fix1-1`, session 2, 2027-01-01).** The three `rail_transfer.png` pictures and
+the six comparison sheets were made again after the repair of ISSUE-1 of review REV-03-traversal-feedback (each
+callout shows the FLOW of its own grant; the first pictures showed "GRIND +30 FLOW" over a bare "RAIL TRANSFER").
+Same device, engine and HEAD `6eeceea` with the uncommitted changes of both tasks; the retaken pictures carry the
+label "... task 03-traversal-feedback (retaken by 03-traversal-feedback-fix1-1): rail_transfer ...". Commands and
+full output: `development/autonomy/evidence/03-traversal-feedback-fix1-1/capture_rail_transfer_log.txt`. Every
+retaken picture and sheet was opened and read by that worker.
+
 ## 1. Traversal feedback captures (`captures/traversal_<W>x<H>/`)
 
 Fixture: `capture_traversal.gd` (this folder). Scene: the real shell `res://scenes/app/game_manager.tscn` with
@@ -28,7 +36,7 @@ and the same with `1280x720` and `2560x1080`.
 | `route_transition.png` | Committed script `route_technical` at 60 Hz, tick 1137, 6 ticks after the confirmed perfect route transition of the U06 technical connector: route 1, s 7.34 m, grounded; callout "ROUTE TRANSITION +40 FLOW" | 20270101 (the script's race seed) |
 | `grind.png` | Same race, tick 1430, the 40th tick on the first rail: GRINDING on rail 4801 (route 1, s 69.43), drawn roll -8.60 degrees; no callout yet | 20270101 |
 | `grind_callout.png` | Same race, tick 1633, 6 ticks after the confirmed grind grant: route 1, s 113.04, grounded; "GRIND +10 FLOW" | 20270101 |
-| `rail_transfer.png` | Same race, tick 1922, 6 ticks after the confirmed rail transfer: GRINDING on rail 5802 (route 1, s 170.86); "GRIND +30 FLOW" above "RAIL TRANSFER" (the grind of the rail left was paid in the same tick, so the transfer shows its label alone: the rule of TD-054) | 20270101 |
+| `rail_transfer.png` (retaken by `03-traversal-feedback-fix1-1`) | Same race, tick 1922, 6 ticks after the confirmed rail transfer: GRINDING on rail 5802 (route 1, s 170.86); "GRIND +10 FLOW" above "RAIL TRANSFER +20 FLOW": the grind of the rail left and the transfer, paid in one tick as two reward groups, each with the FLOW of its own grant (TD-064 item 1) | 20270101 |
 | `draft.png` | Second race (race 2) of two racers on the same Phase 03 course with the shell's rules and tunables: both placed in lane 2 of route 0 on the first stretch without an obstacle in lane 2, a rail of lane 2 or a connector leaving route 0 (local racer at s 35 m, rival VEX at 40 m, same speed), tick 120 after placement: s 59.00, `draft_shown=true`, `draft_ticks=120`, FLOW 4 / 100 from draft points | 20261224 (`RaceScreen.LOCAL_RACE_SEED`) |
 
 What was seen (all three sizes):
@@ -41,9 +49,10 @@ What was seen (all three sizes):
   callout (the grind is paid at its clean exit).
 - **grind_callout** — The racer back on the ground after the first rail, upright (roll -0.52 degrees), the callout
   GRIND +10 FLOW with its purple climbing bar above the FLOW panel (FLOW ×1, 35 / 100, COMBO 1).
-- **rail_transfer** — The racer on the second rail after the transfer under the cyan gantry, the transfer cue
-  (cyan marking between the lanes) and the rail; two callouts stacked above the FLOW panel: GRIND +30 FLOW (purple
-  climbing bar) and RAIL TRANSFER (two purple bars). Sparks at the shoes.
+- **rail_transfer** (retaken) — The racer on the second rail after the transfer under the cyan gantry, the transfer
+  cue (cyan marking between the lanes) and the rail; two callouts stacked above the FLOW panel (FLOW ×2, 25 / 100,
+  BOOST, COMBO 3): GRIND +10 FLOW (purple climbing bar) and, the newest at the bottom, RAIL TRANSFER +20 FLOW (two
+  purple bars). Sparks at the shoes. The same at the three sizes.
 - **draft** — RACE 2, 2ND / 2 with VEX first in the standings, the local racer running in lane 2, FLOW 4 / 100, and
   the small "// DRAFT" plate at the bottom edge right of the FLOW panel, outside the centre corridor. The rival is
   not drawn: the race screen draws the local racer only (rivals are drawn in the world from Phase 07).
@@ -56,6 +65,13 @@ It had been shot at tick 45 with the GO banner still over the centre, and its dr
 while the screen drew the Phase 03 course (obstacles in the picture that the simulated race did not hold;
 `COMMANDS.md` 5.2). The other four 1920x1080 shots were taken again in session 5 with identical state lines.
 
+**Superseded (task `03-traversal-feedback-fix1-1`):** the session-5 `rail_transfer.png` of each size was overwritten
+at the same path by `development/autonomy/evidence/03-traversal-feedback-fix1-1/capture_rail_transfer.gd`, a copy of
+`capture_traversal.gd` with the same race, ticks and shot rules that saves only `rail_transfer`. It printed the state
+line of every shot: all fields of all five shots equal those of session 5 (`COMMANDS.md` 5.3) except the callouts of
+`rail_transfer`, `["RAIL TRANSFER ", "GRIND +30 FLOW"]` then and `["RAIL TRANSFER +20 FLOW", "GRIND +10 FLOW"]` now
+(newest first). The other four pictures of each size show one callout or none and were not retaken.
+
 ## 2. Comparison sheets (`comparisons/`)
 
 Fixture: `compose_sheets.gd` (this folder), `tools/dev/capture res://development/autonomy/evidence/03-traversal-feedback/compose_sheets.gd --resolution 1920x1080`
@@ -64,6 +80,14 @@ wide, scaled uniformly (never stretched), with a label drawn by the tooling: `RE
 in-engine): <file>` or `IN-ENGINE: 03-traversal-feedback traversal-<shot> 6eeceea+uncommitted <W>x<H> seed <n>`
 plus the state. A footer lists the known differences with the phase that owns each. References are not copied
 into the repository; the sheets hold scaled copies as evidence only.
+
+**Recomposed (task `03-traversal-feedback-fix1-1`):** the six sheets were made again over the same paths, after the
+`rail_transfer` retake, by `development/autonomy/evidence/03-traversal-feedback-fix1-1/compose_sheets.gd`: a copy of
+`compose_sheets.gd` with the same layout, references, crops and footers, changed only in the text of the
+`rail_transfer` panel ("GRIND +10 FLOW, RAIL TRANSFER +20 FLOW, rail 5802 (retake)"), the note "rail_transfer retaken
+by 03-traversal-feedback-fix1-1" in the title, "(retake)" on the enlarged corner, and a check that every label ends
+inside its panel (`SHEET_TEXT_CHECKED labels=42 overflows=0`). `tools/dev/capture res://development/autonomy/evidence/03-traversal-feedback-fix1-1/compose_sheets.gd --resolution 1920x1080`
+exit 0, `SHEETS_DONE saved=6 failed=0`, each sheet of the size of session 5.
 
 | Sheet | Reference (part compared) | In-engine panels |
 |---|---|---|

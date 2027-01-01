@@ -1406,7 +1406,7 @@ are in `development/autonomy/evidence/02-flow-hud-feedback/` (`COMMANDS.md`, `CA
 | Part | Where | Reads |
 |---|---|---|
 | FLOW panel | `scripts/ui/flow_view_model.gd` (`FlowViewModel`), `scripts/ui/hud_flow_panel.gd` (`HudFlowPanel`) | The `FlowComponent` of the local racer in each state copy; confirmed `flow_granted` |
-| Callouts | `scripts/ui/hud_callout_model.gd` (`HudCalloutModel`), `hud_callout_stack.gd`, `hud_callout_row.gd` | Confirmed `perfect_action`, `powerstep_qualified` and `flow_granted` of the local racer |
+| Callouts | `scripts/ui/hud_callout_model.gd` (`HudCalloutModel`), `hud_callout_stack.gd`, `hud_callout_row.gd` | Confirmed `perfect_action`, `powerstep_qualified` and `flow_granted` of the local racer; the ledger keys of its `FlowComponent` in the state copy after their ticks (section 19.3) |
 | Speed lines and the Overdrive flash | `scripts/ui/hud_boost_overlay.gd` (`HudBoostOverlay`) | The boost kind of the local racer; confirmed `overdrive_started` |
 | Offscreen indicators | `scripts/camera/offscreen_indicators.gd` (`OffscreenIndicators`), `scripts/ui/hud_offscreen_markers.gd`, `hud_offscreen_marker.gd` | The drawn camera; each rival between its last two states |
 | Effects of the shown racer | `scripts/racers/racer_effects_model.gd` (`RacerEffectsModel`), `racer_effects.gd` (`RacerEffects`), `racer_effects_config.gd`; data `assets/effects/racer_effects.tres` | `PowerstepState` and `BoostState` of the shown racer, its motion |
@@ -1445,9 +1445,19 @@ are in `development/autonomy/evidence/02-flow-hud-feedback/` (`COMMANDS.md`, `CA
 | ROUTE TRANSITION | `perfect_action`, `route_transition`, any other id: a technical connector (section 22.2) | cyan corner that turns (`callout_route`) |
 
 A refused grant publishes no event (section 10), so it never shows a callout. The FLOW shown with a callout ("+15
-FLOW") is the sum of the `flow_granted` events of the local racer in the tick of its event, which come before it in
-the order of the catalogue; the first callout of a tick takes it, and a second one of the same tick (a Gold Step
-that shared the reward group of a perfect dodge, section 15.3) shows its label alone. A callout lasts
+FLOW") is the FLOW of its own grant (task `03-traversal-feedback-fix1-1`; TD-064 item 1 narrows TD-054 item 5, under
+which the sum of the tick went to its first callout). Every accepted grant of a racer appends its reward key to the
+ledger (section 4) and publishes one `flow_granted`, in the order of payment, so the k-th `flow_granted` of the racer
+in a race pays the k-th key of its ledger; the key holds the id and the action code of the grant. The HUD keeps the
+`flow_granted` and callout events of the local racer until it takes the state copy after their ticks (the same
+frame, before the callouts run down); each callout then takes the FLOW of the grant of its tick whose key has its id
+and the action of its kind: dodge 1, slide 2, trick 5, landing 6, rail 7, transition 8 (sections 14, 16 and 20). A
+GOLD STEP, whose event carries the charge, takes the Powerstep grant (action 3) that is as many before it in its tick
+as its `powerstep_qualified` is among those of the tick. A callout whose own grant paid 0 (a Gold Step that shared the
+reward group of a perfect dodge, section 15.3; a full meter) shows its label alone, and a grant of another action (a
+draft point, a cashout, a token, a Powerstep below GOLD STEP) is never added to a callout. If the new keys of the
+ledger are not exactly the grants taken (a grant never published, a restored state), the callouts of that state show
+their labels alone. A callout lasts
 `HudConfig.callout_seconds` (1.2 s of frame time, at most 2.0); at most three are shown, the newest at the bottom,
 in the reserved region above the FLOW panel, outside the centre corridor x 0.25 to 0.75, y 0.20 to 0.80 at 1920x1080,
 1280x720 and ultrawide. Each kind has its own label and shape as well as its colour; the athlete colour is not used
@@ -2136,9 +2146,12 @@ GRIND answers a confirmed `perfect_action` with the tag `rail_grind` (a grind pa
 `perfect_action` with the tag `route_transition` shows RAIL TRANSFER when its id (the magnitude) is the id of a rail
 transfer of the course and ROUTE TRANSITION otherwise: the perfect transition of a technical connector (the two id
 spaces lie apart). The HUD takes the transfer ids from the course in `RaceHud.configure`. Every rule of section 19.3
-holds: confirmed grants of the local racer only (a refusal publishes no event), the FLOW of the tick on the first
-callout of the tick (a RAIL TRANSFER paid in the tick in which the GRIND of the rail left was paid shows its label
-alone), at most three rows above the FLOW panel, outside the centre corridor. Shapes: GRIND a rounded purple bar that
+holds: confirmed grants of the local racer only (a refusal publishes no event), the FLOW of its own grant on each
+callout, at most three rows above the FLOW panel, outside the centre corridor. At a rail transfer the grind of the
+rail left (`rail_grind_flow`, 10) and the transfer (`route_transition_flow`, 20) are paid in one tick as two reward
+groups: the HUD shows GRIND +10 FLOW and RAIL TRANSFER +20 FLOW (at combo tier ×1; task
+`03-traversal-feedback-fix1-1`, which replaced the rule of the first callout of a tick under which it showed GRIND
++30 FLOW over a bare RAIL TRANSFER). Shapes: GRIND a rounded purple bar that
 climbs, RAIL TRANSFER two purple rails side by side, ROUTE TRANSITION a cyan corner that turns; purple is the RAIL
 GRIND heading of pitch page 7.
 
@@ -2187,9 +2200,9 @@ the nine multimeshes for the benchmark harness until it moves to `MERGED`.
 
 | Statement | Suite |
 |---|---|
-| The three rail callouts only for confirmed grants of the local racer, their own labels and shapes, outside the centre corridor and inside the margin at 1920x1080, 1280x720 and 2560x1080 | `tests/ui/test_flow_hud.gd` |
+| The three rail callouts only for confirmed grants of the local racer, their own labels and shapes, outside the centre corridor and inside the margin at 1920x1080, 1280x720 and 2560x1080; each callout with the FLOW of its own grant in a tick of several grants (GRIND +10 and RAIL TRANSFER +20; a draft point never on PERFECT DODGE +15; a shared Gold Step alone; a dodge paid before a grind; a cashout; two qualified transitions; a key missing from the ledger), and in the scripted greybox race every callout against the granted record of its key | `tests/ui/test_flow_hud.gd` |
 | The draft indicator exactly while a draft of the local racer accrues (through a leg out of range and up to the cap), off with reduced effects, other racers and races ignored, assigned only on a change, its layout at three sizes; the mapped progress equal on both sides of every connector of the Phase 03 course (two forks, two merges, no connector of kind `DROP`); the HUD progress never jumps through its two merges | `tests/ui/test_traversal_hud.gd` |
-| The lean eases within its cap and stands up after the rail; grind sparks only on a rail and at or below their caps; with `--long` the technical race of the Phase 03 course (3387 frames): lean and sparks at or below their caps, the three callouts each with a grant in its tick, no progress jump | `tests/racers/test_traversal_effects.gd` |
+| The lean eases within its cap and stands up after the rail; grind sparks only on a rail and at or below their caps; with `--long` the technical race of the Phase 03 course (3387 frames): lean and sparks at or below their caps, every rail callout with the FLOW of the granted record of its key (GRIND +10 FLOW and RAIL TRANSFER +20 FLOW in the tick of the rail transfer), no progress jump | `tests/racers/test_traversal_effects.gd` |
 | A `PER_SHAPE` twin and a `MERGED` node fed the same 320 frames draw the same count of every part in every frame; the merged buffers equal the part data float for float, in the order of the layout | `tests/racers/test_racer_effects.gd` |
 | The grind and draft lines of the read-out | `tests/debug/test_state_readout.gd` |
 | The progress bar expected from the mapped share (a capture fixture, not a suite) | `scripts/capture/hud_capture.gd` |

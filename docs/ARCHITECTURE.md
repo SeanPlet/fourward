@@ -5755,7 +5755,12 @@ section 3 changed._
   (`grind_spark_cap` 16, `reduced_grind_spark_cap` 4, `grind_spark_cap_for(reduced)`; script defaults only).
 - `HudCalloutModel` (scripts/ui): kinds `GRIND`, `RAIL_TRANSFER`, `ROUTE_TRANSITION` (`KIND_COUNT` 8),
   `set_transfer_ids(ids)`, static `transfer_ids_of(course)`, `kind_of(event, transfer_ids)`. `HudCalloutRow`:
-  styles `callout_grind`, `callout_transfer`, `callout_route`.
+  styles `callout_grind`, `callout_transfer`, `callout_route`. Task `03-traversal-feedback-fix1-1` (TD-064 item 1):
+  `observe_event` keeps the `flow_granted` and callout events of the local racer (at most `MAX_WAITING_GRANTS` 64
+  grants); `update(state)` takes the state copy after their ticks and shows the waiting callouts, each with the FLOW
+  of its own grant found by its reward key in the ledger of the state; `get_waiting_count()`; static
+  `action_code_of(kind)` (the `SkillActionId` action of the grant of a kind). `RaceHud.show_state` calls `update`
+  before `advance`, so a callout appears in the frame of its events as before.
 - `HudDraftIndicator` (new, scripts/ui, `PanelContainer`): `bind(log)`, `begin_race(local_slot, race_id)`,
   `observe_event(event)`, `set_reduced(reduced)`, `is_drafting()`, `is_shown()`, `get_label()`, `get_mark()`.
   `RaceHud` makes it once in `_ready` (node `DraftIndicator`), connects it to the bus with the other observers,

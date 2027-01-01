@@ -314,3 +314,70 @@ TESTS_SUMMARY suites=152 tests=1067 failed=0
 514 ms under 60 s. The suites of this task in run 2: test_racer_effects 344 ms, test_flow_hud 198, test_race_hud 198,
 test_state_readout 178, test_traversal_hud 86, test_traversal_effects 8, test_hud_view_model 3; test_scripts 4791
 (KI-080). The margin to 60 s is within the spread between runs of one tree (KI-066, OPEN under D-030).
+
+## Session 6 (2027-01-01)
+
+### 6.1 Starting state (no code, test, scene or resource changed in this session)
+`git status --short`: the files of the handover, nothing else. `tools/dev/import` exit 0 (no error line).
+
+`tools/dev/run_tests` run 1, exit 0:
+```
+TESTS_HELD files=89 changed=0
+TESTS_LONG held_back=33 included=0
+TESTS_DURATION run_msec=59773 since_engine_start_msec=59998
+TESTS_INFO passed=1067 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=152 tests=1067 failed=0
+```
+227 ms under 60 s. Suites of this task: test_racer_effects 396 ms, test_flow_hud 202, test_race_hud 199,
+test_state_readout 169, test_traversal_hud 114, test_traversal_effects 9, test_hud_view_model 3; test_scripts 4854
+(KI-080). The only `ERROR:` blocks are the three deliberate probes (two of `tests/app/test_scripted_race_runs.gd`,
+one of `tests/racers/test_racer_visual.gd`).
+
+`tools/dev/run_tests` run 2, directly after, exit 0:
+```
+TESTS_HELD files=89 changed=0
+TESTS_LONG held_back=33 included=0
+TESTS_DURATION run_msec=58778 since_engine_start_msec=58996
+TESTS_INFO passed=1067 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=152 tests=1067 failed=0
+```
+1222 ms under 60 s. Suites of this task: test_racer_effects 367 ms, test_flow_hud 196, test_race_hud 190,
+test_state_readout 173, test_traversal_hud 85, test_traversal_effects 8, test_hud_view_model 3; test_scripts 4819.
+
+Default runs of the final code and tests (sessions 4 to 6, 152 suites, 1067 tests, each exit 0 and `failed=0`):
+59197, 60071, 59486, 59773 and 58778 ms: 0.07 s over to 1.22 s under the rule of 60 s (KI-066). No saving was
+made. The eight suites that this task added or extended (the seven above and test_ui_theme, 23 to 24 ms) take 1.05
+to 1.12 s of a run together, most of it checks of earlier tasks; read for a saving in this session:
+`tests/racers/test_racer_effects.gd` (its merged test steps two effect nodes over 320 frames, some tens of ms,
+below the spread) and `tests/app/test_race_screen.gd` (707 ms; it builds the whole shell for each of its 13 tests,
+and sharing one shell would change what each test isolates). The spread between runs of this one tree (1.29 s) is
+larger than what a cheaper form of the task's own tests could save. No test of another task was moved or
+shortened.
+
+### 6.2 Documents of session 6
+`docs/DEVELOPMENT_STATUS.md` (the task-log row after `03-route-visuals-camera-fix1-2`), `docs/KNOWN_ISSUES.md`
+(KI-066: the task in the description and the present state; section J: the row of this task). No test reads
+either file (only comments of four test files name `docs/KNOWN_ISSUES.md`).
+
+Spot check of the pictures in this session (opened): `captures/traversal_2560x1080/rail_transfer.png` (the label at
+the top; GRIND +30 FLOW above RAIL TRANSFER, both above the FLOW panel at the bottom left; the racer on rail 5802
+under the gantry with pink star sparks at the shoes; the centre free of UI) and
+`comparisons/cmp_traversal_page-07_1920x1080.png` (reference and in-engine panels labelled; the RAIL GRIND card
+enlarged beside the callouts and the FLOW panel; the footer of known differences): as `CAPTURES.md` describes them.
+
+### 6.3 Final checks after the last document edit
+`tools/dev/import` exit 0 (no error line).
+
+`tools/dev/run_tests` exit 0:
+```
+TESTS_HELD files=89 changed=0
+TESTS_LONG held_back=33 included=0
+TESTS_DURATION run_msec=59159 since_engine_start_msec=59389
+TESTS_INFO passed=1067 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=152 tests=1067 failed=0
+```
+841 ms under 60 s. Suites of this task: test_racer_effects 359 ms, test_flow_hud 199, test_race_hud 188,
+test_state_readout 171, test_traversal_hud 85, test_ui_theme 23, test_traversal_effects 8, test_hud_view_model 3;
+test_scripts 4774 (KI-080). Only the three deliberate probe `ERROR:` blocks. Default runs of the final code and
+tests: 59197, 60071, 59486, 59773, 58778 and 59159 ms (the documents name the first five and point to this
+section for the runs after the last document edit).

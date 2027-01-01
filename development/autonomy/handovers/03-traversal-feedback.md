@@ -1,4 +1,4 @@
-# Handover: 03-traversal-feedback (end of session 5, stopped at 76 % context by SUPERVISOR)
+# Handover: 03-traversal-feedback (end of session 6: COMPLETE; only the structured output remains)
 
 ## Goal
 Phase 03 feedback: GRIND / RAIL TRANSFER / ROUTE TRANSITION callouts, rail lean + grind sparks, draft
@@ -8,27 +8,25 @@ in <= 3 MultiMeshInstance3D (KI-071), before/after captures with pixel diffs, dr
 in an editor-binary smoke run of the stress corridor, captures at 1920x1080, 1280x720, 2560x1080 beside
 pitch p7 (RAIL GRIND panel) and 17_live_race.png, KI-071 updated, import + tests green, run_msec < 60 s.
 
-## State: everything is DONE except two document rows (no code/test work left)
-- Code + tests: done (sessions 1-4). Evidence: COMMANDS.md sections 1-5.5, CAPTURES.md, captures/,
-  comparisons/ (6 sheets), draw_calls_smoke.txt. All pictures opened and described.
-- Docs done: KNOWN_ISSUES.md KI-071/KI-075/KI-076; TECHNICAL_PLAN.md TD-064; FLOW_SYSTEM.md header +
-  section 22 + pointers (13, 19.3, 20.7, 20.12, 21.9); ARCHITECTURE.md section 4.32.
-- Final checks (COMMANDS.md 5.5): `tools/dev/import` exit 0; `tools/dev/run_tests` run 1 exit 0
-  failed=0 **run_msec=60071 (71 ms over)**, run 2 exit 0 failed=0 **run_msec=59486** (152 suites, 1067
-  tests). Thin margin = run-to-run spread (KI-066 OPEN, D-030).
+## State: every deliverable done and verified
+- Code + tests (sessions 1-4), captures/sheets/probes (4-5), documents (5-6). Evidence: COMMANDS.md
+  sections 1-6, CAPTURES.md, captures/, comparisons/, draw_calls_smoke.txt.
+- Docs: KI-071/KI-075/KI-076 (s5); KI-066 (description + present state), section J row and the
+  DEVELOPMENT_STATUS task-log row (s6); TD-064; FLOW_SYSTEM section 22 + pointers; ARCHITECTURE 4.32.
+- Final checks (COMMANDS.md 6.3, after the last document edit): `tools/dev/import` exit 0, no error
+  line; `tools/dev/run_tests` exit 0, failed=0, 152 suites, 1067 tests, run_msec=59159.
+- Default runs of the final code and tests: 59197, 60071 (71 ms over), 59486, 59773, 58778, 59159.
+  KI-066 stays OPEN (spread of one tree 1.29 s); no saving made; no test of another task changed.
+- Session 6 spot-checked captures/traversal_2560x1080/rail_transfer.png and
+  comparisons/cmp_traversal_page-07_1920x1080.png: as CAPTURES.md describes.
 
-## NEXT ACTIONS (fresh session; small)
-1. `docs/DEVELOPMENT_STATUS.md`: add the Phase 03 task-log row for `03-traversal-feedback` directly after
-   the row `03-route-visuals-camera-fix1-2` (line ~538; do not rewrite other rows). Columns: Task id |
-   Date 2027-01-01 | What now exists (TD-064 summary) | Exact verification commands (tools/dev/import;
-   tools/dev/run_tests x2; capture_traversal.gd x3 sizes; compose_sheets.gd; capture_effects.gd +
-   compare_images.gd/compare_dirs.gd; probe_draw_calls.gd) | Result (before run_msec=59516 = last row;
-   after 60071 and 59486, failed 0; draw calls 18.16 -> 12.00; 0 px diffs) | EV/03-traversal-feedback/ |
-   Unverified (benchmark harness still PER_SHAPE; feel unjudged KI-007; exported-build numbers are
-   03-phase03-performance).
-2. `docs/KNOWN_ISSUES.md` KI-066 row (line 445, very long: use Edit on its end text): append
-   "After task `03-traversal-feedback` (2027-01-01): 60071 and 59486 ms on its final tree (152 suites,
-   1067 tests); 59197 ms in its session 4".
-3. Optional: one more `tools/dev/run_tests` to record a third run; then structured output status
-   complete, proposing follow-up task: move scripts/benchmark harness to RacerEffects MERGED
-   (get_drawn_count/get_multimesh_nodes) before 03-phase03-performance (KI-071).
+## Open problems (outside this task's scope)
+- scripts/benchmark harness still builds RacerEffects PER_SHAPE (reads the nine node names), so a
+  benchmark run measures the nine multimeshes: move it to MERGED (get_drawn_count /
+  get_multimesh_nodes) before the exported-build runs of 03-phase03-performance (KI-071).
+- docs/TESTING_GUIDE.md section 1 time note not updated (not in this task's write scope).
+
+## Next action
+Return the structured output: status complete, commit message
+"feat(feedback): add traversal callouts, rail lean, grind sparks and draft indicator", proposed
+follow-up task: move the benchmark harness to the MERGED effect layout (KI-071).

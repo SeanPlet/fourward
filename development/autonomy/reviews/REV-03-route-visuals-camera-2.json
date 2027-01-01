@@ -1,0 +1,236 @@
+{
+  "recorded_at": "2027-01-01T07:06:10Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-03-route-visuals-camera",
+    "reviewed_task_id": "03-route-visuals-camera",
+    "reviewed_sha": "43dacc3135dfd5afacd43ca2573568e4d5a6827a",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "tests/environment checks every route surface, rail, divider, preview marker and proxy mesh against its data (proxy against mesh) on every route, and that the world positions of the two sides of every fork, merge and drop coincide within a stated tolerance",
+        "status": "PASS",
+        "evidence": [
+          "tests/environment/test_route_visuals.gd: surfaces without gaps spanning every lane, lane lines, edges/walls, gates, supports; every mesh vertex against corners computed through RaceCourse.to_world (0.1 mm); colliders per solid piece; proxy meshes on every route; rails and transfer cues; dividers; preview arrows at their markers with distinct shapes; connector sides within COINCIDE_M = 0.001 m on the Phase 03 course plus the drop fixture _drop_course (read in review 1, unchanged in these respects)",
+          "Repair diff 3be541fc..43dacc3: new _check_launches compares ramp and landing pieces with LaunchRamp.surface_height and the launch data, checks a level deck in the world and the lip drop; the mesh test asserts no wedge node outside the pieces; _in_hole takes prebuilt holes, same checks",
+          "tools/dev/run_tests (session 3): TEST_SUITE res://tests/environment/test_route_visuals.gd tests=3 failed=0 (317 ms)",
+          "development/autonomy/evidence/03-route-visuals-camera-fix1-1/COMMANDS.md row 18: a mutation that restored the old ramp geometry fails the suite ('top 1.6000 m at the start and 4.8000 m at the lip')",
+          "development/autonomy/evidence/REV-03-route-visuals-camera/REVIEW_NOTES.md rows 24, 27"
+        ],
+        "notes": "Every listed item is checked against data, with stated tolerances: 0.001 m for coinciding sides and 0.0001 m for vertices. The Phase 03 course has no DROP connector (KI-077), so a stated fixture course covers the drop. The repair's ramp-piece checks extend coverage to the marked launch."
+      },
+      {
+        "id": "AC2",
+        "requirement": "tests/camera shows V1 to V7 on the S-curve, at forks, merges and drops and on rails at 12 and 18 m/s with the four frame sequences, and V2, V5 and V7 during boost and Overdrive there; there is no cut at a route change, and the cut at a placement still happens",
+        "status": "PASS",
+        "evidence": [
+          "tests/camera/route_view_kit.gd:594-629: _prepare_course now collects near faces in a local Dictionary of arrays and stores them (ISS-1 fixed); hazard_places and hazard_states added; TECHNICAL_WINDOWS and SAFE_WINDOWS include ['u05_s_curve', 0, 55.0, 0, 160.0]; the F01 window is renamed f01_swing (ISS-2 fixed)",
+          "tests/camera/test_route_view.gd: test_v1 checks the V7 tables against the standing proxies of every route; the 12/18 m/s four-sequence test requires hazard_states > 0 for every window and hazard_frames > 0 per line and sequence; the boost/Overdrive test requires hazard_frames > 0 per line, sequence and schedule; _check_view:305-310 requires measured hazard frames wherever the data puts a hazard ahead; V3, V4 and V6 iterate windows_of, so they include U05",
+          "tools/dev/run_tests -- --filter=tests/camera/test_route_view --long (session 3): exit 0, tests=9 failed=0, included=7, 21088 ms",
+          "hazard_probe.gd (session 3): kept_s 38/7/3 equals the standing proxies (it was 0/0/0 in review 1); hazard frames at 1/60 s in every window, for example route_safe u05_s_curve 371, f01_swing 445, route_technical rails 453",
+          "u05_probe.gd (session 3): U05 on 4 lines x 4 sequences x {none, Overdrive}: V2 x 0.368..0.591, y 0.564..0.747; racer_out 0; surface_out 0; hazard_out 0 of 247-1018 measured frames (margin >= 0.165); cuts 0; steps 0; 3 lane changes settle",
+          "development/autonomy/evidence/03-route-visuals-camera-fix1-1/COMMANDS.md row 4: with the original defect put back, 4 of 9 tests fail (the new checks catch it)",
+          "tools/dev/run_tests (default): test_route_camera.gd 6 tests pass (fork without cut, drop and rail landing without step, curve V2); test_route_view.gd 2 tests pass (V1, placement cut at 12 m/s)"
+        ],
+        "notes": "Both major defects of review 1 are repaired, and the V7 hazard part is now measured in every window. The U05 S-curve is covered at 12 and 18 m/s in the four sequences and under boost and Overdrive. As in tests/camera/test_boost_view.gd, the boost schedules use the 1/60 s and irregular sequences. No cut occurs at any route change (cut_frames == 0 in every window). The placement cuts exactly once at both speeds in the four sequences. V6 holds with Jolt: share 1.0 and no collider at the camera."
+      },
+      {
+        "id": "AC3",
+        "requirement": "The Phase 03 course plays from the documented command; its rendered scripted runs of the safe and technical scripts give the headless finishes and hashes; the ten rendered greybox finishes keep tick 3794 and their hashes",
+        "status": "PASS",
+        "evidence": [
+          "README.md documents tools/dev/godot --resolution 1920x1080 -- --run=race --course=phase03; tools/dev/godot --headless --quit-after 120 -- --run=race --course=phase03 (session 3): exit 0, SHELL_READY screen=race mode=local debug_tools=loaded tick_rate=60 course=metro_phase03",
+          "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --course=phase03 --script-runs=2 --out=res://development/autonomy/evidence/REV-03-route-visuals-camera/rendered_phase03_runs_rev3.jsonl: exit 0; route_safe 3594 / 0.5373123040162597 / 2065c226dd4e67a6 / samples 3e1bee605094b788 clean; route_technical 3386 / 0.3637355731591779 / 7b220ce95c8d8d35 / 0d90838da1b35d2a clean (stalled_ticks 2 = fork_ticks 2); races=2 clean=2 node_growth=0 dropped_ticks=0",
+          "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/REV-03-route-visuals-camera/rendered_greybox_runs_rev3.jsonl: exit 0; clean_01..clean_10 each finish_tick 3794 with its pinned hash (tests/race/test_recorded_scripts.gd:56-60), clean, dropped 0; RACE_RUNS_SUMMARY races=10 clean=10 not_clean=0 node_growth=0 dropped_ticks=0",
+          "development/autonomy/evidence/REV-03-route-visuals-camera/REVIEW_NOTES.md rows 31, 36, 37"
+        ],
+        "notes": "I reproduced all of AC3 on the snapshot. The technical run's two stalled ticks are its two fork ticks, within the tightly bounded RouteWays exemption (KI-079), as in review 1."
+      },
+      {
+        "id": "AC4",
+        "requirement": "Captures and comparison sheets at 1920x1080, 1280x720 and 2560x1080 are saved, and CAPTURES.md describes each opened image with what it shows and how it differs from the references; KI-048, KI-050 and KI-067 are updated",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/03-route-visuals-camera-fix1-1/logs/route_capture_{1920x1080,1280x720,2560x1080}.txt: ROUTE_CAPTURE_RESULT shots=12 comparisons=2 saved=14 of=14 failed_checks=0 at each size; p10 cuts=1, all others cuts=0; p12 arrows=5,0",
+          "file: p11/p12/p08 at 1920x1080, 1280x720 and 2560x1080 (uw_); comparison sheets 1920x1284 with 960-px panels; contact sheets 1920x1440 and 2400x1350. Capture mtimes 07:30-07:31, after the final route_pieces.gd, route_capture.gd and course_visuals.gd",
+          "CAPTURES.md: 12 rows. p01 corrected (main route swings left, branch straight on; ISS-3). p08 renamed f01-swing; p11 is the U05 S-curve (ISS-4); p12 shows the branch-preview arrows and states that the shape difference reads at all three sizes (ISS-5). Each row has a 'what the picture shows' and a 'differences to the references' column. Findings 6-8 cover the ramp fix, the arrows= projection and the arrow turn side",
+          "captures/SUPERSEDED.md and CAPTURES.md lines 13-18 explicitly mark the 13 superseded files (ISS-6, the alternative review 1 allowed)",
+          "docs/KNOWN_ISSUES.md:434 KI-048 (U05 window, share 1.0), :436 KI-050 (470 m; cut measured on the Phase 03 course; p10), :508 KI-067 resolved; docs/TECHNICAL_PLAN.md TD-063 (U05 75-135 m, windows, 'two tests' matches the measured default run; ISS-7)",
+          "Opened in session 3: p11, p12, p01, p05, p08, p09, p10 at 1920x1080; p11, p12 at 1280x720; uw_p11, uw_p12 at 2560x1080; the fix1-1 contact sheets at the three sizes; the two 1920 comparison sheets. Each matches its CAPTURES.md row"
+        ],
+        "notes": "All five AC4 defects of review 1 are repaired. The pictures are real in-engine captures, each labelled in-engine as TEMPORARY GREYBOX, not production art."
+      },
+      {
+        "id": "AC5",
+        "requirement": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
+        "status": "PASS",
+        "evidence": [
+          "tools/dev/import (session 3): exit 0",
+          "tools/dev/run_tests (session 3): exit 0; TESTS_SUMMARY suites=150 tests=1061 failed=0; TESTS_DURATION run_msec=59243; TESTS_HELD files=89 changed=0; TESTS_LONG held_back=32; engine_warnings=0",
+          "development/autonomy/evidence/03-route-visuals-camera-fix1-1/COMMANDS.md row 33 (run_msec=58489) and fix1-2 logs/run_tests_session1.txt (run_msec=59516); fix1-1 row 34 long run 1093 tests failed=0",
+          "tools/dev/run_tests -- --filter=tests/capture/test_route_capture --long (session 3): tests=2 failed=0"
+        ],
+        "notes": "Under the 60 s rule in every recorded final run. The margin is small (0.76 s in my run). KI-066 tracks it, and the new checks live in LONG_TESTS."
+      },
+      {
+        "id": "VIS-METRO-GREYBOX",
+        "requirement": "13 section 3 Metro Madness row at mechanics level: track readability, multiple branches and elevations, transitions, seams/popping, clipping, collision, moving camera",
+        "status": "PASS",
+        "evidence": [
+          "captures p01 (split with divider), p05 (level ramp deck, landing marks, F01 arrows), p08 (F01 swing), p11 (U05 S-curve), p12 (preview arrows) at 1920x1080; all twelve in the fix1-1 contact sheets at three sizes",
+          "test_route_view.gd V6 long test: no collider at the camera, avoidance share 1.0"
+        ],
+        "notes": "Curves, branches, the deck, rails, the drop and the preview arrows read clearly as greybox. No seams, gaps or clipping are visible. The ramp now sits where the movement puts the racer (repair finding 6). Mechanics gate only (TD-011 tier A)."
+      },
+      {
+        "id": "VIS-HUD-LAYOUT",
+        "requirement": "HUD layout holds at 1920x1080, 1280x720 and ultrawide 2560x1080 (VRM 4.1 layout check)",
+        "status": "PASS",
+        "evidence": [
+          "p11 and p12 at 1920x1080, 1280x720 and uw_ 2560x1080; fix1-1 contact_shots_2560x1080.png"
+        ],
+        "notes": "At every size the HUD panels sit in their corners, the greybox label sits at top centre over no panel, and nothing overlaps. The HUD is unchanged by this task."
+      },
+      {
+        "id": "VIS-CMP-SHEETS",
+        "requirement": "Comparison sheets beside pitch page 8 and 01_player_perspective.png per VRM 4.5 (matched aspect, readable scale, >=960-px panels, labels)",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/03-route-visuals-camera-fix1-1/comparisons/cmp_p01-p02_page-08_1920x1080.png and cmp_p01-p02_01-player-perspective_1920x1080.png (opened; 1920x1284)",
+          "Fourward_Development_Pack_V5_3/references/approved_pitch/page-08.png and references/01_player_perspective.png (opened)"
+        ],
+        "notes": "The header reads 'FIRST GREYBOX EVIDENCE ONLY ... C08 and E02 stay Phase 08 acceptance'. Panels carry the REFERENCE and IN-ENGINE labels, are uniformly scaled, and the notes give the measured framing."
+      },
+      {
+        "id": "VIS-FINAL",
+        "requirement": "Final visual acceptance against the approved pitch (warm Metro palette, railway/city silhouettes, crowds, signage, style C athletes)",
+        "status": "N/A",
+        "evidence": [
+          "Task description: comparison sheets 'as first greybox evidence only; C08 and E02 stay Phase 08 acceptance (docs/VISUAL_REFERENCE_MAP.md)'",
+          "Every capture is labelled in-engine 'TEMPORARY GREYBOX ... not production art'"
+        ],
+        "notes": "This task delivers temporary greybox (TD-011 tier A), which 13 section 3 allows for mechanics gates only. Final art, districts and athletes belong to Phases 07 and 08. Nothing here is accepted as final production visuals."
+      },
+      {
+        "id": "VIS-PERF",
+        "requirement": "13 section 3 Performance row / 09",
+        "status": "N/A",
+        "evidence": [
+          "docs/plans/PHASE_03.md section 5 task 11 (03-phase03-performance) owns the Phase 03 exported-build measurements; this task's acceptance criteria contain no performance criterion"
+        ],
+        "notes": "The task makes no FPS claim. The only cost figure is the build-time probe, labelled as a probe."
+      }
+    ],
+    "issues": [],
+    "images_inspected": [
+      "Fourward_Development_Pack_V5_3/references/approved_pitch/page-08.png",
+      "Fourward_Development_Pack_V5_3/references/01_player_perspective.png",
+      "development/autonomy/evidence/03-route-visuals-camera/captures/p11_phase03_s-curve_1920x1080.png",
+      "development/autonomy/evidence/03-route-visuals-camera/captures/p12_phase03_branch-preview_1920x1080.png",
+      "development/autonomy/evidence/03-route-visuals-camera/captures/p01_phase03_route-split_1920x1080.png",
+      "development/autonomy/evidence/03-route-visuals-camera/captures/p05_phase03_drop_1920x1080.png",
+      "development/autonomy/evidence/03-route-visuals-camera/captures/p08_phase03_f01-swing_1920x1080.png",
+      "development/autonomy/evidence/03-route-visuals-camera/captures/p09_phase03_major-hit_1920x1080.png",
+      "development/autonomy/evidence/03-route-visuals-camera/captures/p10_phase03_placement_1920x1080.png",
+      "development/autonomy/evidence/03-route-visuals-camera/captures/p12_phase03_branch-preview_1280x720.png",
+      "development/autonomy/evidence/03-route-visuals-camera/captures/uw_p12_phase03_branch-preview_2560x1080.png",
+      "development/autonomy/evidence/03-route-visuals-camera/captures/p11_phase03_s-curve_1280x720.png",
+      "development/autonomy/evidence/03-route-visuals-camera/captures/uw_p11_phase03_s-curve_2560x1080.png",
+      "development/autonomy/evidence/03-route-visuals-camera-fix1-1/contact/contact_shots_1920x1080.png",
+      "development/autonomy/evidence/03-route-visuals-camera-fix1-1/contact/contact_shots_1280x720.png",
+      "development/autonomy/evidence/03-route-visuals-camera-fix1-1/contact/contact_shots_2560x1080.png",
+      "development/autonomy/evidence/03-route-visuals-camera-fix1-1/comparisons/cmp_p01-p02_page-08_1920x1080.png",
+      "development/autonomy/evidence/03-route-visuals-camera-fix1-1/comparisons/cmp_p01-p02_01-player-perspective_1920x1080.png"
+    ],
+    "commands_run": [
+      {
+        "command": "git status",
+        "outcome": "Same modified/untracked set as the task's changed-file list"
+      },
+      {
+        "command": "git diff --stat 43dacc3135dfd5afacd43ca2573568e4d5a6827a",
+        "outcome": "Tracked differences only development/autonomy/RUN_LOG.jsonl (+3) and tasks.json; every other entry is an untracked task file, shown as a deletion"
+      },
+      {
+        "command": "git log -3 --format=%H%x20%ci%x20%s 43dacc3135dfd5afacd43ca2573568e4d5a6827a",
+        "outcome": "43dacc3 snapshot; c02a8e4 fix1-2 complete; 44bf471 fix1-1 complete"
+      },
+      {
+        "command": "git diff --stat 3be541fc1f82eee0e63436e4daff90fd2a51c02c 43dacc3135dfd5afacd43ca2573568e4d5a6827a (plus per-file diffs of the kit, view test, route pieces, course visuals, camera model, README, env test, capture fixture and its test)",
+        "outcome": "The repair matches the review-1 fix hypotheses: ISS-1 local-array fill plus non-vacuity checks; ISS-2 U05 window and f01_swing rename; p11/p12 shots; ramp fix; docs"
+      },
+      {
+        "command": "git hash-object <5 files>",
+        "outcome": "Denied (requires approval; no approval surface). Size comparison used instead"
+      },
+      {
+        "command": "git ls-tree -r -l 43dacc3... -- <13 key files> ; ls -l --time-style=full-iso <same>",
+        "outcome": "All 13 blob sizes equal the on-disk sizes; mtimes predate the snapshot commit"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "exit 0"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "exit 0; suites=150 tests=1061 failed=0; run_msec=59243; held_back=32; engine_warnings=0; test_route_view tests=2, test_route_visuals 3, test_route_camera 6"
+      },
+      {
+        "command": "tools/dev/run_tests -- --filter=tests/camera/test_route_view --long",
+        "outcome": "exit 0; tests=9 failed=0; included=7; 21088 ms"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-03-route-visuals-camera/hazard_probe.gd",
+        "outcome": "exit 0; kept_s 38/7/3 equals the standing proxies; hazards_ahead non-empty ahead of the rows; hazard frames in every window of both 12 m/s lines"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-03-route-visuals-camera/u05_probe.gd",
+        "outcome": "exit 0; U05 V2 x 0.368..0.591 y 0.564..0.747; racer/surface/hazard outside 0 (hazards measured, 247-1018 frames, margin >= 0.165); cuts 0; steps 0; lane changes settle"
+      },
+      {
+        "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --course=phase03 --script-runs=2 --out=res://development/autonomy/evidence/REV-03-route-visuals-camera/rendered_phase03_runs_rev3.jsonl",
+        "outcome": "exit 0; route_safe 3594 2065c226dd4e67a6; route_technical 3386 7b220ce95c8d8d35; clean=2 dropped_ticks=0 node_growth=0"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/camera/launch_view_probe.gd",
+        "outcome": "exit 0; ramp_y=0.574..0.747 equals flat_y at 12 and 18 m/s in the four sequences (KI-067)"
+      },
+      {
+        "command": "file <capture, comparison and contact PNGs>",
+        "outcome": "1920x1080, 1280x720, 2560x1080 reached; sheets 1920x1284; contact 1920x1440 / 2400x1350"
+      },
+      {
+        "command": "ls -l --time-style=+%H:%M:%S <captures, contact, comparisons, picture-affecting scripts>",
+        "outcome": "Current captures 07:30-07:31, after the final scripts; only follow_camera_model.gd changed later, in a comment"
+      },
+      {
+        "command": "tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/REV-03-route-visuals-camera/rendered_greybox_runs_rev3.jsonl",
+        "outcome": "exit 0; clean_01..clean_10 each finish 3794 with its pinned hash, clean, dropped 0; races=10 clean=10 node_growth=0"
+      },
+      {
+        "command": "grep -oE <fields> <background output>",
+        "outcome": "Extracted the ten script, finish_tick, final_hash, clean and dropped_ticks fields and the summary (above)"
+      },
+      {
+        "command": "sleep 280 (twice)",
+        "outcome": "Waited for the background render without running another engine process beside it"
+      },
+      {
+        "command": "tools/dev/run_tests -- --filter=tests/capture/test_route_capture --long",
+        "outcome": "exit 0; tests=2 failed=0; 2502 ms"
+      },
+      {
+        "command": "tools/dev/godot --headless --quit-after 120 -- --run=race --course=phase03",
+        "outcome": "exit 0; SHELL_READY screen=race mode=local debug_tools=loaded tick_rate=60 course=metro_phase03"
+      }
+    ],
+    "reason": "This re-review covers the snapshot after repairs fix1-1 and fix1-2 of review 1. The work tree equals the snapshot: the only tracked differences are in supervisor ledgers, and 13 key untracked files match their blob sizes. All seven review-1 issues are repaired with current evidence. (ISS-1) The V7 hazard tables in route_view_kit.gd are now filled (38/7/3 entries, equal to the standing proxies). The view suite now requires measured hazard frames per window, per line and sequence, and per boost/Overdrive schedule. A mutation check shows the new checks catch the old bug. (ISS-2) The U05 S-curve window covers all four lines. My probe shows V2/V5/V7 holding there with hazards actually measured, no cuts or steps, and lane changes settling. The F01 window is correctly named. (ISS-3 to ISS-5) CAPTURES.md corrects p01 and adds p11 (U05) and p12 (preview arrows). I opened these at all three sizes: the arrow shapes (single-head straight vs double-head turned) read clearly. (ISS-6) The superseded files are explicitly marked in SUPERSEDED.md, which review 1 allowed. (ISS-7) TD-063 and KI-050 agree with the tree and the data. The repair also found and fixed a real defect the first review missed: the R04 ramp was drawn 1.6 m too high. It is now tested against the launch data. Reproduced on the snapshot: import exit 0; default run exit 0 with 1061 tests, failed=0, run_msec=59243 (< 60 s); long route-view suite 9/9; capture fixture long test 2/2; shell starts with --course=phase03; both rendered Phase 03 runs and all ten rendered greybox runs match their pinned finishes and hashes; KI-067 probe holds. The captures are real, correctly labelled temporary greybox for the mechanics gate only. Final art and performance are outside this task.",
+    "next_action": "Accept 03-route-visuals-camera. When committing, the supervisor or owner may delete the 13 superseded capture files and captures/SUPERSEDED.md, as that note lists them; they are marked non-evidence. Note for later tasks: the default run has only about 0.8 s of headroom under 60 s (KI-066), so any new default-run test needs a matching saving."
+  },
+  "reviewer": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  }
+}

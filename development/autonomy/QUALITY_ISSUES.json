@@ -1209,8 +1209,9 @@
         "tests/camera/route_view_kit.gd",
         "tests/camera/test_route_view.gd"
       ],
-      "status": "OPEN",
-      "recorded_at": "2027-01-01T04:56:01Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2027-01-01T04:56:01Z",
+      "closed_at": "2027-01-01T07:06:11Z"
     },
     {
       "review": "REV-03-route-visuals-camera",
@@ -1229,8 +1230,9 @@
         "tests/camera/test_route_view.gd",
         "docs/TECHNICAL_PLAN.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2027-01-01T04:56:01Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2027-01-01T04:56:01Z",
+      "closed_at": "2027-01-01T07:06:11Z"
     },
     {
       "review": "REV-03-route-visuals-camera",
@@ -1247,8 +1249,9 @@
       "files": [
         "development/autonomy/evidence/03-route-visuals-camera/CAPTURES.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2027-01-01T04:56:01Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2027-01-01T04:56:01Z",
+      "closed_at": "2027-01-01T07:06:11Z"
     },
     {
       "review": "REV-03-route-visuals-camera",
@@ -1268,8 +1271,9 @@
         "development/autonomy/evidence/03-route-visuals-camera/CAPTURES.md",
         "development/autonomy/evidence/03-route-visuals-camera/captures/"
       ],
-      "status": "OPEN",
-      "recorded_at": "2027-01-01T04:56:01Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2027-01-01T04:56:01Z",
+      "closed_at": "2027-01-01T07:06:11Z"
     },
     {
       "review": "REV-03-route-visuals-camera",
@@ -1288,8 +1292,9 @@
         "tests/capture/test_route_capture.gd",
         "development/autonomy/evidence/03-route-visuals-camera/CAPTURES.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2027-01-01T04:56:01Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2027-01-01T04:56:01Z",
+      "closed_at": "2027-01-01T07:06:11Z"
     },
     {
       "review": "REV-03-route-visuals-camera",
@@ -1306,8 +1311,9 @@
       "files": [
         "development/autonomy/evidence/03-route-visuals-camera/captures/"
       ],
-      "status": "OPEN",
-      "recorded_at": "2027-01-01T04:56:01Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2027-01-01T04:56:01Z",
+      "closed_at": "2027-01-01T07:06:11Z"
     },
     {
       "review": "REV-03-route-visuals-camera",
@@ -1325,8 +1331,9 @@
         "docs/TECHNICAL_PLAN.md",
         "docs/KNOWN_ISSUES.md"
       ],
-      "status": "OPEN",
-      "recorded_at": "2027-01-01T04:56:01Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2027-01-01T04:56:01Z",
+      "closed_at": "2027-01-01T07:06:11Z"
     }
   ]
 }

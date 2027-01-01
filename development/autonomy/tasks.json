@@ -22134,7 +22134,7 @@
       "review_of": null,
       "root": "03-route-visuals-camera",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 10,
       "failures": 0,
       "fingerprints": {
@@ -22150,7 +22150,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "6eeceeafe617539af9599b73c3f55c5a800e2ac8",
       "snapshot": "7cdeaa9497ddff28a6f489ac42dd9ebca3e5d8ab",
       "verdicts": [],
       "history": [
@@ -22273,6 +22273,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2027-01-01T07:06:11Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -24186,8 +24192,8 @@
       "review_of": "03-route-visuals-camera",
       "root": "03-route-visuals-camera",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 2,
+      "status": "PASSED",
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -24204,6 +24210,14 @@
           "at": "2027-01-01T04:56:01Z",
           "sha": "3be541fc1f82eee0e63436e4daff90fd2a51c02c",
           "record": "development/autonomy/reviews/REV-03-route-visuals-camera-1.json"
+        },
+        {
+          "n": 2,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2027-01-01T07:06:10Z",
+          "sha": "43dacc3135dfd5afacd43ca2573568e4d5a6827a",
+          "record": "development/autonomy/reviews/REV-03-route-visuals-camera-2.json"
         }
       ],
       "history": [
@@ -24230,6 +24244,18 @@
           "from": "RUNNING",
           "to": "PENDING",
           "note": "NEEDS_FIX: repairs ['03-route-visuals-camera-fix1-1', '03-route-visuals-camera-fix1-2']"
+        },
+        {
+          "at": "2027-01-01T06:44:09Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T07:06:10Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
         }
       ],
       "created_by": "supervisor:03-route-visuals-camera",
@@ -24242,25 +24268,27 @@
         "development/autonomy/evidence/REV-03-route-visuals-camera/hazard_fixed_probe.gd",
         "development/autonomy/evidence/REV-03-route-visuals-camera/hazard_probe.gd",
         "development/autonomy/evidence/REV-03-route-visuals-camera/rendered_greybox_runs_rev.jsonl",
+        "development/autonomy/evidence/REV-03-route-visuals-camera/rendered_greybox_runs_rev3.jsonl",
         "development/autonomy/evidence/REV-03-route-visuals-camera/rendered_phase03_runs_rev.jsonl",
+        "development/autonomy/evidence/REV-03-route-visuals-camera/rendered_phase03_runs_rev3.jsonl",
         "development/autonomy/evidence/REV-03-route-visuals-camera/u05_probe.gd",
         "development/autonomy/handovers/REV-03-route-visuals-camera.md"
       ],
       "id": "REV-03-route-visuals-camera",
       "phase": "03",
-      "under_review_sha": "3be541fc1f82eee0e63436e4daff90fd2a51c02c",
-      "under_review_tree": "1cde1f5b412c67ca26a03aa632863551f4affd7a",
+      "under_review_sha": "43dacc3135dfd5afacd43ca2573568e4d5a6827a",
+      "under_review_tree": "0ae15e89f3205002f72983cd10be99b2a26c4231",
       "last_result": {
         "status": null,
         "summary": null,
         "tests": null,
         "self_check": null,
-        "next_action": "Schedule a focused repair in the tests/camera, scripts/capture, tests/capture, evidence and docs scope. Fix the _hazard_s fill in route_view_kit.gd _prepare_course and assert hazard_frames > 0 (ISS-1). Add a U05 window to TECHNICAL_WINDOWS and SAFE_WINDOWS and rename the F01 window (ISS-2). Correct CAPTURES.md p01/p05/p08 (ISS-3, ISS-4). Add U05 and preview-arrow captures at 1920x1080, 1280x720 and uw_ 2560x1080 (ISS-4, ISS-5). Delete the ten superseded non-uw 2560 captures (ISS-6). Correct TD-063 lines 4234/4343 and the KI-050 row (ISS-7). Then re-run tools/dev/import, tools/dev/run_tests -- --long and the default run (must stay under 60 s), and send the result to a fresh independent re-review.",
+        "next_action": "Accept 03-route-visuals-camera. When committing, the supervisor or owner may delete the 13 superseded capture files and captures/SUPERSEDED.md, as that note lists them; they are marked non-evidence. Note for later tasks: the default run has only about 0.8 s of headroom under 60 s (KI-066), so any new default-run test needs a matching saving.",
         "commit_message": null,
         "evidence": null,
         "blocker": null,
-        "verdict": "NEEDS_FIX",
-        "reason": "The code under review is unchanged since review session 1: the new snapshot differs only in review files, and disk blob sizes and mtimes match. The following check out on current evidence. Import exits 0. The default run passes: 150 suites, 1061 tests, failed=0, run_msec=59177. The long route-view suite passes. The shell plays the Phase 03 course from the documented argument. The rendered safe and technical runs and two rendered greybox runs reproduce their pinned finishes and hashes. The KI-067 probe reproduces. The AC1 environment suite covers every listed item with stated tolerances. AC2 fails on two major defects. (1) The V7 hazard check in tests/camera/route_view_kit.gd is vacuous: _prepare_course appends to a copy of the packed array, so hazards_ahead never returns a hazard, and no test requires hazard_frames > 0. (2) The U05 S-curve at main 60-150 m is in no camera window; the window named s_curve is the F01 swing. A reviewer probe that fills the hazard tables in memory shows the camera would pass both, so the repair is confined to tests and docs. AC4 fails on minor defects: the p01 description reverses the routes; there is no U05 S-curve capture (p08 is the F01 swing); no capture shows the preview arrows; superseded duplicate 2560 files remain; TD-063 and KI-050 contain stale statements. The captures themselves are real, correctly labelled temporary greybox, and the comparison sheets follow VRM 4.5."
+        "verdict": "PASS",
+        "reason": "This re-review covers the snapshot after repairs fix1-1 and fix1-2 of review 1. The work tree equals the snapshot: the only tracked differences are in supervisor ledgers, and 13 key untracked files match their blob sizes. All seven review-1 issues are repaired with current evidence. (ISS-1) The V7 hazard tables in route_view_kit.gd are now filled (38/7/3 entries, equal to the standing proxies). The view suite now requires measured hazard frames per window, per line and sequence, and per boost/Overdrive schedule. A mutation check shows the new checks catch the old bug. (ISS-2) The U05 S-curve window covers all four lines. My probe shows V2/V5/V7 holding there with hazards actually measured, no cuts or steps, and lane changes settling. The F01 window is correctly named. (ISS-3 to ISS-5) CAPTURES.md corrects p01 and adds p11 (U05) and p12 (preview arrows). I opened these at all three sizes: the arrow shapes (single-head straight vs double-head turned) read clearly. (ISS-6) The superseded files are explicitly marked in SUPERSEDED.md, which review 1 allowed. (ISS-7) TD-063 and KI-050 agree with the tree and the data. The repair also found and fixed a real defect the first review missed: the R04 ramp was drawn 1.6 m too high. It is now tested against the launch data. Reproduced on the snapshot: import exit 0; default run exit 0 with 1061 tests, failed=0, run_msec=59243 (< 60 s); long route-view suite 9/9; capture fixture long test 2/2; shell starts with --course=phase03; both rendered Phase 03 runs and all ten rendered greybox runs match their pinned finishes and hashes; KI-067 probe holds. The captures are real, correctly labelled temporary greybox for the mechanics gate only. Final art and performance are outside this task."
       }
     },
     {

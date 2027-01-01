@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RaceInputScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/race/race_input_script.gd" id="1_j8njb"]
+
+[resource]
+script = ExtResource("1_j8njb")
+script_id = &"route_safe_cap"
+description = "The rules of route_safe at the speed cap of 18 m/s, set through the base speed (G1 safe cap run, tests/track_generation/route_run_pilot.gd)."
+course_id = &"metro_phase03"
+race_seed = 20270101
+recorded_speed_mps = 18.0
+times_seconds = PackedFloat64Array(1.5083333333333333, 4.2, 5.2, 6.2, 9.516666666666667, 13.425, 14.958333333333334, 15.866666666666667, 23.141666666666666, 28.525, 29.541666666666668, 32.725, 36.30833333333333)
+pressed = PackedInt32Array(4, 1, 1, 2, 16, 1, 16, 2, 1, 2, 2, 4, 1)
+hold_from_seconds = PackedFloat64Array()
+hold_until_seconds = PackedFloat64Array()
+hold_bits = PackedInt32Array()

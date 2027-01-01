@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RaceInputScript" format=3]
+
+[ext_resource type="Script" path="res://scripts/race/race_input_script.gd" id="1_37oem"]
+
+[resource]
+script = ExtResource("1_37oem")
+script_id = &"route_technical"
+description = "Phase 03 course, slot 0, 12 m/s, no cards. The technical connector of U06 with its route transition, the rail of R02, the rail transfer of R03, the merge and the marked drop of R04 with trick and perfect landing, the shortcut of F01; perfect slides and dodges with E on the main route and BOOST when legal (G1 technical run, tests/track_generation/route_run_pilot.gd)."
+course_id = &"metro_phase03"
+race_seed = 20270101
+times_seconds = PackedFloat64Array(0, 3.933333333333333, 4.125, 6.975, 8.483333333333333, 8.875, 9.816666666666666, 13.916666666666666, 15.241666666666667, 15.45, 19.708333333333332, 20.383333333333333, 24.091666666666665, 26.241666666666667, 28.758333333333333, 28.966666666666665, 32.175, 36.00833333333333, 37.075, 39.483333333333334, 39.675, 39.80833333333333, 45.00833333333333, 46.358333333333334, 48.49166666666667, 50.34166666666667, 50.53333333333333, 51.725)
+pressed = PackedInt32Array(1, 16, 1, 2, 2, 64, 2, 16, 4, 64, 4, 64, 1, 4, 2, 64, 64, 1, 1, 8, 8, 64, 1, 4, 2, 16, 1, 2)
+hold_from_seconds = PackedFloat64Array(6.925, 37.025, 51.675)
+hold_until_seconds = PackedFloat64Array(10.183333333333334, 37.458333333333336, 52.108333333333334)
+hold_bits = PackedInt32Array(32, 32, 32)

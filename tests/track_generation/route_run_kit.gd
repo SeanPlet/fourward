@@ -234,7 +234,7 @@ static func _run(race: Dictionary) -> Dictionary:
 		"flow_granted": 0, "flow_spent": 0, "boosts": 0, "overdrives": 0, "mini_turbos": 0,
 		"cashouts": 0, "landing_penalties": 0, "perfect": {}, "perfect_ids": [],
 		"action_starts": 0, "window_starts": [], "grinds": [], "transfers": [], "hits": [],
-		"recoveries": [], "route_changes": [],
+		"recoveries": [], "route_changes": [], "spends": [],
 	}
 	var routes: PackedInt32Array = PackedInt32Array([before.motion.route_id])
 	var marks: PackedFloat64Array = progress_marks(the_course)
@@ -326,7 +326,7 @@ static func _run(race: Dictionary) -> Dictionary:
 		"split_marks": marks, "max_speed_mps": max_speed, "max_way_speed_mps": max_way_speed,
 		"effective_speed_mps": maxf(max_speed, max_way_speed),
 		"flow_by_source": sources["flow_by_source"], "credited": sources["credited"],
-		"flow_by_source_total": sources["total"],
+		"flow_by_source_total": sources["total"], "grants": sources["grants"],
 		"skill_log_dropped": simulation.get_skill_log_dropped(),
 		"meter_end": Kit.read_state(simulation).racer_of_slot(slot).flow.meter,
 		"pressed_bits": _pressed_bits(recording), "holds": recording.hold_count(),
@@ -367,9 +367,11 @@ static func _count(facts: Dictionary, event: RaceEvent, after: RacerState) -> vo
 		RaceEvents.BOOST_STARTED:
 			facts["boosts"] = int(facts["boosts"]) + 1
 			facts["flow_spent"] = int(facts["flow_spent"]) + amount
+			(facts["spends"] as Array).append([event.tick, "boost", amount])
 		RaceEvents.OVERDRIVE_STARTED:
 			facts["overdrives"] = int(facts["overdrives"]) + 1
 			facts["flow_spent"] = int(facts["flow_spent"]) + amount
+			(facts["spends"] as Array).append([event.tick, "overdrive", amount])
 		RaceEvents.POWERSTEP_CASHOUT:
 			facts["cashouts"] = int(facts["cashouts"]) + 1
 			if event.context_tags.has(SkillLog.REASON_MINI_TURBO):
@@ -408,7 +410,8 @@ static func _tags(event: RaceEvent) -> PackedStringArray:
 
 ## FLOW by source of the racer of `slot`: the records of the skill log with the outcome `granted`,
 ## summed by the action code of their key (`SOURCES`; code 8 by id: a rail transfer or a route
-## transition), and how often each (source, id) was credited. `total` is the sum.
+## transition), and how often each (source, id) was credited. `total` is the sum; `grants` lists
+## every such record as [race tick, "source id", base, multiplier, paid, reason, meter after].
 static func flow_by_source(simulation: RaceSimulation, slot: int,
 		the_course: RaceCourse) -> Dictionary:
 	var transfers: Dictionary[int, bool] = {}
@@ -416,6 +419,7 @@ static func flow_by_source(simulation: RaceSimulation, slot: int,
 		transfers[transfer.id] = true
 	var sources: Dictionary = {}
 	var credited: Dictionary = {}
+	var grants: Array = []
 	var total: int = 0
 	for entry: SkillLogEntry in simulation.get_skill_log():
 		if entry.slot != slot or entry.outcome != SkillLog.OUTCOME_GRANTED:
@@ -428,7 +432,9 @@ static func flow_by_source(simulation: RaceSimulation, slot: int,
 		total += entry.flow_change
 		var name: String = "%s %d" % [source, id.opportunity_id]
 		credited[name] = int(credited.get(name, 0)) + 1
-	return {"flow_by_source": sources, "credited": credited, "total": total}
+		grants.append([entry.tick, name, entry.base_flow, entry.multiplier, entry.flow_change,
+				String(entry.reason), entry.meter_after])
+	return {"flow_by_source": sources, "credited": credited, "total": total, "grants": grants}
 
 
 static func _pressed_bits(recording: RaceInputScript) -> int:

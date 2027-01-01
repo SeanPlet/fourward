@@ -45,8 +45,12 @@ extends RefCounted
 ## its entry volume (the parabola of the jump sampled as the movement samples it, at the speed of
 ## the tick); on a rail it presses the lane change of every transfer of that rail once, in the
 ## middle of its window, and never JUMP_CONTEXT. Quiet spans, where it presses no BOOST so that no
-## change of speed moves a timed take-off: `QUIET_SECONDS` at the speed cap before the technical
-## fork, and the branch behind it up to the end of its last rail.
+## change of speed falls between a timed take-off and the moment that it aims at: before the
+## technical fork and before the entry volume of every rail that it jumps on to, as long as the way
+## at the speed cap in the longer spend (boost or Overdrive) and one jump, plus `QUIET_MARGIN_M`. A
+## spend pressed before such a span has ended before the take-off; one pressed after it starts
+## after the landing. Elsewhere (the branch between its rails, a rail) it spends when it may, so
+## that a full meter does not swallow the rewards of the branch.
 ##
 ## RECOVERY. TECHNICAL without the transfer presses, which does not answer the first proxy of the
 ## elevated branch in the lane of its last jump rail beyond the end of that rail: it rides the rail
@@ -75,8 +79,8 @@ const SKIP_COST: int = 1000
 const CHAIN_MARGIN_M: float = 1.0
 ## A lane zone governs from this race time at the current speed before its start.
 const ZONE_SECONDS: float = 3.0
-## No BOOST press this race time at the speed cap before the technical fork.
-const QUIET_SECONDS: float = 3.0
+## Added to the length of every quiet span (see the head of the file).
+const QUIET_MARGIN_M: float = 2.0
 
 var kind: Kind = Kind.SAFE
 
@@ -230,12 +234,16 @@ func _plan_rails() -> void:
 			_jump_rails.append(rail)
 	_jump_rails.sort_custom(func(first: GrindRail, second: GrindRail) -> bool:
 		return first.entry_s < second.entry_s)
-	var last_end: float = 0.0
-	for rail: GrindRail in _course.rails:
-		last_end = maxf(last_end, rail.end_s)
 	for rail: GrindRail in _jump_rails:
-		_quiet.append({"route": rail.route_id, "from_s": 0.0, "to_s": last_end})
-		break
+		_quiet.append({"route": rail.route_id, "from_s": rail.entry_s - _quiet_length(),
+				"to_s": rail.entry_s + rail.entry_s_tolerance_m})
+
+
+## The length of a quiet span (see the head of the file).
+func _quiet_length() -> float:
+	var spend: float = maxf(_flow.boost_seconds, _flow.overdrive_seconds)
+	var jump: float = float(_params.jump_air_ticks) * _params.tick_seconds
+	return (spend + jump) * _params.speed_cap + QUIET_MARGIN_M
 
 
 ## The forks that the kind takes, the lane of each, and the lane zones of the safe kinds.
@@ -252,8 +260,8 @@ func _plan_forks() -> void:
 		if fork.technical:
 			_technical_fork = fork
 			if is_technical():
-				_quiet.append({"route": 0, "from_s": fork.from_s - QUIET_SECONDS
-						* _params.speed_cap, "to_s": fork.from_s})
+				_quiet.append({"route": 0, "from_s": fork.from_s - _quiet_length(),
+						"to_s": fork.from_s})
 		var lanes: PackedInt32Array = PackedInt32Array()
 		if takes:
 			_fork_lanes[index] = _fork_lane(fork)

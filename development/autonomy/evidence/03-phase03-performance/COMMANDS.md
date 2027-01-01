@@ -164,4 +164,34 @@ of section 1.4 the whole hygiene suite took 4784 ms and this test passed; the fu
 
 $ tools/dev/import — exit 0, no `SCRIPT ERROR` or `Parse Error` line.
 
+### 1.6 Session 4 (2027-01-01): the recorder run, the harness check of the traversal items (no export)
+
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/record_stress_traversal.gd
+
+Third call exit 0, `RECORD_SUMMARY scripts=4 failed=0` (full output: `record_stress_traversal.log` of this folder;
+the first call stopped at the set-up by transfer 932, fixed by rail 912 ending at 91 m; the second judged the fork
+tick of the branch pair by the raw checker, fixed by `ScriptedRaceRuns.RouteWays.judge`). Written:
+`resources/maps/stress_traversal/stress_traversal_course.tres` and `_opportunities.tres`,
+`resources/maps/stress_scripts/stress_traversal_0.tres` to `_3.tres`; then `resources/benchmark/stress_traversal_race.tres`
+(with one `BranchPreview`, marker 26.9 m) and `preset_stress_traversal.tres`; `BenchStressRace.previews`; the new
+`scripts/benchmark/bench_traversal_check.gd` and the records `phase03_check` and `phase03_additions`.
+
+$ tools/dev/import — exit 0 (twice), no `SCRIPT ERROR` or `Parse Error` line.
+
+Diagnostic run with the editor binary (no campaign run; it judges nothing):
+
+$ tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=stress_traversal --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=probe_traversal_editor --out=res://development/autonomy/evidence/03-phase03-performance/probe/probe_traversal_editor.json
+
+```
+BENCH_RESULT valid=true label=probe_traversal_editor preset=stress_traversal layers=track,facades,crowd,skyline,train,racers,fx density=1.0 quality=high render_scale=1.0 run_kind=warm renderer=forward_plus/d3d12 viewport=1920x1080 frames=8164 mean_ms=2.4498 median_ms=2.323 p95_ms=3.46 p99_ms=4.038 max_ms=7.371 low1_fps=214.65 hitch33=0 hitch50=0 cpu_ms=0.5581 gpu_ms=0.8751 draw_calls=285.0 primitives=69704.0 hash=7325931286cb out=res://development/autonomy/evidence/03-phase03-performance/probe/probe_traversal_editor.json
+```
+
+Its `phase03_check`: route split (843 measured frames two and two), four grinding (507), lean (577 frames all four
+leaning, target 16 deg for every racer, drawn roll at most 14.656 deg), the ten effect parts at their caps, the
+callouts GRIND 779 / RAIL TRANSFER 467 / ROUTE TRANSITION 434 frames, hold; `pieces_in_view` failed only by the
+start line of route 0 (behind the camera; the check now judges the batches of the traversal items alone). The
+preview arrows are in view in 5 measured frames. **Finding:** the course has no `dividers` batch:
+`RoutePieces._add_connectors` draws no divider for a narrow branch (2 lanes or fewer: walls instead), so the
+branch is to get 3 lanes before the rules and the export (handover, next action).
+
 The rules of the campaign (section 2, to be written) come before the first export and the first measured run.

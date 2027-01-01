@@ -24,6 +24,14 @@ const EVENTS: Dictionary = {
 }
 ## A racer leans in a frame when its drawn roll is at least this many degrees.
 const LEANING_DEG: float = 1.0
+## The piece batches that the traversal items add (TD-063); the check needs every one of them that
+## the course has in view, and a preview arrow. The batches of route 0 (surface, lines, gates) are
+## seen but not judged.
+const TRAVERSAL_BATCHES: Array[StringName] = [
+	RoutePieces.BATCH_WALLS, RoutePieces.BATCH_DIVIDERS, RoutePieces.BATCH_SUPPORTS,
+	RoutePieces.BATCH_RAILS, RoutePieces.BATCH_RAIL_POSTS, RoutePieces.BATCH_TRANSFERS,
+	RoutePieces.BATCH_DROPS,
+]
 
 ## The switches of the run: `track`, `simulation`, `racers`, `flow_effects`, `hud`, `audio`.
 var switches: Dictionary = {}
@@ -156,9 +164,13 @@ func record(effects: Dictionary, local_slot: int) -> Dictionary:
 	var simulation: bool = bool(switches.get("simulation", false))
 	var flow: bool = bool(switches.get("flow_effects", false)) and simulation
 	var items: Dictionary = {}
-	var all_in_view: bool = not _view_frames.is_empty() and _arrow_frames > 0
+	var all_in_view: bool = _arrow_frames > 0
+	var judged: int = 0
 	for batch: String in _view_frames:
-		all_in_view = all_in_view and int(_view_frames[batch]) > 0
+		if TRAVERSAL_BATCHES.has(StringName(batch)):
+			judged += 1
+			all_in_view = all_in_view and int(_view_frames[batch]) > 0
+	all_in_view = all_in_view and judged > 0
 	items["pieces_in_view"] = _item(bool(switches.get("track", false)), all_in_view, {
 		"measured_frames_per_batch": _view_frames.duplicate(),
 		"measured_frames_with_a_preview_arrow": _arrow_frames})

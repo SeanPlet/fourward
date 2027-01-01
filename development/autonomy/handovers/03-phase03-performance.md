@@ -71,7 +71,32 @@ MERGED), KI-066 (test time).
   3 rows at once, draft indicator shown; audio -> cues grind_start, grind_loop, rail_transfer, route_transition,
   draft_start played in the measured interval. New record `phase03_additions` (census: route pieces + arrows +
   colliders of track_visuals; HUD draft indicator; grind sparks part) -> Phase 03 file = max over warm runs at bd.
-- NEXT ACTION (exact): 1) add `phase03_additions_record()` + per-run `phase03_check` to bench_stress_actors.gd /
+- DONE (checkpoint 2): new `scripts/benchmark/bench_traversal_check.gd` (BenchTraversalCheck: items pieces_in_view,
+  route_split, four_grinding, lean, effects_at_cap, callouts, draft_indicator, cues; `holds`); BenchStressActors
+  `track_visuals` var (set by the corridor), `_traversal_check` fed in _show (measured frames), _on_tick_completed
+  (events), _on_cue_played; `is_traversal()`, `phase03_check_record()`, `phase03_additions_record()`; corridor
+  extra_record adds `phase03_check` + `phase03_additions` on a traversal course. `tools/dev/import` exit 0.
+  Editor probe (NOT a campaign run): `tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080
+  --disable-vsync -- --preset=stress_traversal ... --out=res://development/autonomy/evidence/03-phase03-performance/
+  probe/probe_traversal_editor.json` (no `--run=benchmark` with capture) -> valid=true p99 4.038 (editor binary)
+  draw_calls 285. NEXT: read its phase03_check (grep "holds"), fix items, then tests/time/rules/export.
+- END OF SESSION 4 (exact): probe phase03_check: everything holds except pieces_in_view (start_line 0 frames ->
+  FIXED: only TRAVERSAL_BATCHES walls/dividers/supports/rails/rail_posts/transfer_cues/drop_lips are judged, +
+  arrows; import exit 0). Arrows in view 5 measured frames. FINDING: NO `dividers` batch: RoutePieces
+  `_add_connectors` l.398 skips dividers when `is_narrow(branch)` (lane_count <= NARROW_MAX_LANES 2 -> walls). The
+  task needs "a fork and a merge with dividers" -> NEXT SESSION FIRST: make the branch 3 lanes (CourseRoute.create(
+  L, 3, ...); fork/merge from_lanes/to_lanes 3 lanes, e.g. route 0 [0,1,2] <-> branch [0,1,2]); then the route-0
+  pair must NOT be in a fork lane at 56.5 (it is in lane 2 from s 42 now): move the route-0 rails to lanes 3/4
+  (R_a lane 3 58..92, R_b lane 4 72..91; lane 4 train reach starts 100 -> ok; check 1 m rules) and LANE_TWO_S rule
+  to lane 3, and its exit path 4/3 -> ... -> 0 before PHASE_C_S 98 (3-4 lane changes: may need PHASE_C_S later or
+  lane 1); branch pair stays lane 1 (middle of 3); recompute world gap (tool prints world_gap_m; must be 0),
+  preview (lane changes needed = 2 -> 1.32 s; MARKER_S may move later: <= 56.5 - 2.88 - 18*1.32 = 29.86), anchor,
+  rails on branch lanes 0/1 ok. Re-run the recorder until failed=0, then re-run the editor probe and read
+  `phase03_check` (dividers frames > 0, holds true). Then: tests (race/preset data + BenchTraversalCheck.box_in_view
+  + record keys; cheap), test-time savings (run_msec 60203 > 60 s), full run_tests, rules R23+ (COMMANDS sec 2),
+  export release+debug (tools/dev/export release "Windows Desktop" perf_phase03 / debug ... perf_phase03_debug),
+  preflight, campaign (plan above), tools (copy/compare/tables), docs.
+- OLD NEXT ACTION: 1) add `phase03_additions_record()` + per-run `phase03_check` to bench_stress_actors.gd /
   bench_stress_corridor.gd extra_record (keys only when the race has rails/branches, so Phase 01/02 records keep
   their keys); 2) tools/dev/import; a quick editor run `tools/dev/godot res://scenes/benchmark/benchmark.tscn
   --resolution 1920x1080 -- --run=benchmark --preset=stress_traversal --warmup=5 --duration=20 --label=probe

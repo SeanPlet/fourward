@@ -22135,7 +22135,7 @@
       "root": "03-route-visuals-camera",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -22151,6 +22151,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T01:10:23Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 2, following the NEXT ACTION of development/autonomy/handovers/03-route-visuals-camera.md: (1) run tools/dev/import and tools/dev/run_tests for the baseline and record run_msec and the time of"
+        },
+        {
+          "at": "2027-01-01T01:10:24Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -22158,10 +22170,68 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/03-route-visuals-camera/COMMANDS.md",
+        "development/autonomy/handovers/03-route-visuals-camera.md"
+      ],
       "id": "03-route-visuals-camera",
       "phase": "03",
-      "lineage_started_at": "2027-01-01T01:05:30Z"
+      "lineage_started_at": "2027-01-01T01:05:30Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 was spent on the required reading and on the code that the task must change. It ended when the supervisor's checkpoint arrived at 67% of the context. Nothing in the game, tests or docs was changed. What I read: the pack sections (MASTER, 03, 08, 09, 13), PHASE_03.md, VISUAL_REFERENCE_MAP.md, TRACK_SEGMENT_GUIDE.md, the open KI rows (KI-048/050/066/067/073-080), RaceCourse/CourseRoute/RouteGraph/RouteConnector/GrindRail/RailTransfer, CourseVisuals, the follow camera model, config, node and avoidance, ViewProjection, and the camera test kit and suites. The findings and a fixed design plan are written in the handover. It covers: a camera 'trail' that keeps the camera on the racer's travelled path across forks, merges and drops with the lateral spring re-based instead of cut; multi-route CourseVisuals; the course seam; the F3 route display; and the capture order. Two risks limit the work. KI-080: the hygiene load test, which is outside my scope, measures about 4979-5014 ms against a 5000 ms limit, so the new scripts this task must add will probably make the default run fail by time. KI-066: the default run is at 59.2-60.0 s against 60 s. I am proposing a bounded task for KI-080.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "not_run",
+            "evidence": "No game, test or document file was changed in session 1; the baseline run is the first step of session 2 (handover NEXT ACTION 1)."
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "not_run",
+            "evidence": "Not run in session 1 for the same reason; run_msec before the work and the hygiene suite time are to be recorded at the start of session 2."
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "tests/environment checks every route surface, rail, divider, preview marker and proxy mesh against its data, and fork/merge/drop coincidence within a stated tolerance",
+            "status": "fail",
+            "evidence": "Not built in session 1; design in the handover (CourseVisuals multi-route)."
+          },
+          {
+            "criterion": "tests/camera shows V1-V7 on the S-curve, forks, merges, drops and rails at 12 and 18 m/s with four frame sequences, and V2/V5/V7 in boost and Overdrive; no cut at a route change, cut at a placement",
+            "status": "fail",
+            "evidence": "Not built; the current model cuts on every route change (follow_camera_model.gd advance). Camera trail design in the handover."
+          },
+          {
+            "criterion": "Phase 03 course plays from the documented command; rendered safe/technical runs match headless finishes and hashes; ten greybox finishes keep tick 3794 and hashes",
+            "status": "fail",
+            "evidence": "Not built; the game is unchanged, so the greybox finishes are unchanged."
+          },
+          {
+            "criterion": "Captures and comparison sheets at 1920x1080, 1280x720, 2560x1080 with CAPTURES.md; KI-048, KI-050, KI-067 updated",
+            "status": "fail",
+            "evidence": "Not started."
+          },
+          {
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec under 60 s",
+            "status": "unverified",
+            "evidence": "Not run in session 1 (no change); the supervisor's own check is authoritative."
+          }
+        ],
+        "next_action": "Session 2, following the NEXT ACTION of development/autonomy/handovers/03-route-visuals-camera.md: (1) run tools/dev/import and tools/dev/run_tests for the baseline and record run_msec and the time of tests/hygiene/test_scripts.gd in the evidence COMMANDS.md; (2) read game_manager.gd, race_screen.gd, scripted_race_runs.gd, user_args.gd, collision_display.gd, offscreen_indicators.gd, tests/environment/test_course_visuals.gd and course_assembly.gd; (3) build the camera trail (no cut at a connector, cut at a placement) with its tests, then multi-route CourseVisuals, the course seam (documented user argument), the F3 route display, the captures, and the docs and KI updates. If possible, schedule the proposed KI-080 hygiene task first so that new scripts do not fail the load test by time.",
+        "commit_message": "docs(autonomy): record the session 1 handover of the route visuals and camera task",
+        "evidence": [
+          "development/autonomy/evidence/03-route-visuals-camera/COMMANDS.md: session 1 record (git log only; HEAD 88965f9)",
+          "development/autonomy/handovers/03-route-visuals-camera.md: code facts, risks KI-080/KI-066, design plan, exact next action",
+          "KI-080 row of docs/KNOWN_ISSUES.md (read): hygiene load test 4979-5014 ms in whole runs, 5140-5174 ms and failing in filtered runs, against the 5000 ms limit",
+          "scripts/camera/follow_camera_model.gd (read): the camera cuts on every route change (route_id != _route_id), which is the behaviour this task must change for forks, merges and drops",
+          "scripts/environment/course_visuals.gd (read): _add_box always maps through route 0, so only route 0 gets surfaces, lines, edges and gates"
+        ],
+        "blocker": null,
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

@@ -1,0 +1,115 @@
+{
+  "recorded_at": "2027-01-01T11:03:44Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-03-traversal-audio-cues",
+    "reviewed_task_id": "03-traversal-audio-cues",
+    "reviewed_sha": "9d10ed54c96e7d5e2ae56ac85bd1baf2f03a19cd",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "Each new cue plays only for its confirmed event of the local racer (event-fixture tests), never for a refused grant, a repeated id or a rival; the grind loop stops at exit, hop, fall and finish",
+        "status": "PASS",
+        "evidence": [
+          "tests/audio/test_traversal_cues.gd::test_each_traversal_cue_plays_only_for_its_confirmed_event_of_the_local_racer (fixtures: rival slot, other race, PREDICTED validity, same event id twice -> nothing; rival transfer_started not noted)",
+          "tests/audio/test_traversal_cues.gd::test_the_grind_loop_stops_at_exit_hop_fall_and_finish (grind_ended completed/hop/minor/major, fell, hit, finished, race_ended: one stop each; transfer and rival events keep it; state copy off rail stops; hold expiry stops)",
+          "tests/audio/test_traversal_cues.gd::test_a_refused_or_repeated_transfer_grant_plays_no_transfer_cue (real race: not_cleared and duplicate grants play nothing; republished events play nothing)",
+          "scripts/audio/audio_cue_router.gd:103-163 (CONFIRMED only, race_id and actor_slot filters, event_id dedup before routing)",
+          "scripts/flow/grind_judge.gd:332-348 (a refused/duplicate grant appends no PERFECT_ACTION change, so no event is published)",
+          "scripts/race/race_course.gd:612-635 (transfer ids and technical connector transition ids share one validated id namespace, so the router's transfer_started classification is sound)",
+          "tools/dev/run_tests (reviewer run): test_traversal_cues tests=6 failed=0",
+          "development/autonomy/evidence/REV-03-traversal-audio-cues/course_audio_probe.gd: Phase 03 course route_technical/route_recovery at 60 and 120 ticks/s: cue counts equal the local racer's events, rail_transfer told by course ids agrees with the router, loop_ticks_wrong=0, PROBE_RESULT problems=0"
+        ],
+        "notes": "Follows the TD-056 convention of Phase 02: a repeated event id plays nothing and a refused grant publishes no event. grind_start and grind_loop are cues of the physical grind, like the grind sparks. The rail_grind grant has no cue of its own, because the task names none (KI-081 item 1). A reviewer probe confirmed the behaviour on the real Phase 03 course, not only on the rail fixture."
+      },
+      {
+        "id": "AC2",
+        "requirement": "The voice cap holds and a hit cue is never dropped for a Phase 03 cue (test); synthesis gives identical bytes on every generation, with peaks below full scale (test)",
+        "status": "PASS",
+        "evidence": [
+          "tests/audio/test_traversal_cues.gd::test_the_cap_holds_and_a_hit_is_never_dropped_for_a_traversal_cue (100 traversal events never exceed cap 8; hit plays in a full pool at its own volume; in a pool of hits every traversal cue and the loop are dropped and no hit voice is taken; nothing ducked)",
+          "tests/audio/test_traversal_cues.gd::test_the_traversal_cues_are_synthesised_repeatably_below_full_scale (second generation equal SHA-256, peak < 1 and <= 0.9, loop seam check, Phase 02 digest f979c7d9...512a)",
+          "scripts/audio/audio_voice_pool.gd:34-56 (a cue takes only voices of priority <= its own; all five traversal cues are SKILL, hit is HAZARD)",
+          "tools/dev/godot --headless -s res://tests/audio/cue_report.gd (third process, reviewer): CUE_SET streams=23 digest=f3c78cfaf4e61cd628b251872b7ec3a71340d338a0c7e5148f2708f72c05329d, CUE_SET_FIRST streams=18 digest=f979c7d97aea9613c662f720098b7b426cee184c8984587658a2b4112513912a, CUE_RESULT problems=0, max peak 0.7000",
+          "development/autonomy/evidence/02-flow-audio-cues/COMMANDS.md lines 132 and 256 (the Phase 02 digest matches)",
+          "development/autonomy/evidence/03-traversal-audio-cues/CUES.md"
+        ],
+        "notes": "Three processes (two by the builder, one by the reviewer) gave the same digests. The 18 Phase 02 streams are unchanged to the byte. On the Phase 03 course the probe saw at most 5 voices at once and 0 drops."
+      },
+      {
+        "id": "AC3",
+        "requirement": "A scripted race with a grind, a transfer and a draft gives the same simulation hashes with audio as without (presentation writes no state; the R6 architecture scan passes)",
+        "status": "PASS",
+        "evidence": [
+          "tests/audio/test_traversal_cues.gd::test_a_scripted_race_with_a_grind_a_transfer_and_a_draft_gives_the_same_hashes (two racers on the rail fixture in lockstep; grind, transfer, draft and hop of the local racer; hashes_differ == 0 every tick; loop plays exactly while GRINDING)",
+          "tests/architecture/test_layer_rules.gd::test_no_script_of_the_audio_writes_simulation_state (R6 scan of scripts/audio; reviewer run: 12 tests failed=0)",
+          "tests/architecture/test_architecture_scan.gd 15 tests failed=0 (reviewer run)",
+          "course_audio_probe.gd (reviewer): hashes_differ=0 over 3387/6773 ticks (route_technical) and 3425/6850 ticks (route_recovery) on the Phase 03 course, final hashes equal",
+          "git status / git diff HEAD --stat: no file under scripts/ outside scripts/audio changed; no simulation data changed"
+        ],
+        "notes": "The builder's own test and an independent full-course probe both show equal hashes in every tick. The audio module only reads events and state copies."
+      },
+      {
+        "id": "AC4",
+        "requirement": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s; what a person hears is reported as unverified (KI-007)",
+        "status": "PASS",
+        "evidence": [
+          "tools/dev/import (reviewer): exit 0, no SCRIPT ERROR / Parse Error",
+          "tools/dev/run_tests (reviewer): exit 0, TESTS_SUMMARY suites=154 tests=1077 failed=0, TESTS_DURATION run_msec=59869, engine_warnings=0",
+          "development/autonomy/evidence/03-traversal-audio-cues/COMMANDS.md sections 4.2, 4.4 and 4.5: run_msec 59250, 59753, 59011, failed=0 (before the task 59083)",
+          "docs/KNOWN_ISSUES.md KI-007 (line 407) and KI-081; development/autonomy/evidence/03-traversal-audio-cues/CUES.md section 'Unverified (KI-007)'; docs/DEVELOPMENT_STATUS.md Phase 03 task-log row"
+        ],
+        "notes": "Every recorded run is under 60 s, but the margin is thin (59.0 to 59.9 s; the reviewer run left 131 ms). That is tracked in the OPEN item KI-066 and is not a failure of this criterion. What a person hears is reported as unverified everywhere."
+      },
+      {
+        "id": "SCOPE-1",
+        "requirement": "Task boundaries: changes only inside scripts/audio, resources/audio, tests/audio, tests/data and the listed docs; no change to public interfaces, the simulation or any budget; cue parameters are data with a data suite; docs/ASSET_LICENSES.md records the synthesis",
+        "status": "PASS",
+        "evidence": [
+          "git status / git diff HEAD --stat (changed files all within task scope plus its evidence and handover; supervisor ledgers excluded)",
+          "scripts/audio/* diff: additive methods, fields and signal only; existing signatures of configure, begin_race, show_state, advance, cue_played and cue_dropped unchanged; Play._init gained a defaulted parameter",
+          "resources/audio/feedback_cues.tres (five cues appended) + tests/data/test_traversal_cue_defaults.gd (3 tests against TD-065 item 7)",
+          "docs/ASSET_LICENSES.md section 2.10 (run-time synthesis, no file recorded or downloaded)",
+          "docs/PERFORMANCE_BUDGETS.md unchanged"
+        ],
+        "notes": "Non-blocking observation: AudioManager.configure resets _loop_voice without stopping a loop player that is playing. No path reaches this today, because configure is called once in RaceScreen._ready before any race."
+      }
+    ],
+    "issues": [],
+    "images_inspected": [],
+    "commands_run": [
+      {
+        "command": "git status; git diff HEAD --stat; git diff HEAD -- scripts/audio/* tests/audio/* docs/*",
+        "outcome": "Changes confined to the task scope (scripts/audio, resources/audio, tests/audio, tests/data, six docs, evidence, handover) plus supervisor ledgers; no simulation, budget or project settings file"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "Exit 0; first_scan_filesystem and loading_editor_layout DONE; no SCRIPT ERROR / Parse Error"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "Exit 0; TESTS_SUMMARY suites=154 tests=1077 failed=0; run_msec=59869; engine_warnings=0; test_traversal_cues 6/6, test_traversal_cue_defaults 3/3, test_audio_cues 7/7, test_layer_rules 12/12, test_architecture_scan 15/15"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://tests/audio/cue_report.gd",
+        "outcome": "Exit 0; CUE_SET streams=23 digest=f3c78cfa...c05329d and CUE_SET_FIRST streams=18 digest=f979c7d9...512a, identical to the builder's two processes and the Phase 02 evidence; CUE_RESULT problems=0; max peak 0.70"
+      },
+      {
+        "command": "tools/dev/godot_docs AudioStreamWAV",
+        "outcome": "Denied (no approval surface); the cached .godot/engine_docs/doc/classes/AudioStreamWAV.xml and AudioStreamPlayer.xml were read instead"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-03-traversal-audio-cues/course_audio_probe.gd",
+        "outcome": "Exit 0, PROBE_RESULT problems=0: on the Phase 03 course (route_technical and route_recovery at 60 and 120 ticks/s) hashes with audio equal those without in every tick; cue counts equal the local racer's events (technical: grind_start 2, grind_loop 2, rail_transfer 1, route_transition 1); loop_ticks_wrong 0; dropped 0; most voices 5 of 8. The exit warning about 4 leaked ObjectDB instances comes from the probe's test-kit caches"
+      }
+    ],
+    "reason": "All four acceptance criteria pass on current evidence that I reproduced. Import exits 0. The full default run exits 0 with failed=0 (154 suites, 1077 tests) in 59,869 ms, under 60 s. The cue report in a third process gives the builder's digests exactly, the 18 Phase 02 streams are byte-identical, and the highest peak is 0.70. The router plays the five traversal cues only for confirmed events of the local racer in its own race. Rivals, other races, predictions and repeated event ids play nothing, and refused or duplicate grants publish no event, so they play nothing either. The grind loop stops at every end of a grind, including the state-copy and hold-expiry backstops. Hits keep priority, the cap holds and nothing is ducked. An independent probe of the real Phase 03 course at both rates showed equal hashes with and without audio in every tick, cue counts matching the events, and the loop playing in exactly the grinding ticks. The R6 scan of scripts/audio passes and no simulation file changed. What a person hears is reported as unverified (KI-007, KI-081). Non-blocking notes: the run-time margin is thin (KI-066 OPEN); the rail-grind grant has no cue of its own, because the task names none (KI-081); and AudioManager.configure would not stop a playing loop if it were called mid-grind, which no code path does today.",
+    "next_action": "Supervisor: accept 03-traversal-audio-cues at snapshot 9d10ed54c96e7d5e2ae56ac85bd1baf2f03a19cd, make the green checkpoint, and schedule the next eligible task (03-phase03-performance once its other prerequisites are PASSED). The default run has under 1 s of room below the 60 s rule (KI-066), so the next task that adds tests must budget for it."
+  },
+  "reviewer": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  }
+}

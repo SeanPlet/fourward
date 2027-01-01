@@ -62,8 +62,12 @@ func test_the_cues_are_data_made_by_project_code_repeatably_below_full_scale() -
 		var cue: AudioCue = bank.cue_of(key)
 		var stream: AudioStreamWAV = bank.stream_of(key)
 		var bytes: PackedByteArray = stream.data
+		# Since task 03-traversal-audio-cues the grind loop repeats its one segment; every other
+		# stream plays once.
+		var loop_mode: AudioStreamWAV.LoopMode = (AudioStreamWAV.LOOP_FORWARD if cue.loop
+				else AudioStreamWAV.LOOP_DISABLED)
 		check(stream.format == AudioStreamWAV.FORMAT_16_BITS and not stream.stereo
-				and stream.loop_mode == AudioStreamWAV.LOOP_DISABLED, "%s: 16-bit mono once" % key)
+				and stream.loop_mode == loop_mode, "%s: 16-bit mono, looped only if a loop" % key)
 		check_eq(stream.mix_rate, _cue_set.sample_rate, "%s: sample rate" % key)
 		check_eq(AudioCueSynth.sample_count(bytes), roundi(cue.note_seconds
 				* _cue_set.sample_rate) * cue.notes_hz.size(), "%s: samples" % key)

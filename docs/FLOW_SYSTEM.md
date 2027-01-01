@@ -71,6 +71,11 @@ multimeshes; TD-064), the rail rows of section 19.3 and the feedback lines of se
 Presentation only: no rule, no byte and no hash changed. Its outputs are in
 `development/autonomy/evidence/03-traversal-feedback/` (`COMMANDS.md`, `CAPTURES.md`)._
 
+_Extended by task `03-traversal-audio-cues` on 2027-01-01 (Phase 03): section 23 (the traversal cues: grind start,
+the bounded grind loop, rail transfer, route transition and a quiet draft start; TD-065) and the cue lines of sections
+13, 20.7, 20.12, 21.9 and 22.8. Presentation only: no rule, no byte and no hash changed. Its outputs are in
+`development/autonomy/evidence/03-traversal-audio-cues/` (`COMMANDS.md`, `CUES.md`)._
+
 **State.** Built in Phase 02 and extended in Phase 03; this file states no gate result. **Five sources of FLOW
 exist on the greybox course: the perfect dodge and the perfect
 slide** of task `02-perfect-dodge-slide` (section 14; TD-048), **the Powerstep** of task `02-powerstep-chain`
@@ -715,7 +720,7 @@ What Phase 03 has added and what it still owes:
 | `03-rail-grinding` | Done on 2026-12-30: rails, the grind hop, rail transfers, technical connectors, the rail grind and the perfect route transition in the simulation; section 20 |
 | `03-slipstream` | Done on 2026-12-31: the draft of a rival as passive FLOW with its delay, its cap per encounter, its renewal and the guards D1 to D6 (01 "Slipstream / overtaking"); section 21. The draft indicator came with task `03-traversal-feedback` (section 22); the cue belongs to `03-traversal-audio-cues` (KI-076) |
 | `03-segment-templates` | Rails, transfers and technical connectors on a course that is played: until then the greybox course has none and they are paid on the fixture course of the tests only |
-| `03-route-visuals-camera`, `03-traversal-feedback`, `03-traversal-audio-cues` | The drawing of a rail (done by `03-route-visuals-camera`, TD-063), the GRIND, RAIL TRANSFER and ROUTE TRANSITION callouts, the lean and the grind sparks (done on 2027-01-01 by `03-traversal-feedback`, TD-064; section 22), and the cues of a grind. Until `03-traversal-audio-cues` a `perfect_action` with the tag `rail_grind` or `route_transition` plays no cue (`AudioCueRouter` takes the tags that it knows and nothing else) |
+| `03-route-visuals-camera`, `03-traversal-feedback`, `03-traversal-audio-cues` | The drawing of a rail (done by `03-route-visuals-camera`, TD-063), the GRIND, RAIL TRANSFER and ROUTE TRANSITION callouts, the lean and the grind sparks (done on 2027-01-01 by `03-traversal-feedback`, TD-064; section 22), and the cues of a grind. Until `03-traversal-audio-cues` a `perfect_action` with the tag `rail_grind` or `route_transition` plays no cue (`AudioCueRouter` takes the tags that it knows and nothing else). The cues are done on 2027-01-01 by `03-traversal-audio-cues` (TD-065; section 23): grind start, the grind loop, rail transfer, route transition and draft start; the `rail_grind` grant itself still plays no cue of its own |
 
 Tokens belong to a later phase. A Powerstep on a tagged technical route transition is not built: a rail transfer is
 no lane change of the ground, so it makes no skid and no Powerstep record (section 20.5; KI-075). The athlete
@@ -1706,6 +1711,9 @@ began:
 `rail_grind` or `route_transition` per accepted grant. A refused or unpaid outcome publishes no event: it is in the
 skill log only. Since task `03-traversal-feedback` the callouts GRIND, RAIL TRANSFER and ROUTE TRANSITION answer the
 `perfect_action` events (section 22.2); no cue answers them until task `03-traversal-audio-cues` (section 13).
+Since that task (section 23) `grind_started` plays the grind start and the grind loop, the ends of a grind stop
+the loop, and a `perfect_action` with the tag `route_transition` plays the rail transfer or the route transition
+cue; the tag `rail_grind` plays none.
 
 ### 20.8 State and bytes
 
@@ -1840,7 +1848,9 @@ new value.
   branch is proven for `RailField` alone (KI-075).
 - A rail is not drawn, has no callout and no cue (section 13). A Powerstep on a tagged route transition is not
   built (KI-075). _Since tasks `03-route-visuals-camera` and `03-traversal-feedback`:_ a rail is drawn as greybox
-  (TD-063) and has its callouts, the lean and the grind sparks (section 22); the cue is still missing.
+  (TD-063) and has its callouts, the lean and the grind sparks (section 22); the cue is still missing. _Since task
+  `03-traversal-audio-cues`:_ a grind has its start cue and its loop, a transfer and a transition their cues
+  (section 23); what a person hears is unverified (KI-007).
 - The plan values are untested by a person: whether an entry, a transfer or a transition feels fair is unverified
   (KI-007).
 
@@ -2103,7 +2113,9 @@ did not change), the size and the version in `tests/flow/test_flow_state.gd`, th
   `03-traversal-feedback` and the cue to task `03-traversal-audio-cues`, which read `RacerState.draft` and the two
   events. A `flow_granted` with the tag `draft` moves the FLOW panel like any grant (KI-076). _Since task
   `03-traversal-feedback`:_ the DRAFT plate of the HUD shows while a draft of the local racer accrues, and the F5
-  read-out prints the draft (section 22.4); a draft point still has no callout of its own and no cue.
+  read-out prints the draft (section 22.4); a draft point still has no callout of its own and no cue. _Since task
+  `03-traversal-audio-cues`:_ a quiet cue plays at the confirmed `draft_started` of the local racer (section 23);
+  a draft point and `draft_ended` play none.
 - **The playable race has no rival.** The race of the application has one racer until the AI of Phase 04 and the
   players of Phase 05, so a person cannot draft in it yet. Races with recorded rivals (the capture fixtures, the
   stress corridor) run the rule.
@@ -2209,7 +2221,78 @@ the nine multimeshes for the benchmark harness until it moves to `MERGED`.
 
 ### 22.8 Limits
 
-- The cues of a grind, a transfer, a transition and a draft belong to task `03-traversal-audio-cues`.
+- The cues of a grind, a transfer, a transition and a draft belong to task `03-traversal-audio-cues`. _Done by
+  it (section 23)._
 - Rivals are not drawn in the world before Phase 07, so the rival that gives a draft is seen in the standings only.
 - The benchmark harness measures `PER_SHAPE` until it moves to `MERGED` (KI-071).
 - The lean, the sparks and the plate are unjudged by a person (KI-007).
+
+## 23. Traversal cues (task `03-traversal-audio-cues`; TD-065)
+
+01 "HUD and audiovisual feedback"; MASTER section 10 ("distinct audio for perfect actions") and 13 (event-driven
+sounds that never set the timing of an input; hazard sounds first). Presentation, as sections 19 and 22: the cues
+read confirmed events and state copies, write no simulation state (R6) and decide no reward; no rule, byte or hash
+changed. The sounds are synthesised at run time from numbers (`docs/ASSET_LICENSES.md`); nothing is recorded or
+downloaded. The outputs are in `development/autonomy/evidence/03-traversal-audio-cues/` (`COMMANDS.md`, `CUES.md`).
+
+### 23.1 Where the code is
+
+| Part | Where |
+|---|---|
+| The five recipes | `resources/audio/feedback_cues.tres` (`grind_start`, `grind_loop`, `rail_transfer`, `route_transition`, `draft_start`, after the cues of TD-056) |
+| A loop cue and its tremolo | `scripts/audio/audio_cue.gd` (group "Loop and tremolo": `loop`, `hold_seconds`, `tremolo_hz`, `tremolo_depth`), `audio_cue_synth.gd` (`_loop_values_of`) |
+| Which cue answers what | `scripts/audio/audio_cue_router.gd` (`Loop`, `loop_for_state`, `transfer_ids`) |
+| The loop voice | `scripts/audio/audio_manager.gd` (`cue_stopped`, `is_loop_playing`), `audio_voice_pool.gd` (`renew`, `release`, `serial_of`) |
+
+### 23.2 Which cue answers what
+
+Only confirmed events of the local racer of the race play a cue; a refused grant publishes no event, a repeated id
+plays nothing, and the events of a rival, of another race or of a prediction play nothing (TD-056 item 2).
+
+| Cue | Confirmed fact of the local racer |
+|---|---|
+| `grind_start` and the start of `grind_loop` | `grind_started` with the tag `jump` or `route` (section 20.3) |
+| (the loop goes on) | `grind_started` with the tag `transfer`: no one-shot; the loop starts only if none plays |
+| `rail_transfer` | `perfect_action` with the tag `route_transition` whose id is a rail transfer that the racer started in this race (`transfer_started`) |
+| `route_transition` | `perfect_action` with the tag `route_transition` and any other id: a technical connector (section 20.6) |
+| `draft_start` (quiet) | `draft_started` (section 21.5) |
+
+The grant of the rail grind (`perfect_action` with the tag `rail_grind`) plays no cue of its own; the combo cue of
+TD-056 may play for the step of the combo that it makes.
+
+### 23.3 The grind loop
+
+One voice at most plays it, repeated without a seam (one segment in which every harmonic and the tremolo of 25 Hz
+make whole cycles; periodic noise). It stops at `grind_ended` with the tag `completed`, `hop`, `minor` or `major`
+(never `transfer`), at `fell`, `hit` and `finished` of the local racer, at `race_ended`, at a state copy that shows
+the racer out of the mode `GRINDING`, and at `begin_race`. Each state copy that shows the racer grinding renews its
+hold of 0.5 s; without one, the voice is freed when the hold runs out. A hit takes the voice of the loop in a full
+pool (the loop is then over). A stopped loop plays again only from the next `grind_started`.
+
+### 23.4 Levels and priority
+
+The five cues are SKILL cues: a hit is never dropped for one of them and no traversal cue takes the voice of a hit
+or a readiness chime. Nothing is ducked. The loop plays at a peak of -21.12 dBFS and the draft start at -22.46 dBFS
+(peak of the samples plus the volume of the player), at least 6 dB below the quietest other one-shot cue (-12.94
+dBFS), so the bed and the draft stay under the cues of perfect actions.
+
+### 23.5 Tests
+
+| Statement | Suite |
+|---|---|
+| The five streams: 16-bit mono at the rate of the set, the peak of the data below full scale, the same bytes from a second generation, the loop repeating its whole segment without a seam; the 18 streams of TD-056 unchanged to the byte (their digest); the rules of a loop cue and of the set | `tests/audio/test_traversal_cues.gd` |
+| Each cue only for its confirmed event of the local racer; nothing for a rival, another race, a prediction or a repeated id; the transfer of a rival is not noted | `tests/audio/test_traversal_cues.gd` |
+| The loop stops at the exit, the hop, both hits on the rail, a fall, a hit, the finish and the end of the race, once each, and not at a transfer or an event of a rival; a state copy on the rail renews it, one off the rail stops it, the end of its hold stops it | `tests/audio/test_traversal_cues.gd` |
+| Under 100 traversal events the voices stay within the cap; a hit plays in a pool full of traversal cues and nothing is ducked; in a pool of hits every traversal cue is dropped | `tests/audio/test_traversal_cues.gd` |
+| A refused (`not_cleared`) and a duplicate transfer of a real race play no transfer cue; a granted one plays one, its events again nothing | `tests/audio/test_traversal_cues.gd` |
+| A scripted race of two racers with a grind, a transfer, a draft and a hop: the state hashes with audio equal those without in every tick, the cues are those of the local racer's events, the loop plays exactly while it grinds | `tests/audio/test_traversal_cues.gd` |
+| The plan values of TD-065 item 7 | `tests/data/test_traversal_cue_defaults.gd` |
+
+### 23.6 Limits
+
+- What a person hears is unverified (KI-007): the headless runs use the dummy audio driver, so the tests prove
+  which cue starts and stops, the bytes and the voices, not the sound.
+- The loop ends when a frame lasts longer than its hold of 0.5 s (a hitch) and plays again only from the next
+  `grind_started`; whether its stop clicks is unverified (KI-081).
+- The playable race has one racer, so no person drafts yet (section 21.9); the draft start plays in races with
+  rivals.

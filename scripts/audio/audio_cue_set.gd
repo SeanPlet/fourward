@@ -6,14 +6,21 @@ extends Resource
 ## (MASTER section 10) and names the effects (MASTER section 13), not numbers.
 
 const CONFIG_PATH: String = "res://resources/audio/feedback_cues.tres"
-## The keys that `AudioCueRouter` plays: every one must be a cue of the set.
+## The keys that `AudioCueRouter` plays: every one must be a cue of the set. The last five are the
+## traversal cues of task 03-traversal-audio-cues (TD-065).
 const REQUIRED_CUES: Array[StringName] = [
 	&"perfect_dodge", &"perfect_slide", &"trick", &"clean_landing", &"powerstep", &"hyperstep",
 	&"gold_step", &"cashout", &"combo_tier", &"boost", &"overdrive", &"ready", &"overdrive_ready",
-	&"hit",
+	&"hit", &"grind_start", &"grind_loop", &"rail_transfer", &"route_transition", &"draft_start",
 ]
 ## The cue whose notes are raised by `combo_tier_ratios`, one stream per tier.
 const COMBO_CUE: StringName = &"combo_tier"
+## The traversal cues (TD-065): the grind loop is the one loop of the set.
+const GRIND_START_CUE: StringName = &"grind_start"
+const GRIND_LOOP_CUE: StringName = &"grind_loop"
+const RAIL_TRANSFER_CUE: StringName = &"rail_transfer"
+const ROUTE_TRANSITION_CUE: StringName = &"route_transition"
+const DRAFT_START_CUE: StringName = &"draft_start"
 const VOICE_CAP_MAX: int = 32
 
 ## The sample rate of the made streams, in hertz.
@@ -73,6 +80,8 @@ func problems() -> PackedStringArray:
 			found.append("the cue %s is in the set twice" % cue.cue_id)
 		seen[cue.cue_id] = true
 		found.append_array(cue.problems())
+		if cue.loop != (cue.cue_id == GRIND_LOOP_CUE):
+			found.append("%s: only %s is a loop" % [cue.cue_id, GRIND_LOOP_CUE])
 	for cue_id: StringName in REQUIRED_CUES:
 		if not seen.has(cue_id):
 			found.append("the set has no cue %s" % cue_id)

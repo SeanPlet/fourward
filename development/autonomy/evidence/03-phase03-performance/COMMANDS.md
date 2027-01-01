@@ -81,4 +81,42 @@ task took (ms): `tests/benchmark` 28 + 68 + 15 + 683 + 13 + 117 + 19 + 592 + 32 
 scope is `tests/hygiene/test_scripts.gd` (4876 ms; it reads every script, so a new script costs it time). This task
 therefore makes room inside its scope before the final runs (section 1.3 and later).
 
+### 1.3 Session 2: design probe and the harness in the layout MERGED (KI-071)
+
+`probe_flow_timeline.gd` of this folder (a design probe, no measurement) played `stress_flow_race.tres` headless:
+
+$ tools/dev/godot --headless -s res://development/autonomy/evidence/03-phase03-performance/probe_flow_timeline.gd
+
+Exit 0 (a first call with a wrong field name, `event.tag`, stopped with a SCRIPT ERROR and hung until its 300 s
+timeout; fixed to `context_tags`). It showed: the four racers run in lockstep (same s, lane and meter every second);
+all racers together first show the cap of each FLOW part at ticks 544 (unlit pips) to 1087 (accent), the Overdrive
+starts at tick 1069 (s 260 m); every part is at its cap for hundreds of frames inside ticks 300 to 1500
+(`CAP part=SparksTier1 drawable_all=96 first_tick_at_cap=558 ... Accent drawable_all=80 first_tick_at_cap=1087
+window_max=80 frames_at_cap_in_window=753`; `GrindSparks ... window_max=0`: no rail). So the Phase 03 items of the
+new preset are placed after s 265 m (design notes in the handover).
+
+Harness changed (no run measured): `scripts/benchmark/bench_stress_actors.gd` builds the FLOW effects in the layout
+`MERGED` of the race screen (three multimeshes per racer) and counts the nine parts of Phase 02 and `GrindSparks`
+with `RacerEffects.get_drawn_count`; instances per part come from the caps of the tunables (`part_cap`; the three
+spark tiers share one pool); the record adds `layout`, `multimeshes_per_racer`, `instances` (made, three multimeshes
+per racer), `instances_at_build`, `instances_of_parts`; `--phase02-off`/`--phase02-toggle` hide the merged nodes
+("Sparks", "Pips", "Streaks"). `scripts/benchmark/bench_args.gd` refuses toggling the trail or the accent while the
+other is hidden (they share "Streaks"). `tests/benchmark/test_bench_flow_corridor.gd` checks the merged record (16
+nodes, drawable 96, 96, 96, 4, 8, 12, 12, 80, 80, 64).
+
+$ tools/dev/import — exit 0, no `SCRIPT ERROR` or `Parse Error` line (`update_scripts_classes | BenchArgs`,
+`BenchStressActors`).
+
+$ tools/dev/run_tests -- --filter=tests/benchmark
+
+```
+TEST_SUITE res://tests/benchmark/test_bench_flow_corridor.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_bench_flow_corridor.gd msec=539
+TESTS_DURATION run_msec=12405 since_engine_start_msec=12600
+TESTS_INFO passed=115 skipped=0 engine_warnings=0 filter=tests/benchmark
+TESTS_SUMMARY suites=14 tests=115 failed=0
+```
+
+Exit 0. The full default run was not repeated after this change (next session).
+
 The rules of the campaign (section 2, to be written) come before the first export and the first measured run.

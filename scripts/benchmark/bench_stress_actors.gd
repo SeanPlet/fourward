@@ -14,10 +14,18 @@ extends Node3D
 const LOCAL_LABEL: String = "local"
 ## Tolerance of the moving hazard: its visual and its proxy agree within this many metres.
 const HAZARD_TOLERANCE_M: float = 0.001
-## The FLOW effects of one racer by node name (`RacerEffects`), in the order of the record.
+## The FLOW effects of one racer by their part names (`RacerEffects.PART_NAMES`, the node names of
+## the layout `PER_SHAPE` of Phase 02), in the order of the record.
 const FLOW_EFFECT_NODES: PackedStringArray = [
 	"SparksTier1", "SparksTier2", "SparksTier3", "PipsTier1", "PipsTier2", "PipsTier3",
 	"PipsUnlit", "Trail", "Accent",
+]
+## Task 03-phase03-performance (KI-071): the effects are built in the layout `MERGED` of the race
+## screen (three multimeshes per racer, "Sparks", "Pips" and "Streaks"), and the record counts the
+## nine parts of Phase 02 and the grind sparks of Phase 03 by `RacerEffects.get_drawn_count`.
+const EFFECT_PARTS: PackedStringArray = [
+	"SparksTier1", "SparksTier2", "SparksTier3", "PipsTier1", "PipsTier2", "PipsTier3",
+	"PipsUnlit", "Trail", "Accent", "GrindSparks",
 ]
 ## The events of the FLOW record (task 02-phase02-performance), counted per racer slot.
 const FLOW_EVENTS: Dictionary = {
@@ -34,12 +42,14 @@ const STEP_BINS: int = 8192
 const MARKER_HEIGHT_M: float = 1.0
 const MARKER_INSET: Vector2 = Vector2(0.025, 0.045)
 ## The nodes of each racer's FLOW effects that a part of `--phase02-off` hides (task
-## 02-phase02-performance-fix1-2; `BenchArgs.PHASE02_PARTS`).
+## 02-phase02-performance-fix1-2; `BenchArgs.PHASE02_PARTS`). In the layout `MERGED` (task
+## 03-phase03-performance) the sparks share "Sparks" with the grind sparks, and the trail and the
+## accent share "Streaks": hiding one of them hides the other (the record names the nodes hidden).
 const PHASE02_EFFECT_PARTS: Dictionary = {
-	"sparks": ["SparksTier1", "SparksTier2", "SparksTier3"],
-	"pips": ["PipsTier1", "PipsTier2", "PipsTier3", "PipsUnlit"],
-	"trail": ["Trail"],
-	"accent": ["Accent"],
+	"sparks": ["Sparks"],
+	"pips": ["Pips"],
+	"trail": ["Streaks"],
+	"accent": ["Streaks"],
 }
 ## `--part-costs` (the same task; section 16.14): the parts of `advance_to` that are timed on the
 ## main thread in each measured frame, in the order in which they run.
@@ -113,10 +123,12 @@ var _fx_anchors: Array[Node3D] = []
 var _flow_counts: Dictionary = {}
 var _flow_counts_race_1: Dictionary = {}
 var _flow_meter_max: Dictionary = {}
-## The multimeshes of the FLOW effects ([racer][effect]), their caps at the build, and the most
-## instances drawn per effect: of all racers together in one frame, and of one racer.
-var _effect_meshes: Array[Array] = []
+## Per part of `EFFECT_PARTS`: the instances made for it over all racers at the build (its cap per
+## racer, `part_cap`), and the most instances drawn: of all racers together in one frame, and of one
+## racer. The instances of the three multimeshes of every racer at the build (task
+## 03-phase03-performance).
 var _effect_caps_at_build: PackedInt32Array = PackedInt32Array()
+var _merged_instances_at_build: int = 0
 var _effect_drawn_max: PackedInt32Array = PackedInt32Array()
 var _effect_drawn_max_racer: PackedInt32Array = PackedInt32Array()
 var _effect_frames: int = 0
@@ -807,31 +819,41 @@ func flow_effects_record() -> Dictionary:
 	if flow_effects.is_empty():
 		return {"enabled": flow_effects_enabled, "racers": 0}
 	var at_end: PackedInt32Array = _effect_totals()
+	var config: RacerEffectsConfig = _race.effects_config()
 	var effects: Dictionary = {}
-	var constant: bool = true
-	var instances: int = 0
-	for index: int in FLOW_EFFECT_NODES.size():
-		var name_of: String = FLOW_EFFECT_NODES[index]
+	var merged_at_end: int = merged_instances()
+	var constant: bool = merged_at_end == _merged_instances_at_build
+	var of_parts: int = 0
+	for index: int in EFFECT_PARTS.size():
+		var name_of: String = EFFECT_PARTS[index]
 		constant = constant and at_end[index] == _effect_caps_at_build[index]
-		instances += at_end[index]
+		of_parts += at_end[index]
 		effects[name_of] = {
-			"cap_per_racer": flow_effects[0].get_instance_cap(name_of),
+			"cap_per_racer": part_cap(config, name_of),
 			"instances_at_build": _effect_caps_at_build[index],
 			"instances_at_end": at_end[index],
 			"drawn_max_all_racers": _effect_drawn_max[index],
 			"drawn_max_one_racer": _effect_drawn_max_racer[index],
-			"drawable_per_racer": drawable_per_racer(name_of,
-					flow_effects[0].get_instance_cap(name_of)),
+			"drawable_per_racer": drawable_per_racer(name_of, part_cap(config, name_of)),
 			"drawable_all_racers": _effect_drawable_total[index],
 			"at_cap": _effect_drawn_max[index] >= _effect_drawable_total[index],
 			"measured_frames_at_cap_all_racers": _effect_frames_at_cap[index],
 		}
+	var multimeshes: int = flow_effects[0].get_multimesh_nodes().size()
 	return {
 		"enabled": flow_effects_enabled,
-		"config": _race.effects_config().resource_path,
+		"config": config.resource_path,
 		"racers": flow_effects.size(),
-		"nodes": flow_effects.size() * (FLOW_EFFECT_NODES.size() + 1),
-		"instances": instances,
+		# Added by task 03-phase03-performance: the layout of the race screen (KI-071). The parts of
+		# Phase 02 keep their keys; "GrindSparks" is the part of Phase 03. `instances` counts the
+		# instances made (three multimeshes per racer); `instances_of_parts` the caps of the parts, in
+		# which the three spark tiers each count the pool that they share.
+		"layout": "MERGED",
+		"multimeshes_per_racer": multimeshes,
+		"nodes": flow_effects.size() * (multimeshes + 1),
+		"instances": merged_at_end,
+		"instances_at_build": _merged_instances_at_build,
+		"instances_of_parts": of_parts,
 		"constant": constant,
 		"frames_sampled": _effect_frames,
 		"effects": effects,
@@ -917,7 +939,7 @@ func apply_phase02_off() -> void:
 		for effects: RacerEffects in flow_effects:
 			for node_name: String in PHASE02_EFFECT_PARTS[part]:
 				var holder: Node3D = effects.get_node_or_null(node_name) as Node3D
-				if holder != null:
+				if holder != null and holder.visible:
 					holder.visible = false
 					_phase02_hidden.append("%s/%s" % [effects.name, node_name])
 	if hud == null:
@@ -945,7 +967,7 @@ func collect_phase02_toggle() -> void:
 		for effects: RacerEffects in flow_effects:
 			for node_name: String in PHASE02_EFFECT_PARTS[part]:
 				var holder: Node3D = effects.get_node_or_null(node_name) as Node3D
-				if holder != null:
+				if holder != null and not _toggle_3d.has(holder):
 					_toggle_3d.append(holder)
 					_toggle_names.append("%s/%s" % [effects.name, node_name])
 	if hud == null:
@@ -1185,30 +1207,52 @@ func _on_cue_dropped(_cue_id: StringName, _tier: int) -> void:
 	_cues_dropped += 1
 
 
-## One `RacerEffects` per racer slot, made once (its multimeshes hold the caps of its effects).
+## One `RacerEffects` per racer slot in the layout `MERGED` of the race screen (task
+## 03-phase03-performance, KI-071), made once: its three multimeshes hold the caps of its parts.
 func _build_flow_effects() -> void:
+	var config: RacerEffectsConfig = _race.effects_config()
 	for slot: int in _slots:
 		var effects: RacerEffects = RacerEffects.new()
 		effects.name = "flow_fx_%d" % slot
+		effects.layout = RacerEffects.Layout.MERGED
 		add_child(effects)
-		effects.configure(_race.effects_config(), _race.race_seed + slot,
-				RacerVisual.variant_color(slot))
+		effects.configure(config, _race.race_seed + slot, RacerVisual.variant_color(slot))
 		flow_effects.append(effects)
-		var meshes: Array = []
-		for node_name: String in FLOW_EFFECT_NODES:
-			var holder: MultiMeshInstance3D = effects.get_node(node_name) as MultiMeshInstance3D
-			meshes.append(holder.multimesh)
-		_effect_meshes.append(meshes)
 	_effect_caps_at_build = _effect_totals()
-	_effect_drawn_max.resize(FLOW_EFFECT_NODES.size())
-	_effect_drawn_max_racer.resize(FLOW_EFFECT_NODES.size())
-	_effect_drawable_total.resize(FLOW_EFFECT_NODES.size())
-	_effect_frames_at_cap.resize(FLOW_EFFECT_NODES.size())
-	for index: int in FLOW_EFFECT_NODES.size():
-		var name_of: String = FLOW_EFFECT_NODES[index]
-		for effects: RacerEffects in flow_effects:
-			_effect_drawable_total[index] += drawable_per_racer(name_of,
-					effects.get_instance_cap(name_of))
+	_merged_instances_at_build = merged_instances()
+	_effect_drawn_max.resize(EFFECT_PARTS.size())
+	_effect_drawn_max_racer.resize(EFFECT_PARTS.size())
+	_effect_drawable_total.resize(EFFECT_PARTS.size())
+	_effect_frames_at_cap.resize(EFFECT_PARTS.size())
+	for index: int in EFFECT_PARTS.size():
+		_effect_drawable_total[index] = flow_effects.size() * drawable_per_racer(
+				EFFECT_PARTS[index], part_cap(config, EFFECT_PARTS[index]))
+
+
+## The instances that the effects of one racer hold for a part of `EFFECT_PARTS`: the spark pool of
+## the tiers (`spark_cap`, shared by the three tiers: each tier can fill it), the three pips, the
+## streaks of the trail, the bands of an Overdrive and the grind sparks; -1 for another name.
+static func part_cap(config: RacerEffectsConfig, part: String) -> int:
+	if RacerEffects.SPARK_NAMES.has(part):
+		return config.spark_cap
+	if RacerEffects.PIP_NAMES.has(part) or part == "PipsUnlit":
+		return RacerEffectsConfig.PIP_COUNT
+	if part == "Trail":
+		return config.trail_cap
+	if part == "Accent":
+		return config.accent_cap
+	if part == RacerEffects.GRIND_PART:
+		return config.grind_spark_cap
+	return -1
+
+
+## The instances of the multimeshes of the effects of every racer (three per racer).
+func merged_instances() -> int:
+	var total: int = 0
+	for effects: RacerEffects in flow_effects:
+		for holder: MultiMeshInstance3D in effects.get_multimesh_nodes():
+			total += holder.multimesh.instance_count
+	return total
 
 
 ## The most instances of an effect (by node name) that one racer can show at once, of `cap` made:
@@ -1219,13 +1263,14 @@ static func drawable_per_racer(node_name: String, cap: int) -> int:
 	return mini(cap, tier + 1) if tier >= 0 else cap
 
 
-## The instances made per effect, summed over the racers.
+## The instances made per part of `EFFECT_PARTS`, summed over the racers (`part_cap` of the
+## tunables of each racer's effects; the layout `MERGED` holds them in three multimeshes).
 func _effect_totals() -> PackedInt32Array:
 	var totals: PackedInt32Array = PackedInt32Array()
-	totals.resize(FLOW_EFFECT_NODES.size())
-	for meshes: Array in _effect_meshes:
-		for index: int in meshes.size():
-			totals[index] += (meshes[index] as MultiMesh).instance_count
+	totals.resize(EFFECT_PARTS.size())
+	var config: RacerEffectsConfig = _race.effects_config()
+	for index: int in EFFECT_PARTS.size():
+		totals[index] = flow_effects.size() * part_cap(config, EFFECT_PARTS[index])
 	return totals
 
 
@@ -1235,7 +1280,7 @@ func _show_flow_effects(previous: RaceState, current: RaceState, fraction: float
 	var drawn_seconds: float = ((float(previous.tick - previous.start_tick) + fraction)
 			* _config.tick_seconds())
 	var sums: PackedInt32Array = PackedInt32Array()
-	sums.resize(FLOW_EFFECT_NODES.size())
+	sums.resize(EFFECT_PARTS.size())
 	for index: int in flow_effects.size():
 		var before: RacerState = previous.racer_of_slot(_slots[index])
 		var now: RacerState = current.racer_of_slot(_slots[index])
@@ -1243,9 +1288,8 @@ func _show_flow_effects(previous: RaceState, current: RaceState, fraction: float
 			continue
 		flow_effects[index].show_frame(drawn_seconds, _racer_place(before.motion, now.motion,
 				fraction), now.motion, now.flow)
-		var meshes: Array = _effect_meshes[index]
-		for effect: int in meshes.size():
-			var count: int = (meshes[effect] as MultiMesh).visible_instance_count
+		for effect: int in EFFECT_PARTS.size():
+			var count: int = flow_effects[index].get_drawn_count(EFFECT_PARTS[effect])
 			sums[effect] += count
 			if count > _effect_drawn_max_racer[effect]:
 				_effect_drawn_max_racer[effect] = count

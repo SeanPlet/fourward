@@ -165,51 +165,55 @@ func test_a_flow_corridor_records_its_effects_cues_and_additions() -> void:
 	var record: Dictionary = corridor.extra_record()
 	var effects: Dictionary = record["flow_effects"]
 	check_eq(effects["racers"], 4, "FLOW effects on four racers")
-	check_eq(effects["nodes"], 40, "nine effects and a root per racer")
+	# Task 03-phase03-performance (KI-071): the layout MERGED of the race screen, three multimeshes
+	# and a root per racer.
+	check_eq(effects["layout"], "MERGED", "the layout of the race screen")
+	check_eq(effects["nodes"], 16, "three multimeshes and a root per racer")
 	check(bool(effects["constant"]), "made once at their caps")
-	var caps: int = 0
-	for name_of: String in BenchStressActors.FLOW_EFFECT_NODES:
-		caps += 4 * int(effects["effects"][name_of]["cap_per_racer"])
-	check_eq(effects["instances"], caps, "every instance of every cap is made")
+	var parts: Dictionary = effects["effects"]
+	var made: int = 4 * (int(parts["SparksTier1"]["cap_per_racer"])
+			+ int(parts["GrindSparks"]["cap_per_racer"]) + 3
+			+ int(parts["Trail"]["cap_per_racer"]) + int(parts["Accent"]["cap_per_racer"]))
+	check_eq(effects["instances"], made, "one spark pool, the grind sparks, pips, trail and bands")
 	check_eq(effects["config"], BENCH_EFFECTS_PATH, "the effects of the FLOW race are recorded")
 	var drawable: PackedInt32Array = PackedInt32Array()
-	for name_of: String in BenchStressActors.FLOW_EFFECT_NODES:
-		drawable.append(int(effects["effects"][name_of]["drawable_all_racers"]))
+	for name_of: String in BenchStressActors.EFFECT_PARTS:
+		drawable.append(int(parts[name_of]["drawable_all_racers"]))
 	# Per racer: sparks 24 of each tier, lit pips 1, 2 and 3 of tiers 1 to 3, 3 unlit, trail and
-	# accent 20 (RacerEffects._draw_pips lights as many pips as the charge).
-	check_eq(drawable, PackedInt32Array([96, 96, 96, 4, 8, 12, 12, 80, 80]),
-			"what the four racers can show at once, by effect")
+	# accent 20 (RacerEffects._draw_pips lights as many pips as the charge), grind sparks 16.
+	check_eq(drawable, PackedInt32Array([96, 96, 96, 4, 8, 12, 12, 80, 80, 64]),
+			"what the four racers can show at once, by part")
 	var audio: Dictionary = record["audio"]
 	check(bool(audio["enabled"]) and int(audio["voice_cap"]) > 0, "the cues with their voices")
 	check_eq(audio["configure_problems"], [], "the cue set configures")
 	var additions: Dictionary = record["phase02_additions"]
-	check_eq(additions["flow_effects"]["nodes"], 40, "the FLOW effects counted as additions")
+	check_eq(additions["flow_effects"]["nodes"], 16, "the FLOW effects counted as additions")
 	check_eq(additions["audio"]["nodes"], 1 + int(audio["voice_cap"]), "the manager and its voices")
 	check_eq(additions["hud_feedback"]["nodes"], 0, "no HUD, no feedback nodes")
-	check_eq(additions["total"]["nodes"], 41 + int(audio["voice_cap"]), "the sum")
+	check_eq(additions["total"]["nodes"], 17 + int(audio["voice_cap"]), "the sum")
 	check(not record.has("phase02_off"), "without --phase02-off the record has no such part")
-	# Task 02-phase02-performance-fix1-2: the diagnostic hides drawing only, on the built corridor.
+	# Task 02-phase02-performance-fix1-2: the diagnostic hides drawing only, on the built corridor
+	# (in the layout MERGED the trail and the accent share "Streaks").
 	var actors: BenchStressActors = corridor.stress_actors
 	actors.phase02_off = PackedStringArray(["sparks", "trail", "camera_feedback"])
 	actors.apply_phase02_off()
 	var hidden: Dictionary = actors.phase02_off_record()
-	check_eq((hidden["nodes_hidden"] as Array).size(), 16,
-			"three spark nodes and a trail, 4 racers")
+	check_eq((hidden["nodes_hidden"] as Array).size(), 8, "the sparks and the streaks, 4 racers")
 	check(not bool(hidden["camera_feedback"]), "the camera follows without the feedback")
 	var first: RacerEffects = actors.flow_effects[0]
-	check(not (first.get_node("Trail") as Node3D).visible, "the trail is not drawn")
-	check((first.get_node("Accent") as Node3D).visible, "a part not named stays drawn")
+	check(not (first.get_node("Streaks") as Node3D).visible, "the trail is not drawn")
+	check((first.get_node("Pips") as Node3D).visible, "a part not named stays drawn")
 	_advance(corridor, 0.1, 0.2)
 	check(bool(corridor.extra_record()["flow_effects"]["constant"]), "still made at their caps")
 	# `--phase02-toggle` hides the named parts in every second block of measured frames.
-	actors.phase02_toggle = PackedStringArray(["accent"])
+	actors.phase02_toggle = PackedStringArray(["pips"])
 	actors.collect_phase02_toggle()
-	check_eq(actors.phase02_toggle_record()["nodes"].size(), 4, "the accent of four racers")
+	check_eq(actors.phase02_toggle_record()["nodes"].size(), 4, "the pips of four racers")
 	actors.toggle_at(BenchStressActors.TOGGLE_BLOCK_FRAMES)
-	check(actors.is_toggled_hidden() and not (first.get_node("Accent") as Node3D).visible,
+	check(actors.is_toggled_hidden() and not (first.get_node("Pips") as Node3D).visible,
 			"hidden in an odd block")
 	actors.toggle_at(2 * BenchStressActors.TOGGLE_BLOCK_FRAMES)
-	check((first.get_node("Accent") as Node3D).visible, "drawn again in an even block")
+	check((first.get_node("Pips") as Node3D).visible, "drawn again in an even block")
 	# `--part-costs` times the parts of each measured frame.
 	actors.part_costs = true
 	actors.reserve_part_costs(0.05)

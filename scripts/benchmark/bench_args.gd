@@ -255,6 +255,11 @@ func _read_part_diagnostics(user_args: UserArgs) -> void:
 			problems.append("--%s: %s twice" % [PHASE02_TOGGLE, part])
 		elif phase02_off.has(part):
 			problems.append("--%s: %s is hidden by --%s" % [PHASE02_TOGGLE, part, PHASE02_OFF])
+		elif ((part == "trail" and phase02_off.has("accent"))
+				or (part == "accent" and phase02_off.has("trail"))):
+			# Task 03-phase03-performance: the layout MERGED draws both with one node, "Streaks".
+			problems.append("--%s: %s shares its node with a part hidden by --%s"
+					% [PHASE02_TOGGLE, part, PHASE02_OFF])
 	for part: String in PHASE02_TOGGLE_PARTS:
 		if requested.has(part):
 			phase02_toggle.append(part)

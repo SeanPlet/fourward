@@ -19,5 +19,7 @@
   outside scope). KI-079: checker counts fork ticks (scripts/race outside scope; kits work around it).
 
 ## NEXT ACTION
-- None inside this task: return the structured output (status complete). If the supervisor's run exceeds 60 s or
+- DONE in session 6: structured output returned (status complete, commit header
+  "feat(track): record the G1 route runs and add the route comparison tool"; proposed follow-ups for KI-080
+  and KI-079). Nothing is pending inside this task. If the supervisor's run exceeds 60 s or
   the load test fails by time, that is KI-066 / KI-080 (a task with tests/hygiene or scripts/ in scope).

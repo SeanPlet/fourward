@@ -21856,7 +21856,7 @@
       "review_of": null,
       "root": "03-route-runs",
       "issues": [],
-      "status": "RUNNING",
+      "status": "REVIEW",
       "sessions": 6,
       "failures": 0,
       "fingerprints": {},
@@ -21865,7 +21865,7 @@
       "transient_retries": 0,
       "blocker": null,
       "commit": null,
-      "snapshot": null,
+      "snapshot": "688f209867e86b1fff7dcbd5f07b1c9aafafbf6d",
       "verdicts": [],
       "history": [
         {
@@ -21933,6 +21933,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 6 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T00:50:38Z",
+          "from": "RUNNING",
+          "to": "REVIEW",
+          "note": "awaiting independent review"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -21947,13 +21953,17 @@
         "development/autonomy/evidence/03-route-runs/pool_probe.gd",
         "development/autonomy/evidence/03-route-runs/race_table.gd",
         "development/autonomy/evidence/03-route-runs/route_comparison.jsonl",
+        "development/autonomy/evidence/03-route-runs/share_probe.gd",
         "development/autonomy/evidence/03-route-runs/step_probe.gd",
         "development/autonomy/evidence/03-route-runs/time_probe.gd",
         "development/autonomy/evidence/03-route-runs/trial/route_comparison_try1.jsonl",
         "development/autonomy/evidence/03-route-runs/trial/route_comparison_try2.jsonl",
         "development/autonomy/handovers/03-route-runs.md",
         "docs/BALANCE_NOTES.md",
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/KNOWN_ISSUES.md",
         "docs/TECHNICAL_PLAN.md",
+        "docs/TRACK_SEGMENT_GUIDE.md",
         "resources/maps/phase03_scripts/route_recovery.tres",
         "resources/maps/phase03_scripts/route_safe.tres",
         "resources/maps/phase03_scripts/route_safe_cap.tres",
@@ -21975,71 +21985,82 @@
       "phase": "03",
       "lineage_started_at": "2026-12-31T23:05:34Z",
       "last_result": {
-        "status": "partial",
-        "summary": "Session 5 (stopped at the supervisor's 76 % wrap-up). The G1 deliverable of sessions 1-4 is unchanged: four committed scripts, route_comparison.gd, the four-racer race and the default-run replay test. The committed scripts and the G1 numbers are the same as before. New this session (tool only, not in the default run): the route pilot gains the kinds SKILLED_MAIN, SKILLED_SHORTCUT, SKILLED_ELEVATED and PLAIN_SHORTCUT, and the comparison tool plays them as 06 experiment runs, so the plain and the skilled pilot each run all four fork combinations. Final tool run: exit 0, verdict pass, 55 lines. Race tables and digests are unchanged, and the route-run suite with its long tests passed (the pilot still presses the committed scripts exactly). docs/BALANCE_NOTES.md section 6 is written: method, run and section tables at both rates, FLOW by source, the 2x2 matrix, the four-racer race, the comparison with the illustrative timings of 03, findings with proposals, and what is not verified. Key measured findings: the F01 shortcut is faster for every pilot, even with a minor crash. The elevated branch is 0.19 s faster plainly but 0.52-0.55 s slower with skill. The best skilled route is main plus shortcut (52.920 s); the G1 technical run takes 53.439 s and still beats the safe run by 3.47 s at both rates. TD-062 was added to docs/TECHNICAL_PLAN.md. Not yet done: the KNOWN_ISSUES entries (KI-079, KI-080, updates to KI-066/073/077, section J row), the TRACK_SEGMENT_GUIDE section 13 bullet, the DEVELOPMENT_STATUS row, and this session's import and whole test run.",
+        "status": "complete",
+        "summary": "G1 of docs/plans/PHASE_03.md section 4.1 is delivered. Four RaceInputScript scripts under resources/maps/phase03_scripts/ are pressed by the route pilot tests/track_generation/route_run_pilot.gd (no AI) and written by record_route_runs.gd: route_safe, route_safe_cap (18 m/s), route_technical and route_recovery. tests/track_generation/route_comparison.gd -- --out=<file> exited 0 with verdict pass and g1_pass true in session 5. The code is unchanged since then, and the tool was not re-run in session 6. At both rates the safe and technical runs finish clean and validated, with equal hashes on the repeat; the safe cap run finishes clean at 18 m/s. The technical run is 3.470 s ahead of the safe run at 60 ticks/s and 3.471 s at 120. No run's effective forward speed exceeds 18 m/s. The recovery run takes one minor hit on the elevated branch, recovers on that route and reaches a validated finish (54.082 s / 54.081 s). In the four-racer run (route_race_kit.gd, RACE_TABLE.md) draft FLOW is paid only on a shared route, and no merge swaps a pair. The default-run suite tests/track_generation/test_route_runs.gd (4 tests, 2 more in the long run) replays the committed scripts to their pinned finishes and hashes. docs/BALANCE_NOTES.md section 6 holds the 06 experiment: route tables, FLOW by source, the 03 timings, and findings with proposals (the F01 shortcut is dominant; the elevated branch inverts the skill incentive). Session 6 changed no code. It verified the import, the whole run (59993 ms, then 59169 ms after the last doc edit, failed=0) and the long filtered run (6 tests, failed=0). It also ran a probe showing that shared data is not the cause of the slow side-by-side stepping. It wrote the registers: KNOWN_ISSUES (KI-079 and KI-080 new; KI-066, KI-073 and KI-077 updated; section J row), TRACK_SEGMENT_GUIDE, DEVELOPMENT_STATUS and COMMANDS.md section 7. Recorded risks: the default run has very little room under 60 s (KI-066), and the hygiene load test is near its 5000 ms limit (KI-080, outside scope).",
         "tests": [
           {
-            "command": "tools/dev/godot --headless -s res://tests/track_generation/route_comparison.gd -- --out=res://development/autonomy/evidence/03-route-runs/route_comparison.jsonl",
+            "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0; ROUTE_COMPARISON_SUMMARY exit_code 0, g1_pass true, experiments_failed 0, race_rates_failed 0, lines 55, msec 20295, verdict pass; technical minus safe -3.4696 s (60) / -3.4708 s (120)"
+            "evidence": "exit 0, no error line; run twice in session 6, the second after the last document edit (COMMANDS.md section 7.1)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Final run after the last document edit: exit 0, TESTS_DURATION run_msec=59169, TESTS_SUMMARY suites=146 tests=1049 failed=0, TESTS_INFO passed=1049 skipped=0 engine_warnings=0, TESTS_HELD files=88 changed=0, TESTS_LONG held_back=21; test_route_runs 1010 ms; hygiene/test_scripts 5018 ms (load test passed). Earlier run this session: run_msec=59993, failed=0"
           },
           {
             "command": "tools/dev/run_tests -- --filter=track_generation/test_route_runs --long",
             "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=1 tests=6 failed=0; suite 4910 ms; run_msec=13607 (run before the PLAIN_SHORTCUT case was added)"
+            "evidence": "exit 0, TESTS_SUMMARY suites=1 tests=6 failed=0, suite 4815 ms, TESTS_LONG held_back=0 included=2"
           },
           {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-route-runs/race_table.gd",
+            "command": "tools/dev/godot --headless -s res://tests/track_generation/route_comparison.gd -- --out=res://development/autonomy/evidence/03-route-runs/route_comparison.jsonl",
             "result": "pass",
-            "evidence": "exit 0, RACE_TABLE_SUMMARY races=2; tables identical to RACE_TABLE.md; digests 2b5fb2f2a2ff65fa / 1b6b468c13c1fa03"
+            "evidence": "Run in session 5 on the same code (unchanged since): exit 0, ROUTE_COMPARISON_SUMMARY exit_code 0, g1_pass true, verdict pass, experiments_failed 0, race_rates_failed 0, 55 lines (COMMANDS.md section 6); not re-run in session 6"
           },
           {
-            "command": "tools/dev/import",
-            "result": "not_run",
-            "evidence": "not run in session 5 (session 4: exit 0)"
-          },
-          {
-            "command": "tools/dev/run_tests",
-            "result": "not_run",
-            "evidence": "not run in session 5; session 4 on the earlier code: exit 0, run_msec=59811, suites=146 tests=1049 failed=0"
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-route-runs/share_probe.gd",
+            "result": "pass",
+            "evidence": "exit 0; 8 races side by side: shared 941278/938817 usec, own deep-copied course 950784/936084, all own copies 938906/941491; same_finishes=true in every way"
           }
         ],
         "self_check": [
           {
-            "criterion": "route_comparison.gd exits 0 with verdict pass; safe and technical clean at 60 and 120 with equal hashes on a repeat; safe cap clean at 18 m/s at both rates",
+            "criterion": "route_comparison.gd exits 0 with verdict pass: safe and technical validated clean finishes at 60 and 120 ticks/s with equal hashes on a repeat; safe cap clean at 18 m/s at both rates",
             "status": "pass",
-            "evidence": "route_comparison.jsonl summary exit_code 0, verdict pass, g1_pass true (session 5 run)"
+            "evidence": "Session 5 tool run on the unchanged code: exit 0, g1_pass true, verdict pass; session 6 long test (judge with second runs) and default test pass"
           },
           {
             "criterion": "Technical clean finish strictly earlier than safe at both rates; effective forward speed never above 18 m/s",
             "status": "pass",
-            "evidence": "technical 3386+0.3637 vs safe 3594+0.5373 (60); 6772+0.5643 vs 7189+0.0653 (120); max effective speed 15.0 (technical) and 18.0 (cap)"
+            "evidence": "3386+0.3637 < 3594+0.5373 (60); 6772+0.5643 < 7189+0.0653 (120); max effective speed 15.0 m/s (18.0 in the cap run)"
           },
           {
-            "criterion": "Recovery script reaches a validated finish after its crash on the elevated branch; time recorded",
+            "criterion": "Recovery script reaches a validated finish after its crash on the elevated branch, recovering on its route; time recorded",
             "status": "pass",
-            "evidence": "route_recovery 54.082 s (60) / 54.081 s (120), one minor hit on route 1 recovered on the branch; BALANCE_NOTES 6.2"
+            "evidence": "One minor hit on proxy 100040 of route 1, recovered on route 1 in the same stage; 54.082 s / 54.081 s"
           },
           {
-            "criterion": "Four-racer run: draft FLOW only on a shared route, no unexplained rank change at a merge (table in evidence)",
+            "criterion": "Four-racer run: draft FLOW only on the same route; no unexplained rank change at a merge (table in the evidence)",
             "status": "pass",
-            "evidence": "RACE_TABLE.md; race lines pass at both rates, race_problems []"
+            "evidence": "RACE_TABLE.md: one draft of slot 1 behind slot 3 on route 0 (12 points); no merge swaps a pair; fork swaps equal movement progress"
           },
           {
-            "criterion": "Default-run replay test; BALANCE_NOTES route table and findings; import and run_tests exit 0 with failed=0; run_msec under 60 s",
-            "status": "unverified",
-            "evidence": "The replay test and BALANCE_NOTES section 6 exist. Import and the whole test run were not repeated in session 5 (session 4: exit 0, run_msec 59811, failed 0)."
+            "criterion": "Default-run test replays the committed scripts to their recorded finishes and hashes",
+            "status": "pass",
+            "evidence": "tests/track_generation/test_route_runs.gd tests=4 failed=0 in the final run"
+          },
+          {
+            "criterion": "docs/BALANCE_NOTES.md holds the route table and findings",
+            "status": "pass",
+            "evidence": "Section 6.1-6.7"
+          },
+          {
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
+            "status": "pass",
+            "evidence": "Final: import exit 0; run_tests exit 0, failed=0, run_msec=59169 (also 59811, 59993); margin small, KI-066 and KI-080 record the risk"
           }
         ],
-        "next_action": "Session 6: run tools/dev/import, the whole tools/dev/run_tests (note run_msec and the time of tests/hygiene/test_scripts.gd) and tools/dev/run_tests -- --filter=track_generation/test_route_runs --long. Then write docs/KNOWN_ISSUES.md (top note, KI-079 and KI-080 in section C, updates to KI-077 item (2), KI-073 and KI-066, the section J row; counts 6/9/41/24 = 80), the docs/TRACK_SEGMENT_GUIDE.md section 13 bullet and the docs/DEVELOPMENT_STATUS.md Phase 03 row, then COMMANDS.md section 7, the handover and the structured output. The exact anchors are in development/autonomy/handovers/03-route-runs.md.",
-        "commit_message": "test(track): add the route runs, the G1 comparison tool and the 06 route experiment",
+        "next_action": "None inside this task. The supervisor runs godot_import and godot_tests. If that run exceeds 60 s or the hygiene load test fails by time, those are the recorded known issues KI-066 and KI-080, fixable only by a task with tests/hygiene, tests/harness or scripts/ in scope (see proposed tasks).",
+        "commit_message": "feat(track): record the G1 route runs and add the route comparison tool",
         "evidence": [
-          "development/autonomy/evidence/03-route-runs/COMMANDS.md (sections 1-6)",
-          "development/autonomy/evidence/03-route-runs/route_comparison.jsonl (55 lines, verdict pass)",
-          "development/autonomy/evidence/03-route-runs/RACE_TABLE.md",
-          "development/autonomy/evidence/03-route-runs/trial/route_comparison_try1.jsonl and route_comparison_try2.jsonl (trial runs of the controls)",
-          "docs/BALANCE_NOTES.md section 6",
-          "docs/TECHNICAL_PLAN.md TD-062"
+          "development/autonomy/evidence/03-route-runs/COMMANDS.md sections 1-7 (exact commands and outputs; 7.1 final runs: import exit 0, run_tests run_msec=59169 failed=0)",
+          "development/autonomy/evidence/03-route-runs/route_comparison.jsonl (55 lines; g1, experiment, routes_table, race lines; verdict pass)",
+          "development/autonomy/evidence/03-route-runs/RACE_TABLE.md (four-racer table at 60 and 120 ticks/s)",
+          "G1 finishes (tick + fraction): safe 3594+0.5373 / 7189+0.0653; safe cap 2461+0.3599 / 4922+0.7112; technical 3386+0.3637 / 6772+0.5643; recovery 3424+0.9308 / 6849+0.6887; technical minus safe -3.4696 s (60) / -3.4708 s (120); effective speed max 15.0 m/s (18.0 in the cap run)",
+          "docs/BALANCE_NOTES.md section 6 (06 experiment, findings 1-5 with proposals)",
+          "docs/TECHNICAL_PLAN.md TD-062; docs/KNOWN_ISSUES.md KI-079, KI-080 new, KI-066/KI-073/KI-077 updated, section J row; docs/TRACK_SEGMENT_GUIDE.md section 13; docs/DEVELOPMENT_STATUS.md Phase 03 task-log row",
+          "Probes (evidence only): load_probe.gd, pool_probe.gd, step_probe.gd, time_probe.gd, share_probe.gd, race_table.gd"
         ],
         "blocker": null,
         "verdict": null,
@@ -23699,6 +23720,55 @@
         "verdict": "PASS",
         "reason": "The review was complete, and this verdict already returned, before the supervisor's 76% wrap-up arrived. No partial state exists: no unit in progress, no background job running, handover marked final. The schema has no 'partial' status; the true verdict is PASS. All six acceptance criteria pass on reproduced evidence: default run green twice under 60 s, guard-tool gate run pass and injected run exit 1 with named defects, all fixtures refused by name, C6 at 2,000 sequences per rate over every route with zero observer violations, 824 course paths replayed byte-exact, regression anchor intact. One minor docs-only issue."
       }
+    },
+    {
+      "kind": "review",
+      "title": "Independent review of 03-route-runs",
+      "description": "",
+      "class": "F2",
+      "prereqs": [],
+      "scope": [],
+      "spec_refs": [
+        "Fourward_Development_Pack_V5_3/03_METRO_MADNESS.md",
+        "Fourward_Development_Pack_V5_3/06_BALANCE_AND_PLAYTEST.md",
+        "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+        "docs/plans/PHASE_03.md"
+      ],
+      "acceptance": [
+        "route_comparison.gd exits 0 with verdict pass: the safe and the technical scripts reach validated clean finishes at 60 and 120 ticks/s with equal hashes on a repeat, and the safe cap script finishes clean at 18 m/s at both rates",
+        "The technical clean finish (tick plus fraction) is strictly earlier than the safe one at both rates, and the effective forward speed never exceeds 18 m/s in any run",
+        "The recovery script reaches a validated finish after its crash on the elevated branch, recovering on its route or at a validated anchor behind it; its time is recorded",
+        "The four-racer run shows draft FLOW only between racers on the same route and no rank change at a merge that the progress rules do not explain (table in the evidence)",
+        "A default-run test replays the committed scripts to their recorded finishes and hashes; docs/BALANCE_NOTES.md holds the route table and findings; tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s"
+      ],
+      "checks": [],
+      "evidence": [],
+      "major": false,
+      "visual": false,
+      "external_criteria": [],
+      "review_of": "03-route-runs",
+      "root": "03-route-runs",
+      "issues": [],
+      "status": "PENDING",
+      "sessions": 0,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [],
+      "created_by": "supervisor:03-route-runs",
+      "priority": 8,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "REV-03-route-runs",
+      "phase": "03"
     }
   ],
   "phases": {

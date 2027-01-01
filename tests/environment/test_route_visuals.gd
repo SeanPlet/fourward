@@ -3,11 +3,12 @@ extends "res://tests/harness/suite.gd"
 ## scripts/environment/course_visuals.gd; task 03-route-visuals-camera; docs/TECHNICAL_PLAN.md
 ## TD-063) on the Phase 03 course and, for the drop, on a small course of data (`_drop_course`).
 ## Every piece is checked against the data of its route (surfaces, lane lines, edges and walls,
-## gates, supports, dividers, rails and transfer cues), every mesh against its pieces with corners
-## that this suite computes itself through `RaceCourse.to_world`, every proxy mesh against its box
-## on every route, the arrows of the branch previews against their marker, and the two sides of
-## every fork, merge and drop against each other in the world. A headless run draws nothing: what
-## the pieces look like is judged on the captures of the task.
+## gates, supports, dividers, rails and transfer cues, and the ramps and landing markings of the
+## marked launches against the surface that the movement follows), every mesh against its pieces
+## with corners that this suite computes itself through `RaceCourse.to_world`, every proxy mesh
+## against its box on every route, the arrows of the branch previews against their marker, and the
+## two sides of every fork, merge and drop against each other in the world. A headless run draws
+## nothing: what the pieces look like is judged on the captures of the task.
 
 const Segments := preload("res://tests/track_generation/segment_kit.gd")
 
@@ -99,6 +100,7 @@ func test_every_route_is_covered_by_pieces_that_follow_its_data() -> void:
 	check(RoutePieces.is_narrow(course, 2) and not RoutePieces.is_narrow(course, 1),
 			"the shortcut (2 lanes) has walls, the elevated branch (3 lanes) edges")
 	_check_rails(course, pieces)
+	_check_launches(course, pieces)
 	_check_dividers(course, pieces)
 	_check_arrows(course, assembly, pieces)
 
@@ -150,15 +152,24 @@ func test_every_mesh_collider_arrow_and_proxy_is_drawn_from_its_data() -> void:
 	check(solid.size() > 0, "the gates, walls, supports and decks are solid: %d" % solid.size())
 	_check_arrow_nodes(course, pieces)
 	_check_proxy_nodes(course)
+	# The launches are pieces (their meshes are checked above with every batch): no wedge or
+	# marking of their own, which would stand on the level frame of the middle of the ramp.
+	check_not_null(_visuals.piece_node(RoutePieces.BATCH_RAMPS), "the wedges of the ramps")
+	check_not_null(_visuals.piece_node(RoutePieces.BATCH_LANDINGS), "the landing markings")
+	check_eq(_visuals.launch_node_count(), 0, "wedges and markings outside the pieces")
 	for launch: LaunchOpportunity in course.opportunity_set.launches:
-		var ramp: LaunchRamp = launch.ramp
-		for lane: int in ramp.lanes:
-			var wedge: MeshInstance3D = _visuals.ramp_node(ramp.id, lane)
-			if check_not_null(wedge, "the wedge of ramp %d in lane %d" % [ramp.id, lane]):
-				var s_mid: float = 0.5 * (ramp.start_s + ramp.lip_s)
-				check(wedge.transform.origin.distance_to(course.to_world(ramp.route_id, s_mid,
-						course.lane_center(lane), 0.5 * ramp.lip_height_m)) <= VERTEX_M,
-						"the wedge stands on its lane at the middle of the ramp")
+		for lane: int in launch.ramp.lanes:
+			check(_visuals.ramp_node(launch.ramp.id, lane) == null,
+					"no wedge node for ramp %d in lane %d" % [launch.ramp.id, lane])
+	var ramp_material: StandardMaterial3D = _visuals.piece_node(
+			RoutePieces.BATCH_RAMPS).mesh.surface_get_material(0)
+	var mark_material: StandardMaterial3D = _visuals.piece_node(
+			RoutePieces.BATCH_LANDINGS).mesh.surface_get_material(0)
+	check(ramp_material.albedo_color == CourseVisuals.COLORS[CourseVisuals.KIND_RAMP]
+			and mark_material.albedo_color == CourseVisuals.COLORS[CourseVisuals.KIND_LANDING],
+			"the ramps and the landing markings have the colours of those of a level course")
+	check_eq(_visuals.piece_node(RoutePieces.BATCH_LANDINGS).cast_shadow,
+			GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "the landing markings cast no shadow")
 
 
 func test_the_two_sides_of_every_fork_merge_and_drop_coincide_in_the_world() -> void:
@@ -358,6 +369,109 @@ func _check_rails(course: RaceCourse, pieces: RoutePieces) -> void:
 					and absf(piece[RoutePieces.LATERAL0] - low) < NUMBER)
 		check(marked, "the window of transfer %d is marked from %s to %s m" % [transfer.id,
 				transfer.at_s, window_end])
+
+
+## The marked launches: in each lane of a ramp, pieces from its start to its lip without a gap, one
+## lane wide, from the bottom of the route surface up to the surface of the ramp that the movement
+## follows (`LaunchRamp.surface_height`, above the route surface), ended at every knot of the
+## route and not solid; over each lane of a landing surface a flat marking along it. The ramp of
+## R04 lies on the surface that falls by its lip height (docs/TRACK_SEGMENT_GUIDE.md), so its top
+## is a level deck in the world: the top at its start and at its lip lie at one height.
+func _check_launches(course: RaceCourse, pieces: RoutePieces) -> void:
+	var launches: Array[LaunchOpportunity] = course.opportunity_set.launches
+	if not check_eq(launches.size(), 1, "marked launches of the Phase 03 course"):
+		return
+	var bottom: float = -CourseVisuals.SURFACE_THICKNESS_M
+	var wedges: Array = pieces.pieces_of(RoutePieces.BATCH_RAMPS)
+	var marks: Array = pieces.pieces_of(RoutePieces.BATCH_LANDINGS)
+	var wedges_found: int = 0
+	var marks_found: int = 0
+	for launch: LaunchOpportunity in launches:
+		var ramp: LaunchRamp = launch.ramp
+		var knots: PackedFloat64Array = _knots_of(course, ramp.route_id)
+		for lane: int in ramp.lanes:
+			var note: String = "ramp %d, lane %d" % [ramp.id, lane]
+			var own: Array = _lane_pieces(course, wedges, ramp.route_id, lane, ramp.start_s,
+					ramp.lip_s)
+			wedges_found += own.size()
+			var reached: float = ramp.start_s
+			var follows: bool = not own.is_empty()
+			var ends: Dictionary[float, bool] = {}
+			for piece: PackedFloat64Array in own:
+				follows = (follows and absf(piece[RoutePieces.S0] - reached) < NUMBER
+						and absf(piece[RoutePieces.BOTTOM0] - bottom) < NUMBER
+						and absf(piece[RoutePieces.BOTTOM1] - bottom) < NUMBER
+						and absf(piece[RoutePieces.TOP0] - ramp.surface_height(piece[RoutePieces.S0]))
+						< NUMBER and absf(piece[RoutePieces.TOP1]
+						- ramp.surface_height(piece[RoutePieces.S1])) < NUMBER
+						and piece[RoutePieces.SOLID] < 0.5)
+				ends[piece[RoutePieces.S1]] = true
+				reached = piece[RoutePieces.S1]
+			check(follows and absf(reached - ramp.lip_s) < NUMBER, ("%s: from the bottom of the"
+					+ " surface up to the surface of the ramp, %s to %s m without a gap, not solid;"
+					+ " reached %s") % [note, ramp.start_s, ramp.lip_s, reached])
+			var missed: int = 0
+			for knot: float in knots:
+				if knot > ramp.start_s + NUMBER and knot < ramp.lip_s - NUMBER and not ends.has(knot):
+					missed += 1
+			check_eq(missed, 0, "%s: knots of the route inside the ramp that end no piece" % note)
+			if not own.is_empty():
+				var first: PackedVector3Array = _corners(course, own[0])
+				var last: PackedVector3Array = _corners(course, own[own.size() - 1])
+				# Corner 4: the near left top; corner 5: the far left top (`RoutePieces.corners`).
+				check(absf(first[4].y - last[5].y) <= VERTEX_M, ("%s: a level deck in the world, top"
+						+ " %.4f m at the start and %.4f m at the lip") % [note, first[4].y, last[5].y])
+				var below_lip: float = RoutePieces.surface_y(course, ramp.route_id, ramp.lip_s)
+				check(absf(last[5].y - below_lip - ramp.lip_height_m) <= VERTEX_M,
+						"%s: the drop at the lip is the lip height, %.4f m" % [note,
+						last[5].y - below_lip])
+		for lane: int in launch.landing_lanes:
+			var own: Array = _lane_pieces(course, marks, ramp.route_id, lane,
+					launch.landing_start_s, launch.landing_end_s)
+			marks_found += own.size()
+			var reached: float = launch.landing_start_s
+			var flat: bool = not own.is_empty()
+			for piece: PackedFloat64Array in own:
+				flat = (flat and absf(piece[RoutePieces.S0] - reached) < NUMBER
+						and absf(piece[RoutePieces.BOTTOM0]) < NUMBER
+						and absf(piece[RoutePieces.BOTTOM1]) < NUMBER
+						and absf(piece[RoutePieces.TOP0] - CourseVisuals.LANDING_MARK_HEIGHT_M) < NUMBER
+						and absf(piece[RoutePieces.TOP1] - CourseVisuals.LANDING_MARK_HEIGHT_M) < NUMBER
+						and piece[RoutePieces.SOLID] < 0.5)
+				reached = piece[RoutePieces.S1]
+			check(flat and absf(reached - launch.landing_end_s) < NUMBER, ("landing surface %d, lane"
+					+ " %d: a flat marking from %s to %s m, reached %s") % [launch.landing_id, lane,
+					launch.landing_start_s, launch.landing_end_s, reached])
+	check_eq(wedges_found, wedges.size(), "pieces of the ramps that lie in a lane of a ramp")
+	check_eq(marks_found, marks.size(), "pieces of the landing markings that lie in a lane of one")
+
+
+## The pieces of a batch on one lane of a route (one lane wide around its centre) between two
+## places, in the order of the batch.
+func _lane_pieces(course: RaceCourse, batch: Array, route_id: int, lane: int, from_s: float,
+		to_s: float) -> Array:
+	var centre: float = course.lane_center_on(route_id, lane)
+	var half_lane: float = 0.5 * course.lane_width_m
+	var found: Array = []
+	for piece: PackedFloat64Array in batch:
+		if (int(piece[RoutePieces.ROUTE]) == route_id
+				and absf(piece[RoutePieces.LATERAL0] - (centre - half_lane)) < NUMBER
+				and absf(piece[RoutePieces.LATERAL1] - (centre + half_lane)) < NUMBER
+				and piece[RoutePieces.S0] >= from_s - NUMBER and piece[RoutePieces.S1] <= to_s + NUMBER):
+			found.append(piece)
+	return found
+
+
+## The knots of the heading and of the elevation of a route.
+func _knots_of(course: RaceCourse, route_id: int) -> PackedFloat64Array:
+	var knots: PackedFloat64Array = PackedFloat64Array()
+	if route_id == 0:
+		knots.append_array(course.centerline_s)
+		knots.append_array(course.elevation_s)
+	else:
+		knots.append_array(course.routes[route_id - 1].centerline_s)
+		knots.append_array(course.routes[route_id - 1].elevation_s)
+	return knots
 
 
 ## A divider runs along the edge of the branch of each fork and merge on the side where the lanes of

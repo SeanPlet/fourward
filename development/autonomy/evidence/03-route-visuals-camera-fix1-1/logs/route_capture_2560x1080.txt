@@ -1,8 +1,9 @@
 Command: tools/dev/capture res://scenes/capture/route_capture.tscn --resolution 2560x1080 -- --out-dir=res://development/autonomy/evidence/03-route-visuals-camera/captures --cmp-dir=res://development/autonomy/evidence/03-route-visuals-camera-fix1-1/comparisons --commit=88965f9+uncommitted
-Date: 2027-01-01 (task 03-route-visuals-camera-fix1-1, session 1), final fixture. Exit code 0.
-Output: every shot has the tick, first_tick, last_tick, hidden_by=-1, route, s, lateral, height, mode, recovery,
-rail, cuts, lift, share, racer_y, horizon_y=0.269, arrows and check=ok of the 1920x1080 run; racer_x is narrower
-(the canvas is 2560 wide); files are named uw_<id>_... (VRM 4.3). Lines verbatim:
+Date: 2027-01-01 (task 03-route-visuals-camera-fix1-1, session 2), after the ramp fix. COMMANDS.md row 22. Exit code 0.
+Output (verbatim):
+
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3080 Ti
 
 ROUTE_CAPTURE_SHOT id=p12 state=branch-preview script=route_technical seed=20270101 tick=898 first_tick=898 last_tick=919 hidden_by=-1 race_seconds=11.967 route=0 s=148.134 lateral=2.200 height=0.000 mode=0 recovery=0 rail=-1 cuts=0 lift=-0.000 share=1.000 racer_x=0.515..0.546 racer_y=0.563..0.764 horizon_y=0.269 arrows=5,0 route_display=false check=ok file=res://development/autonomy/evidence/03-route-visuals-camera/captures/uw_p12_phase03_branch-preview_2560x1080.png
 ROUTE_CAPTURE_SHOT id=p01 state=route-split script=route_technical seed=20270101 tick=1050 first_tick=1044 last_tick=1103 hidden_by=-1 race_seconds=14.500 route=0 s=179.241 lateral=2.200 height=0.000 mode=2 recovery=0 rail=-1 cuts=0 lift=-0.059 share=1.000 racer_x=0.514..0.543 racer_y=0.660..0.761 horizon_y=0.269 arrows=0,0 route_display=false check=ok file=res://development/autonomy/evidence/03-route-visuals-camera/captures/uw_p01_phase03_route-split_2560x1080.png

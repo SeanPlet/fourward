@@ -1,5 +1,5 @@
 Command: tools/dev/capture res://scenes/capture/route_capture.tscn --resolution 1920x1080 -- --out-dir=res://development/autonomy/evidence/03-route-visuals-camera/captures --cmp-dir=res://development/autonomy/evidence/03-route-visuals-camera-fix1-1/comparisons --commit=88965f9+uncommitted
-Date: 2027-01-01 (task 03-route-visuals-camera-fix1-1, session 1), final fixture (ARROW_VIEW_M 40 m). Exit code 0.
+Date: 2027-01-01 (task 03-route-visuals-camera-fix1-1, session 2), after the ramp fix (RoutePieces.BATCH_RAMPS). COMMANDS.md row 20. Exit code 0.
 Output (verbatim):
 
 Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
@@ -21,7 +21,5 @@ ROUTE_CAPTURE_COMPARISON shots=p01,p02 reference=page-08.png file=res://developm
 ROUTE_CAPTURE_COMPARISON shots=p01,p02 reference=01_player_perspective.png file=res://development/autonomy/evidence/03-route-visuals-camera-fix1-1/comparisons/cmp_p01-p02_01-player-perspective_1920x1080.png
 ROUTE_CAPTURE_RESULT shots=12 comparisons=2 saved=14 of=14 failed_checks=0 size=1920x1080 display=Windows driver=d3d12 method=forward_plus tick_rate=60 course=metro_phase03 follow_camera_7.2_m_behind,_4.5_m_above,_FOV_62.0,_pitch_15.5_down commit=88965f9+uncommitted out_dir=res://development/autonomy/evidence/03-route-visuals-camera/captures cmp_dir=res://development/autonomy/evidence/03-route-visuals-camera-fix1-1/comparisons
 
-An earlier run of the same command in this session, before the depth limit ARROW_VIEW_M of the arrow count was added,
-gave the same ticks, places and checks (saved=14 of=14 failed_checks=0), with arrows=5,5 for p12 and 0,5 for every other
-technical shot: the arrows of the F01 preview 300 m and more ahead were counted as "in the picture" by projection alone,
-which is why the count now stops at 40 m. Its files were overwritten by this run.
+Ticks, places and measures are those of session 1 (row 10 of COMMANDS.md): the ramp fix changes what is drawn,
+not the races, the rules or the clear-view test (the ramp is not a hazard box).

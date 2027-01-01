@@ -11,7 +11,8 @@ extends Node
 ## the standing major blocker of R04 in its lane, without a press: it shows the major hit and the
 ## safe placement in the lane beside it, the one shot whose way has a cut of the camera (KI-050).
 ## The shot of the preview also checks that every arrow of that preview lies wholly inside the
-## picture (`arrows=` of its line, per preview).
+## frame of the picture (`arrows=` of its line, per preview). That count is a projection: it does
+## not test whether something in front of an arrow hides it; the picture shows that (CAPTURES.md).
 ##
 ## The ticks are found by a first pass over a race of the same set-up, with fixed rules (`shows`):
 ## the same script gives the same ticks in every run. The first pass keeps, per shot, the first
@@ -94,7 +95,7 @@ const RULE_PLACED: StringName = &"placed"
 ## The shots in the order of their ids: the name of the state in the file name, the race, the rule
 ## of `shows`; `collision`: the route display of the debug module is on; `cut`: the camera cuts in
 ## exactly one frame on the way to the shot (on the way to any other shot in none); `arrows`: every
-## arrow of the branch preview of the rule lies wholly inside the picture.
+## arrow of the branch preview of the rule lies wholly inside the frame (`_arrows_in_view`).
 const SHOTS: Array[Dictionary] = [
 	{"id": "p01", "state": "route-split", "pass": PASS_TECHNICAL, "rule": RULE_SPLIT},
 	{"id": "p02", "state": "elevated-branch", "pass": PASS_TECHNICAL, "rule": RULE_DECK},
@@ -656,9 +657,10 @@ func _measure(planned: Dictionary, size: Vector2i, cuts: int, display_ok: bool) 
 	}
 
 
-## The arrows of each branch preview of the course that lie wholly inside the picture and near
-## enough to be read: every corner of the box of the arrow's mesh in front of the camera, inside
-## the viewport and at most `ARROW_VIEW_M` deep.
+## The arrows of each branch preview of the course that lie wholly inside the frame of the picture
+## and near enough to be read: every corner of the box of the arrow's mesh in front of the camera,
+## inside the viewport and at most `ARROW_VIEW_M` deep. A projection only: an arrow behind a lip or
+## a hazard counts as well.
 func _arrows_in_view(view: Transform3D, tan_half: float, aspect: float) -> PackedInt32Array:
 	var visuals: CourseVisuals = _screen.get_visuals()
 	var previews: Array[BranchPreview] = _shell.get_context().branch_previews

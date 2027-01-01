@@ -2951,7 +2951,8 @@ _Appended by task `02-trick-landing` on 2026-12-25. It completes item 3 of TD-02
      the lip the top of the racer's head projects above the ground band of V2, which holds on the flat surface
      (KI-067). `CourseVisuals` draws the ramp as a wedge per lane and the eligible landing surface as a marking per
      lane from the data, with no collider; `tests/environment/test_course_visuals.gd` compares them with the data
-     (proxy against mesh).
+     (proxy against mesh). On a course of `RoutePieces` (a route that slopes or turns) they are pieces that follow
+     their route instead (TD-063 decision 1; `tests/environment/test_route_visuals.gd`).
 - **Alternatives.** A trick window from the take-off tick itself: rejected, the press of the tick of the take-off
   is read before the movement of that tick, while the racer is still on the ramp, so the window starts in the air
   (`trick_offset_seconds`, data). A landing window measured to the actual contact instead of the contact predicted
@@ -4231,7 +4232,8 @@ course and the stress corridor are drawn and followed as before._
 - **Context.** Until this task nothing drew a branch (KI-074): `CourseVisuals` placed unit boxes along route 0,
   the follow camera cut at every connector (the baseline probe `view_probe_baseline.txt` of the evidence: one cut
   at each of the four connectors of the technical line), and the shell played the greybox course only. The Phase
-  03 course has heading knots (the swings of U06 and R04 and the S-curve of 544 to 620 m), elevation (the deck of
+  03 course has heading knots (the U05 S-curve of 75 to 135 m, the swings of U06 and R04, and the F01 swing
+  between the fork at 544 m and the merge at 620 m), elevation (the deck of
   route 1 at 3.2 m, the rise of the main route at 414 to 426 m and the marked drop at 494 m), three rails, a
   transfer, a narrow shortcut of two lanes and the branch previews of its assembly.
 - **Decision.**
@@ -4251,8 +4253,13 @@ course and the stress corridor are drawn and followed as before._
      straight arrow with one head on a lane that stays, an arrow with two heads turned 30 degrees towards the
      branch on a lane that the fork takes (shape, not colour alone: 03). `CourseVisuals` meshes each batch as one
      `MeshInstance3D` (twelve triangles per piece) for a course of `RoutePieces.applies_to` (branches, heading
-     knots, elevation or rails); the proxies, the marked launches and the moving hazards are drawn as on every
-     course, at `to_world` of their own route. A straight, level course of one route keeps the boxes of Phase 01.
+     knots, elevation or rails). The marked launches are pieces too (`BATCH_RAMPS`, `BATCH_LANDINGS`): per lane of
+     a ramp a wedge from the bottom of the surface up to `LaunchRamp.surface_height` above it, cut at every knot,
+     so the ramp of R04 on its falling surface is the level deck that the movement runs on (the prism of TD-050,
+     stood on the level frame of the middle of the ramp, drew that lip 1.6 m too high: repair
+     `03-route-visuals-camera-fix1-1`), and per lane of a landing surface a flat marking; no collider. The proxies
+     and the moving hazards are drawn as on every course, at `to_world` of their own route. A straight, level
+     course of one route keeps the boxes, wedges and markings of Phases 01 and 02.
   2. **Camera colliders** (TD-038 item 6; layer rule R8). Every solid piece (the posts and beams of the gates of
      every route, the walls of the narrow branch, the supports, and a surface piece whose top lies 0.5 m or more
      up) gets a `ConvexPolygonShape3D` with the same eight corners in `TierAColliders` on layer 2; hazards still
@@ -4307,13 +4314,17 @@ course and the stress corridor are drawn and followed as before._
      keeps the camera of TD-038 unchanged.
   9. **Tests.** `tests/environment/test_route_visuals.gd`: every piece against the data of its route, every mesh
      vertex against corners that the suite computes through `to_world` (0.1 mm), every convex collider against its
-     solid piece, every proxy mesh against its box on every route, the arrows against their markers, and the two
+     solid piece, every proxy mesh against its box on every route, the arrows against their markers, the ramps and
+     landing markings against the launch data (and the level deck of R04 in the world), and the two
      sides of every fork, merge and drop in the world within `COINCIDE_M` 0.001 m (32-bit positions some hundred
      metres from the origin). `tests/camera/test_route_camera.gd`: the cases of decisions 6 and 7 on small
-     courses. `tests/camera/test_route_view.gd` with `route_view_kit.gd`: V1 to V7 on the forks, the rails, the
-     merges, the drop and the S-curve of the four lines (the safe, safe cap and technical scripts, a technical race
+     courses. `tests/camera/test_route_view.gd` with `route_view_kit.gd`: V1 to V7 in the windows of the U05
+     S-curve (main route 55 to 160 m), the forks, the rails, the merges, the drop and the F01 swing (530 to 640 m)
+     of the four lines (the safe, safe cap and technical scripts, a technical race
      at 18 m/s pressed by the route pilot in the process) at 12 and 18 m/s in the four frame sequences, V2, V5 and
-     V7 during boost and Overdrive, no cut at any route change, exactly one at the placement, and V6 with the
+     V7 during boost and Overdrive, with the hazard tables of V7 filled and frames with a hazard ahead asserted per
+     line, sequence and schedule and in every window (they were empty before the repair, so V7 measured no
+     hazard: REV-03-route-visuals-camera ISS-1), no cut at any route change, exactly one at the placement, and V6 with the
      avoidance on and Jolt (the default run records the technical line, V1, and measures the placement at 12 m/s;
      the rest are long tests, KI-066, and the fixture courses of `tests/camera/test_route_camera.gd` show the
      route changes in the default run). `tests/debug/test_collision_display.gd`: the route
@@ -4321,8 +4332,10 @@ course and the stress corridor are drawn and followed as before._
      seam, and a long test that plays both scripts in the shell to their headless pins.
   10. **The capture fixture** (`scenes/capture/route_capture.tscn`, `scripts/capture/route_capture.gd`) builds the
      real shell with `--course=phase03` and plays `route_technical`, `route_safe` and a placement race (the racer
-     10 m before the standing major blocker of R04, no press) tick by tick on the real screen. Each of its ten
-     shots is taken at the first tick of its rule window (at most 4 s) at which no drawn hazard box lies on a line
+     10 m before the standing major blocker of R04, no press) tick by tick on the real screen. Each of its twelve
+     shots (among them the U05 S-curve, the F01 swing and the first branch preview, whose check also counts the
+     arrows of the preview wholly in the frame: `arrows=`, a projection, not a test of what hides them)
+     is taken at the first tick of its rule window (at most 4 s) at which no drawn hazard box lies on a line
      of sight from the camera to the centre and the eight corners (inset 0.9) of the racer box (`hidden_by=-1`),
      because hazards have no camera collider and can hide the racer (KI-051). The label "TEMPORARY GREYBOX" sits at
      the top centre, over no HUD panel; ultrawide files carry the prefix `uw_` (VRM 4.3); two comparison sheets
@@ -4330,7 +4343,7 @@ course and the stress corridor are drawn and followed as before._
 - **Alternatives.** Boxes of the Phase 01 kind along every route: a box per stretch cannot follow a curve or a
   slope without gaps or overlaps. A camera on the centreline arc at `distance_behind_m` behind the racer: on the
   25 m swing before the merge at 454 m the outer lane lay 8.3 m from it and the head of the racer at y 0.532,
-  outside V2 (row 14 of the evidence). A pure chord from the camera's own place: the S-curve put the racer at x
+  outside V2 (row 14 of the evidence). A pure chord from the camera's own place: the F01 swing put the racer at x
   0.243 to 0.831 (row 13). Drawing the later state of a pair through a connector (session 6 of the task): V4
   missed by 0.054 to 0.237 m against 1/120 s, and moving the target of the lateral spring by the whole shift of
   the lane map missed by 0.0826 m at the merge of 620 m (`logs/camera_long_session7.txt`); both were replaced by
@@ -4340,11 +4353,13 @@ course and the stress corridor are drawn and followed as before._
 - **Consequences.** The pieces are temporary greybox (TD-011 tier A); the kit of Phase 08 replaces them and keeps
   the corridor of the camera clear (KI-048). A change of the course data changes the pieces without a pin: the
   suites compare them with the data. On a bend a hazard of the lane beside the racer can hide it for a few ticks
-  (KI-051). The route display shows lines of one pixel at 1280x720. The default run carries three tests of the view
+  (KI-051). The route display shows lines of one pixel at 1280x720. The default run carries two tests of the view
   suite and the long run the others.
-- **Status.** Decided; implemented by task `03-route-visuals-camera`. Evidence:
-  `development/autonomy/evidence/03-route-visuals-camera/COMMANDS.md`, `CAPTURES.md`, `view_probe_baseline.txt`,
-  `logs/`, `captures/`, `comparisons/`.
+- **Status.** Decided; implemented by task `03-route-visuals-camera` and repaired by `03-route-visuals-camera-fix1-1`
+  (review REV-03-route-visuals-camera: the V7 hazard tables, the U05 window, twelve shots, the ramp of the marked
+  drop). Evidence: `development/autonomy/evidence/03-route-visuals-camera/COMMANDS.md`, `CAPTURES.md`,
+  `view_probe_baseline.txt`, `logs/`, `captures/`, `comparisons/`; the repair's `COMMANDS.md`, `logs/`,
+  `comparisons/`, `contact/` and `crops/` in `development/autonomy/evidence/03-route-visuals-camera-fix1-1/`.
 - **Links.** TD-011, TD-014, TD-038, TD-050, TD-057, TD-058, TD-060, TD-062; `docs/plans/PHASE_01.md` section 4.3;
   `docs/VISUAL_REFERENCE_MAP.md` (C08, E02); KI-048, KI-050, KI-051, KI-066, KI-067, KI-074, KI-075, KI-077, KI-079.
 

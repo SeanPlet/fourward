@@ -24,6 +24,11 @@ extends RefCounted
 ## the two lanes on the surface. Per branch preview: an arrow on every lane of the route that the
 ## fork leaves, at the marker: a straight arrow with one head on a lane that stays, an arrow with
 ## two heads turned towards the branch on a lane that the fork takes (shape, not colour alone: 03).
+## Per marked launch (TD-050): in each lane of its ramp a wedge up to the surface of the ramp,
+## `LaunchRamp.surface_height` above the route surface as the movement reads it, so that a ramp on
+## a slope or a curve (the marked drop of R04 lies on a falling surface) is drawn where the
+## movement puts the racer, with its drop at the lip; over each lane of its landing surface a flat
+## marking.
 ##
 ## Supports stand on the level of the ground surface (the bottom of a surface at 0 m) and are not
 ## checked against another route below them: on the Phase 03 course no route passes over another
@@ -80,6 +85,8 @@ const BATCH_RAILS: StringName = &"rails"
 const BATCH_RAIL_POSTS: StringName = &"rail_posts"
 const BATCH_TRANSFERS: StringName = &"transfer_cues"
 const BATCH_DROPS: StringName = &"drop_lips"
+const BATCH_RAMPS: StringName = &"launch_ramps"
+const BATCH_LANDINGS: StringName = &"landing_marks"
 
 ## The six faces of a piece: four corner numbers each, in order around the face (bottom, top,
 ## left, right, near end, far end). Bit 0 of a corner number is the far end along the route, bit 1
@@ -119,6 +126,7 @@ func build(course: RaceCourse, holes: Array[CollisionProxy],
 		_add_supports(route_id)
 	_add_connectors()
 	_add_rails()
+	_add_launches()
 	_add_previews(previews)
 
 
@@ -440,6 +448,40 @@ func _add_rails() -> void:
 					tie_s + 0.5 * TIE_LENGTH_M, lateral0, lateral1, top - RAIL_BAR_M, top)
 		_add_flat(BATCH_TRANSFERS, from.route_id, transfer.at_s, window_end, lateral0, lateral1,
 				0.0, MARK_HEIGHT_M)
+
+
+## The wedges of the ramps and the markings of the landing surfaces of the marked launches, one
+## lane wide around the centre of each of their lanes: the movement puts a racer on a ramp while
+## the lane nearest to its centre is one of the lanes of the ramp. A wedge stands on the bottom of
+## the route surface, as the surface does, so that its foot is a face and not an edge; the part
+## below the surface is hidden in it. A wedge is not solid: the launch has no collider for the
+## camera (TD-050).
+func _add_launches() -> void:
+	if _course.opportunity_set == null:
+		return
+	var half_lane: float = 0.5 * _course.lane_width_m
+	var bottom: float = -CourseVisuals.SURFACE_THICKNESS_M
+	for launch: LaunchOpportunity in _course.opportunity_set.launches:
+		if launch == null or launch.ramp == null:
+			continue
+		var ramp: LaunchRamp = launch.ramp
+		var ends: PackedFloat64Array = cuts(ramp.route_id, ramp.start_s, ramp.lip_s,
+				PackedFloat64Array())
+		for lane: int in ramp.lanes:
+			var centre: float = _course.lane_center_on(ramp.route_id, lane)
+			for place: int in ends.size() - 1:
+				_add(BATCH_RAMPS, make_piece(ramp.route_id, ends[place], ends[place + 1],
+						centre - half_lane, centre + half_lane, bottom,
+						ramp.surface_height(ends[place]), bottom,
+						ramp.surface_height(ends[place + 1]), false))
+		var marks: PackedFloat64Array = cuts(ramp.route_id, launch.landing_start_s,
+				launch.landing_end_s, PackedFloat64Array())
+		for lane: int in launch.landing_lanes:
+			var centre: float = _course.lane_center_on(ramp.route_id, lane)
+			for place: int in marks.size() - 1:
+				_add_flat(BATCH_LANDINGS, ramp.route_id, marks[place], marks[place + 1],
+						centre - half_lane, centre + half_lane, 0.0,
+						CourseVisuals.LANDING_MARK_HEIGHT_M)
 
 
 ## The arrows of every branch preview: one per lane of the route that its fork leaves.

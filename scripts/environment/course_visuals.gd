@@ -116,7 +116,14 @@ const COLORS: Dictionary[StringName, Color] = {
 ## Batches that lie flat on the surface and throw no shadow.
 const FLAT_BATCHES: Array[StringName] = [
 	BATCH_SURFACE, BATCH_LINES, BATCH_START, BATCH_FINISH_DARK, RoutePieces.BATCH_DROPS,
+	RoutePieces.BATCH_LANDINGS,
 ]
+## The batches of pieces that take the colour of another key: the wedges and the markings of the
+## launches on a course of `RoutePieces` look like those of a straight, level course.
+const PIECE_COLOR_KEYS: Dictionary[StringName, StringName] = {
+	RoutePieces.BATCH_RAMPS: KIND_RAMP,
+	RoutePieces.BATCH_LANDINGS: KIND_LANDING,
+}
 ## The arrows of the branch previews (`RoutePieces.arrows`): `preview_<preview>_<lane>`, flat on the
 ## surface. A lane that stays gets a straight arrow with one head, a lane that the fork takes an
 ## arrow with two heads, turned by `ARROW_TURN_DEG` towards the branch.
@@ -197,7 +204,9 @@ func build(course: RaceCourse, simulation: SimulationConfig,
 			_add_ground(holes)
 			_add_gates()
 			_commit_batches()
-		_add_launches()
+			# On a course of pieces the launches are pieces that follow the slope and the heading
+			# of their route (`RoutePieces.BATCH_RAMPS`, `BATCH_LANDINGS`).
+			_add_launches()
 	for index: int in _proxies.size():
 		var moving: bool = _proxies[index].schedule != null
 		if (build_moving and moving) or (build_static and not moving):
@@ -220,17 +229,19 @@ func proxy_node(proxy_id: int) -> MeshInstance3D:
 
 
 ## The wedge of the ramp with the given id in one of its lanes, or null. Its mesh is a
-## `PrismMesh` whose bounds are the box of the ramp in that lane.
+## `PrismMesh` whose bounds are the box of the ramp in that lane. A straight, level course only:
+## on a course of `RoutePieces` the wedges are the pieces of `RoutePieces.BATCH_RAMPS`.
 func ramp_node(ramp_id: int, lane: int) -> MeshInstance3D:
 	return _launch_nodes.get("%s%d_%d" % [RAMP_NODE_PREFIX, ramp_id, lane], null)
 
 
-## The marking of the landing surface with the given id in one of its lanes, or null.
+## The marking of the landing surface with the given id in one of its lanes, or null. A straight,
+## level course only (on a course of pieces: `RoutePieces.BATCH_LANDINGS`).
 func landing_node(landing_id: int, lane: int) -> MeshInstance3D:
 	return _launch_nodes.get("%s%d_%d" % [LANDING_NODE_PREFIX, landing_id, lane], null)
 
 
-## The number of wedges and markings of the marked launches.
+## The number of wedges and markings of the marked launches of a straight, level course.
 func launch_node_count() -> int:
 	return _launch_nodes.size()
 
@@ -526,7 +537,7 @@ func _commit_pieces() -> void:
 		arrays[Mesh.ARRAY_NORMAL] = normals
 		var mesh: ArrayMesh = ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		mesh.surface_set_material(0, _material(batch))
+		mesh.surface_set_material(0, _material(PIECE_COLOR_KEYS.get(batch, batch)))
 		var node: MeshInstance3D = MeshInstance3D.new()
 		node.name = String(batch)
 		node.mesh = mesh
@@ -606,8 +617,9 @@ func _arrow_mesh(branch: bool) -> Mesh:
 	return _meshes[key]
 
 
-## The wedges of the ramps and the markings of the landing surfaces of the marked launches. A
-## lane is the stretch of `lane_width_m` around its centre: the movement puts a racer on a ramp
+## The wedges of the ramps and the markings of the landing surfaces of the marked launches of a
+## straight, level course, where a prism on the level frame of the middle of a ramp is its solid.
+## A lane is the stretch of `lane_width_m` around its centre: the movement puts a racer on a ramp
 ## while the lane nearest to its centre is one of the lanes of the ramp.
 func _add_launches() -> void:
 	if _course.opportunity_set == null:

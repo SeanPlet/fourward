@@ -22135,7 +22135,7 @@
       "root": "03-route-visuals-camera",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 3,
+      "sessions": 4,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -22175,6 +22175,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 3 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T01:59:12Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 4: run tools/dev/import and tools/dev/run_tests. Make room in the default run (the capture suites) or use LONG_TESTS, then build tests/camera/test_route_view.gd and its kit (V1 to V7 with the "
+        },
+        {
+          "at": "2027-01-01T01:59:13Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -22189,45 +22201,76 @@
         "development/autonomy/evidence/03-route-visuals-camera/view_probe.gd",
         "development/autonomy/evidence/03-route-visuals-camera/view_probe_baseline.txt",
         "development/autonomy/handovers/03-route-visuals-camera.md",
-        "scripts/camera/follow_camera_model.gd"
+        "scripts/camera/follow_camera_model.gd",
+        "tests/camera/test_route_camera.gd"
       ],
       "id": "03-route-visuals-camera",
       "phase": "03",
       "lineage_started_at": "2027-01-01T01:05:30Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 2 ended at the supervisor's 75 % context checkpoint; the task is partial. I ran the baseline and three probes (kept in the evidence folder, not tests), and built the first of three camera build steps.\n\nBaseline: `tools/dev/import` exit 0; `tools/dev/run_tests` exit 0, 146 suites, 1049 tests, failed=0, run_msec=58959, hygiene suite 4945 ms.\n\nWhat the probes found:\n- **Hygiene risk (KI-080) is small for this scope.** A script stays compiled after its last reference is dropped (second load 6–8 µs). Suites in tests/app, camera, capture, debug and environment run before tests/hygiene, so new scripts there cost almost nothing in its load test.\n- **The 60 s run budget is the real risk.** Only about 1 s is left.\n- **Course geometry.** The probe recorded routes, knots, elevation, rails, the transfer, previews and the launch. All four connectors coincide in the world (0.0 m apart). The \"drop\" is the R04 deck end at 494 m: the ramp top stays level at 3.2 m while the route profile descends beneath it.\n- **The unchanged camera fails these view criteria** on the committed runs (`view_probe_baseline.txt`):\n  - It cuts at all four connectors.\n  - V7 on the S-curve: the surface 10–80 m ahead is out of frame in 152 of 430 frames at 12 m/s and 101 of 286 at 18 m/s.\n  - V2: the head reaches y 0.363 on slopes, 0.490 on the R04 ramp and 0.520 on rails; the racer's x falls to 0.341 on the 29.75° swing.\n\nBuild step 1, the camera trail across connectors (`scripts/camera/follow_camera_model.gd`):\n- A route change that a course connector explains is no longer a cut.\n- The camera stands behind the racer along the way it came, and its lateral spring is re-based by the lane-map shift.\n- Only a real placement still cuts.\n- On the greybox course nothing changes: 49 camera-filtered tests pass, including the camera capture fixture with its pinned shots and its one cut. The view probe now shows 0 cuts where it showed 4.\n\nNot done yet:\n- The whole default run after the change.\n- Unit tests for the trail.\n- DROP-connector height continuity.\n- Camera step 2 (height reference under the racer, ramps and rails) and step 3 (look-ahead yaw for the S-curve).\n- CourseVisuals drawing every route, the `--course` seam, the F3 display, the offscreen-indicator test, captures and comparison sheets, documents and KI updates.\n- Test-time savings of about 3 s.\n\nThe handover has exact facts, the design and the next actions.",
+        "summary": "Session 3 finished the follow camera model for courses with several routes, heights and curves, and added a cheap unit suite for it. The rest of the task is still open: the Phase 03 view suite, CourseVisuals for several routes, the course seam, F3, the offscreen test, captures and docs.\n\nCamera (`scripts/camera/follow_camera_model.gd`):\n- **Height:** the camera height now refers to the route surface under the racer, not under the camera. What the racer stands on (a ramp, a deck, a rail) is followed rigidly as a support. In the air the support holds at the height the racer left while the racer is above it, and follows the racer below it.\n- **Landing on a higher support:** a landing above that floor (a rail snap) is re-based into the vertical spring at the tick boundary, so the camera does not step. In the air the camera also rises to a rail in the racer's lane from 6 m before the rail starts.\n- **Curves:** on curved courses the camera looks along the chord to the centreline 25 m ahead of the racer, and it stands behind the racer along that heading, so a curve keeps the framing of a straight. After a connector the look-ahead point blends from the old route to the new one.\n- **Greybox:** straight, level courses keep the old code path, and every greybox camera suite still passes.\n\nMeasured with the evidence probe on the committed `route_technical`, `route_safe` and `route_safe_cap` scripts (60 Hz, one frame per tick, so not yet the four frame sequences): every window passes. That means no cuts at any route change, the grounded racer and the racer on a rail inside the V2 band, and the surface 10 to 80 m ahead inside the frame (V7).\n\nThe unchanged camera had failed in these places: cuts at all four connectors, the surface outside the frame on the S-curve (worst margin -1.11), and the racer's head above the band on slopes, rails and the R04 ramp. Two intermediate designs failed as well, both recorded in COMMANDS.md:\n- With the camera on the centreline arc, a racer in an outer lane of the 25 m-radius swing was 8.3 m away, which put its head at y 0.535.\n- A fixed look-ahead alone either pushed the racer out of the x band on the S-curve or lost the surface.\n\nThe default run is green but has only 0.15 s of room under the 60 s rule, so the next session must make room or use `LONG_TESTS` before adding the Phase 03 view suite.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0 (baseline, before the code change)"
+            "evidence": "exit 0 at session start (COMMANDS.md row 10); not rerun after the final edits"
           },
           {
             "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "baseline before the change: TESTS_SUMMARY suites=146 tests=1049 failed=0; TESTS_DURATION run_msec=58959; hygiene msec=4945"
+            "evidence": "exit 0; TESTS_SUMMARY suites=147 tests=1055 failed=0; TESTS_DURATION run_msec=59849; hygiene msec=5002; TESTS_HELD files=88 changed=0 (COMMANDS.md row 18)"
           },
           {
             "command": "tools/dev/run_tests -- --filter=camera",
             "result": "pass",
-            "evidence": "after build step 1: TESTS_SUMMARY suites=11 tests=49 failed=0, engine_warnings=0"
+            "evidence": "suites=11 tests=49 failed=0 after the final model (row 16)"
           },
           {
-            "command": "tools/dev/run_tests (whole run after build step 1)",
-            "result": "not_run",
-            "evidence": "context checkpoint; first step of session 3"
+            "command": "tools/dev/run_tests -- --filter=test_route_camera",
+            "result": "pass",
+            "evidence": "tests=6 failed=0, 75 ms, after two bound fixes (row 17)"
+          },
+          {
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-route-visuals-camera/view_probe.gd",
+            "result": "pass",
+            "evidence": "all windows of three committed scripts pass for variants (25,1.0), (25,0.7), (20,1.0) (row 15)"
           }
         ],
-        "self_check": null,
-        "next_action": "Session 3: run tools/dev/import and tools/dev/run_tests first and record run_msec and the hygiene time. Then follow NEXT ACTION in development/autonomy/handovers/03-route-visuals-camera.md: unit tests for the trail; camera step 2 (height reference under the racer with ramp and rail support, DROP re-base); camera step 3 (look-ahead yaw), each measured with view_probe.gd; then the Phase 03 camera tests, CourseVisuals on every route with tests/environment, the --course=phase03 seam, the F3 display, captures and docs.",
-        "commit_message": "feat(camera): follow the racer through route connectors without a cut",
+        "self_check": [
+          {
+            "criterion": "tests/environment checks every route surface, rail, divider, preview marker and proxy mesh; connector sides coincide",
+            "status": "fail",
+            "evidence": "not started (CourseVisuals multi-route not built yet)"
+          },
+          {
+            "criterion": "tests/camera shows V1-V7 on the S-curve, forks, merges, drops, rails at 12 and 18 m/s with four sequences, V2/V5/V7 in boost and Overdrive; no cut at route change, cut at placement",
+            "status": "unverified",
+            "evidence": "The camera model is built, and the probe passes on the committed scripts at 60 Hz with one frame per tick. The unit suite test_route_camera.gd covers no cut at a fork, the cut at a placement, a rail snap and a drop without a step, and curve framing. The Phase 03 view suite with the four sequences is not written yet."
+          },
+          {
+            "criterion": "Phase 03 course plays from a documented command; rendered scripted runs match headless; greybox ten finishes tick 3794",
+            "status": "fail",
+            "evidence": "course seam not started"
+          },
+          {
+            "criterion": "Captures, comparison sheets, CAPTURES.md; KI-048/050/067 updated",
+            "status": "fail",
+            "evidence": "not started"
+          },
+          {
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec under 60 s",
+            "status": "pass",
+            "evidence": "run_tests exit 0, failed=0, run_msec=59849; import exit 0 at session start"
+          }
+        ],
+        "next_action": "Session 4: run tools/dev/import and tools/dev/run_tests. Make room in the default run (the capture suites) or use LONG_TESTS, then build tests/camera/test_route_view.gd and its kit (V1 to V7 with the four sequences at 12 and 18 m/s on the Phase 03 windows, plus boost and Overdrive). Then CourseVisuals for several routes with tests/environment, the --course=phase03 seam, the F3 display, the offscreen test, captures and comparison sheets, and docs (TD entry, KI-048/050/067/074/077/080). The exact steps are in the handover.",
+        "commit_message": "feat(camera): follow supports, drops and curves of multi-route courses without cuts",
         "evidence": [
-          "development/autonomy/evidence/03-route-visuals-camera/COMMANDS.md rows 1-9",
-          "development/autonomy/evidence/03-route-visuals-camera/view_probe_baseline.txt (unchanged camera per feature window)",
-          "view_probe after build step 1: cuts=0 in every window (was 1 at each of the 4 connectors of route_technical)",
-          "cache_probe: segment_kit.gd second_usec=8, case_times.gd second_usec=6 (cached after drop)",
-          "course_probe: all 4 connectors worst_m=0.0 angle_deg=0.0"
+          "development/autonomy/evidence/03-route-visuals-camera/COMMANDS.md rows 10-18",
+          "development/autonomy/evidence/03-route-visuals-camera/view_probe.gd",
+          "development/autonomy/evidence/03-route-visuals-camera/view_probe_baseline.txt",
+          "development/autonomy/handovers/03-route-visuals-camera.md"
         ],
         "blocker": null,
         "verdict": null,

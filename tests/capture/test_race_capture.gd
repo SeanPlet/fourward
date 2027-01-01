@@ -5,7 +5,17 @@ extends "res://tests/harness/suite.gd"
 ## screen to each of them and checks the state that it would draw. A headless run draws
 ## nothing, so no image is written and none is claimed here: the images are made by the logged
 ## command of docs/TESTING_GUIDE.md ("Captures of the greybox race").
+##
+## The whole headless run of the fixture plays the race of `clean_01` to its end (3795 ticks) on the
+## real screen and is a test of the long run (`LONG_TESTS`; docs/TESTING_GUIDE.md section 5; task
+## 03-route-visuals-camera moved it, the default run had passed 60 s). The default run still shows
+## the statement: tests/app/test_scripted_race_runs.gd plays `clean_01` on the real race screen to a
+## clean finish equal to its headless run, tests/race/test_recorded_scripts.gd pins its finish and
+## hashes, and this suite checks the refusals of the fixture.
 
+const LONG_TESTS: PackedStringArray = [
+	"test_the_fixture_plays_one_script_on_the_real_screen_and_checks_every_shot",
+]
 const CAPTURE_SCENE_PATH: String = "res://scenes/capture/race_capture.tscn"
 const SHELL_SCENE_PATH: String = "res://scenes/app/game_manager.tscn"
 const OUT_DIR: String = "res://tests/capture/never_written.tmp"

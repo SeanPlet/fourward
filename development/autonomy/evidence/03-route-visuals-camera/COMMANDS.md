@@ -56,3 +56,33 @@ Not run after build step 1: the whole default run (`tools/dev/import`, `tools/de
 | 16 | `tools/dev/run_tests -- --filter=camera` | exit 0; `suites=11 tests=49 failed=0` (greybox suites: model, stable view, boost view, launch view V3 rise <= half apex, avoidance, camera capture) |
 | 17 | `tools/dev/run_tests -- --filter=test_route_camera` | first run 1 failure (the fork test bounded a frame by half a tick of travel; the pair that crosses a connector is drawn at its later state, so one frame moves one tick: 0.2 m; the second run still failed by 2e-5 m of sideways drift of the lateral spring toward the branch centreline). After splitting the bound into along (one tick) and across (0.05 m): exit 0, `tests=6 failed=0`, 75 ms |
 | 18 | `tools/dev/run_tests` | exit 0; `TESTS_SUMMARY suites=147 tests=1055 failed=0`; `TESTS_DURATION run_msec=59849` (0.15 s under 60 s); hygiene `msec=5002`; `TESTS_HELD files=88 changed=0`; `engine_warnings=0` |
+
+## Session 4 (2027-01-01, claude-opus-5-5, effort max)
+
+### Baseline of the session (tree of session 3)
+
+| # | Command | Outcome |
+|---|---|---|
+| 19 | `tools/dev/import` | exit 0 |
+| 20 | `tools/dev/run_tests` | exit 0; `TESTS_SUMMARY suites=147 tests=1055 failed=0`; **`TESTS_DURATION run_msec=60447`** (0.45 s over the rule of 60 s, with no test changed since row 18); hygiene `msec=4958`; `TESTS_LONG held_back=21 included=0` |
+
+### Room in the default run, and the pieces of a course with routes
+
+Two whole-race tests of capture fixtures moved to the long run (`LONG_TESTS`, docs/TESTING_GUIDE.md section 5
+rule 5, with the comment where the default run still shows the statement): `test_the_fixture_plays_one_script_on_the_real_screen_and_checks_every_shot`
+of `tests/capture/test_race_capture.gd` (1389 ms in row 20) and `test_the_fixture_plays_its_races_on_the_real_screen_and_checks_every_frame`
+of `tests/capture/test_camera_capture.gd` (1511 ms). New: `scripts/environment/route_pieces.gd` (class `RoutePieces`),
+the pieces path of `scripts/environment/course_visuals.gd`, `tests/environment/test_route_visuals.gd`.
+
+| # | Command | Outcome |
+|---|---|---|
+| 21 | `tools/dev/run_tests -- --filter=environment` | exit 1 before an import: `Parse Error: Identifier "RoutePieces" not declared in the current scope` (a new `class_name` is registered by the import) |
+| 22 | `tools/dev/import` | exit 0; registers `RoutePieces` |
+| 23 | `tools/dev/run_tests -- --filter=environment` | exit 0; `suites=2 tests=14 failed=0` (the greybox suites: the straight course is drawn as before) |
+| 24 | `tools/dev/run_tests -- --filter=test_route_visuals` | first exit 1 (a line continuation without parentheses); then exit 1 with the Phase 03 course passing every check and the fixture course of `tests/race/route_kit.gd` failing the coincidence of its merges and its drop (4.0 m, 4.0 m, 2.0 m: its branches have no shape in the world, KI-074); after replacing it by a small course of data with a consistent drop (`_drop_course`): exit 0, `tests=3 failed=0`, 1028 ms (filtered: includes the first assembly of the Phase 03 course) |
+| 25 | `tools/dev/run_tests` | exit 1: `tests/hygiene/test_scripts.gd` found 26 lines over 100 columns in the new and edited files (seen with `tools/dev/run_tests -- --filter=tests/hygiene`, row 26) |
+| 26 | `tools/dev/run_tests -- --filter=tests/hygiene` | exit 1, 26 then (after a first round of fixes) 7 lines over 100 columns; the load test passed in both filtered runs (5247 and 5150 ms for the suite) |
+| 27 | `tools/dev/run_tests` | exit 0; `TESTS_SUMMARY suites=148 tests=1056 failed=0`; **`TESTS_DURATION run_msec=58626`** (1.37 s under 60 s); `TESTS_LONG held_back=23 included=0`; hygiene `msec=4762`; `TESTS_HELD files=88 changed=0`; `engine_warnings=0`; `tests/environment/test_route_visuals.gd` 982 ms |
+
+Not run in session 4: `tools/dev/run_tests -- --long` (the two moved tests are in it; the next session runs it
+and keeps the output).

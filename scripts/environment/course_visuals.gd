@@ -30,6 +30,17 @@ extends Node3D
 ## surface (the marked drop) as one flat marking per lane on the route surface. The movement
 ## reads the ramp from the data and never from the wedge; neither gets a collider, for the reason
 ## of the hazards.
+##
+## A course with branches, heading knots, elevation or rails (`RoutePieces.applies_to`; the Phase 03
+## course) is drawn from the pieces of `RoutePieces` instead of the boxes of the static part (task
+## 03-route-visuals-camera; TD-063): every route with its curve and its elevation, its supports, its
+## gates, the dividers of its connectors, the rails with their transfer cues and the arrows of the
+## branch previews. One `MeshInstance3D` per batch holds the twelve triangles of each of its pieces,
+## whose corners are those of `RoutePieces.corners`. Every solid piece (the posts and beams of the
+## gates, the walls of a narrow branch, the supports, and the surface of an elevated deck) gets a
+## convex collider with the same eight corners in `TierAColliders`, for the camera alone (R8). The
+## proxies, the marked launches and the moving part are drawn as on every other course. A straight,
+## level course of one route (the greybox course, the stress corridor) is drawn as before.
 
 ## The surface starts this far behind the start line, so that the camera has ground under it.
 const RUN_IN_M: float = 24.0
@@ -74,6 +85,9 @@ const KIND_GAP: StringName = &"gap"
 const KIND_MOVING: StringName = &"moving"
 const KIND_RAMP: StringName = &"ramp"
 const KIND_LANDING: StringName = &"landing"
+## The colour keys of the two arrows of a branch preview.
+const ARROW_STAY: StringName = &"arrow_stay"
+const ARROW_BRANCH: StringName = &"arrow_branch"
 const COLORS: Dictionary[StringName, Color] = {
 	BATCH_SURFACE: Color(0.34, 0.35, 0.38),
 	BATCH_LINES: Color(0.78, 0.79, 0.8),
@@ -89,11 +103,36 @@ const COLORS: Dictionary[StringName, Color] = {
 	KIND_GAP: Color(0.05, 0.04, 0.06),
 	KIND_RAMP: Color(0.12, 0.74, 0.42),
 	KIND_LANDING: Color(0.62, 0.9, 0.36),
+	RoutePieces.BATCH_WALLS: Color(0.46, 0.44, 0.52),
+	RoutePieces.BATCH_DIVIDERS: Color(0.95, 0.78, 0.12),
+	RoutePieces.BATCH_SUPPORTS: Color(0.27, 0.28, 0.31),
+	RoutePieces.BATCH_RAILS: Color(0.86, 0.88, 0.92),
+	RoutePieces.BATCH_RAIL_POSTS: Color(0.36, 0.37, 0.4),
+	RoutePieces.BATCH_TRANSFERS: Color(0.15, 0.85, 0.95),
+	RoutePieces.BATCH_DROPS: Color(0.95, 0.35, 0.1),
+	ARROW_STAY: Color(0.93, 0.93, 0.9),
+	ARROW_BRANCH: Color(1.0, 0.72, 0.1),
 }
 ## Batches that lie flat on the surface and throw no shadow.
 const FLAT_BATCHES: Array[StringName] = [
-	BATCH_SURFACE, BATCH_LINES, BATCH_START, BATCH_FINISH_DARK,
+	BATCH_SURFACE, BATCH_LINES, BATCH_START, BATCH_FINISH_DARK, RoutePieces.BATCH_DROPS,
 ]
+## The arrows of the branch previews (`RoutePieces.arrows`): `preview_<preview>_<lane>`, flat on the
+## surface. A lane that stays gets a straight arrow with one head, a lane that the fork takes an
+## arrow with two heads, turned by `ARROW_TURN_DEG` towards the branch.
+const ARROW_NODE_PREFIX: String = "preview_"
+const ARROW_LIFT_M: float = 0.015
+const ARROW_TURN_DEG: float = 30.0
+## The outline of the arrows in metres across (x) and forward (y) of their lane, as triangles.
+const ARROW_SHAFT_HALF_M: float = 0.18
+const ARROW_HEAD_HALF_M: float = 0.6
+const ARROW_TAIL_M: float = -1.6
+const ARROW_HEAD_M: float = 0.5
+const ARROW_TIP_M: float = 1.6
+## The second head of a branch arrow has its base this far behind the base of the first, and its
+## tip this far before it.
+const ARROW_SECOND_HEAD_M: float = 1.0
+const ARROW_HEAD_GAP_M: float = 0.1
 
 ## What `build` draws: the static part (surface, lines, edges, start line and gates with their
 ## colliders, and every proxy that stands still) and the moving part (every proxy on a schedule).
@@ -121,10 +160,19 @@ var _moving_lifts: PackedFloat64Array = PackedFloat64Array()
 ## The body of the colliders of the solid scenery, and its boxes as scaled unit boxes.
 var _collider_body: StaticBody3D = null
 var _collider_boxes: Array[Transform3D] = []
+## A course of `RoutePieces`: its pieces, the node of each batch, the arrows of its previews by
+## their node names, and the corners of every convex collider.
+var _route_pieces: RoutePieces = null
+var _piece_nodes: Dictionary[StringName, MeshInstance3D] = {}
+var _arrow_nodes: Dictionary[String, MeshInstance3D] = {}
+var _collider_points: Array[PackedVector3Array] = []
 
 
 ## Builds the visuals of a course for one tick rate. What a call before it built is removed.
-func build(course: RaceCourse, simulation: SimulationConfig) -> void:
+## `previews` are the branch previews of the assembly of the course (`CourseAssembly.previews`),
+## drawn as arrows on a course of `RoutePieces`; a course without an assembly has none.
+func build(course: RaceCourse, simulation: SimulationConfig,
+		previews: Array[BranchPreview] = []) -> void:
 	_clear()
 	_course = course
 	_proxies = course.build_proxies()
@@ -140,9 +188,15 @@ func build(course: RaceCourse, simulation: SimulationConfig) -> void:
 			# A gap that moves cannot be cut out of a surface that stands still.
 			if proxy.is_gap() and proxy.schedule == null:
 				holes.append(proxy)
-		_add_ground(holes)
-		_add_gates()
-		_commit_batches()
+		if RoutePieces.applies_to(course):
+			_route_pieces = RoutePieces.new()
+			_route_pieces.build(course, holes, previews)
+			_commit_pieces()
+			_add_arrows()
+		else:
+			_add_ground(holes)
+			_add_gates()
+			_commit_batches()
 		_add_launches()
 	for index: int in _proxies.size():
 		var moving: bool = _proxies[index].schedule != null
@@ -215,14 +269,70 @@ func collider_body() -> StaticBody3D:
 	return _collider_body
 
 
-## The world box of every collider of the solid scenery: the posts and the beam of each gate.
+## The world box of every collider of the solid scenery: the posts and the beam of each gate. On a
+## course of `RoutePieces` the box around the corners of each convex collider.
 func collider_boxes() -> Array[AABB]:
 	var boxes: Array[AABB] = []
 	var unit: AABB = AABB(Vector3(-0.5, -0.5, -0.5), Vector3.ONE)
 	var to_world: Transform3D = global_transform if is_inside_tree() else transform
 	for placed: Transform3D in _collider_boxes:
 		boxes.append(to_world * placed * unit)
+	for points: PackedVector3Array in _collider_points:
+		var box: AABB = AABB(points[0], Vector3.ZERO)
+		for point: Vector3 in points:
+			box = box.expand(point)
+		boxes.append(to_world * box)
 	return boxes
+
+
+## The pieces of a course of `RoutePieces`, or null for a straight, level course of one route.
+func route_pieces() -> RoutePieces:
+	return _route_pieces
+
+
+## The node of one batch of pieces, or null. Its mesh holds the twelve triangles of each piece of
+## the batch, in the order of `RoutePieces.pieces_of`: 36 vertices per piece.
+func piece_node(batch: StringName) -> MeshInstance3D:
+	return _piece_nodes.get(batch, null)
+
+
+## The arrow of a branch preview on one lane, or null.
+func arrow_node(preview: int, lane: int) -> MeshInstance3D:
+	return _arrow_nodes.get("%s%d_%d" % [ARROW_NODE_PREFIX, preview, lane], null)
+
+
+func arrow_count() -> int:
+	return _arrow_nodes.size()
+
+
+## The corners of every convex collider of a course of `RoutePieces`, in the order of the batches
+## and their pieces: each the eight corners of its solid piece.
+func collider_points() -> Array[PackedVector3Array]:
+	return _collider_points
+
+
+## The 36 vertices of the twelve triangles of a piece with these corners (`RoutePieces.corners`),
+## appended with their outward normals: each face is wound clockwise seen from outside, the front
+## face of the engine.
+static func append_piece_triangles(corners: PackedVector3Array, vertices: PackedVector3Array,
+		normals: PackedVector3Array) -> void:
+	var centre: Vector3 = Vector3.ZERO
+	for corner: Vector3 in corners:
+		centre += corner
+	centre /= float(corners.size())
+	for face: int in 6:
+		var quad: PackedVector3Array = PackedVector3Array()
+		for index: int in 4:
+			quad.append(corners[RoutePieces.FACE_CORNERS[4 * face + index]])
+		var turn: Vector3 = (quad[2] - quad[0]).cross(quad[3] - quad[1])
+		var outward: Vector3 = 0.25 * (quad[0] + quad[1] + quad[2] + quad[3]) - centre
+		var counter_clockwise: bool = turn.dot(outward) > 0.0
+		var normal: Vector3 = turn.normalized() * (1.0 if counter_clockwise else -1.0)
+		var order: PackedInt32Array = ([0, 2, 1, 0, 3, 2] if counter_clockwise
+				else [0, 1, 2, 0, 2, 3])
+		for index: int in order:
+			vertices.append(quad[index])
+			normals.append(normal)
 
 
 ## Puts every moving proxy where its schedule has it between two race ticks: a race tick is
@@ -242,6 +352,10 @@ func _clear() -> void:
 	_batch_nodes.clear()
 	_collider_body = null
 	_collider_boxes.clear()
+	_route_pieces = null
+	_piece_nodes.clear()
+	_arrow_nodes.clear()
+	_collider_points.clear()
 	_proxy_nodes.clear()
 	_launch_nodes.clear()
 	_moving_nodes.clear()
@@ -386,6 +500,108 @@ func _commit_batches() -> void:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)
 		_batch_nodes[batch] = node
+
+
+## One `MeshInstance3D` per batch of the pieces of `RoutePieces`, and a convex collider for each
+## solid piece.
+func _commit_pieces() -> void:
+	for batch: StringName in _route_pieces.batches():
+		var vertices: PackedVector3Array = PackedVector3Array()
+		var normals: PackedVector3Array = PackedVector3Array()
+		for piece: PackedFloat64Array in _route_pieces.pieces_of(batch):
+			var corners: PackedVector3Array = RoutePieces.corners(_course, piece)
+			append_piece_triangles(corners, vertices, normals)
+			if piece[RoutePieces.SOLID] > 0.5:
+				var shape: ConvexPolygonShape3D = ConvexPolygonShape3D.new()
+				shape.points = corners
+				var collider: CollisionShape3D = CollisionShape3D.new()
+				collider.shape = shape
+				_collider_body.add_child(collider)
+				_collider_points.append(corners)
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_NORMAL] = normals
+		var mesh: ArrayMesh = ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.surface_set_material(0, _material(batch))
+		var node: MeshInstance3D = MeshInstance3D.new()
+		node.name = String(batch)
+		node.mesh = mesh
+		if FLAT_BATCHES.has(batch):
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(node)
+		_piece_nodes[batch] = node
+
+
+## The arrows of the branch previews, flat on the surface of their lanes.
+func _add_arrows() -> void:
+	for arrow: Dictionary in _route_pieces.arrows():
+		var branch: bool = arrow["branch"]
+		var route_id: int = arrow["route"]
+		var s: float = arrow["s"]
+		var lane: int = arrow["lane"]
+		var node: MeshInstance3D = MeshInstance3D.new()
+		node.name = "%s%d_%d" % [ARROW_NODE_PREFIX, int(arrow["preview"]), lane]
+		node.mesh = _arrow_mesh(branch)
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var frame: Transform3D = _course.centerline_transform(route_id, s)
+		node.transform = Transform3D(frame.basis * Basis(Vector3.UP,
+				-float(int(arrow["turn"])) * deg_to_rad(ARROW_TURN_DEG)),
+				_course.to_world(route_id, s, _course.lane_center_on(route_id, lane), ARROW_LIFT_M))
+		add_child(node)
+		_arrow_nodes[String(node.name)] = node
+
+
+## The outline of an arrow as triangles in metres across (x) and forward (y) of its lane: a shaft
+## and one head, or for a lane that the fork takes a shorter shaft and two heads one behind the
+## other.
+static func arrow_outline(branch: bool) -> PackedVector2Array:
+	var shaft_end: float = ARROW_HEAD_M - ARROW_SECOND_HEAD_M if branch else ARROW_HEAD_M
+	var points: PackedVector2Array = PackedVector2Array([
+		Vector2(-ARROW_SHAFT_HALF_M, ARROW_TAIL_M), Vector2(ARROW_SHAFT_HALF_M, ARROW_TAIL_M),
+		Vector2(ARROW_SHAFT_HALF_M, shaft_end),
+		Vector2(-ARROW_SHAFT_HALF_M, ARROW_TAIL_M), Vector2(ARROW_SHAFT_HALF_M, shaft_end),
+		Vector2(-ARROW_SHAFT_HALF_M, shaft_end),
+	])
+	var bases: PackedFloat64Array = PackedFloat64Array([ARROW_HEAD_M])
+	if branch:
+		bases = PackedFloat64Array([ARROW_HEAD_M - ARROW_SECOND_HEAD_M, ARROW_HEAD_M])
+	for base: float in bases:
+		var tip: float = base + ARROW_TIP_M - ARROW_HEAD_M
+		if branch and base < ARROW_HEAD_M:
+			tip = ARROW_HEAD_M - ARROW_HEAD_GAP_M
+		points.append_array([Vector2(-ARROW_HEAD_HALF_M, base), Vector2(ARROW_HEAD_HALF_M, base),
+				Vector2(0.0, tip)])
+	return points
+
+
+## The flat mesh of an arrow (`arrow_outline`, forward along -z), wound clockwise seen from above.
+func _arrow_mesh(branch: bool) -> Mesh:
+	var key: String = "arrow|%s" % branch
+	if not _meshes.has(key):
+		var outline: PackedVector2Array = arrow_outline(branch)
+		var vertices: PackedVector3Array = PackedVector3Array()
+		var normals: PackedVector3Array = PackedVector3Array()
+		for first: int in range(0, outline.size(), 3):
+			var a: Vector3 = Vector3(outline[first].x, 0.0, -outline[first].y)
+			var b: Vector3 = Vector3(outline[first + 1].x, 0.0, -outline[first + 1].y)
+			var c: Vector3 = Vector3(outline[first + 2].x, 0.0, -outline[first + 2].y)
+			if (b - a).cross(c - a).y > 0.0:
+				var swap: Vector3 = b
+				b = c
+				c = swap
+			vertices.append_array([a, b, c])
+			normals.append_array([Vector3.UP, Vector3.UP, Vector3.UP])
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_NORMAL] = normals
+		var mesh: ArrayMesh = ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.surface_set_material(0, _material(ARROW_BRANCH if branch else ARROW_STAY))
+		_meshes[key] = mesh
+	return _meshes[key]
 
 
 ## The wedges of the ramps and the markings of the landing surfaces of the marked launches. A

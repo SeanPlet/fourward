@@ -6,7 +6,20 @@ extends "res://tests/harness/suite.gd"
 ## measures what it would draw. A headless run draws nothing, so no image is written and none
 ## is claimed here: the images are made by the logged commands of docs/TESTING_GUIDE.md
 ## ("Captures of the follow camera").
+##
+## The whole headless run of the fixture plays five greybox races on the real screen up to the
+## ticks of their shots (`clean_01` twice and the three recovery scripts; the latest shot, k06, at
+## tick 2256 of 60 ticks per second) and is a test of the long run (`LONG_TESTS`;
+## docs/TESTING_GUIDE.md section 5; task 03-route-visuals-camera moved it, the default run had
+## passed 60 s). The default run still shows each camera statement of its shots on the same
+## model: tests/camera/test_stable_view.gd (V2 to V5 on the recordings of every move and
+## recovery, the one cut at the respawn of a fall), tests/camera/test_follow_camera_model.gd (the
+## rest pose, the horizon, the cut rules) and tests/camera/test_camera_avoidance.gd (the camera of
+## the real race screen under the gates); this suite checks the refusals of the fixture.
 
+const LONG_TESTS: PackedStringArray = [
+	"test_the_fixture_plays_its_races_on_the_real_screen_and_checks_every_frame",
+]
 const CAPTURE_SCENE_PATH: String = "res://scenes/capture/camera_capture.tscn"
 const SHELL_SCENE_PATH: String = "res://scenes/app/game_manager.tscn"
 const OUT_DIR: String = "res://tests/capture/never_written_camera.tmp"

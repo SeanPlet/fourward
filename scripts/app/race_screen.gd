@@ -84,6 +84,8 @@ func _ready() -> void:
 	add_child(_racer)
 	_effects = RacerEffects.new()
 	_effects.name = "RacerEffects"
+	# Three multimeshes for the effects of the racer (task 03-traversal-feedback; KI-071).
+	_effects.layout = RacerEffects.Layout.MERGED
 	add_child(_effects)
 	_camera = FollowCamera.new()
 	_camera.name = "Camera"

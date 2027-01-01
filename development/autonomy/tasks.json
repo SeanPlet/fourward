@@ -22554,7 +22554,7 @@
       "review_of": null,
       "root": "03-traversal-feedback",
       "issues": [],
-      "status": "RUNNING",
+      "status": "REVIEW",
       "sessions": 6,
       "failures": 0,
       "fingerprints": {},
@@ -22563,7 +22563,7 @@
       "transient_retries": 0,
       "blocker": null,
       "commit": null,
-      "snapshot": null,
+      "snapshot": "93142d095c9f333ff4ee26b1eebf196d4d68a13e",
       "verdicts": [],
       "history": [
         {
@@ -22631,6 +22631,12 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 6 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T08:45:57Z",
+          "from": "RUNNING",
+          "to": "REVIEW",
+          "note": "awaiting independent review"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -22691,6 +22697,7 @@
         "development/autonomy/evidence/03-traversal-feedback/probe_draw_calls.gd",
         "development/autonomy/handovers/03-traversal-feedback.md",
         "docs/ARCHITECTURE.md",
+        "docs/DEVELOPMENT_STATUS.md",
         "docs/FLOW_SYSTEM.md",
         "docs/KNOWN_ISSUES.md",
         "docs/TECHNICAL_PLAN.md",
@@ -22727,76 +22734,68 @@
       "phase": "03",
       "lineage_started_at": "2027-01-01T07:06:25Z",
       "last_result": {
-        "status": "partial",
-        "summary": "Session 5 stopped at 76% context on the supervisor's instruction. All code, tests, captures, comparison sheets and most documents are done. Two document rows are left: the DEVELOPMENT_STATUS.md Phase 03 row and a run-time note in the KI-066 row.\n\nDone this session:\n- Fixed the draft shot in capture_traversal.gd. The session-4 picture still had the GO banner over the centre, and its race ran on the open test course while the screen drew the Phase 03 course. It now races on the Phase 03 course itself, on a stretch with no obstacles, and is shot at tick 120.\n- Captured all five shots (grind, grind callout, rail transfer, route transition, draft) at 1920x1080, 1280x720 and 2560x1080. The state lines are identical at all three sizes.\n- Wrote compose_sheets.gd and made six comparison sheets beside pitch page 7 (RAIL GRIND panel) and 17_live_race.png. Labels are drawn in-engine and known differences are listed in each footer. Every picture was opened and described in CAPTURES.md.\n- Documents: KI-071 (the change, the measured draw calls, and the note that the benchmark harness still uses the nine multimeshes), KI-075 and KI-076 updated; TD-064 added; FLOW_SYSTEM.md section 22 plus pointers; ARCHITECTURE.md section 4.32.\n\nFinal checks:\n- Import exit 0.\n- Full test run twice, both exit 0 with failed=0: run 1 took 60071 ms (71 ms over the 60 s rule), run 2 took 59486 ms. The same code took 59197 ms in session 4, so the margin sits within run-to-run spread (KI-066).",
+        "status": "complete",
+        "summary": "All acceptance criteria are met. Session 6 added the last documents and ran the final checks; no code, test, scene or resource changed in sessions 5 and 6. What the task built (sessions 1-4, TD-064): (1) GRIND, RAIL TRANSFER and ROUTE TRANSITION callouts in HudCalloutModel, each with its own label and theme shape, for confirmed grants of the local racer only, above the FLOW panel and outside the centre corridor. (2) RacerLean rolls the placeholder model on a rail over the existing clips, capped at 16 degrees; no new animation asset. (3) A grind-spark pool: at most 16, or 4 with reduced effects. (4) HudDraftIndicator shows a DRAFT plate only while a draft of the local racer accrues, and never with reduced effects. (5) The HUD progress bar now shows HudFormat.mapped_share, so it never jumps at a merge. (6) The F5 read-out prints a grind line and a draft line. (7) The KI-071 fix: RacerEffects layout MERGED draws one racer's FLOW effects, grind sparks included, with 3 MultiMeshInstance3D nodes (Sparks, Pips, Streaks) instead of 9, and the race screen uses it. Caps, drawn instance counts and pinned hashes are unchanged. The four Phase 02 effect states are pixel-identical: 0 of 921,600 pixels differ against PER_SHAPE and against the committed fix1-2 pictures. In an editor-binary smoke run of the stress corridor (not a gate measurement) the effects drew 18.16 draw calls on average before and 12.00 after. Captures at 1920x1080, 1280x720 and 2560x1080 and six comparison sheets beside pitch page 7 and 17_live_race.png are saved and described in CAPTURES.md. In session 6 I verified the state on disk, spot-checked two pictures, and wrote the Phase 03 task-log row in DEVELOPMENT_STATUS.md. I also updated KNOWN_ISSUES.md: this task's entry in the KI-066 row and its row in the section J register, which the handover had not mentioned. The final import exited 0 and the test run exited 0 with failed=0 and run_msec=59159. Of six default runs on the final tree, five were under 60 s and one was 71 ms over (60071). That spread is recorded honestly under KI-066, which stays OPEN under D-030.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0, no error line (session 5 start and final)"
+            "evidence": "Session 6, at the start and again after the last document edit: exit 0; first_scan_filesystem and loading_editor_layout reached [ DONE ]; no SCRIPT ERROR:/Parse Error: line (COMMANDS.md 6.1, 6.3)"
           },
           {
             "command": "tools/dev/run_tests",
             "result": "pass",
-            "evidence": "run 1: exit 0, suites=152 tests=1067 failed=0, run_msec=60071 (71 ms over the 60 s rule); COMMANDS.md 5.5"
+            "evidence": "Final run after the last document edit: exit 0, TESTS_SUMMARY suites=152 tests=1067 failed=0, TESTS_INFO passed=1067 skipped=0 engine_warnings=0, TESTS_HELD files=89 changed=0, TESTS_LONG held_back=33, TESTS_DURATION run_msec=59159. The only ERROR: blocks are the three deliberate probes (COMMANDS.md 6.3). Earlier session-6 runs on the same tree: 59773 and 58778, both failed=0 (COMMANDS.md 6.1)."
           },
           {
-            "command": "tools/dev/run_tests",
+            "command": "tools/dev/run_tests -- --long --filter=res://tests/racers/test_traversal_effects.gd",
             "result": "pass",
-            "evidence": "run 2: exit 0, suites=152 tests=1067 failed=0, run_msec=59486; COMMANDS.md 5.5"
+            "evidence": "Session 4 on the final code: exit 0, tests=3 failed=0; TRAVERSAL_TECHNICAL_RACE frames=3387 grind_frames=534 lean_frames=564 roll_most_deg=14.219 sparks_most=13 cap=16 route_changes=4 (COMMANDS.md 4.1)"
           },
           {
-            "command": "tools/dev/capture res://development/autonomy/evidence/03-traversal-feedback/capture_traversal.gd --resolution <1920x1080|1280x720|2560x1080> -- --size=<same>",
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-traversal-feedback/compare_images.gd -- --before=per_shape --after=merged",
             "result": "pass",
-            "evidence": "each exit 0, TRAVERSAL_CAPTURE_DONE saved=5; COMMANDS.md 5.3"
-          },
-          {
-            "command": "tools/dev/capture res://development/autonomy/evidence/03-traversal-feedback/compose_sheets.gd --resolution 1920x1080",
-            "result": "pass",
-            "evidence": "SHEETS_DONE saved=6 failed=0; COMMANDS.md 5.4"
+            "evidence": "Session 4: exit 0; IMAGE_DIFF differing=0 at frames 400, 1250, 2350 and 3290. The compare_dirs.gd run against the committed fix1-2 pictures also gives differing=0 at all four (COMMANDS.md 4.3)"
           }
         ],
         "self_check": [
           {
-            "criterion": "Rail callouts only for confirmed grants of the local racer, own shape and label, outside the centre corridor; draft indicator only while a draft accrues, off with reduced effects",
+            "criterion": "The GRIND, transfer and route-transition callouts appear only for confirmed grants of the local racer, each with its own shape and label outside the centre corridor (tests/ui); the draft indicator shows only while a draft accrues and is off with reduced effects",
             "status": "pass",
-            "evidence": "tests/ui/test_flow_hud.gd and tests/ui/test_traversal_hud.gd pass in the default run; captures at three sizes"
+            "evidence": "tests/ui/test_flow_hud.gd (three callouts, own labels and shapes, outside the centre corridor at three sizes) and tests/ui/test_traversal_hud.gd::test_the_draft_indicator_shows_only_while_a_draft_of_the_local_racer_accrues pass in the final run (COMMANDS.md 6.3)"
           },
           {
-            "criterion": "Rail lean and grind sparks at or below caps over a scripted technical race; HUD progress never jumps at a merge on the Phase 03 course",
+            "criterion": "Rail lean and grind sparks stay at or below their caps over a scripted technical race (tests/racers); the HUD progress never jumps at a merge (test on the Phase 03 course)",
             "status": "pass",
-            "evidence": "tests/racers/test_traversal_effects.gd --long (COMMANDS 4.1: roll at most 14.219 deg of 16, sparks at most 13 of 16); test_traversal_hud merges test passes"
+            "evidence": "test_traversal_effects.gd long run: roll at most 14.219 deg against the cap of 16, sparks at most 13 of 16 over the 3387-frame technical race. test_traversal_hud.gd::test_the_hud_progress_never_jumps_through_a_merge_or_a_drop_of_the_phase03_course passes (joins=2)"
           },
           {
-            "criterion": "FLOW effects of one racer use at most three MultiMeshInstance3D; caps, drawn counts and pinned hashes unchanged; before/after pixel diffs stated; draw calls recorded",
+            "criterion": "The FLOW effects of one racer use at most three MultiMeshInstance3D nodes; caps, drawn instance counts and pinned hashes are unchanged; before/after captures differ by no more pixels than stated and explained; the draw calls of the effects before and after are recorded",
             "status": "pass",
-            "evidence": "MERGED uses 3 multimeshes; test_racer_effects merged test passes; 0 px diffs (COMMANDS 4.3); draw_calls_smoke.txt; pinned-hash suites pass"
+            "evidence": "MERGED uses three nodes: Sparks, Pips, Streaks. The per-part drawn counts equal PER_SHAPE in every frame, and no simulation file changed (pinned hashes untouched). 0 of 921,600 pixels differ at all four frames. Draw calls were 18.16 before and 12.00 after (draw_calls_smoke.txt)"
           },
           {
-            "criterion": "Captures and comparison sheets at three sizes saved and described in CAPTURES.md; KI-071 updated with the change and its draw calls",
+            "criterion": "Captures and comparison sheets at the three sizes are saved and described in CAPTURES.md; KI-071 is updated with the change and its measured draw calls",
             "status": "pass",
-            "evidence": "CAPTURES.md; comparisons/cmp_traversal_*; KI-071 row updated"
+            "evidence": "15 captures and 6 sheets are on disk and described in CAPTURES.md; two were re-checked visually in session 6. The KI-071 row holds the 'Next fix, task 03-traversal-feedback' paragraph with 259.38/277.54/271.38 and 18.16 -> 12.00"
           },
           {
-            "criterion": "import and run_tests exit 0 with failed=0; run_msec recorded under 60 s",
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
             "status": "pass",
-            "evidence": "import exit 0; run 2 run_msec=59486 with failed=0; run 1 was 60071 ms (71 ms over), both recorded in COMMANDS 5.5"
-          },
-          {
-            "criterion": "All status documents updated",
-            "status": "fail",
-            "evidence": "DEVELOPMENT_STATUS.md row and the KI-066 run-time note are still to write (next session)"
+            "evidence": "The final import exited 0. The final test run exited 0 with failed=0 and run_msec=59159. One of six runs on the same tree read 60071 (71 ms over); this is recorded in KI-066 and the task-log row"
           }
         ],
-        "next_action": "Fresh session: read development/autonomy/handovers/03-traversal-feedback.md. (1) Add the 03-traversal-feedback row to the Phase 03 task log of docs/DEVELOPMENT_STATUS.md after the 03-route-visuals-camera-fix1-2 row (run_msec before 59516; after 60071 and 59486; failed 0). (2) Append this task's run times to the KI-066 row in docs/KNOWN_ISSUES.md. (3) Optionally run tools/dev/run_tests once more and record it. Then return status complete and propose the follow-up task that moves the scripts/benchmark harness to RacerEffects MERGED before 03-phase03-performance (KI-071).",
-        "commit_message": "feat(feedback): add rail callouts, lean, grind sparks, draft indicator and merged FLOW effects",
+        "next_action": "None for this task. Before 03-phase03-performance makes its exported-build runs, the benchmark harness in scripts/benchmark, which still builds the PER_SHAPE layout, should move to the MERGED layout of RacerEffects so that the gate measures the three multimeshes (KI-071; proposed task below).",
+        "commit_message": "feat(feedback): add traversal callouts, rail lean, grind sparks and draft indicator",
         "evidence": [
-          "development/autonomy/evidence/03-traversal-feedback/COMMANDS.md (sections 1-5.5)",
-          "development/autonomy/evidence/03-traversal-feedback/CAPTURES.md",
-          "development/autonomy/evidence/03-traversal-feedback/captures/traversal_{1920x1080,1280x720,2560x1080}/ (15 pictures)",
-          "development/autonomy/evidence/03-traversal-feedback/comparisons/cmp_traversal_{page-07,17-live-race}_<size>.png (6 sheets)",
-          "development/autonomy/evidence/03-traversal-feedback/comparisons/phase02_effects_diff/ and phase02_committed_vs_merged/ (0 differing pixels at all four frames)",
-          "development/autonomy/evidence/03-traversal-feedback/draw_calls_smoke.txt (effects 18.16 -> 12.00 mean draw calls; editor binary, not a gate)"
+          "development/autonomy/evidence/03-traversal-feedback/COMMANDS.md: sections 1 to 6, with the exact commands and outputs of every session; 6.3 is the final import and test run after the last document edit",
+          "development/autonomy/evidence/03-traversal-feedback/CAPTURES.md: 15 traversal captures (5 shots at each of 1920x1080, 1280x720 and 2560x1080) and 6 comparison sheets beside pitch page 7 and 17_live_race.png, each opened and described; the Phase 02 before/after table with 0 differing pixels",
+          "development/autonomy/evidence/03-traversal-feedback/draw_calls_smoke.txt: editor-binary smoke run of the stress corridor, 720 frames at 1920x1080. Mean draw calls 259.38 with no effects, 277.54 with the 9 multimeshes per racer, 271.38 with 3. The effects drew 18.16 draw calls before and 12.00 after; the highest frame was 293 before and 285 after; both layouts drew the same 268 instances at most",
+          "tests/racers/test_racer_effects.gd: RACER_EFFECTS_MERGED gives the same most of every part in both layouts, grind sparks at most 12; the Phase 02 line RACER_EFFECTS_CAPS most={sparks:19, pips:3, trail:20, accent:13} is unchanged",
+          "tests/ui/test_traversal_hud.gd: the draft indicator is shown only while a draft accrues and is off with reduced effects; TRAVERSAL_HUD_MERGES joins=2 on the Phase 03 course (no jump at a merge)",
+          "docs/KNOWN_ISSUES.md: KI-071 records the change and its measured draw calls; KI-066 and KI-075/KI-076 are updated; the section J row of this task is added",
+          "docs/DEVELOPMENT_STATUS.md: the Phase 03 task-log row of 03-traversal-feedback",
+          "Default runs of the final code and tests: 59197, 60071, 59486, 59773, 58778 and 59159 ms. Five are under 60 s and one is 71 ms over, with no code or test changed between them (KI-066 OPEN, D-030)"
         ],
         "blocker": null,
         "verdict": null,
@@ -25077,6 +25076,57 @@
         "verdict": null,
         "reason": null
       }
+    },
+    {
+      "kind": "review",
+      "title": "Independent review of 03-traversal-feedback",
+      "description": "",
+      "class": "F2",
+      "prereqs": [],
+      "scope": [],
+      "spec_refs": [
+        "Fourward_Development_Pack_V5_3/01_FLOW_AND_MOVEMENT.md",
+        "Fourward_Development_Pack_V5_3/08_APPROVED_ART_AND_UI.md",
+        "Fourward_Development_Pack_V5_3/09_PERFORMANCE_AND_ENVIRONMENT.md",
+        "Fourward_Development_Pack_V5_3/13_AUTONOMOUS_QUALITY_AND_VISUAL_REVIEW.md",
+        "docs/plans/PHASE_03.md",
+        "docs/VISUAL_REFERENCE_MAP.md"
+      ],
+      "acceptance": [
+        "The GRIND, transfer and route-transition callouts appear only for confirmed grants of the local racer, each with its own shape and label outside the centre corridor (tests/ui); the draft indicator shows only while a draft accrues and is off with reduced effects",
+        "Rail lean and grind sparks stay at or below their caps over a scripted technical race (tests/racers); the HUD progress never jumps at a merge (test on the Phase 03 course)",
+        "The FLOW effects of one racer use at most three MultiMeshInstance3D nodes; caps, drawn instance counts and pinned hashes are unchanged; before/after captures of the Phase 02 effect states differ by no more pixels than stated and explained; the draw calls of the effects before and after are recorded",
+        "Captures and comparison sheets at the three sizes are saved and described in CAPTURES.md; KI-071 is updated with the change and its measured draw calls",
+        "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s"
+      ],
+      "checks": [],
+      "evidence": [],
+      "major": false,
+      "visual": true,
+      "external_criteria": [],
+      "review_of": "03-traversal-feedback",
+      "root": "03-traversal-feedback",
+      "issues": [],
+      "status": "PENDING",
+      "sessions": 0,
+      "failures": 0,
+      "fingerprints": {},
+      "wait_until": null,
+      "unknown_waits": 0,
+      "transient_retries": 0,
+      "blocker": null,
+      "commit": null,
+      "snapshot": null,
+      "verdicts": [],
+      "history": [],
+      "created_by": "supervisor:03-traversal-feedback",
+      "priority": 8,
+      "repair_cycle": 0,
+      "diagnosed": false,
+      "last_failure": null,
+      "changed_files": [],
+      "id": "REV-03-traversal-feedback",
+      "phase": "03"
     }
   ],
   "phases": {

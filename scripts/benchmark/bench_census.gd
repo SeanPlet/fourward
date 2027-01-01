@@ -10,8 +10,14 @@ static func count(root: Node) -> Dictionary:
 
 
 ## Counts below and including each of `roots` (task 02-phase02-performance: the parts that Phase
-## 02 adds); a material or mesh shared by two roots is counted once. Null roots are skipped.
-static func count_all(roots: Array[Node]) -> Dictionary:
+## 02 adds); a material or mesh shared by two roots is counted once. Null roots are skipped, and so
+## is every node of `skipped` with everything below it (task 03-phase03-performance: what a tree
+## holds without the parts that Phase 03 adds).
+static func count_all(roots: Array[Node], skipped: Array[Node] = []) -> Dictionary:
+	var skip: Dictionary[int, bool] = {}
+	for node: Node in skipped:
+		if node != null:
+			skip[node.get_instance_id()] = true
 	var nodes: int = 0
 	var mesh_instances: int = 0
 	var multimeshes: int = 0
@@ -31,6 +37,8 @@ static func count_all(roots: Array[Node]) -> Dictionary:
 			pending.append(root)
 	while not pending.is_empty():
 		var node: Node = pending.pop_back()
+		if not skip.is_empty() and skip.has(node.get_instance_id()):
+			continue
 		pending.append_array(node.get_children())
 		nodes += 1
 		if node is MeshInstance3D:

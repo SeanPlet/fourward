@@ -270,10 +270,11 @@ func extra_record() -> Dictionary:
 		record["part_costs"] = stress_actors.part_costs_record()
 	if not phase02_toggle.is_empty():
 		record["phase02_toggle"] = stress_actors.phase02_toggle_record()
-	# Added by task 03-phase03-performance, only on a course with rails or branches (section 16.15).
+	# Added by task 03-phase03-performance (section 16.15): the check only on a course with rails or
+	# branches; the additions of Phase 03 that the composition holds in every run.
 	if stress_actors.is_traversal():
 		record["phase03_check"] = stress_actors.phase03_check_record()
-		record["phase03_additions"] = stress_actors.phase03_additions_record()
+	record["phase03_additions"] = stress_actors.phase03_additions_record(self)
 	return record
 
 

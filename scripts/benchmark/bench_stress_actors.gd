@@ -944,58 +944,100 @@ func phase03_check_record() -> Dictionary:
 	return _traversal_check.record(flow.get("effects", {}), _race.local_slot)
 
 
-## What Phase 03 adds to the built tree, counted by `BenchCensus`: the pieces of the traversal items
-## (the batches of `BenchTraversalCheck.TRAVERSAL_BATCHES`) and the arrows of the previews
-## (`CourseVisuals` of the track layer), the draft indicator of the HUD, and the grind sparks made for
-## the racers (the instances of the part `GrindSparks`, held in the multimesh "Sparks" of each
-## racer); `total` is their sum. Beside it, not in `total`: the batches of route 0 drawn as pieces
-## (they take the place of the boxes that `CourseVisuals` draws for a course without pieces, so they
-## add nothing of their own) and the colliders of every solid piece (for the camera alone; their
-## count is that of the track, not of the additions). The lean, the traversal callouts and the
-## traversal cues add no node.
-func phase03_additions_record() -> Dictionary:
+## What Phase 03 adds to the built tree below `root` (the corridor), counted by `BenchCensus`: the
+## pieces of the traversal items (the batches of `BenchTraversalCheck.TRAVERSAL_BATCHES`), the
+## camera colliders of the solid pieces of those batches and of every route but 0 (the deck, the
+## gates and the supports of a branch), the arrows of the previews (`CourseVisuals` of the track
+## layer), the draft indicator of the HUD, and the grind sparks made for the racers (the instances
+## of the part `GrindSparks`, held in the multimesh "Sparks" of each racer); `total` counts them.
+## `scene_new` counts the meshes and materials of `root` that only those nodes use. Beside it, not
+## in `total`: the other batches drawn as pieces and the colliders of their solid pieces on route 0
+## (they take the place of the boxes and gate colliders that `CourseVisuals` makes for a course
+## without pieces), and the whole collider body. The lean, the traversal callouts and the traversal
+## cues add no node. On a course without rails or branches only the draft indicator (in the HUD of
+## every race) and the grind sparks (made in the "Sparks" multimesh of every FLOW race) are there.
+func phase03_additions_record(root: Node) -> Dictionary:
+	var draft: Array[Node] = []
+	if hud != null:
+		draft.append(hud.get_draft_indicator())
+	var grind_cap: int = 0
+	if not flow_effects.is_empty():
+		grind_cap = part_cap(_race.effects_config(), RacerEffects.GRIND_PART)
 	if _traversal_check == null:
-		return {}
+		return {
+			"hud_draft_indicator": BenchCensus.count_all(draft),
+			"grind_spark_instances": flow_effects.size() * grind_cap,
+			"total": BenchCensus.count_all(draft),
+			"parts": "a course without rails or branches: hud_draft_indicator:"
+					+ " RaceHud.get_draft_indicator(); grind_spark_instances: GrindSparks of every"
+					+ " racer (made in its Sparks multimesh); total: the census of the indicator",
+		}
 	var pieces: Array[Node] = []
 	var route_0: Array[Node] = []
 	var arrows: Array[Node] = []
 	var colliders: Array[Node] = []
+	var own_colliders: Array[Node] = []
+	var route_0_colliders: Array[Node] = []
+	var solid_pieces: int = 0
+	var shapes: Array[Node] = []
 	if track_visuals != null and track_visuals.route_pieces() != null:
-		for batch: StringName in track_visuals.route_pieces().batches():
+		var route_pieces: RoutePieces = track_visuals.route_pieces()
+		var body: StaticBody3D = track_visuals.collider_body()
+		if body != null:
+			colliders.append(body)
+			shapes = body.get_children()
+		# `CourseVisuals._commit_pieces` adds one collider per solid piece, batch after batch.
+		for batch: StringName in route_pieces.batches():
+			var traversal: bool = BenchTraversalCheck.TRAVERSAL_BATCHES.has(batch)
 			var node: MeshInstance3D = track_visuals.piece_node(batch)
-			if node == null:
-				continue
-			if BenchTraversalCheck.TRAVERSAL_BATCHES.has(batch):
+			if node != null and traversal:
 				pieces.append(node)
-			else:
+			elif node != null:
 				route_0.append(node)
+			for piece: PackedFloat64Array in route_pieces.pieces_of(batch):
+				if piece[RoutePieces.SOLID] <= 0.5:
+					continue
+				var own: bool = traversal or int(piece[RoutePieces.ROUTE]) != 0
+				if solid_pieces < shapes.size() and own:
+					own_colliders.append(shapes[solid_pieces])
+				elif solid_pieces < shapes.size():
+					route_0_colliders.append(shapes[solid_pieces])
+				solid_pieces += 1
 		for preview: int in _race.previews.size():
 			for lane: int in _course.lane_count:
 				var arrow: MeshInstance3D = track_visuals.arrow_node(preview, lane)
 				if arrow != null:
 					arrows.append(arrow)
-		colliders.append(track_visuals.collider_body())
-	var draft: Array[Node] = []
-	if hud != null:
-		draft.append(hud.get_draft_indicator())
 	var all: Array[Node] = []
-	for part: Array[Node] in [pieces, arrows, draft]:
+	for part: Array[Node] in [pieces, arrows, draft, own_colliders]:
 		all.append_array(part)
-	var grind_cap: int = part_cap(_race.effects_config(), RacerEffects.GRIND_PART)
+	var whole: Dictionary = BenchCensus.count(root)
+	var without: Dictionary = BenchCensus.count_all([root], all)
 	return {
 		"route_pieces": BenchCensus.count_all(pieces),
+		"traversal_colliders": BenchCensus.count_all(own_colliders),
 		"preview_arrows": BenchCensus.count_all(arrows),
 		"hud_draft_indicator": BenchCensus.count_all(draft),
 		"grind_spark_instances": flow_effects.size() * grind_cap,
 		"total": BenchCensus.count_all(all),
+		"scene_new": {
+			"distinct_meshes": int(whole["distinct_meshes"]) - int(without["distinct_meshes"]),
+			"distinct_materials": (int(whole["distinct_materials"])
+					- int(without["distinct_materials"])),
+		},
 		"route_0_pieces": BenchCensus.count_all(route_0),
+		"route_0_colliders": BenchCensus.count_all(route_0_colliders),
 		"camera_colliders": BenchCensus.count_all(colliders),
+		"colliders_matched": solid_pieces == shapes.size(),
 		"parts": "route_pieces: the batches of the traversal items of CourseVisuals;"
-				+ " preview_arrows: preview_<i>_<lane>; hud_draft_indicator:"
-				+ " RaceHud.get_draft_indicator(); grind_spark_instances: GrindSparks of every"
-				+ " racer (in its Sparks multimesh); total: their sum. Not in total:"
-				+ " route_0_pieces (the route-0 batches drawn as pieces, in place of the boxes of"
-				+ " a course without pieces) and camera_colliders (TierAColliders of the track)",
+				+ " traversal_colliders: the camera colliders of their solid pieces and of the"
+				+ " solid pieces of every route but 0; preview_arrows: preview_<i>_<lane>;"
+				+ " hud_draft_indicator: RaceHud.get_draft_indicator(); grind_spark_instances:"
+				+ " GrindSparks of every racer (in its Sparks multimesh); total: the census of"
+				+ " those nodes; scene_new: meshes and materials of the corridor that only they"
+				+ " use. Not in total: route_0_pieces and route_0_colliders (the other batches"
+				+ " and their solid pieces on route 0, in place of the boxes and gate colliders of"
+				+ " a course without pieces) and camera_colliders (the whole TierAColliders body)",
 	}
 
 

@@ -23065,7 +23065,7 @@
       "root": "03-phase03-performance",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 5,
+      "sessions": 6,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -23129,6 +23129,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 5 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T12:40:52Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Read the handover section 'END OF SESSION 5'. In order:\n1. Run the editor diagnostic (tools/dev/capture with label probe_traversal_editor_s6) and confirm phase03_additions reads route_pieces 5 nodes a"
+        },
+        {
+          "at": "2027-01-01T12:40:53Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 6 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -23139,6 +23151,7 @@
       "changed_files": [
         "development/autonomy/evidence/03-phase03-performance/COMMANDS.md",
         "development/autonomy/evidence/03-phase03-performance/probe/probe_traversal_editor.json",
+        "development/autonomy/evidence/03-phase03-performance/probe/probe_traversal_editor_s5.json",
         "development/autonomy/evidence/03-phase03-performance/probe_flow_timeline.gd",
         "development/autonomy/evidence/03-phase03-performance/probe_ki064.gd",
         "development/autonomy/evidence/03-phase03-performance/record_stress_traversal.log",
@@ -23163,70 +23176,44 @@
         "scripts/benchmark/tools/record_stress_traversal.gd",
         "tests/benchmark/record_stress_traversal.gd",
         "tests/benchmark/record_stress_traversal.gd.uid",
-        "tests/benchmark/test_bench_flow_corridor.gd"
+        "tests/benchmark/test_bench_flow_corridor.gd",
+        "tests/benchmark/test_bench_tools.gd"
       ],
       "id": "03-phase03-performance",
       "phase": "03",
       "lineage_started_at": "2027-01-01T11:03:49Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 4. The traversal course recorder (scripts/benchmark/tools/record_stress_traversal.gd) now runs clean: RECORD_SUMMARY scripts=4 failed=0. Two fixes were needed: rail 912 ends at 91 m (a set-up problem of transfer 932), and the branch pair's fork tick is judged by ScriptedRaceRuns.RouteWays. It writes the course and opportunity set under resources/maps/stress_traversal/ and the four scripts stress_traversal_0..3. All four racers finish clean at 60 and 120 Hz with matching repeat hashes. Two racers are on each route, all four grind and transfer, the local racer drafts from tick 605, and all ten effect parts reach their caps in ticks 300..1500 (GrindSparks 64/64). Written: stress_traversal_race.tres (with the BranchPreview, marker 26.9 m) and preset_stress_traversal.tres; BenchStressRace.previews with a problems() check; the corridor passes the previews to CourseVisuals. New BenchTraversalCheck (scripts/benchmark/bench_traversal_check.gd) feeds the per-run record phase03_check, beside phase03_additions, in the harness. tools/dev/import exits 0. One diagnostic editor-binary rendered run (not a campaign run) showed every check item holding except pieces_in_view. That failed only on route 0's start line (now not judged). Finding: no dividers batch exists, because RoutePieces draws walls instead of dividers for a branch of 2 lanes or fewer; the branch must get 3 lanes next session. No export and no measured campaign run yet, so the rules can still be written before both.",
+        "summary": "Session 5 of the Phase 03 performance task. Nothing has been exported or measured in this session or any earlier one, so the campaign rules (COMMANDS.md section 2) can still be written first, as required.\n\nWhat was done:\n1. The traversal course now has a fork and a merge with dividers. The fork takes lanes 1 to 3 of route 0 into a branch of three lanes, because a two-lane branch gets walls and no divider. The merge takes the branch back into lanes 1 to 3. The branch curves to the right and rises to 3.6 m, so its deck bottom (3.3 m) clears the tops of the overhead signs below it (3.0 m). The preview marker stands at 29.5 m; rule I4 allows up to 29.86 m. On route 0 the pair that stays grinds in lanes 0 and 1.\n2. The recorder re-recorded the four scripts on the first call: RECORD_SUMMARY scripts=4 failed=0. Every racer finishes clean at 60 and 120 ticks per second with equal repeat hashes. The course and preview have no problems, the branch end meets route 0 with a gap of 0.000000 m, and all ten effect parts reach their caps in the measured window.\n3. The traversal check now requires dividers, supports, rails, rail posts and transfer cues to each be in view in at least one measured frame.\n4. The Phase 03 additions census no longer counts the 7 route-0 batches drawn as pieces, since they replace the track boxes of a course without pieces. Those batches and the camera colliders are recorded separately, outside the total.\n5. The tool folder only allows entry scripts under 40 lines (TD-025), and my request to move the recorder with `mv` was denied. I did not retry. Instead the logic became a kit in tests/benchmark with a 13-line entry script in the tool folder, and the tool-script test now lists that entry. Re-running through the entry gave identical output.\n\nAn editor-binary diagnostic run (not a campaign run, judges nothing) showed every Phase 03 item holding:\n- Pieces in view: dividers in 1680 measured frames, preview arrows in 69 (was 5 on the old layout).\n- Racers: two on each route in 874 frames, all four grinding in 531, all four leaning in 604.\n- HUD and audio: all three traversal callout kinds shown, the draft indicator shown in 2030 frames, every traversal cue played.\n\nIt also showed two facts the rules must handle:\n- The Phase 02 file will be breached on every run with the HUD. The HUD now has 100 nodes against its limit of 96. The extra 4 are the draft indicator added in Phase 03, which is on the HUD of every preset.\n- Whole-scene node count reads 565 against the Phase 01 limit of 482.\n\nStill to do:\n- A diagnostic run after the census fix.\n- The full default test run and test-time savings; before this task it took 60203 to 60496 ms.\n- New tests.\n- Rules R23 and later, written before the export.\n- Exports, campaign, tools, entry 4, budgets section 10 with the Phase 03 file, the re-judgment of the deferred item, KI-064, KI-069 and KI-071.",
         "tests": [
-          {
-            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/record_stress_traversal.gd",
-            "result": "pass",
-            "evidence": "Exit 0, RECORD_SUMMARY scripts=4 failed=0 (development/autonomy/evidence/03-phase03-performance/record_stress_traversal.log)"
-          },
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "Exit 0 twice after the harness changes; update_scripts_classes BenchStressActors, BenchStressCorridor, BenchStressRace, BenchTraversalCheck; no SCRIPT ERROR or Parse Error line"
+            "evidence": "exit 0 three times in session 5, no SCRIPT ERROR or Parse Error line (COMMANDS.md 1.7)"
           },
           {
-            "command": "tools/dev/capture res://scenes/benchmark/benchmark.tscn --resolution 1920x1080 --disable-vsync -- --preset=stress_traversal --quality=high --seed=20261222 --warmup=5 --duration=20 --run-kind=warm --label=probe_traversal_editor --out=res://development/autonomy/evidence/03-phase03-performance/probe/probe_traversal_editor.json",
+            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/record_stress_traversal.gd",
             "result": "pass",
-            "evidence": "Diagnostic editor-binary run, not a campaign run: BENCH_RESULT valid=true p99_ms=4.038 draw_calls=285. In phase03_check every item holds except pieces_in_view (start_line 0 frames; the check now judges the traversal batches only)"
+            "evidence": "RECORD_SUMMARY scripts=4 failed=0, twice with identical output (record_stress_traversal.log)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/benchmark",
+            "result": "pass",
+            "evidence": "first run failed=1 (tool folder convention test, then fixed by the kit split); final: TESTS_SUMMARY suites=14 tests=115 failed=0, run_msec=12592"
           },
           {
             "command": "tools/dev/run_tests",
             "result": "not_run",
-            "evidence": "Not run after this session's changes (stopped at the supervisor's 75% context request). The last full run, session 3, had run_msec=60203, over 60 s"
+            "evidence": "the full default run was not made this session; before the task it took run_msec 60496 (session 2) and 60203 (session 3)"
           }
         ],
-        "self_check": [
-          {
-            "criterion": "Rules stand in COMMANDS.md before the first export and the first measured run",
-            "status": "unverified",
-            "evidence": "Not written yet; no export and no measured campaign run have happened, so this can still be met"
-          },
-          {
-            "criterion": "Exported release/debug builds via tools/dev/export; judged runs via tools/dev/run_build; every Phase 03 item and FLOW effect at cap per run",
-            "status": "unverified",
-            "evidence": "Per-run check implemented (phase03_check). Diagnostic editor run: every item holds except the dividers, which are missing on the 2-lane branch. No export yet"
-          },
-          {
-            "criterion": "PERFORMANCE_REPORT entry 4, PERFORMANCE_BUDGETS section 10 with the Phase 03 file and its test",
-            "status": "unverified",
-            "evidence": "Not started"
-          },
-          {
-            "criterion": "R19 item 3 re-judged; KI-064 and KI-069 updated",
-            "status": "unverified",
-            "evidence": "KI-064 code done in session 1 (probe: no hash difference over 6600 ticks); documentation and the re-judgement pending"
-          },
-          {
-            "criterion": "G6 outcome stated; import and run_tests exit 0 with failed=0; run_msec under 60 s",
-            "status": "unverified",
-            "evidence": "Import exit 0. run_tests not run this session; the last run_msec was 60203 (over 60 s)"
-          }
-        ],
-        "next_action": "First, widen the branch to 3 lanes so that RoutePieces draws dividers at the fork and merge: fork/merge lanes [0,1,2], route-0 rails moved to lanes 3 and 4, route-0 pair kept out of the fork lanes. Re-run the recorder until failed=0, then re-run the editor probe and check phase03_check holds with dividers frames above 0. Then: cheap tests of the new data and BenchTraversalCheck, test-time savings (run_msec 60203 > 60 s), full run_tests, rules R23+ in COMMANDS section 2, export release and debug builds with tools/dev/export, preflight, and the campaign as planned in the handover.",
-        "commit_message": "feat(benchmark): add the traversal stress course, its scripts and the Phase 03 run check",
+        "self_check": null,
+        "next_action": "Read the handover section 'END OF SESSION 5'. In order:\n1. Run the editor diagnostic (tools/dev/capture with label probe_traversal_editor_s6) and confirm phase03_additions reads route_pieces 5 nodes and total 14 nodes.\n2. Run the full tools/dev/run_tests and record run_msec.\n3. Add cheap tests: data of the preset, race and course; a BenchTraversalCheck unit test.\n4. Save test time inside tests/benchmark, tests/environment and tests/racers until run_msec is under 60 s.\n5. Write rules R23 and later into COMMANDS.md section 2, covering the plan, the accounting of Phase 02-file breaches by the Phase 03 census, the Phase 01 accounting at density 4 with the Phase 02 and 03 additions, and the deferred item re-judged with d4_p02_composition.\n6. Export release and debug builds (builds/perf_phase03 and builds/perf_phase03_debug), run the preflight, then the campaign.",
+        "commit_message": "feat(benchmark): add the traversal stress course with a three-lane branch and the per-run traversal check",
         "evidence": [
-          "development/autonomy/evidence/03-phase03-performance/COMMANDS.md section 1.6",
+          "development/autonomy/evidence/03-phase03-performance/COMMANDS.md sections 1.1 to 1.7",
           "development/autonomy/evidence/03-phase03-performance/record_stress_traversal.log",
-          "development/autonomy/evidence/03-phase03-performance/probe/probe_traversal_editor.json (phase03_check record)",
-          "development/autonomy/handovers/03-phase03-performance.md (END OF SESSION 4 and next action)"
+          "development/autonomy/evidence/03-phase03-performance/probe/probe_traversal_editor_s5.json (editor-binary diagnostic run, not a campaign measurement)"
         ],
         "blocker": null,
         "verdict": null,

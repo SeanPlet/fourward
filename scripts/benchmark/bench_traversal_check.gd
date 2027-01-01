@@ -171,7 +171,8 @@ func record(effects: Dictionary, local_slot: int) -> Dictionary:
 	var simulation: bool = bool(switches.get("simulation", false))
 	var flow: bool = bool(switches.get("flow_effects", false)) and simulation
 	var items: Dictionary = {}
-	var all_in_view: bool = _arrow_frames > 0
+	var track: bool = bool(switches.get("track", false))
+	var all_in_view: bool = true
 	for batch: String in _view_frames:
 		if TRAVERSAL_BATCHES.has(StringName(batch)):
 			all_in_view = all_in_view and int(_view_frames[batch]) > 0
@@ -180,10 +181,13 @@ func record(effects: Dictionary, local_slot: int) -> Dictionary:
 		if int(_view_frames.get(String(batch), 0)) <= 0:
 			missing.append(String(batch))
 	all_in_view = all_in_view and missing.is_empty()
-	items["pieces_in_view"] = _item(bool(switches.get("track", false)), all_in_view, {
+	items["pieces_in_view"] = _item(track, all_in_view, {
 		"measured_frames_per_batch": _view_frames.duplicate(),
-		"measured_frames_with_a_preview_arrow": _arrow_frames,
 		"required_batches_never_in_view": missing})
+	# The arrows stand before the fork, where the camera of the race is only at the start of the
+	# measured interval; without the simulation the camera is past them by then.
+	items["preview_arrows_in_view"] = _item(track and simulation, _arrow_frames > 0, {
+		"measured_frames_with_a_preview_arrow": _arrow_frames})
 	var routes_good: bool = _split_frames > 0
 	items["route_split"] = _item(simulation, routes_good, {
 		"measured_frames_two_and_two": _split_frames, "routes_per_slot": _routes.duplicate(true)})

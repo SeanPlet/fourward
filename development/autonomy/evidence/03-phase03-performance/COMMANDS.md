@@ -61,4 +61,24 @@ behaves the same with the data file as with the defaults; KI-064 changes nothing
 composition measures except the record `flow.tunables` (now the path of the data file instead of "defaults of
 FlowConfig").
 
+### 1.2 Session 2 (2027-01-01): the default run before any test of this task
+
+The tree is the one of section 1.1 (the KI-064 change and its one changed check; no test added).
+
+$ tools/dev/run_tests
+
+```
+TESTS_LONG held_back=33 included=0
+TESTS_DURATION run_msec=60496 since_engine_start_msec=60717
+TESTS_INFO passed=1077 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=154 tests=1077 failed=0
+```
+
+Exit 0 (154 suites, 1077 tests, failed 0), but `run_msec=60496`: 0.50 s over the rule of 60 s before this task
+adds a test (KI-066: 59250 and 59753 on the final code of `03-traversal-audio-cues`). The suites of the scope of this
+task took (ms): `tests/benchmark` 28 + 68 + 15 + 683 + 13 + 117 + 19 + 592 + 32 + 1096 + 172 + 14 + 28 + 22 = 2899;
+`tests/environment` 118 + 162 + 299 = 579; `tests/racers` 6 + 313 + 361 + 1 + 9 + 8 = 698. The largest suite outside the
+scope is `tests/hygiene/test_scripts.gd` (4876 ms; it reads every script, so a new script costs it time). This task
+therefore makes room inside its scope before the final runs (section 1.3 and later).
+
 The rules of the campaign (section 2, to be written) come before the first export and the first measured run.

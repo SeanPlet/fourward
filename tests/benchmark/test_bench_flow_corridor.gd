@@ -192,6 +192,18 @@ func test_a_flow_corridor_records_its_effects_cues_and_additions() -> void:
 	check_eq(additions["hud_feedback"]["nodes"], 0, "no HUD, no feedback nodes")
 	check_eq(additions["total"]["nodes"], 17 + int(audio["voice_cap"]), "the sum")
 	check(not record.has("phase02_off"), "without --phase02-off the record has no such part")
+	# Task 03-phase03-performance (section 16.15): on a course without rails or branches, what
+	# Phase 03 adds is the draft indicator of the HUD (none without a HUD) and the grind sparks
+	# made in the "Sparks" multimesh of each racer; there is no check of the traversal items.
+	var phase03: Dictionary = record["phase03_additions"]
+	check_eq(phase03["grind_spark_instances"], 4 * int(parts["GrindSparks"]["cap_per_racer"]),
+			"the grind sparks made for four racers")
+	check_eq([phase03["hud_draft_indicator"]["nodes"], phase03["total"]["nodes"]], [0, 0],
+			"no HUD: no draft indicator, nothing else")
+	check(not phase03.has("route_pieces") and not record.has("phase03_check"),
+			"no traversal item and no check of them")
+	check_eq(audio["voices_max_without_phase03_cues"], audio["voices_max"],
+			"no cue of Phase 03 on this course")
 	# Task 02-phase02-performance-fix1-2: the diagnostic hides drawing only, on the built corridor
 	# (in the layout MERGED the trail and the accent share "Streaks").
 	var actors: BenchStressActors = corridor.stress_actors

@@ -25,6 +25,14 @@ const FIXED: Array[int] = [2, 2, 2, 3, 1, 4, 4, 1, 1]
 const FRAME_SECONDS: float = 1.0 / 60.0
 ## The users of the shared representative corridor; after the last of them it is freed.
 const SHARED_USERS: int = 5
+## The state hash of the race of four after 6 s (tick 360 at 60 ticks per second) on the train
+## layer with `SEED` (task 03-phase03-performance, KI-066): the default run checks one run of the
+## race against it, the long run a second run in the same process.
+const RACE_HASH: String = "03504e247c7d902b"
+## Held back from the default run (docs/TESTING_GUIDE.md section 5 rule 5): the second run of the
+## race in one process; the default run shows its hash by `RACE_HASH` in
+## test_the_race_runs_on_the_simulation_at_the_speed_cap.
+const LONG_TESTS: PackedStringArray = ["test_a_second_run_of_the_race_gives_the_same_state_hash"]
 
 static var _shared: BenchStressCorridor = null
 static var _shared_requests: int = 0
@@ -133,33 +141,14 @@ func test_switching_a_layer_off_leaves_the_other_layers_unchanged() -> void:
 					"%s is the same with the racers off" % layer)
 
 
-func test_the_race_runs_on_the_simulation_at_the_speed_cap_and_repeats() -> void:
-	var hashes: PackedStringArray = PackedStringArray()
-	for run: int in 2:
-		var corridor: BenchStressCorridor = _build("stress_representative",
-				PackedStringArray(["train"]), 1.0, SEED)
-		corridor.set_interval(3.0, 3.0)
-		_advance(corridor, 0.0, 6.0)
-		corridor.on_measure_end(6.0)
-		var record: Dictionary = corridor.extra_record()["simulation"]
-		check(record["enabled"], "the race runs on the simulation")
-		check_eq(record["ticks_per_second"], 60, "tick rate of the simulation")
-		check_eq(record["hash_tick"], 360, "the hash is taken after 6 s at 60 ticks per second")
-		check(int(record["ticks_stepped"]) >= 360, "ticks stepped: %s" % record["ticks_stepped"])
-		check_eq(record["hits"], 0, "no hit")
-		check_eq(record["falls"], 0, "no fall")
-		check_eq(record["scripts"], PackedStringArray(["stress_0", "stress_1", "stress_2",
-				"stress_3"]), "four recorded scripts")
-		check_eq(String(record["state_hash"]).length(), 16, "a state hash is recorded")
-		var state: RaceState = corridor.stress_actors.get_race_state()
-		check_eq(state.phase, RaceState.Phase.RACING, "the race is on after the countdown")
-		check_eq(state.racers.size(), 4, "four racers")
-		for racer: RacerState in state.racers:
-			check_near(racer.motion.forward_speed, 18.0, 0.0001,
-					"racer %d runs at the speed cap" % racer.slot)
-		hashes.append(record["state_hash"])
-		_free_owned()
-	check_eq(hashes[0], hashes[1], "the same race gives the same state hash twice")
+func test_the_race_runs_on_the_simulation_at_the_speed_cap() -> void:
+	check_eq(_race_hash(), RACE_HASH, "the race gives its pinned state hash")
+
+
+func test_a_second_run_of_the_race_gives_the_same_state_hash() -> void:
+	var first: String = _race_hash()
+	check_eq(_race_hash(), first, "the same race gives the same state hash twice")
+	check_eq(first, RACE_HASH, "and it is the pinned hash")
 
 
 func test_the_moving_hazard_follows_the_tick_schedule() -> void:
@@ -262,6 +251,34 @@ func test_a_stress_run_through_the_benchmark_scene_records_race_and_switches() -
 		check(result.has(key), "the result has %s" % key)
 	check(result["memory"].has("process_probe"), "the result has the memory probe")
 	check_eq(result["composition"]["layers"], ["track", "train"], "layers of the run")
+
+
+## One race of four on the train layer for 6 s, with its checks; returns its state hash.
+func _race_hash() -> String:
+	var corridor: BenchStressCorridor = _build("stress_representative",
+			PackedStringArray(["train"]), 1.0, SEED)
+	corridor.set_interval(3.0, 3.0)
+	_advance(corridor, 0.0, 6.0)
+	corridor.on_measure_end(6.0)
+	var record: Dictionary = corridor.extra_record()["simulation"]
+	check(record["enabled"], "the race runs on the simulation")
+	check_eq(record["ticks_per_second"], 60, "tick rate of the simulation")
+	check_eq(record["hash_tick"], 360, "the hash is taken after 6 s at 60 ticks per second")
+	check(int(record["ticks_stepped"]) >= 360, "ticks stepped: %s" % record["ticks_stepped"])
+	check_eq(record["hits"], 0, "no hit")
+	check_eq(record["falls"], 0, "no fall")
+	check_eq(record["scripts"], PackedStringArray(["stress_0", "stress_1", "stress_2",
+			"stress_3"]), "four recorded scripts")
+	check_eq(String(record["state_hash"]).length(), 16, "a state hash is recorded")
+	var state: RaceState = corridor.stress_actors.get_race_state()
+	check_eq(state.phase, RaceState.Phase.RACING, "the race is on after the countdown")
+	check_eq(state.racers.size(), 4, "four racers")
+	for racer: RacerState in state.racers:
+		check_near(racer.motion.forward_speed, 18.0, 0.0001,
+				"racer %d runs at the speed cap" % racer.slot)
+	var hash_text: String = String(record["state_hash"])
+	_free_owned()
+	return hash_text
 
 
 ## The representative corridor shared by several cases (all layers, race on, HUD off).

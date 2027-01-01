@@ -23065,7 +23065,7 @@
       "root": "03-phase03-performance",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 6,
+      "sessions": 7,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -23141,6 +23141,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 6 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T13:06:30Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Next session, first: run `tools/dev/export release \"Windows Desktop\" perf_phase03`, then `tools/dev/export debug \"Windows Desktop\" perf_phase03_debug`. If either is denied again, report blocked (kind "
+        },
+        {
+          "at": "2027-01-01T13:06:31Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 7 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -23152,6 +23164,10 @@
         "development/autonomy/evidence/03-phase03-performance/COMMANDS.md",
         "development/autonomy/evidence/03-phase03-performance/probe/probe_traversal_editor.json",
         "development/autonomy/evidence/03-phase03-performance/probe/probe_traversal_editor_s5.json",
+        "development/autonomy/evidence/03-phase03-performance/probe/probe_traversal_editor_s6.json",
+        "development/autonomy/evidence/03-phase03-performance/probe/probe_traversal_editor_s6b.json",
+        "development/autonomy/evidence/03-phase03-performance/probe/probe_traversal_l1_s6.json",
+        "development/autonomy/evidence/03-phase03-performance/probe/probe_traversal_l1_s6b.json",
         "development/autonomy/evidence/03-phase03-performance/probe_flow_timeline.gd",
         "development/autonomy/evidence/03-phase03-performance/probe_ki064.gd",
         "development/autonomy/evidence/03-phase03-performance/record_stress_traversal.log",
@@ -23167,6 +23183,7 @@
         "resources/maps/stress_traversal/stress_traversal_course.tres",
         "resources/maps/stress_traversal/stress_traversal_opportunities.tres",
         "scripts/benchmark/bench_args.gd",
+        "scripts/benchmark/bench_census.gd",
         "scripts/benchmark/bench_stress_actors.gd",
         "scripts/benchmark/bench_stress_corridor.gd",
         "scripts/benchmark/bench_stress_race.gd",
@@ -23184,38 +23201,68 @@
       "lineage_started_at": "2027-01-01T11:03:49Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 5 of the Phase 03 performance task. Nothing has been exported or measured in this session or any earlier one, so the campaign rules (COMMANDS.md section 2) can still be written first, as required.\n\nWhat was done:\n1. The traversal course now has a fork and a merge with dividers. The fork takes lanes 1 to 3 of route 0 into a branch of three lanes, because a two-lane branch gets walls and no divider. The merge takes the branch back into lanes 1 to 3. The branch curves to the right and rises to 3.6 m, so its deck bottom (3.3 m) clears the tops of the overhead signs below it (3.0 m). The preview marker stands at 29.5 m; rule I4 allows up to 29.86 m. On route 0 the pair that stays grinds in lanes 0 and 1.\n2. The recorder re-recorded the four scripts on the first call: RECORD_SUMMARY scripts=4 failed=0. Every racer finishes clean at 60 and 120 ticks per second with equal repeat hashes. The course and preview have no problems, the branch end meets route 0 with a gap of 0.000000 m, and all ten effect parts reach their caps in the measured window.\n3. The traversal check now requires dividers, supports, rails, rail posts and transfer cues to each be in view in at least one measured frame.\n4. The Phase 03 additions census no longer counts the 7 route-0 batches drawn as pieces, since they replace the track boxes of a course without pieces. Those batches and the camera colliders are recorded separately, outside the total.\n5. The tool folder only allows entry scripts under 40 lines (TD-025), and my request to move the recorder with `mv` was denied. I did not retry. Instead the logic became a kit in tests/benchmark with a 13-line entry script in the tool folder, and the tool-script test now lists that entry. Re-running through the entry gave identical output.\n\nAn editor-binary diagnostic run (not a campaign run, judges nothing) showed every Phase 03 item holding:\n- Pieces in view: dividers in 1680 measured frames, preview arrows in 69 (was 5 on the old layout).\n- Racers: two on each route in 874 frames, all four grinding in 531, all four leaning in 604.\n- HUD and audio: all three traversal callout kinds shown, the draft indicator shown in 2030 frames, every traversal cue played.\n\nIt also showed two facts the rules must handle:\n- The Phase 02 file will be breached on every run with the HUD. The HUD now has 100 nodes against its limit of 96. The extra 4 are the draft indicator added in Phase 03, which is on the HUD of every preset.\n- Whole-scene node count reads 565 against the Phase 01 limit of 482.\n\nStill to do:\n- A diagnostic run after the census fix.\n- The full default test run and test-time savings; before this task it took 60203 to 60496 ms.\n- New tests.\n- Rules R23 and later, written before the export.\n- Exports, campaign, tools, entry 4, budgets section 10 with the Phase 03 file, the re-judgment of the deferred item, KI-064, KI-069 and KI-071.",
+        "summary": "Session 6 finished the harness and wrote the campaign rules, but no build exists and no run has been measured. Both export calls were denied by the session's permission rules: `tools/dev/export release \"Windows Desktop\" perf_phase03` and `tools/dev/export debug \"Windows Desktop\" perf_phase03_debug`. I did not work around the denial. The engine command of A-042 was not used, because the contract says a denial is final and the acceptance criteria require `tools/dev/export`.\n\nHarness fixes made before any export, each confirmed by an editor-binary probe (diagnostics only, in no table):\n1. **Colliders.** `colliders.collision_shapes` read 37 against the Phase 01 limit of 12. The record `phase03_additions` now counts the camera colliders of the traversal pieces (25 shapes), so 37 − 25 = 12. It also counts the meshes and materials that only the additions use (`scene_new`, 7 of each). The route-0 gate colliders (9) are recorded beside the total, not in it.\n2. **Record on every run.** `phase03_additions` is now in every corridor result. On `stress_flow` the Phase 02 row `hud_layer.nodes` reads 100 against 96, of which 4 are the Phase 03 draft indicator, and this lets that row be accounted for from the same result.\n3. **Preview arrows.** Layer runs without the simulation never have the preview arrows in view, so the check failed there. The arrows are now a separate check item, `preview_arrows_in_view`, which applies when the simulation runs.\n4. **Audio voices.** New record `audio.voices_max_without_phase03_cues`, so the Phase 02 row `audio.voices_max` can be judged on the Phase 02 cues alone.\n\nCOMMANDS.md now holds the session log (1.8), the rules R23 to R30 in section 2 (written before any export or run) and the export denial (3.0). The rules fix:\n- the builds and the freeze after the export;\n- the configurations: the Phase 02 set on the traversal preset plus `p02_composition`, four density-4 configurations and three race configurations;\n- the per-run checks (the ten FLOW effect parts at their caps and `phase03_check.holds`);\n- close points decided by the median of nine warm runs, and the two sweeps;\n- the breach items and the exact accounting against the Phase 01 and Phase 02 files;\n- how the Phase 03 additions file is derived, the comparisons, the re-judgment of the deferred item and the G6 verdict.\n\nChecks: import exits 0. The full default test run first failed on two comment lines of 101 columns; after rewrapping them it exits 0 with 154 suites, 1077 tests, failed=0, but `run_msec=59993` is only 7 ms under the 60 s rule. The tests of this task still have to be written, and time has to be saved in scope first.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0 three times in session 5, no SCRIPT ERROR or Parse Error line (COMMANDS.md 1.7)"
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/record_stress_traversal.gd",
-            "result": "pass",
-            "evidence": "RECORD_SUMMARY scripts=4 failed=0, twice with identical output (record_stress_traversal.log)"
+            "evidence": "exit 0 after each harness edit (three times this session); no SCRIPT ERROR or Parse Error line"
           },
           {
             "command": "tools/dev/run_tests -- --filter=tests/benchmark",
             "result": "pass",
-            "evidence": "first run failed=1 (tool folder convention test, then fixed by the kit split); final: TESTS_SUMMARY suites=14 tests=115 failed=0, run_msec=12592"
+            "evidence": "TESTS_SUMMARY suites=14 tests=115 failed=0, run_msec=12514 (COMMANDS.md 1.8)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/hygiene",
+            "result": "fail",
+            "evidence": "two comment lines of 101 columns (bench_stress_actors.gd:952, bench_traversal_check.gd:4), since rewrapped; the load test took 5091 ms in this filtered run (KI-080, known). COMMANDS.md 3.0"
           },
           {
             "command": "tools/dev/run_tests",
-            "result": "not_run",
-            "evidence": "the full default run was not made this session; before the task it took run_msec 60496 (session 2) and 60203 (session 3)"
+            "result": "pass",
+            "evidence": "after the fix: exit 0, TESTS_SUMMARY suites=154 tests=1077 failed=0, TESTS_DURATION run_msec=59993, TESTS_HELD files=98 changed=0 (COMMANDS.md 3.0). The earlier run, before the fix, read failed=1 and run_msec=60512"
           }
         ],
-        "self_check": null,
-        "next_action": "Read the handover section 'END OF SESSION 5'. In order:\n1. Run the editor diagnostic (tools/dev/capture with label probe_traversal_editor_s6) and confirm phase03_additions reads route_pieces 5 nodes and total 14 nodes.\n2. Run the full tools/dev/run_tests and record run_msec.\n3. Add cheap tests: data of the preset, race and course; a BenchTraversalCheck unit test.\n4. Save test time inside tests/benchmark, tests/environment and tests/racers until run_msec is under 60 s.\n5. Write rules R23 and later into COMMANDS.md section 2, covering the plan, the accounting of Phase 02-file breaches by the Phase 03 census, the Phase 01 accounting at density 4 with the Phase 02 and 03 additions, and the deferred item re-judged with d4_p02_composition.\n6. Export release and debug builds (builds/perf_phase03 and builds/perf_phase03_debug), run the preflight, then the campaign.",
-        "commit_message": "feat(benchmark): add the traversal stress course with a three-lane branch and the per-run traversal check",
-        "evidence": [
-          "development/autonomy/evidence/03-phase03-performance/COMMANDS.md sections 1.1 to 1.7",
-          "development/autonomy/evidence/03-phase03-performance/record_stress_traversal.log",
-          "development/autonomy/evidence/03-phase03-performance/probe/probe_traversal_editor_s5.json (editor-binary diagnostic run, not a campaign measurement)"
+        "self_check": [
+          {
+            "criterion": "Campaign rules stand in COMMANDS.md before the first export and the first measured run; none changed after a run",
+            "status": "pass",
+            "evidence": "COMMANDS.md section 2 (R23-R30) was written before both export attempts; no run has been measured"
+          },
+          {
+            "criterion": "Release and debug builds made with tools/dev/export; every judged run uses tools/dev/run_build; Phase 03 items and FLOW effects at their caps checked per run",
+            "status": "fail",
+            "evidence": "both export calls were denied (COMMANDS.md 3.0); the per-run checks are implemented (R25, phase03_check, colliders_matched) but no judged run exists yet"
+          },
+          {
+            "criterion": "PERFORMANCE_REPORT entry 4 against entry 3 and the three budget files; new dated section 10 of PERFORMANCE_BUDGETS with a Phase 03 additions file and its test",
+            "status": "unverified",
+            "evidence": "not started: this depends on the campaign runs"
+          },
+          {
+            "criterion": "R19 item 3 of the deferred item re-judged on the new builds; KI-064 and KI-069 updated",
+            "status": "unverified",
+            "evidence": "the re-judgment rule is written (R30 item 1); the KI-064 code is done (COMMANDS.md 1.1) but the register is not yet updated; no build exists"
+          },
+          {
+            "criterion": "G6 outcome stated by the written rules; import and run_tests exit 0 with failed=0; run_msec under 60 s",
+            "status": "fail",
+            "evidence": "import and run_tests pass (failed=0, run_msec=59993, under 60 s with 7 ms to spare); the G6 outcome cannot be stated without the campaign"
+          }
         ],
-        "blocker": null,
+        "next_action": "Next session, first: run `tools/dev/export release \"Windows Desktop\" perf_phase03`, then `tools/dev/export debug \"Windows Desktop\" perf_phase03_debug`. If either is denied again, report blocked (kind permission). Once both builds exist, nothing under scripts/, scenes/, resources/ or assets/ may change (rule R23 item 2). Then:\n1. A 3 s preflight on each build with `tools/dev/run_build`, checking the new record keys.\n2. Campaign block 1 in the R24 order, each run logged in COMMANDS.md section 3.1 and later.\n3. Write `copy_results.gd`, `compare_batch.gd` and `check_runs.gd` (which writes `tables.md`) in the evidence folder; index the runs into `bench/INDEX.md`.\n4. Save test time inside tests/benchmark, tests/environment or tests/racers, then add the cheap tests: traversal preset and race data, `BenchTraversalCheck` applicability, the Phase 03 budget file test.\n5. Blocks 2 and 3, `races_d<bd>` and the step cost; then docs (entry 4, PERFORMANCE_BUDGETS section 10, the Phase 03 additions file, KI-064, KI-066, KI-069, KI-071).",
+        "commit_message": "feat(benchmark): count Phase 03 colliders, materials and voices, and write the G6 campaign rules",
+        "evidence": [
+          "development/autonomy/evidence/03-phase03-performance/COMMANDS.md sections 1.8 (session 6 probes and fixes), 2 (rules R23-R30, written before any export or run), 3.0 (export denial, test runs)",
+          "development/autonomy/evidence/03-phase03-performance/probe/probe_traversal_editor_s6b.json: phase03_additions.traversal_colliders 25 shapes, route_0_colliders 9, colliders_matched true, total 39 nodes / 10 surfaces / 25 shapes, scene_new 7 meshes / 7 materials; colliders.collision_shapes 37",
+          "development/autonomy/evidence/03-phase03-performance/probe/probe_traversal_l1_s6.json: preview arrows 0 measured frames without the simulation (pieces_in_view failed there); probe_traversal_l1_s6b.json: phase03_check holds true with the new item preview_arrows_in_view (applies false)",
+          "Bash denials: 'Permission to use Bash with command tools/dev/export release \"Windows Desktop\" perf_phase03 has been denied.' and the same for 'tools/dev/export debug \"Windows Desktop\" perf_phase03_debug'"
+        ],
+        "blocker": {
+          "kind": "permission",
+          "detail": "Both exports were denied by the session's permission rules: `tools/dev/export release \"Windows Desktop\" perf_phase03` and `tools/dev/export debug \"Windows Desktop\" perf_phase03_debug`. D-022 lists the wrapper on the allow list, and `02-phase02-performance-fix1-2` met the same denial (its COMMANDS.md section 7.0). Without exported builds no judged run can be made, because the acceptance criteria require builds made with tools/dev/export and runs made with tools/dev/run_build. I did not use a workaround such as the A-042 engine command. Everything up to the export is ready: the harness is final and the rules are written before any export or run (COMMANDS.md section 2). Needed: permission for tools/dev/export in the next session."
+        },
         "verdict": null,
         "reason": null
       }

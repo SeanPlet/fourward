@@ -25,6 +25,16 @@ const SEED: int = 20261226
 const ACCENT: Color = Color(0.9, 0.2, 0.3)
 ## Every this many frames of the scripted race the instance data is written and checked.
 const DATA_EVERY_FRAMES: int = 300
+## Held back from the default run (docs/TESTING_GUIDE.md section 5 rule 5; task
+## 03-phase03-performance, KI-066): the scripted race of 60 s, a test of whole-race length. The
+## default run still shows its statements in shorter runs: no effect above its cap over long and
+## irregular frames with an Overdrive at tier 3, full and reduced
+## (test_reduced_effects_remove_trails_and_extra_sparks_and_keep_the_pips); the sparks of each
+## tier, the lit pips and the trail sources of the tiers, a boost and an Overdrive, with the
+## instance data of the drawing (test_sparks_pips_and_trails_show_the_tier_of_the_powerstep_state).
+const LONG_TESTS: PackedStringArray = [
+	"test_every_effect_stays_at_or_below_its_cap_over_a_scripted_race_of_60_s",
+]
 const TIER_COLORS: Array[Color] = [Color(0.1, 0.8, 0.9), Color(0.6, 0.2, 0.9),
 		Color(1.0, 0.8, 0.1)]
 ## By `RacerEffectsModel.TrailSource`: none, tiers 1 to 3, boost, Overdrive.

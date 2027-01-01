@@ -570,3 +570,32 @@ TESTS_SUMMARY suites=154 tests=1077 failed=0
 
 Exit 0 (154 suites, 1077 tests, failed 0); `run_msec=59993`, 7 ms under the rule of 60 s: no room is left, so the
 tests of this task (still to be written) need a saving inside the scope first (KI-066).
+
+### 3.0.1 Session 7 (2027-01-01): the export is denied again
+
+No file of the harness, the game or their data had changed since section 3.0.
+
+$ tools/dev/export release "Windows Desktop" perf_phase03
+
+```
+Permission to use Bash with command tools/dev/export release "Windows Desktop" perf_phase03 has been denied.
+```
+
+$ tools/dev/export debug "Windows Desktop" perf_phase03_debug
+
+```
+Permission to use Bash with command tools/dev/export debug "Windows Desktop" perf_phase03_debug has been denied.
+```
+
+Refused before anything ran, as in section 3.0; not worked around, the engine command of A-042 not used, no build
+exists and no run was measured. Probable cause, read from `development/autonomy/config.json` (read-only to this
+task; not verified by any call): its `permissions.bash_allow` holds `Bash(tools/dev/export *)`, and its
+`permissions.deny` holds `Bash(export *)` (meant for the shell builtin `export`); a deny rule wins over an allow
+rule, and the base name of the wrapper is `export`. `tools/dev/run_build`, `tools/dev/capture` and
+`tools/dev/godot` match no deny rule and run. The same refusal met every worker that tried the wrapper (KI-030).
+
+One call of this session was made by mistake (a wrong command for a read; it measures nothing and enters no table):
+`tools/dev/godot --headless -s res://development/autonomy/evidence/03-phase03-performance/probe_ki064.gd
+--help-nothing` — exit 0, `KI064_PROBE flow_file=res://resources/flow/flow_config.tres ticks=6600
+first_difference_tick=-1 hash_file=76367dbc078f26ac hash_null=76367dbc078f26ac` (the line of section 1.1: the
+KI-064 change still leaves the Phase 01 race unchanged on the tree of section 3.0).

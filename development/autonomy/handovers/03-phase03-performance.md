@@ -11,7 +11,24 @@ PERFORMANCE_BUDGETS + `resources/benchmark/budget_phase03_traversal_additions.js
 harness in MERGED. KI-064 (done in code, docs pending), KI-069 (new section derives budgets), KI-071 (harness to
 MERGED), KI-066 (test time).
 
-## SESSION 6 END STATE (read first)
+## SESSION 7 (2027-01-01) STATE (read first; supersedes below where they differ)
+- Both exports DENIED again (COMMANDS 3.0.1). Probable cause (read-only, unverified): config.json deny list has
+  `Bash(export *)` (shell builtin) which shadows allow `Bash(tools/dev/export *)`. A-042 NOT used (contract rule 2;
+  acceptance names tools/dev/export). This session returns BLOCKED kind permission after export-independent work.
+- Accidental call (logged in 3.0.1): probe_ki064.gd re-run, same hashes as 1.1.
+- Export-independent work of this session: see "SESSION 7 WORK" below (updated as it goes).
+
+## SESSION 7 WORK
+- Test-time savings: (1) scripts/benchmark/tools/record_stress_traversal.gd loads the kit at run time
+  (no preload) -> test_bench_tools 321 -> 177 ms; (2) test_bench_stress_corridor: race test split into
+  `test_the_race_runs_on_the_simulation_at_the_speed_cap` (pinned RACE_HASH 03504e247c7d902b) + LONG
+  `test_a_second_run_of_the_race_gives_the_same_state_hash` (long run: 14 tests failed 0).
+- New suite tests/benchmark/test_bench_traversal_corridor.gd (4 tests, 204 ms): preset/race/course data,
+  check applicability/judging, box_in_view, traversal corridor census. test_bench_flow_corridor: phase03
+  additions checks on stress_flow. Filtered run tests/benchmark: 15 suites 119 tests, only the (then
+  unpinned) hash failed; after pinning not yet re-run in full.
+
+## SESSION 6 END STATE
 - COMMANDS 1.8 (session 6 log) and section 2 (rules R23-R30) WRITTEN before any export/run. Section 3.0: BOTH
   `tools/dev/export release "Windows Desktop" perf_phase03` and `tools/dev/export debug "Windows Desktop"
   perf_phase03_debug` were DENIED by the session permission rules (not worked around; A-042 engine command NOT

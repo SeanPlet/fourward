@@ -12,13 +12,19 @@ const ASPECT: float = 16.0 / 9.0
 const CONFIG_PATH: String = "res://resources/camera/follow_camera_config.tres"
 
 
+## Session 3: the look-ahead of the heading that each pass uses (FollowCameraModel.look_ahead_m).
+const LOOKS: Array[float] = [25.0, 15.0, 35.0]
+
+
 func _initialize() -> void:
-	for script_name: String in SCRIPTS:
-		_probe(script_name)
+	for look: float in LOOKS:
+		print("VIEW_PROBE look_ahead_m=%s" % look)
+		for script_name: String in SCRIPTS:
+			_probe(script_name, look)
 	quit(0)
 
 
-func _probe(script_name: String) -> void:
+func _probe(script_name: String, look: float) -> void:
 	var recording: RaceInputScript = RouteKit.load_recording(script_name)
 	var race_setup: RaceSetup = RouteKit.setup_for(recording, 60)
 	var simulation: RaceSimulation = RaceSimulation.new()
@@ -45,6 +51,7 @@ func _probe(script_name: String) -> void:
 	var graph: RouteGraph = RouteGraph.new(course)
 	var model: FollowCameraModel = FollowCameraModel.new(load(CONFIG_PATH) as FollowCameraConfig,
 			course)
+	model.look_ahead_m = look
 	var seconds: float = race_setup.config.tick_seconds()
 	var facts: Dictionary = {}
 	for index: int in range(1, states.size()):

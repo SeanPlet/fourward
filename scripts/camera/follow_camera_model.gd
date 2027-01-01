@@ -23,6 +23,16 @@ extends RefCounted
 ## moved by the lateral shift of the lane map, so nothing steps. It reads copies of state and
 ## writes none (layer rule R6). World positions come from `RaceCourse.centerline_transform` and
 ## `RaceCourse.to_world` alone.
+##
+## Heights and curves (TD-063). The height of the camera refers to the route surface under the
+## racer, not under the camera, so a slope, a deck and a drop keep the framing. What the racer
+## stands on (a ramp, a rail) is followed rigidly, the support; in the air the support stays at
+## the height that the racer left (the floor) while the racer is above it and follows the racer
+## below it, and the spring adds a share of the height above the floor. A landing on a support
+## above the floor (a rail) moves the spring by the step, so nothing steps. On a course with
+## curves the camera looks along the chord from its place to the centreline `look_ahead_m` ahead
+## of the racer; after a connector that point moves from the route before to the new route while
+## the camera passes the point of the connector. A level straight course is drawn as before.
 
 ## A racer whose position along the route is lower than in the frame before by more than this
 ## was put back; less is rounding.
@@ -34,13 +44,19 @@ const NO_CONNECTOR: int = -1
 ## The crossings that the trail keeps at most; the camera stands 7 to 9 m behind, so it is
 ## behind the points of more than two of them only on a course with problems.
 const TRAIL_SIZE: int = 4
+## How far ahead of the racer the camera looks on a course with curves (TD-063): the chord from
+## the camera to the centreline there gives its heading. Measured on the S-curve of the Phase 03
+## course (V2 and V7, tests/camera/test_route_view.gd).
+const LOOK_AHEAD_M: float = 25.0
 
 ## True: the camera makes no motion that the view does not need. It keeps its height in a
 ## jump and in a slide, keeps its field of view in a boost and does not shake; it still follows
-## across the route, because the racer must stay in the picture.
+## across the route and what the racer stands on, because the racer must stay in the picture.
 var reduced_motion: bool = false
 ## True: no shake (MASTER 14: "camera shake", "reduced flashes/FX"; task 02-flow-hud-feedback).
 var reduced_effects: bool = false
+## The look-ahead of the heading on a course with curves, in metres (`LOOK_AHEAD_M`).
+var look_ahead_m: float = LOOK_AHEAD_M
 
 var _config: FollowCameraConfig = null
 var _course: RaceCourse = null
@@ -67,11 +83,33 @@ var _trail_from_s: PackedFloat64Array = PackedFloat64Array()
 var _trail_to_route: PackedInt32Array = PackedInt32Array()
 var _trail_to_s: PackedFloat64Array = PackedFloat64Array()
 var _trail_shift: PackedFloat64Array = PackedFloat64Array()
+## The support of the drawn racer: the rigid part of the height of the camera above the surface
+## under the racer. The spring `_lift` adds the rest.
+var _support: float = 0.0
+## The last pair of states (route, metres along, height, mode of each), the floor of each, and the
+## support and the height goal of the camera at the end of that pair.
+var _pair_known: bool = false
+var _key_previous: PackedFloat64Array = PackedFloat64Array()
+var _key_current: PackedFloat64Array = PackedFloat64Array()
+var _floor_previous: float = 0.0
+var _floor_current: float = 0.0
+var _support_end: float = 0.0
+var _goal_end: float = 0.0
+## True if no route of the course has an elevation profile, or heading knots.
+var _level: bool = true
+var _straight: bool = true
 
 
 func _init(config: FollowCameraConfig, course: RaceCourse) -> void:
 	_config = config
 	_course = course
+	_level = course.elevation_s.is_empty() or course.elevation_m.is_empty()
+	_straight = course.centerline_s.is_empty() or course.centerline_heading_deg.is_empty()
+	for route: CourseRoute in course.routes:
+		if route != null:
+			_level = _level and (route.elevation_s.is_empty() or route.elevation_m.is_empty())
+			_straight = _straight and (route.centerline_s.is_empty()
+					or route.centerline_heading_deg.is_empty())
 
 
 func get_config() -> FollowCameraConfig:
@@ -82,7 +120,15 @@ func get_config() -> FollowCameraConfig:
 func reset() -> void:
 	_has_view = false
 	_hit_tick = NAN
+	_pair_known = false
+	_floor_current = 0.0
 	_clear_trail()
+
+
+## True if the racer stands on something: the route surface, a ramp or a rail.
+static func is_supported(motion: MotionState) -> bool:
+	return (motion.mode == MotionState.Mode.GROUNDED or motion.mode == MotionState.Mode.SLIDING
+			or motion.mode == MotionState.Mode.GRINDING)
 
 
 ## One rendered frame from the racer states of the last two ticks: `follow_states` with the
@@ -141,26 +187,44 @@ func follow_states(previous: MotionState, current: MotionState, fraction: float,
 	var from_s: float = previous.s if connector == NO_CONNECTOR else current.s
 	var from_lateral: float = previous.lateral if connector == NO_CONNECTOR else current.lateral
 	var into_tick: float = weight * maxf(tick_seconds, 0.0)
+	var follows: bool = _read_floors(previous, current, connector)
+	# The support of the state `previous` as the end of the last pair and as the start of this
+	# one differ only after a landing on a support above the floor: the spring takes the step.
+	var start_support: float = _drawn_support(previous, current, 0.0)
+	var start_goal: float = _drawn_goal(previous, current, 0.0)
+	var step: float = 0.0
+	if follows:
+		step = start_support - _support_end
+		start_support = _support_end
+		start_goal = _goal_end
+	var support: float = _drawn_support(previous, current, weight)
+	var goal: float = _drawn_goal(previous, current, weight)
+	_support_end = _drawn_support(previous, current, 1.0)
+	_goal_end = _drawn_goal(previous, current, 1.0)
 	if not placed and _has_view and into_tick > 0.0 and frame_seconds > into_tick:
 		# The frame began before this pair of states was the current one: the racer first came
 		# to the place of `previous`, in the time before the tick boundary.
 		advance(previous.route_id, previous.s, previous.lateral, previous.height,
 				1.0 if previous.low_profile else 0.0, false, frame_seconds - into_tick,
-				previous_fov)
+				previous_fov, start_support, start_goal)
 		var boundary_cut: bool = _cut
+		_rebase(step)
 		advance(current.route_id, lerpf(from_s, current.s, weight),
 				lerpf(from_lateral, current.lateral, weight),
 				lerpf(previous.height, current.height, weight),
 				lerpf(1.0 if previous.low_profile else 0.0,
 				1.0 if current.low_profile else 0.0, weight), false, into_tick,
-				lerpf(previous_fov, current_fov, weight))
+				lerpf(previous_fov, current_fov, weight), support, goal)
 		_cut = _cut or boundary_cut
 		return
+	if not placed and _has_view:
+		_rebase(step)
 	advance(current.route_id, lerpf(from_s, current.s, weight),
 			lerpf(from_lateral, current.lateral, weight),
 			lerpf(previous.height, current.height, weight),
 			lerpf(1.0 if previous.low_profile else 0.0, 1.0 if current.low_profile else 0.0,
-			weight), placed, frame_seconds, lerpf(previous_fov, current_fov, weight))
+			weight), placed, frame_seconds, lerpf(previous_fov, current_fov, weight), support,
+			goal)
 
 
 ## One step of the camera to the racer state that the frame draws: route, metres along it,
@@ -172,9 +236,12 @@ func follow_states(previous: MotionState, current: MotionState, fraction: float,
 ## change through a connector is measured in the coordinates of the new route (`connector_between`).
 ## In a frame without time the camera keeps its place behind the racer and the smoothing does
 ## not move. `fov_offset` is the widening of the field of view that the drawn state asks for
-## (none with reduced motion).
+## (none with reduced motion). `support` is the rigid part of the height of the camera above the
+## surface under the racer and `goal` the height that it goes to (`NAN`: a share of `height`,
+## for a racer that stands on nothing and left the surface); `follow_states` gives both.
 func advance(route_id: int, s: float, lateral: float, height: float, low_share: float,
-		placed: bool, frame_seconds: float, fov_offset: float = 0.0) -> void:
+		placed: bool, frame_seconds: float, fov_offset: float = 0.0, support: float = 0.0,
+		goal: float = NAN) -> void:
 	var seconds: float = 0.0
 	if is_finite(frame_seconds) and frame_seconds > 0.0:
 		seconds = frame_seconds
@@ -183,7 +250,8 @@ func advance(route_id: int, s: float, lateral: float, height: float, low_share: 
 		if crossing != NO_CONNECTOR:
 			_cross(crossing)
 	var lateral_target: float = lateral * _config.lateral_follow_share
-	var lift_target: float = _lift_target(height, low_share)
+	var lift_target: float = (_lift_target(height, low_share) if is_nan(goal) else goal) - support
+	_support = support
 	var fov_target: float = 0.0 if reduced_motion else fov_offset
 	_cut = (placed or not _has_view or route_id != _route_id or s < _s - BACKWARD_EPSILON_M
 			or absf(lateral - _racer_lateral)
@@ -264,8 +332,12 @@ func get_transform() -> Transform3D:
 	var frame: Transform3D = _course.centerline_transform(camera_route, camera_s)
 	var origin: Vector3 = _course.to_world(camera_route, camera_s, place[2],
 			get_camera_height())
+	if not _level:
+		# The height refers to the surface under the racer, not under the camera.
+		origin.y += _course.centerline_transform(_route_id, _s).origin.y - frame.origin.y
+	var heading: Basis = frame.basis if _straight else _look_basis(frame.origin)
 	# The camera looks against its own z axis, which is the direction of travel of the frame.
-	var pitched: Basis = frame.basis * Basis(Vector3.RIGHT,
+	var pitched: Basis = heading * Basis(Vector3.RIGHT,
 			-deg_to_rad(_config.pitch_down_degrees))
 	var shake: Vector2 = get_shake_offset()
 	return Transform3D(pitched, origin + pitched.x * shake.x + pitched.y * shake.y)
@@ -320,12 +392,18 @@ func get_camera_lateral() -> float:
 
 
 func get_camera_height() -> float:
-	return _config.height_above_m + _lift.position
+	return _config.height_above_m + get_lift()
 
 
-## How far the camera stands above (positive) or below its rest height.
+## How far the camera stands above (positive) or below its rest height over the surface under
+## the racer: the support and the spring.
 func get_lift() -> float:
-	return _lift.position
+	return _support + _lift.position
+
+
+## The rigid part of `get_lift`: what the racer stands on, or the floor that it left.
+func get_support() -> float:
+	return _support
 
 
 ## The racer went through connector `index` since the last frame: its place before is carried
@@ -366,3 +444,113 @@ func _lift_target(height: float, low_share: float) -> float:
 		return 0.0
 	return (maxf(height, 0.0) * _config.jump_follow_share
 			- _config.slide_drop_m * clampf(low_share, 0.0, 1.0))
+
+
+## Reads the floors of a pair of states: the height of what a state stands on, or for a state in
+## the air the floor of the state before it (moved by the drop of a connector). Returns true if
+## the pair follows the pair of the last frame (its `previous` is that `current`).
+func _read_floors(previous: MotionState, current: MotionState, connector: int) -> bool:
+	var key_previous: PackedFloat64Array = _key_of(previous)
+	var key_current: PackedFloat64Array = _key_of(current)
+	if _pair_known and key_previous == _key_previous and key_current == _key_current:
+		return false
+	var follows: bool = _pair_known and key_previous == _key_current
+	var floor_previous: float = _floor_current
+	if is_supported(previous):
+		floor_previous = maxf(previous.height, 0.0)
+	var floor_current: float = floor_previous
+	if connector != NO_CONNECTOR:
+		var way: RouteConnector = _course.connectors[connector]
+		floor_current += (_course.centerline_transform(way.from_route, way.from_s).origin.y
+				- _course.centerline_transform(way.to_route, way.to_s).origin.y)
+	if is_supported(current):
+		floor_current = maxf(current.height, 0.0)
+	_pair_known = true
+	_key_previous = key_previous
+	_key_current = key_current
+	_floor_previous = floor_previous
+	_floor_current = floor_current
+	return follows
+
+
+static func _key_of(motion: MotionState) -> PackedFloat64Array:
+	return PackedFloat64Array([motion.route_id, motion.s, motion.height, motion.mode])
+
+
+## The floor of the drawn racer between the states of the pair. In a landing it stays the floor
+## of the flight until the next pair.
+func _drawn_floor(previous: MotionState, current: MotionState, weight: float) -> float:
+	if not is_supported(previous) and is_supported(current):
+		return _floor_previous
+	return lerpf(_floor_previous, _floor_current, weight)
+
+
+## The support of the drawn racer: its height while both states stand on something, else the
+## floor while the racer is above it and the racer itself below it.
+func _drawn_support(previous: MotionState, current: MotionState, weight: float) -> float:
+	var height: float = maxf(lerpf(previous.height, current.height, weight), 0.0)
+	if is_supported(previous) and is_supported(current):
+		return height
+	return minf(_drawn_floor(previous, current, weight), height)
+
+
+## The height that the camera goes to above its rest height for the drawn racer: the support
+## and a slide, or in the air the larger of the support and `jump_follow_share` of the height.
+func _drawn_goal(previous: MotionState, current: MotionState, weight: float) -> float:
+	if reduced_motion:
+		return _drawn_support(previous, current, weight)
+	var height: float = maxf(lerpf(previous.height, current.height, weight), 0.0)
+	var drop: float = _config.slide_drop_m * clampf(lerpf(
+			1.0 if previous.low_profile else 0.0, 1.0 if current.low_profile else 0.0, weight),
+			0.0, 1.0)
+	if is_supported(previous) and is_supported(current):
+		return height - drop
+	return (maxf(height * _config.jump_follow_share,
+			minf(_drawn_floor(previous, current, weight), height)) - drop)
+
+
+## The support stepped by `step` at a tick boundary: the spring takes the step, so the camera
+## keeps its place.
+func _rebase(step: float) -> void:
+	if step == 0.0:
+		return
+	_lift.position -= step
+	_lift.target -= step
+	_support += step
+
+
+## The heading of the camera on a course with curves: along the chord from `camera_point` to the
+## centreline `look_ahead_m` ahead of the racer, continued over the merge at the end of a branch.
+## While the camera stands behind the point of the newest crossing, that point moves from the
+## route before the connector to the new route.
+func _look_basis(camera_point: Vector3) -> Basis:
+	var ahead: Vector3 = _ahead_point(_route_id, _s)
+	var newest: int = _trail_to_route.size() - 1
+	if newest >= 0:
+		var along: float = _s - _trail_to_s[newest]
+		var blend: float = clampf(along / maxf(_config.distance_behind_m, LATERAL_EPSILON_M),
+				0.0, 1.0)
+		if blend < 1.0:
+			ahead = _ahead_point(_trail_from_route[newest],
+					_trail_from_s[newest] + along).lerp(ahead, blend)
+	var chord: Vector3 = ahead - camera_point
+	if is_zero_approx(chord.x) and is_zero_approx(chord.z):
+		return _course.centerline_transform(_route_id, _s).basis
+	return Basis(Vector3.UP, -atan2(chord.x, -chord.z))
+
+
+## The centreline `look_ahead_m` ahead of `s` on a route; beyond the end of a branch, on the route
+## that its merge leads to.
+func _ahead_point(route_id: int, s: float) -> Vector3:
+	var route: int = route_id
+	var ahead_s: float = s + look_ahead_m
+	if route > 0 and route <= _course.routes.size() and _course.routes[route - 1] != null:
+		var length: float = _course.routes[route - 1].length_m
+		if ahead_s > length:
+			for connector: RouteConnector in _course.connectors:
+				if (connector != null and connector.kind == RouteConnector.Kind.MERGE
+						and connector.from_route == route and connector.from_s >= s):
+					ahead_s = connector.to_s + (ahead_s - connector.from_s)
+					route = connector.to_route
+					break
+	return _course.centerline_transform(route, ahead_s).origin

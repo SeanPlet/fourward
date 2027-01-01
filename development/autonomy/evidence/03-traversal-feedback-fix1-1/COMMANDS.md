@@ -140,3 +140,42 @@ Only the three deliberate probe ERROR blocks (test_scripted_race_runs x2, test_r
 than the builder's final tree (1067): `test_each_callout_shows_the_flow_of_its_own_grant_in_a_tick_of_several_grants`.
 Under the rule of 60 s by 0.43 s (KI-066); the builder's and the reviewer's runs of the tree before were
 59159 to 59960 ms.
+
+## Session 3 (2027-01-01)
+
+### 3.1 State checked
+`git status --short`: the files of 1.2/2.4/2.5 modified as listed there; `scripts/ui/hud_callout_model.gd` read
+again (`update` pairs each callout by ledger key, `_amount_of`; as described in 1.2 and 2.1);
+`scripts/ui/race_hud.gd:141-145` calls `_callout_model.update(state)` in `show_state`.
+
+### 3.2 Final import: `tools/dev/import` (only comments changed since 2.6)
+Exit 0; `first_scan_filesystem`, `update_scripts_classes` (HudCalloutModel) and `loading_editor_layout`
+`[ DONE ]`; no error line.
+
+### 3.3 Whole long run: `tools/dev/run_tests -- --long`
+Why: the callouts now wait for the state (`update`), and long tests of other tasks drive the HUD callouts
+(`tests/capture/test_flow_capture.gd`, `tests/benchmark/test_bench_flow_corridor.gd`). Exit 0:
+`TESTS_SUMMARY suites=152 tests=1101 failed=0`, `TESTS_INFO passed=1101 skipped=0 engine_warnings=0`,
+`TESTS_LONG held_back=0 included=33`, `TESTS_DURATION run_msec=133012`; `test_flow_capture.gd` tests=3
+failed=0 (5071 ms); the rail callouts line equal to 2.3. Relevant lines: `long_run_session3.txt` (this folder).
+
+### 3.4 Documents
+`docs/KNOWN_ISSUES.md` (section J row `03-traversal-feedback-fix1-1`), `docs/DEVELOPMENT_STATUS.md` (task-log row
+after `03-traversal-feedback`). No test reads either file (the suites read only `ARCHITECTURE.md`,
+`TECHNICAL_PLAN.md` and `FLOW_SYSTEM.md`: grep of `"res://docs/` in `tests/`).
+
+### 3.5 Full default run #3 on the final tree: `tools/dev/run_tests`
+Exit 0:
+```
+TEST_SUITE res://tests/hygiene/test_scripts.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/hygiene/test_scripts.gd msec=4836
+TEST_SUITE res://tests/ui/test_flow_hud.gd tests=4 failed=0 skipped=0
+TEST_SUITE res://tests/ui/test_traversal_hud.gd tests=3 failed=0 skipped=0
+TEST_SUITE res://tests/racers/test_traversal_effects.gd tests=2 failed=0 skipped=0
+TESTS_HELD files=89 changed=0
+TESTS_LONG held_back=33 included=0
+TESTS_DURATION run_msec=59470 since_engine_start_msec=59691
+TESTS_INFO passed=1068 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=152 tests=1068 failed=0
+```
+Only the three deliberate probe ERROR blocks. 0.53 s under the rule of 60 s (KI-066).

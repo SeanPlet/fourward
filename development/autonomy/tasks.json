@@ -25283,7 +25283,7 @@
         }
       ],
       "status": "RUNNING",
-      "sessions": 2,
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -25311,6 +25311,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T09:43:41Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Fresh session: (1) run tools/dev/import (only comments changed since the last import) and add it to COMMANDS.md as 2.9; (2) add the 03-traversal-feedback-fix1-1 row after line 671 (last row of the sec"
+        },
+        {
+          "at": "2027-01-01T09:43:42Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
         }
       ],
       "created_by": "review:REV-03-traversal-feedback",
@@ -25320,7 +25332,17 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/03-traversal-feedback-fix1-1/COMMANDS.md",
+        "development/autonomy/evidence/03-traversal-feedback-fix1-1/capture_rail_transfer.gd",
+        "development/autonomy/evidence/03-traversal-feedback-fix1-1/capture_rail_transfer_log.txt",
+        "development/autonomy/evidence/03-traversal-feedback-fix1-1/compose_sheets.gd",
+        "development/autonomy/evidence/03-traversal-feedback/CAPTURES.md",
+        "development/autonomy/evidence/03-traversal-feedback/captures/traversal_1280x720/rail_transfer.png",
+        "development/autonomy/evidence/03-traversal-feedback/captures/traversal_1920x1080/rail_transfer.png",
+        "development/autonomy/evidence/03-traversal-feedback/captures/traversal_2560x1080/rail_transfer.png",
         "development/autonomy/handovers/03-traversal-feedback-fix1-1.md",
+        "docs/ARCHITECTURE.md",
+        "docs/FLOW_SYSTEM.md",
+        "docs/TECHNICAL_PLAN.md",
         "scripts/ui/hud_callout_model.gd",
         "scripts/ui/race_hud.gd",
         "tests/racers/test_traversal_effects.gd",
@@ -25331,63 +25353,74 @@
       "phase": "03",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1 (stopped at the supervisor's 75% context request). I found and fixed the root cause of ISSUE-1 in code. Verification, docs and captures are still open. The old HudCalloutModel added up every flow_granted of a tick and put the total on the first callout. The FIFO the reviewer suggested would not be exact either. The validator pays a perfect dodge/slide/Powerstep first (race_simulation.gd:323) but publishes its perfect_action events after those of the launch and the rails (line 370). A flow_only cashout is paid before the movement. So a FIFO would swap a dodge and a grind paid in the same tick. The implemented fix pairs each callout with its own grant exactly. Every accepted grant appends one key to FlowComponent.ledger_keys (in the order of payment) and publishes one flow_granted. The model buffers the local racer's grants and callout events. The new update(state), called from RaceHud.show_state in the same frame before advance, gives each callout the amount of the grant whose key has its id and the action code of its kind. GOLD STEP takes the j-th Powerstep grant of its tick. If the ledger keys do not match the grants taken, the callout shows its label alone. Tests were updated and added: an event+ledger fixture covering the reviewer's cases a-c plus a dodge and a grind in one tick, a cashout, and two transitions in one tick. _play_script checks each amount against the economy's OUTCOME_GRANTED records. The long test checks the amount of every rail callout and that the rail-transfer tick shows GRIND +10 / RAIL TRANSFER +20. tools/dev/import exits 0. The test_flow_hud suite passes (4 tests, failed=0). test_traversal_hud, the long test and the full default run have not been run yet.",
+        "summary": "ISSUE-1 of REV-03-traversal-feedback is fixed at its root cause. Before, HudCalloutModel added up all the flow_granted events of a tick and put the total on the tick's first callout. Now each callout takes the FLOW of its own grant. This rests on a fact checked in the code: every accepted grant appends one ledger key and publishes one flow_granted, in the order of payment, so the k-th flow_granted of a racer pays the k-th key of FlowComponent.ledger_keys. RaceHud.show_state calls the new update(state), which matches each callout to the grant of its tick with its id and action code (GOLD STEP takes the j-th Powerstep grant of its tick). A callout shows its label alone only when its own grant paid 0. Draft points, cashouts and tokens are never added to a callout, and a ledger that does not match gives labels alone. Tests: a new one-tick test with several grants (GRIND +10 / RAIL TRANSFER +20; a draft point never added to PERFECT DODGE +15; a shared Gold Step shown alone; a dodge paid before a grind; a cashout; two qualified transitions; a key missing from the ledger). The scripted greybox race and the long technical race now check every callout's amount against its skill-log grant; the long race shows 1915:GRIND +10 FLOW and 1915:RAIL TRANSFER +20 FLOW. Docs updated: TD-054 item 5 note, TD-064 item 1 / Alternatives / Status, FLOW_SYSTEM 19.1, 19.3, 22.2 and 22.7, ARCHITECTURE 4.32. rail_transfer.png was retaken at all three sizes and the six sheets were recomposed; every picture was opened and checked, and CAPTURES.md is updated. The final full run passes: 152 suites, 1068 tests, failed=0, run_msec=59573. The supervisor asked me to stop at 75% context, so two bookkeeping rows (the KNOWN_ISSUES section J task row and the DEVELOPMENT_STATUS task-log row) and a final import after a comment-only rewrap are still to do.",
         "tests": [
           {
-            "command": "tools/dev/import",
-            "result": "pass",
-            "evidence": "exit 0; first_scan_filesystem, update_scripts_classes (HudCalloutModel, RaceHud), loading_editor_layout [ DONE ]; no error line"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=res://tests/ui/test_flow_hud.gd",
-            "result": "pass",
-            "evidence": "TEST_SUITE res://tests/ui/test_flow_hud.gd tests=4 failed=0 skipped=0; msec=343; TESTS_SUMMARY suites=1 tests=4 failed=0"
-          },
-          {
             "command": "tools/dev/run_tests -- --filter=res://tests/ui/test_traversal_hud.gd",
-            "result": "not_run"
+            "result": "pass",
+            "evidence": "exit 0; tests=3 failed=0; run_msec=9456 (COMMANDS.md 2.2)"
           },
           {
             "command": "tools/dev/run_tests -- --long --filter=res://tests/racers/test_traversal_effects.gd",
-            "result": "not_run"
+            "result": "pass",
+            "evidence": "exit 0; tests=3 failed=0; TRAVERSAL_RAIL_CALLOUTS transfer_tick=1915 callouts include \"1915:GRIND +10 FLOW\", \"1915:RAIL TRANSFER +20 FLOW\"; sparks_most=13 cap=16; roll_most_deg=14.219 (COMMANDS.md 2.3)"
+          },
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0, both phases [ DONE ], no error line. Run before the last comment-only rewrap (COMMANDS.md 2.6)"
           },
           {
             "command": "tools/dev/run_tests",
-            "result": "not_run"
+            "result": "fail",
+            "evidence": "Run #1: exit 1, suites=152 tests=1068 failed=1, run_msec=59568. Cause: the 100-column hygiene rule on three comment lines (hud_callout_model.gd:24 and :28, test_flow_hud.gd:309), found with --filter=res://tests/hygiene/; fixed by rewrapping (COMMANDS.md 2.7)"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Run #2 on the final code and tests: exit 0, TESTS_SUMMARY suites=152 tests=1068 failed=0, passed=1068, engine_warnings=0, run_msec=59573; only the 3 deliberate probe ERROR blocks (COMMANDS.md 2.8)"
           }
         ],
         "self_check": [
           {
-            "criterion": "Callouts only for confirmed grants of the local racer, own shape and label, amount of own grant (ISSUE-1)",
-            "status": "unverified",
-            "evidence": "Code implemented. test_flow_hud.gd passes 4/4, including the new own-grant fixture test and the skill-log amount check. The long test has not been run."
+            "criterion": "GRIND, transfer and route-transition callouts only for confirmed grants of the local racer, with their own shape and label outside the centre corridor; draft indicator only while a draft accrues, off with reduced effects",
+            "status": "pass",
+            "evidence": "test_flow_hud tests=4 failed=0; test_traversal_hud tests=3 failed=0 (full run #2)"
           },
           {
-            "criterion": "Rail lean and sparks at or below caps; HUD progress never jumps at a merge",
-            "status": "unverified",
-            "evidence": "No change to that code; test_traversal_hud and the long test not yet run this session"
+            "criterion": "Rail lean and grind sparks at or below their caps over the technical race; HUD progress never jumps at a merge",
+            "status": "pass",
+            "evidence": "long test: roll_most 14.219 deg (cap 16), sparks_most 13 of 16, reduced 4 of 4; TRAVERSAL_HUD_MERGES joins=2"
           },
           {
-            "criterion": "Effects in at most 3 MultiMeshInstance3D; caps, counts and hashes unchanged",
-            "status": "unverified",
-            "evidence": "No effect or simulation file changed in this session"
+            "criterion": "FLOW effects in at most three MultiMeshInstance3D per racer; caps, drawn counts and hashes unchanged; before/after pixel differences and draw calls recorded",
+            "status": "pass",
+            "evidence": "Unchanged by this repair (no file of scripts/racers or assets/effects touched); RACER_EFFECTS_CAPS line identical; pinned-hash suites pass in full run #2"
           },
           {
-            "criterion": "Captures and sheets at three sizes retaken and described in CAPTURES.md",
-            "status": "fail",
-            "evidence": "Not yet done (rail_transfer still shows the old GRIND +30)"
+            "criterion": "Captures and sheets at three sizes described in CAPTURES.md; KI-071 updated",
+            "status": "pass",
+            "evidence": "3 rail_transfer retakes and 6 sheets opened; CAPTURES.md updated; KI-071 entry from the builder unchanged and still accurate"
           },
           {
-            "criterion": "tools/dev/import and tools/dev/run_tests exit 0, failed=0, run_msec under 60 s",
-            "status": "unverified",
-            "evidence": "Import exits 0; full run not yet done"
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec under 60 s",
+            "status": "pass",
+            "evidence": "run_tests #2: exit 0, failed=0, run_msec=59573. import: exit 0, but run before the final comment-only rewrap; re-run left for the next session"
+          },
+          {
+            "criterion": "All listed defects fixed with fresh evidence",
+            "status": "pass",
+            "evidence": "ISSUE-1: each callout shows its own grant (tests and pictures). Still open: the KNOWN_ISSUES and DEVELOPMENT_STATUS bookkeeping rows"
           }
         ],
-        "next_action": "Follow the handover in order. 1) Run tools/dev/run_tests -- --filter=res://tests/ui/test_traversal_hud.gd, then tools/dev/run_tests -- --long --filter=res://tests/racers/test_traversal_effects.gd (expect TRAVERSAL_RAIL_CALLOUTS transfer_tick=1916 with GRIND +10 FLOW and RAIL TRANSFER +20 FLOW). 2) Update docs: TD-054 item 5 note and TD-064 item 1 in docs/TECHNICAL_PLAN.md, and FLOW_SYSTEM 19.3, 22.2 and the 22.7 row. 3) Retake rail_transfer at 1920x1080, 1280x720 and 2560x1080 with a copy of capture_traversal.gd in the fix1-1 evidence folder that saves only rail_transfer.png (the other shots are out of scope). Recompose the six sheets with compose_sheets.gd and update CAPTURES.md. 4) Run tools/dev/import and the full tools/dev/run_tests (run_msec must be under 60000), then return the structured output.",
-        "commit_message": "fix(hud): show the FLOW of each callout's own grant",
+        "next_action": "Fresh session: (1) run tools/dev/import (only comments changed since the last import) and add it to COMMANDS.md as 2.9; (2) add the 03-traversal-feedback-fix1-1 row after line 671 (last row of the section J task table) of docs/KNOWN_ISSUES.md; (3) add its task-log row after the 03-traversal-feedback row (about line 539) of docs/DEVELOPMENT_STATUS.md. The handover has the exact row text and how to anchor the edit. Then return status complete.",
+        "commit_message": "fix(ui): show the FLOW of each callout's own grant at a rail transfer",
         "evidence": [
-          "development/autonomy/evidence/03-traversal-feedback-fix1-1/COMMANDS.md (root cause, changes, import and filtered test outputs)",
-          "development/autonomy/handovers/03-traversal-feedback-fix1-1.md (exact next actions)"
+          "development/autonomy/evidence/03-traversal-feedback-fix1-1/COMMANDS.md (sessions 1-2: invariant check, test outputs, both full runs)",
+          "development/autonomy/evidence/03-traversal-feedback-fix1-1/capture_rail_transfer_log.txt (three capture runs and the sheet run, with full output; every shot line is identical to the builder's except the rail_transfer callouts, now [\"RAIL TRANSFER +20 FLOW\", \"GRIND +10 FLOW\"])",
+          "development/autonomy/evidence/03-traversal-feedback/captures/traversal_{1920x1080,1280x720,2560x1080}/rail_transfer.png (retaken; opened: GRIND +10 FLOW above RAIL TRANSFER +20 FLOW, outside the centre corridor)",
+          "development/autonomy/evidence/03-traversal-feedback/comparisons/cmp_traversal_{page-07,17-live-race}_{1920x1080,1280x720,2560x1080}.png (recomposed; all six opened; SHEET_TEXT_CHECKED labels=42 overflows=0)",
+          "development/autonomy/evidence/03-traversal-feedback/CAPTURES.md (retake note, table row, what was seen, superseded and recomposed notes)"
         ],
         "blocker": null,
         "verdict": null,

@@ -24175,8 +24175,8 @@
       "review_of": "03-route-visuals-camera",
       "root": "03-route-visuals-camera",
       "issues": [],
-      "status": "CHECKPOINTED",
-      "sessions": 1,
+      "status": "RUNNING",
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -24198,6 +24198,12 @@
           "from": "RUNNING",
           "to": "CHECKPOINTED",
           "note": "partial: Schedule a repair of ISS-1 and ISS-2 in the tests/camera scope: fix the _hazard_s fill, require hazard_frames > 0, add a U05 window, and re-run the long suite and the default run under 60 s. Also repa"
+        },
+        {
+          "at": "2027-01-01T04:37:06Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
         }
       ],
       "created_by": "supervisor:03-route-visuals-camera",
@@ -24213,7 +24219,7 @@
       ],
       "id": "REV-03-route-visuals-camera",
       "phase": "03",
-      "under_review_sha": "62ab5303a268613d829ad441459b218ec9a8dd8d",
+      "under_review_sha": "3be541fc1f82eee0e63436e4daff90fd2a51c02c",
       "under_review_tree": "1cde1f5b412c67ca26a03aa632863551f4affd7a",
       "last_result": {
         "status": "partial",

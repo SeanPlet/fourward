@@ -253,4 +253,320 @@ TESTS_SUMMARY suites=14 tests=115 failed=0
 Exit 0. `test_bench_tools.gd` took 321 ms (186 ms before: it now compiles the recorder kit); the full default run
 was not made this session.
 
-The rules of the campaign (section 2, to be written) come before the first export and the first measured run.
+### 1.8 Session 6 (2027-01-01): the census of the colliders, materials and voices, the arrows item (no export)
+
+Diagnostic runs with the editor binary (no campaign run; they judge nothing), the command of section 1.6 with the
+labels below (`--out=res://development/autonomy/evidence/03-phase03-performance/probe/<label>.json`):
+
+```
+BENCH_RESULT valid=true label=probe_traversal_editor_s6 preset=stress_traversal ... frames=8292 mean_ms=2.4123 p99_ms=3.942 draw_calls=284.0 primitives=71306.0 hash=7325931286cb
+BENCH_RESULT valid=true label=probe_traversal_editor_s6b preset=stress_traversal ... frames=8340 mean_ms=2.3982 p99_ms=4.003 draw_calls=284.0 primitives=71308.0 hash=7325931286cb
+BENCH_RESULT valid=true label=probe_traversal_l1_s6 preset=stress_traversal layers=track ... frames=21453 p99_ms=1.37 draw_calls=65.0 hash=960cf2fbadff
+BENCH_RESULT valid=true label=probe_traversal_l1_s6b preset=stress_traversal layers=track ... frames=21599 p99_ms=1.322 draw_calls=65.0 hash=960cf2fbadff
+```
+
+(`_l1_` = `--layers=track --simulation=off --hud=off --flow-fx=off --audio=off`.) Findings and changes, all
+before the rules below:
+
+1. `probe_traversal_editor_s6`: the census of section 1.7 holds (`route_pieces` 5 nodes, `total` 14), but
+   `colliders.collision_shapes` reads 37 against the Phase 01 limit of 12: the camera colliders of the solid
+   pieces (TD-063), which the census did not count. `phase03_additions_record(root)` now counts
+   `traversal_colliders` (the colliders of the solid pieces of the traversal batches and of every route but 0),
+   `route_0_colliders` beside it (the gates of route 0, in place of the gate boxes of a course without pieces),
+   `scene_new` (the meshes and materials of the corridor that only the additions use: the census of the corridor
+   less that of the corridor without the addition nodes; `BenchCensus.count_all(roots, skipped)`) and
+   `colliders_matched`. `probe_traversal_editor_s6b`: `traversal_colliders` 25 shapes, `route_0_colliders` 9,
+   `colliders_matched` true, `total` 39 nodes, 10 surfaces, 25 shapes, `scene_new` 7 meshes and 7 materials
+   (37 − 25 = 12).
+2. The record `phase03_additions` is now in every result of the corridor: on a course without rails or branches
+   it holds the draft indicator (in the HUD of every race) and the grind-spark instances (made in the "Sparks"
+   multimesh of every FLOW race), so that a row of the Phase 02 file that they raise is accounted for from the
+   same result (`phase02_additions.hud_layer.nodes` reads 100 against 96, of which 4 are the indicator).
+3. `probe_traversal_l1_s6`: without the simulation no preview arrow is in view in the measured interval (0
+   frames; the stand-ins run at 18 m/s from the end of the countdown, so their camera is past the marker at
+   29.5 m when the interval begins), and `pieces_in_view` failed by that alone. The check now has an item of its
+   own, `preview_arrows_in_view`, that applies with the track and the simulation; `probe_traversal_l1_s6b`:
+   `holds` true.
+4. `audio.voices_max_without_phase03_cues` (new): the most voices at once that played no cue of Phase 03
+   (`BenchTraversalCheck.CUES`), so that the row `audio.voices_max` of the Phase 02 file can be judged on the cues
+   of Phase 02 alone.
+
+$ tools/dev/import — exit 0 (three times), no `SCRIPT ERROR` or `Parse Error` line.
+
+$ tools/dev/run_tests -- --filter=tests/benchmark
+
+```
+TEST_SUITE_TIME res://tests/benchmark/test_bench_stress_corridor.gd msec=1334
+TESTS_DURATION run_msec=12514 since_engine_start_msec=12718
+TESTS_INFO passed=115 skipped=0 engine_warnings=0 filter=tests/benchmark
+TESTS_SUMMARY suites=14 tests=115 failed=0
+```
+
+Exit 0.
+
+## 2. The rules of the campaign, written before its export and its first measured run
+
+Written on 2027-01-01 in session 6, after section 1 and before any build of this task was exported and before
+any run of it was measured (the editor-binary probes of section 1 measure nothing and enter no table). R1 to R14
+(EV3 section 7), R16 to R20 (EVF1 section 3), R21 (EVF1 section 12) and R22 (EVF2 section 6.2) apply where a rule
+below names them, with the builds, folders and configurations of this campaign. Nothing below changes a target, a
+budget, a limit of the Phase 00, Phase 01 or Phase 02 budget files, a number of sections 1 to 9 of
+`docs/PERFORMANCE_BUDGETS.md`, a count of the corridor, a preset of Phase 01 or 02, a statistic or a metric
+definition, and no rule, limit, budget, target, statistic or count of this section is changed after a run of
+this campaign, whatever its outcome.
+
+**R23 The campaign.**
+1. What is measured (09: "benchmark at maximum speed, on elevated branches and during four-player late-race
+   effects"; `docs/plans/PHASE_03.md` section 7, G6): the preset `stress_traversal`
+   (`resources/benchmark/preset_stress_traversal.tres`: every count of `stress_flow`; the race
+   `resources/benchmark/stress_traversal_race.tres` on `resources/maps/stress_traversal/stress_traversal_course.tres`
+   with the recorded scripts `stress_traversal_0` to `_3`: an elevated branch of three lanes on supports that
+   rises to 3.6 m and curves, a fork and a merge with dividers, one branch preview with its arrows, two rails with
+   a transfer on route 0 and two with a transfer on the branch, four racers at 18 m/s that split two and two over
+   the routes, grind, transfer and draft; the FLOW effects in the layout `MERGED` with the grind sparks, the lean,
+   the traversal callouts, the draft indicator and the traversal cues), beside the Phase 01 composition
+   (`stress_representative`) and the Phase 02 composition (`stress_flow`) of this commit, whose presets are
+   unchanged.
+2. Builds: `builds/perf_phase03/perf_phase03.exe` (release) and `builds/perf_phase03_debug/perf_phase03_debug.exe`
+   (debug; the labelled memory source of R10, KI-027), made with `tools/dev/export release "Windows Desktop"
+   perf_phase03` and `tools/dev/export debug "Windows Desktop" perf_phase03_debug` from this tree after the last
+   change of the harness, the game and their data and before the first measured run. Freeze: no file under
+   `scripts/`, `scenes/`, `resources/` or `assets/` changes after the export, except the new budget file of R28,
+   which no run reads; if one must, both builds are exported again, every run is repeated, and no run of the
+   earlier builds enters a table. Tests, documents and the tools of this folder may change (no run uses them).
+3. Conditions, runs and validity: R1 and R2 with these builds (1920x1080 windowed, VSync off, seed 20261222,
+   profile `high`, density 1, render scale 1.0, warm-up 5 s and 20 s measured unless a configuration says
+   otherwise; per configuration one cold run with `--clear-shader-cache`, then three warm runs; one process per
+   tool call, never two at a time, and no other process of this task while a run is measured; label = file name =
+   `<configuration>_<cold1|warm1|warm2|warm3>`; the number of a configuration is the nearest-rank median of its
+   valid warm runs with the min–max spread; a run that is not valid keeps its file, is listed as not counted, and
+   the configuration gets one more warm run; two failed runs stop a configuration, reported as not established).
+4. Files: each run writes `--out=results/<label>.json` relative to its build (the capture
+   `--capture=results/baseline.png`). `copy_results.gd` of this folder copies them byte for byte into `bench/`
+   (release), `bench_debug/` (debug), `preflight/` and `captures/` of this folder;
+   `scripts/benchmark/tools/index_results.gd` indexes `bench/` and `bench_debug/` (`bench/INDEX.md`);
+   `check_runs.gd` of this folder checks every run by these rules and writes `tables.md` of this folder;
+   `compare_batch.gd` of this folder runs the comparisons of R29 with the function of the comparison tool and
+   writes its lines and exit statuses unchanged into `compare_results.log` of this folder.
+5. Log: every measured run is logged once in section 3 of this file (`$ <command>` and its `BENCH_RESULT` line);
+   the preflight runs (3 s, `results/preflight/`) check the builds only and enter no table.
+
+**R24 Configurations and order.** Preset `stress_traversal` unless stated; common arguments `--quality=high
+--seed=20261222 --warmup=5 --duration=20 --run-kind=<cold|warm> --label=<label> --out=results/<label>.json`,
+engine flags `--resolution 1920x1080 --disable-vsync`:
+
+| Configuration | Arguments beside the common ones | What it is |
+|---|---|---|
+| `baseline` | none (all seven layers; simulation, HUD, FLOW effects and cues on by the preset) | The traversal corridor: the baseline of entry 4; density 1 of the sweep at render scale 1.0 |
+| `p01_composition` | `--preset=stress_representative` | The Phase 01 composition at this commit |
+| `p02_composition` | `--preset=stress_flow` | The Phase 02 composition at this commit (its HUD holds the draft indicator, its FLOW effects the grind-spark instances; no rail, branch or draft) |
+| `layers_1_track` to `layers_10_flow_fx` | the arguments of EV3 R4 for the same names | The layer steps on the traversal corridor |
+| `quality_medium`, `quality_low`, `res_720p`, `density_1_scale2` | as EV3 R4 | Profiles, 1280x720, the render-scale 2.0 proxy |
+| `density_<d>_scale1`, `density_<d>_scale2` | `--density=<d>`, with `--render-scale=2.0` for scale 2 (`0p5` for 0.5) | Sweep points |
+| `d4_p01_composition` | `--preset=stress_representative --density=4` | R19 item 1 |
+| `d4_layers_9_fx` | `--preset=stress_flow --density=4 --flow-fx=off --audio=off` | R19 item 1 |
+| `d4_layers_10_flow_fx` | `--preset=stress_flow --density=4 --audio=off` | R19 item 1 |
+| `d4_p02_composition` | `--preset=stress_flow --density=4` | The Phase 02 corridor at density 4: the row of the deferred item (`density_4_scale1` of EVF2), R30 |
+| `races` | `--warmup=0 --duration=330` | A full race and five consecutive races (release) |
+| `races_debug` | `--warmup=0 --duration=330`, on the debug build | The memory of the process per race (KI-027) |
+| `races_d<bd>` | `--density=<bd> --warmup=0 --duration=330` | R28, at the budget density of R26 |
+
+The third warm run of `baseline` adds `--capture=results/baseline.png` (taken after the measured interval).
+Order: `baseline`, `p01_composition`, `p02_composition`, the ten layer configurations, `quality_medium`,
+`quality_low`, `res_720p`, `density_1_scale2`, the sweep at render scale 2.0, the sweep at render scale 1.0,
+`d4_p01_composition`, `d4_layers_9_fx`, `d4_layers_10_flow_fx`, `d4_p02_composition` (block 1); block 2 of R26;
+`races`, `races_debug`; block 3 of R26 at the start of a later worker session; `races_d<bd>`; the step cost of
+R11 (a) (`--out=<EV>/step_cost.log`). If no point is close, blocks 2 and 3 are empty and `races_d<bd>` follows
+`races_debug`. The traversal race lasts about 3807 ticks (63.45 s; the finish ticks 3799 and 3807 of section 1.6
+at 60 ticks per second) and starts again in place, so races 1 to 5 are complete in 330 s (checked per run,
+`races.complete`).
+
+**R25 What every run must show (R17, extended to Phase 03).**
+1. The FLOW effects at their caps (R17): in every run with the FLOW effects on, each effect part is at its cap
+   (`drawn_max_all_racers` equals `drawable_all_racers` and `measured_frames_at_cap_all_racers` is above 0): the
+   nine parts of Phase 02 and `GrindSparks` on the traversal preset; the nine parts of Phase 02 on `stress_flow`,
+   where no rail lets a grind spark be drawn (its `GrindSparks` is reported, not judged).
+2. The Phase 03 items: in every run of the traversal preset `phase03_check.holds` is true, that is every item that
+   the switches of the run turn on holds in its measured interval: `pieces_in_view` (track: dividers, supports,
+   rails, rail posts and transfer cues, and every other traversal batch of the course, each in the view of the
+   camera in a measured frame), `preview_arrows_in_view` (track and simulation: an arrow of the preview in view in
+   a measured frame), `route_split` (simulation: two racers on route 0 and two off it in a measured frame),
+   `four_grinding` (simulation: all four grinding in one measured frame, and a grind and a transfer of every
+   racer in the interval), `lean` (simulation and racers: all four leaning at once, and the lean target of every
+   racer at its cap of 16 degrees), `effects_at_cap` (FLOW effects and simulation: item 1), `callouts` (HUD and
+   FLOW effects: GRIND, RAIL TRANSFER and ROUTE TRANSITION each shown, and all three rows full at once),
+   `draft_indicator` (HUD and FLOW effects: shown in a measured frame, after a draft of the local racer) and
+   `cues` (simulation and audio: `grind_start`, `grind_loop`, `rail_transfer`, `route_transition` and
+   `draft_start` played in the interval). The **judged runs of the preset** are those of its configurations with
+   every switch on (`baseline`, `quality_medium`, `quality_low`, `res_720p`, the sweep points, `races`,
+   `races_debug`, `races_d<bd>`): in each of them every item applies, so every Phase 03 item and every FLOW
+   effect is shown at its cap; a layer step is judged on what its switches turn on.
+3. In every result of the traversal preset `phase03_additions.colliders_matched` is true.
+4. If item 1, 2 or 3 fails in one run, the stress of the campaign is not established: the cause is found and fixed
+   inside the scope, both builds are exported again and every run is repeated; no run of the failed campaign
+   enters a table.
+
+**R26 The limit, the profile, the reserved items, close points, the sweeps and the budget density.**
+1. The limit in force: the unreserved share of 4.165 ms (R3; A-041, A-053). A configuration **stays inside** when
+   the median of its warm p99 frame times is at most 4.165 ms.
+2. R5 (recommended profile) and R6 (the reserved items: `baseline` − `layers_5_train` and the steps of R6 on the
+   traversal corridor) as written.
+3. Close points (R22 item 6, S = 0.496 ms of EVF2 section 6.1): a point judged by R27 items 1 to 3 (`baseline`,
+   `p01_composition`, `p02_composition`, and every sweep point at density 4 or below at either render scale) is
+   close when the median of its block-1 warm p99 values lies from 3.669 to 4.661 ms, both included. A close point
+   gets six more warm runs and no cold run: block 2 (`_warm4` to `_warm6`) right after the block-1 runs of
+   `d4_p02_composition`, block 3 (`_warm7` to `_warm9`) at the start of a later worker session of this task (a
+   session with a higher number than the one that ran block 2). It stays inside when the median of all nine warm
+   p99 values is at most 4.165 ms. A point that is not close is decided by its three warm runs. No run is dropped,
+   replaced or repeated because of its result.
+4. Sweeps (R7 with R22 item 7): on the recommended profile, on the traversal corridor with every item running,
+   `--density` 0.5, 1, 2, 4, 8, 16, 32, 64, one cold and three warm runs per point; the density-1 points are
+   `baseline` and `density_1_scale2`. At render scale 2.0 block 1 goes on past a close point as if it stayed inside
+   and ends with the first point that does not stay inside by its three warm runs and is not close (above density
+   4 no point is close), or after density 64; at render scale 1.0 it runs the same densities up to the last density
+   run at render scale 2.0 and ends earlier at its own first such point. The **budget density** `<bd>` of the
+   traversal corridor is the highest density at which this point and every lower point stay inside at both render
+   scales, decided after block 3 (after block 1 if no point is close); a close point that does not stay inside
+   caps it. Safety stops as R7 (two failed runs at a point; a run beyond the 10 min of its tool call; video memory
+   above 8 GiB).
+
+**R27 Regression and breach (R9 and R19 for Phase 03).** A breach is any one of:
+1. `baseline` does not stay inside the limit;
+2. `p01_composition` or `p02_composition` does not stay inside it;
+3. a sweep point at density 4 or below (the budget density of Phase 01 and of Phase 02) does not stay inside it at
+   either render scale: the Phase 03 items would have taken the scenery budget of Phase 01;
+4. the median of `baseline` misses a number of 09 for the reference PC (mean frame time at most 8.33 ms, 1 % low at
+   least 90 FPS);
+5. a BREACH line of the Phase 01 file (R29 b) on a warm run of `p01_composition`, `p02_composition`, `baseline`,
+   `density_4_scale1`, `d4_p01_composition` or `d4_p02_composition` that item 7 does not account for (a Phase 01
+   quantity grew);
+6. a BREACH line of the Phase 02 file (R29 d) on a warm run of `p02_composition`, `baseline`, `density_<bd>_scale1`,
+   `density_<bd>_scale2`, `races`, `races_d<bd>` or `d4_p02_composition` that item 8 does not account for (a Phase
+   02 quantity grew).
+7. Accounting of a BREACH line of the Phase 01 file (accounted for means value − additions ≤ limit):
+   a. census rows (`composition.*`, `colliders.*`, `nodes.count.max`): additions = `phase02_additions.total.<row>`
+      + `phase03_additions.total.<row>` of the same result (for `composition.distinct_materials`
+      `phase03_additions.scene_new.distinct_materials` instead of the Phase 03 total), and for `nodes.count.max`
+      also the growth of the HUD layer of R9 item 5 (`phase02_additions.hud_layer.nodes` − 61 −
+      `phase02_additions.hud_feedback.nodes`) less `phase03_additions.hud_draft_indicator.nodes` (in the Phase 03
+      total already); a row that no census holds takes no addition;
+   b. per-frame and memory rows (`render_counts.*`, `memory.*`): additions = differences of the medians of warm
+      runs at the same density, negative values not clamped, plus the HUD growth of R9 item 5 (med(`layers_8_hud`)
+      − med(`layers_7_simulation`) of this entry minus the same difference of entry 2, EV2 `bench/`), by row:
+      `p01_composition` and `d4_p01_composition`: the HUD growth alone; `p02_composition`: the Phase 02 items at
+      density 1, med(`p02_composition`) − med(`p01_composition`); `d4_p02_composition`: the Phase 02 items at
+      density 4 by R19 item 3 (med(`d4_layers_9_fx`) − med(`d4_p01_composition`), med(`d4_layers_10_flow_fx`) −
+      med(`d4_layers_9_fx`), med(`d4_p02_composition`) − med(`d4_layers_10_flow_fx`)); `baseline`: the Phase 03
+      items at density 1, med(`baseline`) − med(`p02_composition`), and the Phase 02 items at density 1;
+      `density_4_scale1`: the Phase 03 items at density 4, med(`density_4_scale1`) − med(`d4_p02_composition`),
+      and the Phase 02 items at density 4;
+   c. `frame_time_ms.p99` takes no addition (the frame time is judged by items 1 to 3).
+8. Accounting of a BREACH line of the Phase 02 file (value − additions ≤ limit): `phase02_additions.hud_layer.nodes`
+   less `phase03_additions.hud_draft_indicator.nodes`; `flow_effects.instances` and
+   `phase02_additions.total.multimesh_instances` less `phase03_additions.grind_spark_instances` (made in the
+   "Sparks" multimesh of the layout `MERGED`); `audio.voices_max` by `audio.voices_max_without_phase03_cues` in
+   place of the value; every other row takes no addition.
+A breach is fixed at its root inside the scope (and everything measured again by these rules) or reported by
+D-030 (R30). The tool's own output (BREACH lines and exit status) is recorded unchanged in every case; the
+accounting stands beside it in a table generated by `check_runs.gd`.
+
+**R28 The quantities that Phase 03 adds (the new dated section 10 of `docs/PERFORMANCE_BUDGETS.md`; R8 and R18).**
+Only these get a budget, in the new file `resources/benchmark/budget_phase03_traversal_additions.json`: the census
+of `phase03_additions` (`route_pieces`, `traversal_colliders`, `preview_arrows`, `hud_draft_indicator` and
+`total`, each by the rows nodes, mesh surfaces and collision shapes where it holds any, `scene_new.distinct_materials`,
+`scene_new.distinct_meshes`, `grind_spark_instances`) and `flow_effects.effects.GrindSparks.instances_at_end`. By
+the method of section 6 (R8 as amended by R18): the budget of each is the largest value that the nine warm runs of
+the traversal corridor at the budget density recorded (the block-1 runs of `density_<bd>_scale1` and
+`density_<bd>_scale2` and the three warm runs of `races_d<bd>`; the extra warm runs of a close point are shown
+beside them), nothing interpolated or extrapolated, marked "first measured budget"; a value equal in every run
+means "this many were present in every run that stayed inside the share", not a capacity. Their per-frame cost is
+reported as the differences of R27 item 7 b (Phase 03 items at density 1 and 4), not as a budget. No Phase 01 or
+Phase 02 quantity enters the file, and sections 1 to 9 of that document and the earlier files stay unchanged. If
+the budget density is below 0.5, no budget is derived and the file is not written (R30).
+
+**R29 Comparisons, races, step cost, hardware, hazard.** With the function of `scripts/benchmark/tools/compare_results.gd`
+(`compare_batch.gd`), output and exit status recorded, on every warm run of a named configuration (the extra
+warm runs of a close point included): (a) entry 3 against entry 4: `--a=EVF2/bench3/baseline_warm2.json
+--b=bench/baseline_warm2.json`, and the same `--a` with `--b=bench/p01_composition_warm2.json` and
+`--b=bench/p02_composition_warm2.json`; (b) the Phase 01 file on `p01_composition`, `p02_composition`, `baseline`,
+`density_4_scale1`, `density_4_scale2`, `d4_p01_composition`, `d4_p02_composition` (the render-scale 2.0 runs
+breach the memory limits by construction, as in entry 2; they are reported, not judged by R27); (c) the 09 targets
+on `baseline`; (d) the Phase 02 file on `p02_composition`, `baseline`, `density_<bd>_scale1`,
+`density_<bd>_scale2`, `races`, `races_d<bd>`, `d4_p02_composition`; (e) the new Phase 03 file on `baseline`,
+`density_<bd>_scale1`, `density_<bd>_scale2`, `races_d<bd>` (a BREACH line there is a breach of a budget in force).
+R10 (races, memory per race from the debug build, growth judged against 10 nodes and 4 MiB of static memory), R11
+((a) `tools/dev/godot --headless -s res://tests/race/step_cost.gd -- --out=<EV>/step_cost.log` after the last
+rendered run, labelled "headless editor binary"; (b) `simulation.step_usec` of the warm runs of `baseline`,
+`layers_7_simulation` and `p02_composition`: the cost of the traversal race of four with drafting, KI-076 item 8),
+R13 and R14 apply as written.
+
+**R30 The deferred item, the gate and its report.**
+1. The deferred item of `02-phase02-performance-fix1-2` (KI-071; R19 item 3: the highest draw calls of the Phase 02
+   corridor at density 4, 311 less 24 of additions = 287 against 285) is judged again on these builds after the
+   layout `MERGED` of task `03-traversal-feedback`: by R27 item 7 b on the warm runs of `d4_p02_composition`. It is
+   closed only if, in every such run, `render_counts.draw_calls.max` less its additions is at most 285 and no other
+   BREACH line of the Phase 01 file on these runs is left unaccounted; otherwise it stays OPEN with the new numbers.
+2. G6 of Phase 03 is passed, for the prototype corridor on the reference PC and the exported release build only, if
+   all of these hold: R25 in every run; no breach by R27 items 1 to 6; no BREACH line of the Phase 03 file in the
+   runs of R29 (e). Otherwise it is recorded as not passed with its evidence; a regression that cannot be fixed at
+   its root inside the scope is reported by D-030 (status blocked, kind deferrable) with the measured value, the
+   target, the evidence path and the next fix, and no limit, budget, target, statistic or count is relaxed. The
+   deferred item of item 1 is reported beside G6: it is a Phase 02 item, and its outcome alone does not decide G6
+   unless it is also a breach by R27 item 5 of this campaign (which it is when it stays OPEN).
+3. `docs/PERFORMANCE_REPORT.md` entry 4 reports this campaign against entry 3 (R29 a and the tables of
+   `check_runs.gd`), with the Phase 01, Phase 02 and Phase 03 files; KI-064, KI-069 and KI-071 are updated from it.
+
+## 3. The campaign: builds, preflight and the measured runs
+
+### 3.0 Session 6 (2027-01-01): the export is denied
+
+After section 2 was written and no file of the harness, the game or their data changed:
+
+$ tools/dev/export release "Windows Desktop" perf_phase03
+
+```
+Permission to use Bash with command tools/dev/export release "Windows Desktop" perf_phase03 has been denied.
+```
+
+$ tools/dev/export debug "Windows Desktop" perf_phase03_debug
+
+```
+Permission to use Bash with command tools/dev/export debug "Windows Desktop" perf_phase03_debug has been denied.
+```
+
+Both calls were refused by the permission rules of the session before anything ran (D-022 lists the wrapper on the
+allow list; the same refusal met `02-phase02-performance-fix1-2`, EVF2 section 7.0). By the worker contract a
+denied call is final and is not worked around, and R23 item 2 and the acceptance of this task name
+`tools/dev/export`, so the engine command of A-042 was not used. No build of this task exists, no run was
+measured, and no rule of section 2 was changed. The campaign starts with the two commands above once the export is
+permitted; the tree is frozen by R23 item 2 from then on.
+
+Checks of the tree after the denial (no build exists, so the freeze of R23 item 2 has not begun):
+
+$ tools/dev/run_tests — exit 1: `TESTS_DURATION run_msec=60512`, `TESTS_SUMMARY suites=154 tests=1077 failed=1`
+(the failing line was cut from the shown output). $ tools/dev/run_tests -- --filter=tests/hygiene — exit 1:
+
+```
+TEST_FAIL res://tests/hygiene/test_scripts.gd::test_every_script_loads_without_an_error -- took 5091 ms, over its limit of 5000 ms
+TEST_FAIL res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://scripts/benchmark/bench_stress_actors.gd:952 has 101 columns (limit 100, a tab counts as 4)
+TEST_FAIL_MORE res://tests/hygiene/test_scripts.gd::test_scripts_are_indented_with_tabs_and_stay_inside_100_columns -- res://scripts/benchmark/bench_traversal_check.gd:4 has 101 columns (limit 100, a tab counts as 4)
+TESTS_SUMMARY suites=1 tests=7 failed=2
+```
+
+The two comment lines are rewrapped (no code changed); the time of the load test in a filtered run is KI-080 (in
+the whole run below the suite took 4687 ms and the test passed).
+
+$ tools/dev/run_tests
+
+```
+TEST_SUITE_TIME res://tests/hygiene/test_scripts.gd msec=4687
+TEST_SUITE_TIME res://tests/benchmark/test_bench_stress_corridor.gd msec=1111
+TESTS_HELD files=98 changed=0
+TESTS_LONG held_back=33 included=0
+TESTS_DURATION run_msec=59993 since_engine_start_msec=60246
+TESTS_INFO passed=1077 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=154 tests=1077 failed=0
+```
+
+Exit 0 (154 suites, 1077 tests, failed 0); `run_msec=59993`, 7 ms under the rule of 60 s: no room is left, so the
+tests of this task (still to be written) need a saving inside the scope first (KI-066).

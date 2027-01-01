@@ -11,6 +11,69 @@ PERFORMANCE_BUDGETS + `resources/benchmark/budget_phase03_traversal_additions.js
 harness in MERGED. KI-064 (done in code, docs pending), KI-069 (new section derives budgets), KI-071 (harness to
 MERGED), KI-066 (test time).
 
+## SESSION 6 END STATE (read first)
+- COMMANDS 1.8 (session 6 log) and section 2 (rules R23-R30) WRITTEN before any export/run. Section 3.0: BOTH
+  `tools/dev/export release "Windows Desktop" perf_phase03` and `tools/dev/export debug "Windows Desktop"
+  perf_phase03_debug` were DENIED by the session permission rules (not worked around; A-042 engine command NOT
+  used: contract rule 2 + acceptance names tools/dev/export). Session 6 returned status partial (SUPERVISOR
+  wrap-up at 77 % context), with the export denial reported in the blocker field.
+- NEXT SESSION FIRST: the two export commands above (exactly); then preflight 3 s each with tools/dev/run_build;
+  then campaign block 1 in R24 order (log each run in COMMANDS section 3.1+). Nothing of scripts/, scenes/,
+  resources/, assets/ may change after the export (R23 item 2). If the export is denied again: blocked again.
+- Checks at end of session 6 (COMMANDS 3.0): hygiene found 2 comment lines of 101 columns (bench_stress_actors.gd
+  l.952, bench_traversal_check.gd l.4) -> rewrapped; `tools/dev/import` exit 0 earlier; full `tools/dev/run_tests`
+  exit 0, 154 suites, 1077 tests, failed 0, run_msec=59993 (7 ms under 60 s: NO ROOM; save time before adding tests).
+- Still to do (not export-dependent): cheap tests (traversal preset/race data; BenchTraversalCheck record
+  applicability incl. preview_arrows_in_view; phase03_additions keys), test-time savings in scope (run_msec was
+  60203/60496), evidence tools copy_results.gd / compare_batch.gd / check_runs.gd, docs (BENCHMARKING 16.15,
+  KI-064 done-in-code note, KI-066 times, KI-069/KI-071 after the campaign).
+
+## SESSION 6 (2027-01-01) STATE (supersedes everything below where they differ); no export, no measured run yet
+- Probe s6 (editor, label probe_traversal_editor_s6): census fix of s5 confirmed (route_pieces 5 nodes, total 14).
+- FINDING + FIX: traversal course colliders 37 shapes vs Phase 01 limit 12 (camera colliders of the solid pieces).
+  `phase03_additions_record(root)` now: `traversal_colliders` (solid pieces of TRAVERSAL_BATCHES + every solid
+  piece of routes != 0; = 25 shapes/25 nodes), `route_0_colliders` (9, beside), `scene_new` {distinct_meshes,
+  distinct_materials} = census(corridor) - census(corridor skipping the addition nodes) (=7/7), `colliders_matched`
+  true; total = pieces+arrows+draft+traversal colliders (nodes 39, surfaces 10, shapes 25). 37-25 = 12 OK.
+  `BenchCensus.count_all(roots, skipped = [])` (new optional arg). Record `phase03_additions` now in EVERY corridor
+  result (non-traversal: hud_draft_indicator + grind_spark_instances + total = indicator) so the Phase 02-file row
+  hud_layer.nodes (100 > 96) can be accounted on stress_flow too (100 - 4 = 96). Probe s6b confirms.
+- FINDING + FIX: layer runs without simulation never show the preview arrows (stand-ins at 36 m at tick 300;
+  probe_traversal_l1_s6: arrows 0 frames). BenchTraversalCheck.record: new item `preview_arrows_in_view` (applies
+  track AND simulation); `pieces_in_view` = batches only. import exit 0 after it. NEXT: re-probe layers_1
+  (label probe_traversal_l1_s6b) -> holds true expected.
+- DECIDED for the rules (write as COMMANDS section 2, R23-R30, BEFORE export): builds perf_phase03 /
+  perf_phase03_debug; configs = R4 set on stress_traversal + p02_composition (stress_flow) + d4_p01_composition,
+  d4_layers_9_fx, d4_layers_10_flow_fx, d4_p02_composition (stress_flow d4 = the re-judged deferred row) + races,
+  races_debug, races_d<bd>; judged runs of the preset = all switches on (phase03_check.holds + R17 for 10 parts);
+  layer steps judged per applicability; stress_flow runs: R17 for the nine Phase 02 parts (GrindSparks 0 there).
+  Close points R22 (S 0.496, [3.669, 4.661]) for baseline, p01, p02, sweep points <= d4; block 2 after the d4
+  configs, block 3 in a later session; races_d<bd> after block 3. Accounting (value - additions <= limit):
+  census rows: p02 total + HUD growth (hud_layer-61-hud_feedback) + (p03 total - p03 draft) [distinct_materials:
+  p03 scene_new]; per-frame/memory rows telescoping by medians at the same density: Phase 03 items = med(trav) -
+  med(p02 comp), Phase 02 items = R19 item 3 at d4 (d4_l9-d4_p01, d4_l10-d4_l9, d4_p02-d4_l10) or med(p02)-med(p01)
+  at d1, + HUD growth (layers_8-layers_7 entry 4 minus entry 2); frame_time_ms.p99 takes no addition. Phase 02
+  file rows: hud_layer.nodes - p03 draft nodes; flow_effects.instances / total.multimesh_instances -
+  grind_spark_instances. Phase 03 file = max of the 9 warm runs at bd (R18 form) of phase03_additions census rows.
+- DONE later in session 6: re-probe layers_1 (probe_traversal_l1_s6b): phase03_check holds true (arrows item
+  applies false). NEW harness record `audio.voices_max_without_phase03_cues` (BenchStressActors
+  `_voices_max_without_phase03`, `_voices_without_phase03()` via AudioManager.is_voice_active/get_voice_cue and
+  BenchTraversalCheck.CUES) -> accounting of the Phase 02 row audio.voices_max (limit 5): use that value.
+  import exit 0; `run_tests -- --filter=tests/benchmark` 14 suites 115 tests failed 0 (run_msec 12514).
+  NOT yet run: a probe showing the new voices key (check it in the first preflight/campaign result instead).
+- NOT YET WRITTEN: COMMANDS 1.8 (session 6 log: probes s6, s6b, l1_s6, l1_s6b; the three fixes; import; tests)
+  and section 2 (rules R23-R30 per "DECIDED" above; Phase 02-file row audio.voices_max accounted as
+  voices_max_without_phase03_cues <= 5). Entry-2 layer files exist: EV2 bench/layers_7_simulation_warm1..3,
+  layers_8_hud_warm1..3 (HUD growth). Entry 3 = EVF2 bench3/ (baseline_warm2 etc.).
+- NEXT ACTION (exact): (1) write COMMANDS 1.8 + section 2 rules; (2) `tools/dev/export release "Windows Desktop"
+  perf_phase03` and `tools/dev/export debug "Windows Desktop" perf_phase03_debug`; (3) preflight 3 s each
+  (`--warmup=1 --duration=3 --label=preflight_release --out=results/preflight/preflight_release.json`); (4)
+  campaign block 1 in R24 order, logging each run in COMMANDS section 3; (5) write copy_results.gd (SOURCES:
+  builds/perf_phase03/results -> bench, .png -> captures, builds/perf_phase03_debug/results -> bench_debug,
+  */results/preflight -> preflight), compare_batch.gd, check_runs.gd (tables.md) in the evidence folder.
+  Tests/time savings after the export (tests/ are not frozen; scripts/, scenes/, resources/ except the new
+  budget file, assets/ are).
+
 ## END OF SESSION 5 (exact state; supersedes the "EXACT NEXT ACTION" list below where they differ)
 - DONE after the list below: (1) phase03_additions_record fixed: route_pieces = TRAVERSAL_BATCHES only; total =
   pieces + arrows + draft indicator; `route_0_pieces` and `camera_colliders` recorded beside, NOT in total.

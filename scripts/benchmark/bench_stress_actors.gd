@@ -147,6 +147,9 @@ var _cues_played: int = 0
 var _cues_dropped: int = 0
 var _cue_counts: Dictionary = {}
 var _voices_max: int = 0
+## The most voices at once that played no cue of Phase 03 (`BenchTraversalCheck.CUES`; task
+## 03-phase03-performance): the voices of the cues of Phase 02 alone.
+var _voices_max_without_phase03: int = 0
 ## The step time of each tick inside the measured interval (`begin_measure`, `end_measure`): from
 ## the end of the inputs of the tick to its first confirmed event, or to its end if it had none.
 var _measuring: bool = false
@@ -619,7 +622,11 @@ func _show(previous: RaceState, current: RaceState, fraction: float,
 	if audio != null:
 		audio.show_state(current)
 		audio.advance(frame_seconds)
-		_voices_max = maxi(_voices_max, audio.get_active_voices())
+		var voices: int = audio.get_active_voices()
+		_voices_max = maxi(_voices_max, voices)
+		if voices > _voices_max_without_phase03:
+			_voices_max_without_phase03 = maxi(_voices_max_without_phase03,
+					_voices_without_phase03())
 	_part_mark(10)
 	if _measuring:
 		_measured_frames += 1
@@ -925,13 +932,25 @@ func audio_record() -> Dictionary:
 		"cues_played": _cues_played,
 		"cues_dropped": _cues_dropped,
 		"voices_max": _voices_max,
+		"voices_max_without_phase03_cues": _voices_max_without_phase03,
 		"cues_by_id": _cue_counts.duplicate(),
 		"local_slot": _race.local_slot,
 	}
 
 
-## True on a course with rails or branches: the result then holds `phase03_check` and
-## `phase03_additions` (task 03-phase03-performance; the records of Phase 01 and 02 keep their keys).
+## The voices that play now a cue that is not one of Phase 03 (`BenchTraversalCheck.CUES`).
+func _voices_without_phase03() -> int:
+	var count: int = 0
+	for voice: int in audio.get_voice_cap():
+		if audio.is_voice_active(voice) and not BenchTraversalCheck.CUES.has(
+				String(audio.get_voice_cue(voice))):
+			count += 1
+	return count
+
+
+## True on a course with rails or branches: the result then holds `phase03_check` and the
+## whole `phase03_additions` (task 03-phase03-performance; the records of Phase 01 and 02 keep
+## their keys).
 func is_traversal() -> bool:
 	return _traversal_check != null
 

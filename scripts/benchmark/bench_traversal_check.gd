@@ -1,8 +1,8 @@
 class_name BenchTraversalCheck
 extends RefCounted
 ## The check of the traversal items of Phase 03 in a run of the stress corridor on a course with
-## rails or branches (task 03-phase03-performance; docs/BENCHMARKING.md section 16.15; its rule is in
-## the COMMANDS.md of the task's evidence): what the measured frames showed of the pieces of the
+## rails or branches (task 03-phase03-performance; docs/BENCHMARKING.md section 16.15; its rule is
+## in the COMMANDS.md of the task's evidence): what the measured frames showed of the pieces of the
 ## course and the preview arrows, the split of the racers over the routes, the grinds, transfers and
 ## lean of the racers, the traversal callouts and the draft indicator of the HUD, the traversal cues
 ## and the FLOW effects at their caps. It reads built nodes and copies of the state and changes
@@ -185,7 +185,8 @@ func record(effects: Dictionary, local_slot: int) -> Dictionary:
 		"measured_frames_per_batch": _view_frames.duplicate(),
 		"required_batches_never_in_view": missing})
 	# The arrows stand before the fork, where the camera of the race is only at the start of the
-	# measured interval; without the simulation the camera is past them by then.
+	# measured interval; without the simulation the stand-ins run at 18 m/s from the end of the
+	# countdown and their camera is past the arrows by then.
 	items["preview_arrows_in_view"] = _item(track and simulation, _arrow_frames > 0, {
 		"measured_frames_with_a_preview_arrow": _arrow_frames})
 	var routes_good: bool = _split_frames > 0

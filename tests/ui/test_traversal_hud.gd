@@ -119,6 +119,12 @@ func test_the_draft_indicator_shows_only_while_a_draft_of_the_local_racer_accrue
 	_publish(bus, RaceEvents.PERFECT_ACTION, 0, race_id, tick + 3, &"rail_grind", 7.0)
 	_publish(bus, RaceEvents.PERFECT_ACTION, 0, race_id, tick + 4, &"route_transition", 9.0)
 	_publish(bus, RaceEvents.PERFECT_ACTION, 0, race_id, tick + 5, &"route_transition", 7.0)
+	# The callouts appear with the state after their ticks (`HudCalloutModel.update`); they were
+	# paid by no grant of this race, so they show their labels alone.
+	var covering: RaceState = RaceState.new()
+	covering.race_id = race_id
+	covering.tick = maxi(state.tick, tick + 6)
+	_hud.get_callout_model().update(covering)
 	await _check_layout()
 	_hud.set_reduced_effects(true)
 	check(not indicator.is_shown() and indicator.is_drafting(), "reduced effects hide it")

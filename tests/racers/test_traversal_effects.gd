@@ -8,8 +8,9 @@ extends "res://tests/harness/suite.gd"
 ## life. The long run plays the scripted technical race of the Phase 03 course (route_technical at
 ## 60 Hz) with the effects, the lean and the HUD models: in every frame the lean and the grind
 ## sparks stay at or below their caps, the racer grinds and leans, the callouts GRIND, RAIL
-## TRANSFER and ROUTE TRANSITION come only with FLOW paid in their tick, and the progress of the
-## HUD never jumps at a route change.
+## TRANSFER and ROUTE TRANSITION come with their confirmed events, each showing the FLOW of its own
+## grant (the rail transfer of the race: GRIND +10 and RAIL TRANSFER +20 in one tick; task
+## 03-traversal-feedback-fix1-1), and the progress of the HUD never jumps at a route change.
 
 const Kit := preload("res://tests/race/race_kit.gd")
 const RouteKit := preload("res://tests/track_generation/route_run_kit.gd")
@@ -176,7 +177,7 @@ func test_over_the_technical_race_the_lean_and_the_grind_sparks_stay_at_or_below
 	bus.event_confirmed.connect(func(event: RaceEvent) -> void:
 		var kind: int = HudCalloutModel.kind_of(event, transfer_ids)
 		if event.actor_slot == slot and kind >= HudCalloutModel.Kind.GRIND:
-			rail_events.append([event.tick, kind]))
+			rail_events.append([event.tick, kind, roundi(event.magnitude)]))
 	var player: InputScriptPlayer = InputScriptPlayer.new(recording, race_setup.config,
 			simulation.get_start_tick())
 	var tick_seconds: float = race_setup.config.tick_seconds()
@@ -189,6 +190,8 @@ func test_over_the_technical_race_the_lean_and_the_grind_sparks_stay_at_or_below
 	var facts: Dictionary[String, Variant] = {"frames": 0, "grind_frames": 0, "lean_frames": 0,
 			"sparks_most": 0, "roll_most": 0.0, "route_changes": 0, "frames_off_rail": 0}
 	var kinds: Dictionary[int, int] = {}
+	# Each new rail callout: the tick of its events, its kind and the FLOW that it shows.
+	var rail_shown: Array[Array] = []
 	var last_serial: int = 0
 	var shown: float = -1.0
 	var off_rail: int = 0
@@ -205,6 +208,7 @@ func test_over_the_technical_race_the_lean_and_the_grind_sparks_stay_at_or_below
 				current.motion, current.flow)
 		var roll: float = lean.update(drawn_seconds, previous.motion, current.motion, current.grind)
 		hud.update(states[1])
+		callouts.update(states[1])
 		facts["frames"] += 1
 		var grinding: bool = current.motion.mode == MotionState.Mode.GRINDING
 		off_rail = 0 if grinding else off_rail + 1
@@ -240,31 +244,50 @@ func test_over_the_technical_race_the_lean_and_the_grind_sparks_stay_at_or_below
 						% [note, share, shown, rise_m, way, position])
 		shown = share
 		# The callouts of the tick: each new one with its kind.
-		var newest: int = last_serial
+		var added: int = 0
 		for index: int in callouts.get_count():
-			if callouts.get_serial(index) <= last_serial:
-				continue
-			newest = maxi(newest, callouts.get_serial(index))
+			if callouts.get_serial(index) > last_serial:
+				added += 1
+		# The new callouts, oldest first; the events of this step have the tick before the state.
+		for index: int in range(added - 1, -1, -1):
 			var kind: int = callouts.get_kind(index)
 			kinds[kind] = kinds.get(kind, 0) + 1
-		last_serial = newest
+			if kind >= HudCalloutModel.Kind.GRIND:
+				rail_shown.append([states[1].tick - 1, kind, callouts.get_amount(index)])
+		if added > 0:
+			last_serial = callouts.get_serial(0)
 		callouts.advance(tick_seconds)
-	# Every rail callout came from a confirmed grant of the racer: a granted record of the skill
-	# log in the tick of its event. (Its FLOW may show on another callout of the same tick, or be
-	# cut by a full meter, so the amount shown is no proof.)
-	var granted_ticks: Dictionary[int, bool] = {}
+	# Every rail callout shows the FLOW of its own grant: the granted record of the skill log with
+	# the key of its event (ISSUE-1 of REV-03-traversal-feedback: the whole FLOW of a tick was shown
+	# on its first callout).
+	var paid: Dictionary[int, int] = {}
 	for entry: SkillLogEntry in simulation.get_skill_log():
 		if entry.slot == slot and entry.outcome == SkillLog.OUTCOME_GRANTED:
-			granted_ticks[entry.tick] = true
+			paid[entry.key] = entry.flow_change
 	check_eq(simulation.get_skill_log_dropped(), 0, "the skill log kept every record")
-	var rail_shown: int = 0
-	for kind: int in [HudCalloutModel.Kind.GRIND, HudCalloutModel.Kind.RAIL_TRANSFER,
-			HudCalloutModel.Kind.ROUTE_TRANSITION]:
-		rail_shown += kinds.get(kind, 0)
-	check_eq(rail_shown, rail_events.size(), "a rail callout for each confirmed rail event")
-	for rail_event: Array in rail_events:
-		check(granted_ticks.has(rail_event[0]), "the callout %s of tick %d has a granted record"
-				% [HudCalloutModel.text_of(rail_event[1]), rail_event[0]])
+	check_eq(rail_shown.size(), rail_events.size(), "a rail callout for each confirmed rail event")
+	var transfer_tick: int = -1
+	var lines: PackedStringArray = PackedStringArray()
+	for index: int in mini(rail_shown.size(), rail_events.size()):
+		var event: Array = rail_events[index]
+		var expected: int = paid.get(SkillActionId.create(race_setup.race_id, slot, event[2],
+				HudCalloutModel.action_code_of(event[1])).key(), -1)
+		check_eq(rail_shown[index], [event[0], event[1], expected], "the callout %s of tick %d"
+				% [HudCalloutModel.text_of(event[1]), event[0]] + " shows the FLOW of its grant")
+		if event[1] == HudCalloutModel.Kind.RAIL_TRANSFER:
+			transfer_tick = event[0]
+		lines.append("%d:%s" % [rail_shown[index][0], (HudCalloutModel.text_of(rail_shown[index][1])
+				+ " " + HudCalloutModel.amount_text_of(rail_shown[index][2])).strip_edges()])
+	# The rail transfer of the race: the grind of the rail left and the transfer, paid in one tick
+	# as two reward groups, each on its own callout.
+	var at_transfer: Array[String] = []
+	for callout: Array in rail_shown:
+		if callout[0] == transfer_tick:
+			at_transfer.append((HudCalloutModel.text_of(callout[1]) + " "
+					+ HudCalloutModel.amount_text_of(callout[2])).strip_edges())
+	check_eq(at_transfer, ["GRIND +10 FLOW", "RAIL TRANSFER +20 FLOW"],
+			"the callouts of the tick %d of the rail transfer" % transfer_tick)
+	print("TRAVERSAL_RAIL_CALLOUTS transfer_tick=%d callouts=%s" % [transfer_tick, str(lines)])
 	check(states[1].phase == RaceState.Phase.ENDED, "the technical race ended")
 	check_eq(wrong, PackedStringArray(), "frames of a wrong lean, spark count or progress")
 	check(facts["grind_frames"] > 0 and facts["lean_frames"] > 0, "frames on a rail %d, leaning %d"

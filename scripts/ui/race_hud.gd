@@ -135,10 +135,13 @@ func begin_race(bus: RaceEventBus, local_slot: int, race_id: int) -> void:
 	_end.show_restart(false)
 
 
-## Shows a copy of the race state. Only what changed is assigned.
+## Shows a copy of the race state. Only what changed is assigned. The callouts of the confirmed
+## events taken since the last state appear here, each with the FLOW of its own grant from the
+## ledger of the state (`HudCalloutModel.update`; task 03-traversal-feedback-fix1-1).
 func show_state(state: RaceState) -> void:
 	_model.update(state)
 	_flow.update(state)
+	_callout_model.update(state)
 	_overlay.show_state(state)
 
 

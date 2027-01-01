@@ -31,6 +31,10 @@ const PATH: String = "res://resources/benchmark/stress_race.tres"
 ## race of the corridor sets resources/benchmark/stress_racer_effects.tres, whose spark and
 ## trail clocks fill every pool to its cap (the caps themselves are the shipped ones).
 @export var effects: RacerEffectsConfig = null
+## The branch previews of the course (task 03-phase03-performance): drawn as arrows by
+## `CourseVisuals.build` on a course of `RoutePieces`, as `CourseAssembly.previews` are on the race
+## screen. Empty on the races of Phase 01 and Phase 02 (their course has one route).
+@export var previews: Array[BranchPreview] = []
 
 
 ## The tunables of the FLOW effects of this race: `effects`, or the shipped ones.
@@ -87,6 +91,16 @@ func problems() -> PackedStringArray:
 		found.append_array(flow.problems())
 	if effects != null:
 		found.append_array(effects.problems())
+	for preview: BranchPreview in previews:
+		var fork: RouteConnector = null
+		if (preview != null and preview.connector >= 0
+				and preview.connector < course.connectors.size()):
+			fork = course.connectors[preview.connector]
+		if fork == null or fork.kind != RouteConnector.Kind.FORK:
+			found.append("a branch preview names no fork of the course")
+			continue
+		found.append_array(preview.problems(fork, course.lane_count, movement.base_speed_mps,
+				movement.lane_change_seconds))
 	if scripts.is_empty():
 		found.append("at least one recorded script is needed")
 	var seen: PackedInt32Array = PackedInt32Array()

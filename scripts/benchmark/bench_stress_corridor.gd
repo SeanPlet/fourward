@@ -89,7 +89,9 @@ func build(
 		track_visuals.build_moving = false
 		SceneryKit.mark_tier(track_visuals, "A")
 		root.add_child(track_visuals)
-		track_visuals.build(course, race.simulation)
+		# The branch previews of a course of `RoutePieces` are drawn as arrows (task
+		# 03-phase03-performance; empty on the races of Phase 01 and Phase 02).
+		track_visuals.build(course, race.simulation, race.previews)
 		track_kit = CorridorTrack.new(scenery)
 		track_kit.note_course(track_visuals, "track", block_length)
 		_each_segment(root, "track", first_segment, last_segment)
@@ -127,6 +129,7 @@ func build(
 	stress_actors.phase02_off = phase02_off
 	stress_actors.part_costs = part_costs
 	stress_actors.phase02_toggle = phase02_toggle
+	stress_actors.track_visuals = track_visuals
 	stress_actors.build(race, preset, layers, simulation_enabled, hud_enabled, train_visuals,
 			tokens, CAMERA_FAR_M)
 	_note_actors()
@@ -267,6 +270,10 @@ func extra_record() -> Dictionary:
 		record["part_costs"] = stress_actors.part_costs_record()
 	if not phase02_toggle.is_empty():
 		record["phase02_toggle"] = stress_actors.phase02_toggle_record()
+	# Added by task 03-phase03-performance, only on a course with rails or branches (section 16.15).
+	if stress_actors.is_traversal():
+		record["phase03_check"] = stress_actors.phase03_check_record()
+		record["phase03_additions"] = stress_actors.phase03_additions_record()
 	return record
 
 

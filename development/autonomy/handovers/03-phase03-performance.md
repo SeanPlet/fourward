@@ -11,7 +11,75 @@ PERFORMANCE_BUDGETS + `resources/benchmark/budget_phase03_traversal_additions.js
 harness in MERGED. KI-064 (done in code, docs pending), KI-069 (new section derives budgets), KI-071 (harness to
 MERGED), KI-066 (test time).
 
-## Session 3 (2027-01-01) so far: no export, no measured run
+## Session 4 (2027-01-01) so far: no export, no measured run
+- DONE: recorder `scripts/benchmark/tools/record_stress_traversal.gd` RUN -> `RECORD_SUMMARY scripts=4 failed=0`
+  (evidence `record_stress_traversal.log`). Changes: rail 912 end 90 -> 91 (transfer 932 set-up problem);
+  judge uses `ScriptedRaceRuns.RouteWays` (fork tick forgiven); `fork_perfect` count (id 901) required for the
+  branch pair. Files written: resources/maps/stress_traversal/stress_traversal_course.tres (+ _opportunities.tres),
+  resources/maps/stress_scripts/stress_traversal_0..3.tres. Facts: merge_s 94.903858, extra 2.596 m, preview
+  1.4844 s; 60 Hz: finish ticks 3799 (slots 0/2), 3807 (1/3); draft slot 1/3 first tick 605; spends 573 (OD),
+  1069, 1670, ... all four together; GrindSparks 64/64 at cap 657 frames in window 300..1500.
+- DONE (not yet imported/tested): `BenchStressRace.previews: Array[BranchPreview]` + problems() check of each
+  preview against its fork (bench_stress_race.gd); bench_stress_corridor.gd l.92 passes `race.previews` to
+  `track_visuals.build`; WRITTEN `resources/benchmark/stress_traversal_race.tres` (course, stress_movement,
+  simulation_config, scripts stress_traversal_0..3, stress_flow_config, stress_traversal_effects, previews =
+  [BranchPreview connector 0 marker_s 26.9]) and `resources/benchmark/preset_stress_traversal.tres` (stress_flow
+  counts, race_path, flow_effects true, audio_cues true). NOT yet: tools/dev/import after these edits.
+- Harness facts (session 4, do not re-read): BenchStressActors already does MERGED effects, RacerVisual.show_racer
+  (lean), HUD (RaceHud: get_callout_model() -> HudCalloutModel get_count()/get_capacity()/get_kind(i), Kind enum
+  GRIND=5 RAIL_TRANSFER=6 ROUTE_TRANSITION=7; get_draft_indicator() -> HudDraftIndicator is_shown()), audio
+  (AudioManager: cue_played signal -> `_cue_counts["<cue>/<tier>"]`, get_active_voices(), is_loop_playing()).
+  RacerVisual.get_lean() -> RacerLean get_roll()/get_target() (rad; MAX_LEAN_DEG 16 only as TARGET during a
+  transfer; drawn roll eases with 0.12 s, so it peaks ~14.4 deg, never 16). CourseVisuals: route_pieces()
+  (RoutePieces.batches(), pieces_of(batch)), piece_node(batch) MeshInstance3D, arrow_node(preview, lane),
+  arrow_count(), collider_body(). BenchCensus.count_all(Array[Node]) -> nodes, mesh_instances, multimeshes,
+  multimesh_instances, mesh_surfaces, distinct_meshes, distinct_materials, collision_shapes, physics_bodies, ...
+  CorridorTrack.note_course notes batch_boxes (empty on a pieces course) + proxies only (pieces not in the layer
+  hash; optional to add). `_begin_feedback`: with flow fx off the HUD callouts/overlay are disconnected and reduced
+  effects set (draft indicator hidden). Measured window: ticks 300..1500 (s ~31..391); fork tick ~368, merge ~500;
+  arrows (marker 26.9) in view only ~0.1-0.2 s at the start of the window (camera 7.2 m behind).
+- Rules facts (read this session): R1-R14 EV3 COMMANDS sec 7 l.225-393 (R1 build/conditions, R2 runs cold+3 warm,
+  label `<config>_<cold1|warm1..3>`, R3 4.165 ms median warm p99, R4 table: baseline, p01_composition, layers_1_track
+  .. layers_10_flow_fx (args in EV3 l.264-286), quality_medium/low, res_720p, density_1_scale2, density_<d>_scale1/2,
+  races/races_debug `--warmup=0 --duration=330`; R5 profile; R6 reserved items = baseline - layers_5_train and
+  steps; R7 sweep 0.5,1,2,4,8.. scale2 to first not inside, scale1 up to last scale2 density; R8 additions budget =
+  max of warm runs at budget density; R9 breach items 1-5; R10 races memory; R11 step cost tests/race/step_cost.gd;
+  R12 comparisons a-d; R13 hardware; R14 hazard error <= 0.001). R16-R20 EVF1 l.192-270 (R17 caps:
+  drawn_max_all_racers == drawable_all_racers and measured_frames_at_cap_all_racers > 0 per effect per run; R18 bd
+  runs density_<bd>_scale1/2 + races_d<bd>; R19 d4_p01_composition (--preset=stress_representative --density=4),
+  d4_layers_9_fx (--preset=stress_flow --density=4 --flow-fx=off --audio=off), d4_layers_10_flow_fx
+  (--preset=stress_flow --density=4 --audio=off); item 3 accounting: FLOW race+panel = d4_l9 - d4_p01, FLOW fx =
+  d4_l10 - d4_l9, cues = density_4(flow) - d4_l10, + HUD growth (layers_8 - layers_7 this entry minus entry 2)).
+  R22 EVF2 l.668-715: close = block-1 median warm p99 in [3.669, 4.661] (S 0.496) -> 6 more warm (block 2 after
+  the R19 configs, block 3 at the start of a LATER worker session), verdict median of 9; labels _warm4.._warm9.
+  Deferred item: stress_flow density_4_scale1_warm3 311 draw calls (warm1/2 307), additions +2 +19 +0 +3 = 24 ->
+  287 > 285. Phase 02 file limits (budget_phase02_flow_additions.json, 23): flow_effects.nodes 40, instances 496,
+  per part instances_at_end 96/96/96/12/12/12/12/80/80, phase02_additions.flow_effects multimeshes 36 / surfaces 36
+  / materials 24, hud_layer.nodes 96, hud_feedback.nodes 28, audio.nodes 9, voice_cap 8, voices_max 5, total nodes
+  77, instances 496, surfaces 36, materials 24. Budgets doc: sections 1-9 (9 = Phase 02, subsections 9.1-9.8);
+  new section = "## 10." dated, same shape as 9. Tools of EVF2 to adapt: copy_results.gd (SOURCES/FACTS),
+  compare_batch.gd (BenchCompare.run(args) -> {lines, exit_code}; writes compare_results log).
+- PLAN decided (write as rules R23+ in COMMANDS section 2 BEFORE import-export): builds
+  builds/perf_phase03/perf_phase03.exe + builds/perf_phase03_debug/...; preset stress_traversal as `baseline`;
+  + p01_composition, + p02_composition (stress_flow); the 10 layer configs on stress_traversal; quality_medium/low;
+  res_720p; density_1_scale2; sweeps; R19 configs d4_p01_composition, d4_layers_9_fx, d4_layers_10_flow_fx,
+  d4_p02_composition (= stress_flow --density=4, the re-judged R19 item 3) ; races, races_debug, races_d<bd>;
+  step cost. Phase 03 per-run check (new record `phase03_check`): applicability by switches: track -> piece batches
+  + arrows in camera frustum >= 1 measured frame; simulation -> 2+2 route split, four grinding at once, grind and
+  transfer events per racer; racers+simulation -> all four leaning at once, each racer lean target 16 deg; FLOW fx ->
+  10 parts at cap (R17 + GrindSparks 64); HUD+FLOW fx -> callout kinds GRIND/RAIL TRANSFER/ROUTE TRANSITION shown,
+  3 rows at once, draft indicator shown; audio -> cues grind_start, grind_loop, rail_transfer, route_transition,
+  draft_start played in the measured interval. New record `phase03_additions` (census: route pieces + arrows +
+  colliders of track_visuals; HUD draft indicator; grind sparks part) -> Phase 03 file = max over warm runs at bd.
+- NEXT ACTION (exact): 1) add `phase03_additions_record()` + per-run `phase03_check` to bench_stress_actors.gd /
+  bench_stress_corridor.gd extra_record (keys only when the race has rails/branches, so Phase 01/02 records keep
+  their keys); 2) tools/dev/import; a quick editor run `tools/dev/godot res://scenes/benchmark/benchmark.tscn
+  --resolution 1920x1080 -- --run=benchmark --preset=stress_traversal --warmup=5 --duration=20 --label=probe
+  --out=...` (headless has no frustum; use tools/dev/capture if needed) to see the check holds; 3) cheap tests (race/
+  preset data, budget file later); 4) save test time (run_msec 60203 > 60 s); 5) rules R23+ into COMMANDS sec 2;
+  6) export release+debug; preflight; campaign.
+
+## Session 3 (2027-01-01): no export, no measured run
 - Full `tools/dev/run_tests` after the MERGED change: 154 suites, 1077 tests, failed=1 (hygiene: bench_stress_actors.gd
   l.849 102 columns) -> FIXED (comment rewrapped); run_msec=60203 (over 60 s) -> must save time in scope. Not yet
   recorded in COMMANDS (add as 1.4 with these numbers).

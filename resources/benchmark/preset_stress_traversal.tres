@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BenchPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/benchmark/bench_preset.gd" id="1_preset"]
+
+[resource]
+script = ExtResource("1_preset")
+preset_name = "stress_traversal"
+description = "The stress corridor of Phase 03 (task 03-phase03-performance; docs/BENCHMARKING.md section 16.15): every count of stress_flow, on the traversal course resources/maps/stress_traversal/stress_traversal_course.tres (route 0 is the stress course unchanged, with a technical fork into an elevated branch of two lanes with supports and an S-curve, its merge, dividers, the preview arrows of the fork, two rails with two transfers on route 0 and two rails with a transfer on the branch), and its four racers run the race resources/benchmark/stress_traversal_race.tres at 18 m/s (the scripts stress_traversal_0 to stress_traversal_3: two racers on each route, all four grinding and transferring at once, the local racer drafting after the merge) with the FLOW effects of Phase 02 and the traversal feedback of Phase 03 (grind sparks, rail lean, the traversal callouts and the draft indicator of the HUD, the traversal cues). A performance prototype with temporary assets, not production art."
+corridor = "stress"
+view_length_m = 160.0
+loop_blocks = 7
+facade_fronts_per_side = 8
+overhead_structures = 2
+banner_surfaces = 6
+tree_crowns = 10
+crowd_spectators = 25
+skyline_towers = 12
+crowd_groups = 2
+skyline_depth_layers = 2
+track_barriers = 1
+track_ramps = 1
+track_tokens = 1
+train_cars = 3
+fx_trail_particles = 48
+fx_spark_particles = 24
+fx_streak_particles = 64
+fx_particle_cap = 512
+fx_token_glow_particles = 24
+race_path = "res://resources/benchmark/stress_traversal_race.tres"
+flow_effects = true
+audio_cues = true

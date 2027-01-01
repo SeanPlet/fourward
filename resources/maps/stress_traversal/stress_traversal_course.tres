@@ -1,0 +1,165 @@
+[gd_resource type="Resource" script_class="RaceCourse" format=3]
+
+[ext_resource type="Script" path="res://scripts/movement/recovery_anchor.gd" id="1_521xg"]
+[ext_resource type="Script" path="res://scripts/movement/route_connector.gd" id="2_87xtr"]
+[ext_resource type="Resource" path="res://resources/maps/stress_traversal/stress_traversal_opportunities.tres" id="3_8f36m"]
+[ext_resource type="Script" path="res://scripts/movement/rail_transfer.gd" id="4_yvuas"]
+[ext_resource type="Script" path="res://scripts/movement/grind_rail.gd" id="5_umcwc"]
+[ext_resource type="Script" path="res://scripts/race/course_route.gd" id="6_bydre"]
+[ext_resource type="Script" path="res://scripts/race/race_course.gd" id="7_d8ovm"]
+[ext_resource type="Script" path="res://scripts/movement/collision_proxy.gd" id="8_674ew"]
+[ext_resource type="Resource" path="res://resources/obstacles/low_barricade.tres" id="9_ke1hd"]
+[ext_resource type="Resource" path="res://resources/obstacles/overhead_sign.tres" id="10_ovv1i"]
+[ext_resource type="Resource" path="res://resources/obstacles/full_blocker.tres" id="11_mig23"]
+[ext_resource type="Resource" path="res://resources/obstacles/gap.tres" id="12_wm68t"]
+[ext_resource type="Script" path="res://scripts/movement/proxy_schedule.gd" id="13_g1owk"]
+
+[sub_resource type="Resource" id="Resource_cbb4s"]
+script = ExtResource("1_521xg")
+s = 840.0
+lane = 2
+
+[sub_resource type="Resource" id="Resource_5ym6f"]
+script = ExtResource("1_521xg")
+route_id = 1
+s = 2.0
+lane = 1
+
+[sub_resource type="Resource" id="Resource_6qseg"]
+script = ExtResource("2_87xtr")
+from_s = 56.5
+from_lanes = PackedInt32Array(0, 1)
+to_lanes = PackedInt32Array(0, 1)
+technical = true
+transition_id = 901
+transition_group_id = 901
+
+[sub_resource type="Resource" id="Resource_pilml"]
+script = ExtResource("2_87xtr")
+kind = 1
+from_route = 1
+from_s = 41.0
+to_route = 0
+to_s = 94.90385772208744
+from_lanes = PackedInt32Array(0, 1)
+to_lanes = PackedInt32Array(0, 1)
+
+[sub_resource type="Resource" id="Resource_oa7rb"]
+script = ExtResource("4_yvuas")
+id = 931
+group_id = 931
+from_rail_id = 911
+to_rail_id = 912
+at_s = 74.0
+
+[sub_resource type="Resource" id="Resource_m3j5k"]
+script = ExtResource("4_yvuas")
+id = 932
+group_id = 932
+from_rail_id = 912
+to_rail_id = 911
+at_s = 82.0
+
+[sub_resource type="Resource" id="Resource_8apmp"]
+script = ExtResource("4_yvuas")
+id = 941
+group_id = 941
+from_rail_id = 921
+to_rail_id = 922
+at_s = 17.5
+
+[sub_resource type="Resource" id="Resource_kg6ld"]
+script = ExtResource("5_umcwc")
+id = 911
+group_id = 911
+start_s = 58.0
+end_s = 92.0
+lane = 2
+height_s = PackedFloat64Array(58)
+height_m = PackedFloat64Array(0.3)
+entry_s = 60.0
+
+[sub_resource type="Resource" id="Resource_x30m2"]
+script = ExtResource("5_umcwc")
+id = 912
+group_id = 912
+start_s = 72.0
+end_s = 91.0
+lane = 3
+height_s = PackedFloat64Array(72)
+height_m = PackedFloat64Array(0.3)
+entry_s = 74.0
+
+[sub_resource type="Resource" id="Resource_s3fm8"]
+script = ExtResource("5_umcwc")
+id = 921
+group_id = 921
+route_id = 1
+start_s = 7.0
+end_s = 36.0
+lane = 1
+height_s = PackedFloat64Array(7)
+height_m = PackedFloat64Array(0.3)
+entry_s = 11.0
+
+[sub_resource type="Resource" id="Resource_l0nfh"]
+script = ExtResource("5_umcwc")
+id = 922
+group_id = 922
+route_id = 1
+start_s = 14.0
+end_s = 34.0
+height_s = PackedFloat64Array(14)
+height_m = PackedFloat64Array(0.3)
+entry_s = 16.0
+
+[sub_resource type="Resource" id="Resource_85ssi"]
+script = ExtResource("6_bydre")
+length_m = 41.0
+lane_count = 2
+gate_stages = PackedInt32Array()
+gate_s = PackedFloat64Array()
+elevation_s = PackedFloat64Array(0, 10, 31, 41)
+elevation_m = PackedFloat64Array(0, 3.2, 3.2, 0)
+row_s = PackedFloat64Array()
+row_cells = PackedStringArray()
+centerline_s = PackedFloat64Array(0, 5, 15.5, 25.5, 36, 41)
+centerline_heading_deg = PackedFloat64Array(0, -25, -25, 25, 25, 0)
+
+[sub_resource type="Resource" id="Resource_27cyl"]
+script = ExtResource("13_g1owk")
+travel_seconds = 60.0
+delta_s = 600.0
+
+[sub_resource type="Resource" id="Resource_mc38l"]
+script = ExtResource("8_674ew")
+id = 6
+s_min = -9.0
+s_max = 9.0
+lateral_min = -1.0
+lateral_max = 1.0
+height_max = 3.2
+tags = Array[StringName]([&"blocks", &"major"])
+schedule = SubResource("Resource_27cyl")
+
+[resource]
+script = ExtResource("7_d8ovm")
+course_id = &"stress_traversal_01"
+route_length_m = 1120.0
+finish_s = 1080.0
+checkpoints = PackedFloat64Array(360, 720)
+start_lanes = PackedInt32Array(2, 0, 3, 1)
+shape_keys = PackedStringArray("L", "O", "B", "G", "T")
+shapes = Array[ExtResource("8_674ew")]([ExtResource("9_ke1hd"), ExtResource("10_ovv1i"), ExtResource("11_mig23"), ExtResource("12_wm68t"), SubResource("Resource_mc38l")])
+row_s = PackedFloat64Array(40, 70, 109, 128, 147, 180, 220, 260, 300, 340, 400, 440, 480, 520, 560, 600, 640, 680, 740, 780, 800, 880, 920, 960, 1000, 1040)
+row_cells = PackedStringArray("..L..", ".O.O.", "B...T", "....T", "..O.T", ".L.L.", "B..B.", "..B..", "LL.L.", ".O.O.", "..L..", "B.B..", "...O.", "L.L..", ".B.B.", "O..O.", "..B..", "LL.L.", ".O.O.", "B..B.", "..L..", "..G..", ".B.B.", "O.L.O", "..B..", "L...L")
+anchors = Array[ExtResource("1_521xg")]([SubResource("Resource_cbb4s"), SubResource("Resource_5ym6f")])
+opportunity_set = ExtResource("3_8f36m")
+routes = Array[ExtResource("6_bydre")]([SubResource("Resource_85ssi")])
+connectors = Array[ExtResource("2_87xtr")]([SubResource("Resource_6qseg"), SubResource("Resource_pilml")])
+elevation_s = PackedFloat64Array()
+elevation_m = PackedFloat64Array()
+rails = Array[ExtResource("5_umcwc")]([SubResource("Resource_kg6ld"), SubResource("Resource_x30m2"), SubResource("Resource_s3fm8"), SubResource("Resource_l0nfh")])
+rail_transfers = Array[ExtResource("4_yvuas")]([SubResource("Resource_oa7rb"), SubResource("Resource_m3j5k"), SubResource("Resource_8apmp")])
+centerline_s = PackedFloat64Array()
+centerline_heading_deg = PackedFloat64Array()

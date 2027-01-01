@@ -1,0 +1,26 @@
+$ tools/dev/godot --headless -s res://scripts/benchmark/tools/record_stress_traversal.gd
+(session 4, 2027-01-01; third call. The first stopped at the set-up: "rail transfer 932: a lane change that
+starts at the end of its window ends 0.25 m beyond its rails" -> rail 912 ends at 91 m instead of 90 m. The
+second had every racer clean but the branch pair judged by the raw CleanFinishChecker ("racing ticks without
+progress: 1", the fork tick) -> the tool judges as ScriptedRaceRuns.RouteWays.judge does. Exit 0.)
+
+Godot Engine v4.8.stable.steam.6b1d9928d - https://godotengine.org
+
+COURSE id=stress_traversal_01 saved=OK set_saved=OK merge_s=94.903858 extra_m=2.596142 world_gap_m=0.000000 preview_seconds=1.4844 problems=[] preview_problems=[]
+RECORDED stress_traversal_0 slot=0 entries=38 holds=1 saved=OK problems=[]
+RECORDED stress_traversal_1 slot=1 entries=35 holds=1 saved=OK problems=[]
+RECORDED stress_traversal_2 slot=2 entries=39 holds=1 saved=OK problems=[]
+RECORDED stress_traversal_3 slot=3 entries=34 holds=1 saved=OK problems=[]
+TOGETHER 60/s | slot 0 finish_tick=3799 hits=0 falls=0 fork_ticks=0 way_stalls=0 counts={ "routes": [0], "transitions": 2, "fork_perfect": 0, "first_draft_tick": -1, "spend_ticks": [573, 1069, 1670, 2078, 2338, 2805, 3412], "flow_grants": 28, "perfect_actions": 19, "mini_turbos": 1, "boosts": 6, "overdrives": 1, "grinds": 3, "transfers": 2, "drafts": 0 } verdict=clean ok | slot 1 finish_tick=3807 hits=0 falls=0 fork_ticks=1 way_stalls=0 counts={ "routes": [0, 1], "transitions": 2, "fork_perfect": 1, "first_draft_tick": 605, "spend_ticks": [573, 1069, 1670, 2078, 2338, 2805, 3412], "flow_grants": 40, "perfect_actions": 19, "mini_turbos": 1, "boosts": 6, "overdrives": 1, "grinds": 2, "transfers": 1, "drafts": 4 } verdict=clean ok | slot 2 finish_tick=3799 hits=0 falls=0 fork_ticks=0 way_stalls=0 counts={ "routes": [0], "transitions": 2, "fork_perfect": 0, "first_draft_tick": -1, "spend_ticks": [573, 1069, 1670, 2078, 2338, 2805, 3412], "flow_grants": 28, "perfect_actions": 19, "mini_turbos": 1, "boosts": 6, "overdrives": 1, "grinds": 3, "transfers": 2, "drafts": 0 } verdict=clean ok | slot 3 finish_tick=3807 hits=0 falls=0 fork_ticks=1 way_stalls=0 counts={ "routes": [0, 1], "transitions": 2, "fork_perfect": 1, "first_draft_tick": 605, "spend_ticks": [573, 1069, 1670, 2078, 2338, 2805, 3412], "flow_grants": 40, "perfect_actions": 19, "mini_turbos": 1, "boosts": 6, "overdrives": 1, "grinds": 2, "transfers": 1, "drafts": 4 } verdict=clean ok end_hash=1d47e621590b2073 repeat_end_hash=1d47e621590b2073 ticks=3808
+TOGETHER 120/s | slot 0 finish_tick=7600 hits=0 falls=0 fork_ticks=0 way_stalls=0 counts={ "routes": [0], "transitions": 2, "fork_perfect": 0, "first_draft_tick": -1, "spend_ticks": [1145, 2137, 3339, 4156, 4675, 5610, 6824], "flow_grants": 28, "perfect_actions": 19, "mini_turbos": 1, "boosts": 6, "overdrives": 1, "grinds": 3, "transfers": 2, "drafts": 0 } verdict=clean ok | slot 1 finish_tick=7615 hits=0 falls=0 fork_ticks=1 way_stalls=0 counts={ "routes": [0, 1], "transitions": 2, "fork_perfect": 1, "first_draft_tick": 1210, "spend_ticks": [1145, 2137, 3339, 4156, 4675, 5610, 6824], "flow_grants": 40, "perfect_actions": 19, "mini_turbos": 1, "boosts": 6, "overdrives": 1, "grinds": 2, "transfers": 1, "drafts": 4 } verdict=clean ok | slot 2 finish_tick=7600 hits=0 falls=0 fork_ticks=0 way_stalls=0 counts={ "routes": [0], "transitions": 2, "fork_perfect": 0, "first_draft_tick": -1, "spend_ticks": [1145, 2137, 3339, 4156, 4675, 5610, 6824], "flow_grants": 28, "perfect_actions": 19, "mini_turbos": 1, "boosts": 6, "overdrives": 1, "grinds": 3, "transfers": 2, "drafts": 0 } verdict=clean ok | slot 3 finish_tick=7615 hits=0 falls=0 fork_ticks=1 way_stalls=0 counts={ "routes": [0, 1], "transitions": 2, "fork_perfect": 1, "first_draft_tick": 1210, "spend_ticks": [1145, 2137, 3339, 4156, 4675, 5610, 6824], "flow_grants": 40, "perfect_actions": 19, "mini_turbos": 1, "boosts": 6, "overdrives": 1, "grinds": 2, "transfers": 1, "drafts": 4 } verdict=clean ok end_hash=4fbad2a6677576d8 repeat_end_hash=4fbad2a6677576d8 ticks=7616
+EFFECTS_CHECK part=SparksTier1 drawable_all_racers=96 max_in_window=96 frames_at_cap_in_window=2923 verdict=at_cap
+EFFECTS_CHECK part=SparksTier2 drawable_all_racers=96 max_in_window=96 frames_at_cap_in_window=888 verdict=at_cap
+EFFECTS_CHECK part=SparksTier3 drawable_all_racers=96 max_in_window=96 frames_at_cap_in_window=3302 verdict=at_cap
+EFFECTS_CHECK part=PipsTier1 drawable_all_racers=4 max_in_window=4 frames_at_cap_in_window=2896 verdict=at_cap
+EFFECTS_CHECK part=PipsTier2 drawable_all_racers=8 max_in_window=8 frames_at_cap_in_window=1000 verdict=at_cap
+EFFECTS_CHECK part=PipsTier3 drawable_all_racers=12 max_in_window=12 frames_at_cap_in_window=3416 verdict=at_cap
+EFFECTS_CHECK part=PipsUnlit drawable_all_racers=12 max_in_window=12 frames_at_cap_in_window=64 verdict=at_cap
+EFFECTS_CHECK part=Trail drawable_all_racers=80 max_in_window=80 frames_at_cap_in_window=2297 verdict=at_cap
+EFFECTS_CHECK part=Accent drawable_all_racers=80 max_in_window=80 frames_at_cap_in_window=745 verdict=at_cap
+EFFECTS_CHECK part=GrindSparks drawable_all_racers=64 max_in_window=64 frames_at_cap_in_window=657 verdict=at_cap
+RECORD_SUMMARY scripts=4 failed=0

@@ -23065,7 +23065,7 @@
       "root": "03-phase03-performance",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 3,
+      "sessions": 4,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -23105,6 +23105,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 3 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T12:01:14Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Delete tests/benchmark/record_stress_traversal.gd if it is still there. Then run `tools/dev/godot --headless -s res://scripts/benchmark/tools/record_stress_traversal.gd` and fix it until RECORD_SUMMAR"
+        },
+        {
+          "at": "2027-01-01T12:01:15Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 4 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -23118,9 +23130,13 @@
         "development/autonomy/evidence/03-phase03-performance/probe_ki064.gd",
         "development/autonomy/handovers/03-phase03-performance.md",
         "resources/benchmark/stress_race.tres",
+        "resources/benchmark/stress_traversal_effects.tres",
         "scripts/benchmark/bench_args.gd",
         "scripts/benchmark/bench_stress_actors.gd",
         "scripts/benchmark/latency_cost.gd",
+        "scripts/benchmark/tools/record_stress_traversal.gd",
+        "tests/benchmark/record_stress_traversal.gd",
+        "tests/benchmark/record_stress_traversal.gd.uid",
         "tests/benchmark/test_bench_flow_corridor.gd"
       ],
       "id": "03-phase03-performance",
@@ -23128,37 +23144,61 @@
       "lineage_started_at": "2027-01-01T11:03:49Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 2 of the Phase 03 performance task (G6). There is still no export and no measured run, and the campaign rules are not written yet. Done this session:\n(1) Ran the full default test suite before adding any test: 154 suites, 1077 tests, failed=0, but run_msec=60496, 0.5 s over the 60 s rule. This task therefore has to save time inside its own test folders (recorded in COMMANDS 1.2).\n(2) Wrote a headless design probe of the Phase 02 FLOW race (evidence probe_flow_timeline.gd; not a measurement). The four racers run in lockstep, and every FLOW effect reaches its cap between race ticks 544 and 1087 (s about 85 to 265 m). That means the Phase 03 items must sit at s about 270 to 390 m of the measured window.\n(3) Moved the benchmark harness to the RacerEffects MERGED layout that the race screen uses (the KI-071 next step):\n- bench_stress_actors.gd counts the nine Phase 02 parts plus GrindSparks through get_drawn_count.\n- Instances per part now come from the config caps, and the record gains new keys (layout, multimeshes_per_racer, the count of instances made).\n- --phase02-off and --phase02-toggle now act on the merged nodes.\n- bench_args.gd refuses toggling the trail or the accent while the other is hidden, because they share one node.\n- test_bench_flow_corridor.gd is updated to the merged record.\ntools/dev/import exits 0. The benchmark suites pass (14 suites, 115 tests, failed 0). The full default run was not repeated after this change.\nThe handover holds the design decisions: course and branch geometry, rail placement between rows 300 and 340, pair split, scripts recorded by a combined pilot, race/preset/effects files, record keys, the campaign plan. One design question is still open: how to make the 2 to 8 m gap for the draft after the merge.",
+        "summary": "Session 3 of the Phase 03 performance task. I stopped at the supervisor's request (context at 75%). Nothing has been exported and no run has been measured yet, and the campaign rules are not yet written.\n\nDone this session:\n- Ran the full default test suite: 154 suites, 1077 tests, 1 failure, run_msec=60203. The failure was a 102-column comment in scripts/benchmark/bench_stress_actors.gd from session 2; I rewrapped it (no code changed).\n- Design correction, recorded in the handover and in COMMANDS 1.4. The corridor's three train cars are moving proxies that reach from s 100 to 756 m. The connector clearance rule ignores lanes, so no fork or merge on route 0 can lie between 99 and 757 m. The new layout:\n  - a technical fork from lanes 0-1 at s 56.5;\n  - an elevated two-lane branch, 41 m long, rising 3.2 m on ramps, with an S-curve out and back;\n  - a merge at s ≈ 94.9, placed so the branch end meets route 0 with no visual jump;\n  - the preview marker at 26.9 m (this keeps the preview reaction-time rule I4);\n  - an anchor on the branch, and two rails with a transfer on each route, so all four racers grind and transfer at the same time.\n- The branch is about 2.6 m longer than the stretch it replaces, so its two racers come out behind; that gap is what makes the draft.\n- The scripts will be recorded in one race: the skilled pilot first, then my traversal rules, then fresh pilots, with all four pressing BOOST in the same tick.\n- Wrote the recorder that builds the course and scripts: scripts/benchmark/tools/record_stress_traversal.gd. It is not run yet.\n- Wrote resources/benchmark/stress_traversal_effects.tres: the shipped caps with the grind-spark rate raised to 100 Hz, so the pool of 16 fills.\n- Replaced tests/benchmark/record_stress_traversal.gd with a four-line stub; it should be deleted.\n\nOpen problems:\n- The hygiene load test goes over its 5000 ms limit (5053-5116 ms) when the hygiene suites are run on their own, even with only the stub in place. It passed in the earlier full run.\n- The full run was not repeated after the fix. It was 0.2 s over the 60 s rule before, so the new tests will need time saved elsewhere in the benchmark, environment and racer suites.",
         "tests": [
           {
             "command": "tools/dev/run_tests",
-            "result": "pass",
-            "evidence": "Before the MERGED change: TESTS_SUMMARY suites=154 tests=1077 failed=0; TESTS_DURATION run_msec=60496 (over the 60 s rule before any new test; COMMANDS 1.2)"
+            "result": "fail",
+            "evidence": "TESTS_SUMMARY suites=154 tests=1077 failed=1 (hygiene: bench_stress_actors.gd:849 has 102 columns), run_msec=60203; the line is now rewrapped; full run not repeated"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=tests/hygiene",
+            "result": "fail",
+            "evidence": "3 runs: only test_every_script_loads_without_an_error over its 5000 ms limit (5099, 5116, then 5053 ms with only the stub left in tests/benchmark); the other 6 tests pass, including the 100-column check"
           },
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0, no SCRIPT ERROR or Parse Error after the MERGED change (COMMANDS 1.3)"
+            "evidence": "exit 0, no SCRIPT ERROR or Parse Error line"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/benchmark",
-            "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=14 tests=115 failed=0, run_msec=12405, after the MERGED change (COMMANDS 1.3)"
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-phase03-performance/probe_flow_timeline.gd",
-            "result": "pass",
-            "evidence": "design probe only: the FLOW caps are first reached at ticks 544..1087, all parts at cap inside ticks 300..1500, GrindSparks 0 (COMMANDS 1.3)"
+            "command": "tools/dev/godot --headless -s res://scripts/benchmark/tools/record_stress_traversal.gd",
+            "result": "not_run",
+            "evidence": "tool written this session; first run is the next action"
           }
         ],
-        "self_check": null,
-        "next_action": "Session 3, following the handover's Next action:\n- Run the full default tests/dev/run_tests once after the MERGED change and record it in COMMANDS 1.4.\n- Add BenchStressRace.previews and pass it to CourseVisuals.build.\n- Decide how to make the draft gap.\n- Write tests/benchmark tooling that builds resources/maps/stress_traversal/stress_traversal_course.tres (the stress course plus a technical fork into an elevated curved 2-lane branch with two 0.3 m rails and a transfer, a merge before the 360 m checkpoint, two route-0 rails in lanes 2 and 3 between rows 300 and 340 with a transfer, and a branch preview).\n- In the same tooling, record the four scripts with a combined pilot and check the caps.\n- Add the race, preset and effects files (grind_spark_rate_hz 100), the phase03 record keys and per-run cap checks, and cheap tests. Make room in the test time.\n- Then write the rules R23 and on in COMMANDS section 2 before the first export.",
-        "commit_message": "refactor(benchmark): draw the FLOW effects of the stress corridor in the merged layout",
+        "self_check": [
+          {
+            "criterion": "Rules in COMMANDS.md before the first export and the first measured run",
+            "status": "unverified",
+            "evidence": "not written yet; nothing has been exported or measured"
+          },
+          {
+            "criterion": "Exported builds made with tools/dev/export; every judged run uses tools/dev/run_build, with every item at its cap",
+            "status": "unverified",
+            "evidence": "no export yet"
+          },
+          {
+            "criterion": "PERFORMANCE_REPORT entry 4 and a new dated PERFORMANCE_BUDGETS section with a machine-readable file and its test",
+            "status": "unverified",
+            "evidence": "not started"
+          },
+          {
+            "criterion": "R19 item 3 re-judged; KI-064 and KI-069 updated",
+            "status": "unverified",
+            "evidence": "KI-064 code is done (session 1); re-judging needs the new builds"
+          },
+          {
+            "criterion": "Import and tests exit 0 with failed=0; run_msec under 60 s",
+            "status": "fail",
+            "evidence": "import passes. The full run had one failure (now fixed) and run_msec=60203. The hygiene-only runs go over a load-time limit."
+          }
+        ],
+        "next_action": "Delete tests/benchmark/record_stress_traversal.gd if it is still there. Then run `tools/dev/godot --headless -s res://scripts/benchmark/tools/record_stress_traversal.gd` and fix it until RECORD_SUMMARY reports failed=0; the handover lists the risky spots. After that: BenchStressRace.previews; stress_traversal_race.tres and preset_stress_traversal.tres; the Phase 03 record and per-run cap checks in the harness; the tests; the rules in COMMANDS section 2; then export and run the campaign.",
+        "commit_message": "feat(benchmark): add the traversal course recorder and effects data for the Phase 03 stress preset",
         "evidence": [
-          "development/autonomy/evidence/03-phase03-performance/COMMANDS.md (sections 1.1 to 1.3)",
-          "development/autonomy/evidence/03-phase03-performance/probe_flow_timeline.gd",
-          "development/autonomy/evidence/03-phase03-performance/probe_ki064.gd",
-          "development/autonomy/handovers/03-phase03-performance.md"
+          "development/autonomy/evidence/03-phase03-performance/COMMANDS.md sections 1.4 and 1.5",
+          "development/autonomy/handovers/03-phase03-performance.md (DESIGN CORRECTION, API facts, END OF SESSION 3 STATE, Next action)"
         ],
         "blocker": null,
         "verdict": null,

@@ -85,6 +85,9 @@ var phase02_off: PackedStringArray = PackedStringArray()
 ## `--part-costs` and `--phase02-toggle` (the same task). Set before `build`.
 var part_costs: bool = false
 var phase02_toggle: PackedStringArray = PackedStringArray()
+## Task 03-phase03-performance: the visuals of the course (the track layer, or null), whose pieces
+## and preview arrows the check of the traversal items looks for in the view. Set before `build`.
+var track_visuals: CourseVisuals = null
 
 var _race: BenchStressRace = null
 var _slots: PackedInt32Array = PackedInt32Array()
@@ -178,6 +181,8 @@ var _toggle_2d: Array[CanvasItem] = []
 var _toggle_names: PackedStringArray = PackedStringArray()
 var _toggle_hidden: bool = false
 var _toggle_switches: int = 0
+## The check of the traversal items on a course with rails or branches (null on another course).
+var _traversal_check: BenchTraversalCheck = null
 
 
 ## Builds the actors of the race. `train` is the visual of the moving proxies (or null when the
@@ -242,6 +247,11 @@ func build(race: BenchStressRace, preset: BenchPreset, layers: PackedStringArray
 		audio.cue_dropped.connect(_on_cue_dropped)
 	apply_phase02_off()
 	collect_phase02_toggle()
+	if not _course.rails.is_empty() or not _course.routes.is_empty():
+		_traversal_check = BenchTraversalCheck.new()
+		_traversal_check.configure(_slots, {"track": track_visuals != null,
+				"simulation": simulation_on, "racers": not racers.is_empty(),
+				"flow_effects": flow_effects_enabled, "hud": hud != null, "audio": audio != null})
 	for slot: int in _slots:
 		_flow_counts[slot] = _zero_counts()
 		_flow_counts_race_1[slot] = _zero_counts()
@@ -519,6 +529,8 @@ func _on_tick_completed(_tick: int) -> void:
 	_end_step()
 	_global_ticks += 1
 	for event: RaceEvent in driver.get_tick_events():
+		if _measuring and _traversal_check != null:
+			_traversal_check.observe_event(event)
 		if event.type == RaceEvents.HIT:
 			_hits += 1
 		elif event.type == RaceEvents.FELL:
@@ -611,6 +623,9 @@ func _show(previous: RaceState, current: RaceState, fraction: float,
 	_part_mark(10)
 	if _measuring:
 		_measured_frames += 1
+		if _traversal_check != null:
+			_traversal_check.observe_frame(current, racers, camera, hud, audio, track_visuals,
+					_race.previews.size())
 
 
 ## Puts an anchor where `RacerStandIn.show_motion` draws a racer between two motions: a racer
@@ -915,6 +930,63 @@ func audio_record() -> Dictionary:
 	}
 
 
+## True on a course with rails or branches: the result then holds `phase03_check` and
+## `phase03_additions` (task 03-phase03-performance; the records of Phase 01 and 02 keep their keys).
+func is_traversal() -> bool:
+	return _traversal_check != null
+
+
+## The check of the traversal items over the measured interval (`BenchTraversalCheck.record`).
+func phase03_check_record() -> Dictionary:
+	if _traversal_check == null:
+		return {}
+	var flow: Dictionary = flow_effects_record()
+	return _traversal_check.record(flow.get("effects", {}), _race.local_slot)
+
+
+## What Phase 03 adds to the built tree, counted by `BenchCensus`: the pieces of the course and the
+## arrows of its previews (`CourseVisuals` of the track layer), the colliders of its solid pieces (for
+## the camera alone), the draft indicator of the HUD, and the grind sparks made for the racers (the
+## instances of the part `GrindSparks`, held in the multimesh "Sparks" of each racer). The lean, the
+## traversal callouts and the traversal cues add no node.
+func phase03_additions_record() -> Dictionary:
+	if _traversal_check == null:
+		return {}
+	var pieces: Array[Node] = []
+	var arrows: Array[Node] = []
+	var colliders: Array[Node] = []
+	if track_visuals != null and track_visuals.route_pieces() != null:
+		for batch: StringName in track_visuals.route_pieces().batches():
+			var node: MeshInstance3D = track_visuals.piece_node(batch)
+			if node != null:
+				pieces.append(node)
+		for preview: int in _race.previews.size():
+			for lane: int in _course.lane_count:
+				var arrow: MeshInstance3D = track_visuals.arrow_node(preview, lane)
+				if arrow != null:
+					arrows.append(arrow)
+		colliders.append(track_visuals.collider_body())
+	var draft: Array[Node] = []
+	if hud != null:
+		draft.append(hud.get_draft_indicator())
+	var all: Array[Node] = []
+	for part: Array[Node] in [pieces, arrows, colliders, draft]:
+		all.append_array(part)
+	var grind_cap: int = part_cap(_race.effects_config(), RacerEffects.GRIND_PART)
+	return {
+		"route_pieces": BenchCensus.count_all(pieces),
+		"preview_arrows": BenchCensus.count_all(arrows),
+		"camera_colliders": BenchCensus.count_all(colliders),
+		"hud_draft_indicator": BenchCensus.count_all(draft),
+		"grind_spark_instances": flow_effects.size() * grind_cap,
+		"total": BenchCensus.count_all(all),
+		"parts": "route_pieces: the piece batches of CourseVisuals; preview_arrows:"
+				+ " preview_<i>_<lane>; camera_colliders: TierAColliders; hud_draft_indicator:"
+				+ " RaceHud.get_draft_indicator(); grind_spark_instances: GrindSparks of every"
+				+ " racer (in its Sparks multimesh)",
+	}
+
+
 ## `--phase02-off` (task 02-phase02-performance-fix1-2; docs/BENCHMARKING.md section 16.14): what
 ## the diagnostic asked for and what it did. Only in a result of a run that gave it.
 func phase02_off_record() -> Dictionary:
@@ -1198,6 +1270,8 @@ func _count_flow_event(event: RaceEvent) -> void:
 
 
 func _on_cue_played(cue_id: StringName, tier: int, _voice: int) -> void:
+	if _measuring and _traversal_check != null:
+		_traversal_check.observe_cue(cue_id)
 	_cues_played += 1
 	var key: String = "%s/%d" % [cue_id, tier]
 	_cue_counts[key] = int(_cue_counts.get(key, 0)) + 1

@@ -59,7 +59,7 @@ const MARKER_S: float = 26.9
 ## Rails: id (also its reward group), route, lane, start, end, centre of the entry volume.
 const RAIL_HEIGHT_M: float = 0.3
 const RAILS: Array = [
-	[911, 0, 2, 58.0, 92.0, 60.0], [912, 0, 3, 72.0, 90.0, 74.0],
+	[911, 0, 2, 58.0, 92.0, 60.0], [912, 0, 3, 72.0, 91.0, 74.0],
 	[921, 1, 1, 7.0, 36.0, 11.0], [922, 1, 0, 14.0, 34.0, 16.0],
 ]
 ## Transfers: id (also its group), from rail, to rail, where the window opens.
@@ -373,13 +373,15 @@ func play(recordings: Array[RaceInputScript], rate: int) -> Dictionary:
 	simulation.setup(race_setup)
 	var players: Array[InputScriptPlayer] = []
 	var checkers: Dictionary = {}
+	var ways: Dictionary = {}
 	var counts: Dictionary = {}
 	for recording: RaceInputScript in recordings:
 		players.append(InputScriptPlayer.new(recording, race_setup.config,
 				simulation.get_start_tick()))
 		checkers[recording.slot] = CleanFinishChecker.new(race_setup, recording.slot)
-		var zero: Dictionary = {"routes": [], "transitions": 0, "first_draft_tick": -1,
-				"spend_ticks": []}
+		ways[recording.slot] = ScriptedRaceRuns.RouteWays.new(race_setup.course, recording.slot)
+		var zero: Dictionary = {"routes": [], "transitions": 0, "fork_perfect": 0,
+				"first_draft_tick": -1, "spend_ticks": []}
 		for key: String in COUNTED:
 			zero[key] = 0
 		counts[recording.slot] = zero
@@ -393,6 +395,7 @@ func play(recordings: Array[RaceInputScript], rate: int) -> Dictionary:
 		var events: Array[RaceEvent] = simulation.step(inputs)
 		for slot: int in checkers:
 			(checkers[slot] as CleanFinishChecker).observe(simulation, events)
+			(ways[slot] as ScriptedRaceRuns.RouteWays).observe(simulation)
 		for event: RaceEvent in events:
 			ended = ended or event.type == RaceEvents.RACE_ENDED
 			if not counts.has(event.actor_slot):
@@ -403,6 +406,8 @@ func play(recordings: Array[RaceInputScript], rate: int) -> Dictionary:
 			if (event.type == RaceEvents.PERFECT_ACTION
 					and event.context_tags.has(&"route_transition")):
 				own["transitions"] = int(own["transitions"]) + 1
+				if roundi(event.magnitude) == TRANSITION_ID:
+					own["fork_perfect"] = int(own["fork_perfect"]) + 1
 			if event.type == RaceEvents.DRAFT_STARTED and int(own["first_draft_tick"]) < 0:
 				own["first_draft_tick"] = event.tick
 			if (event.type == RaceEvents.BOOST_STARTED
@@ -413,29 +418,35 @@ func play(recordings: Array[RaceInputScript], rate: int) -> Dictionary:
 			var routes: Array = counts[racer.slot]["routes"]
 			if not routes.has(racer.motion.route_id):
 				routes.append(racer.motion.route_id)
-	return {"checkers": checkers, "counts": counts, "ticks": simulation.get_tick(),
+	return {"checkers": checkers, "ways": ways, "counts": counts, "ticks": simulation.get_tick(),
 			"end_hash": SimHash.to_hex(simulation.state_hash())}
 
 
-## The verdict of two plays at one rate: clean finishes, the same end hash, and for every racer its
-## route, a grind and a transfer; the local racer a perfect transition and a draft.
+## The verdict of two plays at one rate: clean finishes (the ticks "without progress" of the checker
+## are forgiven only if each is a fork tick with a positive way along the routes and no tick
+## stalled: `ScriptedRaceRuns.RouteWays.judge`), the same end hash, and for every racer its route,
+## a grind and a transfer; the local racer a perfect transition and a draft.
 func judge(first: Dictionary, second: Dictionary, rate: int) -> int:
 	var failed: int = 0 if first["end_hash"] == second["end_hash"] else 1
 	var line: String = "TOGETHER %d/s" % rate
 	for slot: int in SLOTS:
 		var checker: CleanFinishChecker = first["checkers"][slot]
-		var verdict: PackedStringArray = checker.verdict(second["checkers"][slot], 0)
 		var summary: Dictionary = checker.summary()
+		var route_ways: ScriptedRaceRuns.RouteWays = first["ways"][slot]
+		var verdict: PackedStringArray = route_ways.judge(checker.verdict(
+				second["checkers"][slot], 0), int(summary["stalled_ticks"]))
 		var own: Dictionary = first["counts"][slot]
 		var wanted_routes: Array = [0, 1] if BRANCH_SLOTS.has(slot) else [0]
 		var routes: Array = own["routes"]
 		var good: bool = (verdict.is_empty() and routes == wanted_routes
-				and int(own["grinds"]) >= 1 and int(own["transfers"]) >= 1)
+				and int(own["grinds"]) >= 1 and int(own["transfers"]) >= 1
+				and int(own["fork_perfect"]) == (1 if BRANCH_SLOTS.has(slot) else 0))
 		if slot == LOCAL_SLOT:
-			good = good and int(own["transitions"]) >= 2 and int(own["first_draft_tick"]) >= 0
+			good = good and int(own["first_draft_tick"]) >= 0
 		failed += 0 if good else 1
-		line += " | slot %d finish_tick=%d hits=%d falls=%d counts=%s verdict=%s %s" % [slot,
-				summary["finish_tick"], summary["hits"], summary["falls"], own,
+		line += (" | slot %d finish_tick=%d hits=%d falls=%d fork_ticks=%d way_stalls=%d"
+				+ " counts=%s verdict=%s %s") % [slot, summary["finish_tick"], summary["hits"],
+				summary["falls"], route_ways.fork_ticks, route_ways.stalled_ticks, own,
 				"clean" if verdict.is_empty() else str(verdict), "ok" if good else "FAILED"]
 	print(line + " end_hash=%s repeat_end_hash=%s ticks=%d" % [first["end_hash"],
 			second["end_hash"], first["ticks"]])

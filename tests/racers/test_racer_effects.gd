@@ -420,6 +420,98 @@ func test_full_rings_write_the_born_particles_alone_with_the_data_of_the_whole_p
 	effects.free()
 
 
+## KI-071 (task 03-traversal-feedback): the layout `MERGED` draws the instances of the layout
+## `PER_SHAPE` with three multimeshes. Over the same frames (a skid of each tier, a boost, an
+## Overdrive, a chain without a skid, then no chain) every part of `RacerEffects.PART_NAMES` counts
+## the same drawn instances in both layouts; "Sparks" holds the sparks of the tiers 1 to 3 in turn,
+## each with the shape of its tier in the alpha of its colour, and "Streaks" the bands of an
+## Overdrive and then the streaks, float for float the data of the parts; the instances made are the
+## sums of the caps of the parts.
+func test_the_merged_layout_draws_the_instances_of_the_nine_multimeshes_with_three() -> void:
+	var config: RacerEffectsConfig = RacerEffectsConfig.load_default()
+	var per_shape: RacerEffects = _effects_of(RacerEffects.Layout.PER_SHAPE, config)
+	var merged: RacerEffects = _effects_of(RacerEffects.Layout.MERGED, config)
+	var names: PackedStringArray = PackedStringArray()
+	for holder: MultiMeshInstance3D in merged.get_multimesh_nodes():
+		names.append(holder.name)
+	check_eq(names, RacerEffects.MERGED_NAMES, "three multimeshes for the effects of one racer")
+	check_eq(per_shape.get_multimesh_nodes().size(), RacerEffects.PART_NAMES.size(),
+			"nine multimeshes in the layout PER_SHAPE")
+	check_eq([merged.get_instance_cap("Sparks"), merged.get_instance_cap("Pips"),
+			merged.get_instance_cap("Streaks")], [config.spark_cap, RacerEffectsConfig.PIP_COUNT,
+			config.trail_cap + config.accent_cap], "the instances made are the sums of the caps")
+	var motion: MotionState = MotionState.new()
+	motion.forward_speed = 18.0
+	motion.lane_from = 1
+	motion.lane_to = 2
+	motion.lane_change_ticks_done = 3
+	var flow: FlowComponent = FlowComponent.new()
+	var charges: PackedInt32Array = PackedInt32Array([1, 2, 3, 3, 0])
+	var mismatches: PackedStringArray = PackedStringArray()
+	var most: Dictionary[String, int] = {}
+	var time: float = 0.0
+	for frame: int in 320:
+		var phase: int = floori(float(frame) / 64.0)
+		flow.powerstep.chain_count = charges[phase]
+		flow.powerstep.charge = charges[phase]
+		flow.powerstep.skid_ticks_left = 10 if phase < 3 else 0
+		flow.boost.kind = BoostState.Kind.NONE
+		if phase == 1:
+			flow.boost.kind = BoostState.Kind.BOOST
+		elif phase == 2:
+			flow.boost.kind = BoostState.Kind.OVERDRIVE
+		time += 1.0 / 120.0
+		var place: Transform3D = Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, -18.0 * time))
+		per_shape.show_frame(time, place, motion, flow)
+		merged.show_frame(time, place, motion, flow)
+		for part: String in RacerEffects.PART_NAMES:
+			var drawn: int = per_shape.get_drawn_count(part)
+			most[part] = maxi(most.get(part, 0), drawn)
+			if merged.get_drawn_count(part) != drawn and mismatches.size() < 8:
+				mismatches.append("frame %d: %s %d in MERGED, %d in PER_SHAPE" % [frame, part,
+						merged.get_drawn_count(part), drawn])
+		if posmod(frame, 16) == 15:
+			_check_merged_data(per_shape, merged, "frame %d" % frame)
+	check_eq(mismatches, PackedStringArray(), "frames whose drawn instances differ by part")
+	for part: String in RacerEffects.PART_NAMES:
+		check(most.get(part, 0) > 0, "%s was drawn (at most %d)" % [part, most.get(part, 0)])
+	check_eq([merged.get_drawn_count("Sparks"), merged.get_drawn_count("Pips"),
+			merged.get_drawn_count("Streaks")], [0, 0, 0], "nothing is drawn after the chain")
+	print("RACER_EFFECTS_MERGED frames=320 most=%s" % str(most))
+	per_shape.free()
+	merged.free()
+
+
+func _effects_of(layout: RacerEffects.Layout, config: RacerEffectsConfig) -> RacerEffects:
+	var effects: RacerEffects = RacerEffects.new()
+	effects.layout = layout
+	scene_tree().root.add_child(effects)
+	effects.configure(config, SEED, ACCENT)
+	return effects
+
+
+## The instance data of "Sparks" and "Streaks" of `merged` is the data of the parts of `per_shape`
+## (a model each, fed the same frames): the sparks of the tiers 1 to 3 in turn, the alpha of each
+## the index of its tier times `RacerEffects.SHAPE_ALPHA_STEP`, then the bands and the streaks.
+func _check_merged_data(per_shape: RacerEffects, merged: RacerEffects, note: String) -> void:
+	var stride: int = RacerEffectsModel.STRIDE
+	var model: RacerEffectsModel = per_shape.get_model()
+	var sparks: PackedFloat32Array = PackedFloat32Array()
+	for tier: int in range(1, RacerEffectsConfig.TIER_COUNT + 1):
+		var written: int = model.get_sparks_written(tier)
+		var part: PackedFloat32Array = model.get_spark_data(tier).slice(0, written * stride)
+		for index: int in written:
+			part[index * stride + 15] = RacerEffects.SHAPE_ALPHA_STEP * float(tier - 1)
+		sparks.append_array(part)
+	check_eq(merged.get_merged_buffer("Sparks").slice(0, merged.get_drawn_count("Sparks")
+			* stride), sparks, "%s: the sparks of every tier in one buffer" % note)
+	var streaks: PackedFloat32Array = model.get_accent_data().slice(0,
+			model.get_accent_written() * stride)
+	streaks.append_array(model.get_trail_data().slice(0, model.get_trail_written() * stride))
+	check_eq(merged.get_merged_buffer("Streaks").slice(0, merged.get_drawn_count("Streaks")
+			* stride), streaks, "%s: the bands, then the streaks, in one buffer" % note)
+
+
 ## The versions of the instance data: the sparks of the tiers 1 to 3, the streaks, the bands.
 static func _versions(model: RacerEffectsModel) -> Array:
 	return [model.get_spark_version(1), model.get_spark_version(2), model.get_spark_version(3),

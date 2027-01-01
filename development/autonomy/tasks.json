@@ -22555,7 +22555,7 @@
       "root": "03-traversal-feedback",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 1,
+      "sessions": 2,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -22571,6 +22571,18 @@
           "from": "PENDING",
           "to": "RUNNING",
           "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T07:18:52Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 2: read the handover. Add a test of Layout.MERGED in tests/racers/test_racer_effects.gd (at most three MultiMeshInstance3D nodes; per-part drawn counts equal to a PER_SHAPE twin; merged buffer"
+        },
+        {
+          "at": "2027-01-01T07:18:53Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 2 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -22578,10 +22590,74 @@
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "assets/effects/racer_effect_pip_merged.gdshader",
+        "assets/effects/racer_effect_pip_merged.gdshader.uid",
+        "assets/effects/racer_effect_spark_merged.gdshader",
+        "assets/effects/racer_effect_spark_merged.gdshader.uid",
+        "development/autonomy/evidence/03-traversal-feedback/COMMANDS.md",
+        "development/autonomy/handovers/03-traversal-feedback.md",
+        "scripts/app/race_screen.gd",
+        "scripts/racers/racer_effects.gd"
+      ],
       "id": "03-traversal-feedback",
       "phase": "03",
-      "lineage_started_at": "2027-01-01T07:06:25Z"
+      "lineage_started_at": "2027-01-01T07:06:25Z",
+      "last_result": {
+        "status": "partial",
+        "summary": "Session 1 of about 10, stopped at 75% context as the supervisor asked. Most of the session went on reading the pack, the effects, the HUD and the benchmark code. Built so far: a second drawing layout for the racer's FLOW effects. `RacerEffects.Layout.MERGED` draws the same instances with three multimeshes instead of nine: \"Sparks\" (all three tiers, one mesh holding every shape, the shape chosen per instance by two new shaders), \"Pips\" (lit and unlit) and \"Streaks\" (the Overdrive band, then the trail). The race screen now uses it. The Phase 02 nine-multimesh layout (`PER_SHAPE`) stays the default. The benchmark harness needs it: `scripts/benchmark/bench_stress_actors.gd` and `tests/benchmark/test_bench_flow_corridor.gd`, both outside this task's scope, look up the nine node names. So the stress corridor keeps drawing nine multimeshes until task 03-phase03-performance switches it. Import and the full test run pass (150 suites, 1061 tests, failed=0, run_msec=58186). No rendered capture, no draw-call run and no test of the new layout exist yet, so its pictures are not verified. The callouts, grind sparks, lean, draft indicator, progress binding, F5 read-out, captures and docs are not started. The handover holds the design and the exact next steps.",
+        "tests": [
+          {
+            "command": "tools/dev/import",
+            "result": "pass",
+            "evidence": "exit 0; registered classes RaceScreen, RacerEffects; no error printed"
+          },
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=150 tests=1061 failed=0; TESTS_DURATION run_msec=58186; TESTS_HELD files=89 changed=0; RACER_EFFECTS_CAPS numbers unchanged (sparks 19, pips 3, trail 20, accent 13)"
+          }
+        ],
+        "self_check": [
+          {
+            "criterion": "GRIND, transfer and route-transition callouts only for confirmed local grants, own shape and label, outside the centre corridor; draft indicator only while a draft accrues and off with reduced effects",
+            "status": "fail",
+            "evidence": "Not started. The event mapping is worked out in the handover: rail_grind / route_transition tags, with the transfer told apart by course.rail_transfers ids."
+          },
+          {
+            "criterion": "Rail lean and grind sparks at or below their caps over a scripted technical race; HUD progress never jumps at a merge",
+            "status": "fail",
+            "evidence": "Not started"
+          },
+          {
+            "criterion": "FLOW effects of one racer use at most three MultiMeshInstance3D nodes; caps, drawn counts, hashes unchanged; before/after pixel differences stated; draw calls recorded",
+            "status": "unverified",
+            "evidence": "Layout.MERGED builds three nodes and the race screen uses it. Tests are green with PER_SHAPE numbers unchanged, but there is no MERGED test, no capture and no draw-call run yet. The benchmark keeps PER_SHAPE (scope)."
+          },
+          {
+            "criterion": "Captures and comparison sheets at three sizes in CAPTURES.md; KI-071 updated",
+            "status": "fail",
+            "evidence": "Not started"
+          },
+          {
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec under 60 s",
+            "status": "pass",
+            "evidence": "COMMANDS.md 1.2 and 1.3: failed=0, run_msec=58186"
+          }
+        ],
+        "next_action": "Session 2: read the handover. Add a test of Layout.MERGED in tests/racers/test_racer_effects.gd (at most three MultiMeshInstance3D nodes; per-part drawn counts equal to a PER_SHAPE twin; merged buffers equal to the joined per-part data; caps kept). Make rendered before/after captures of the Phase 02 effect states with pixel differences, and a draw-call smoke probe of the stress corridor (PER_SHAPE, then MERGED). Then build the grind sparks, rail lean, GRIND / rail transfer / route transition callouts, draft indicator, mapped-progress binding, F5 grind and draft lines, the Phase 03 captures at three sizes, and the docs (TD entry, KI-071, KI-075, KI-076). Keep run_msec under 60 s.",
+        "commit_message": "feat(racers): draw the FLOW effects of the race screen in three multimeshes",
+        "evidence": [
+          "development/autonomy/evidence/03-traversal-feedback/COMMANDS.md",
+          "development/autonomy/handovers/03-traversal-feedback.md"
+        ],
+        "blocker": {
+          "kind": "scope",
+          "detail": "Not blocking this session, but a standing scope limit: scripts/benchmark/bench_stress_actors.gd, tests/benchmark/test_bench_flow_corridor.gd (default run) and resources/benchmark/budget_phase02_flow_additions.json look up the nine Phase 02 effect node names (SparksTier1-3, PipsTier1-3, PipsUnlit, Trail, Accent). All three are outside this task's scope. That test also requires the benchmark effects config to differ from the shipped one only in three clock fields. So RacerEffects keeps the nine-node layout as its default for the benchmark, and only the race screen and its capture fixtures use the three-multimesh layout. Task 03-phase03-performance, which owns scripts/benchmark and resources/benchmark, must set RacerEffects.layout = MERGED in the stress corridor and update its node names before it re-measures R19 item 3. Until then the exported-build draw calls do not include this change."
+        },
+        "verdict": null,
+        "reason": null
+      }
     },
     {
       "kind": "build",

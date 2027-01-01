@@ -85,6 +85,8 @@ var _merged_streaks: MultiMesh = null
 var _merged_pip_shapes: PackedInt32Array = PackedInt32Array([-1, -1, -1])
 var _merged_pips_drawn: int = 0
 var _part_counts: Dictionary[String, int] = {}
+## The instance data handed to "Sparks" and "Streaks" last (`get_merged_buffer`).
+var _merged_buffers: Dictionary[String, PackedFloat32Array] = {}
 
 
 ## Builds the instances once and takes the seed and the athlete colour of the racer; a later call
@@ -270,6 +272,12 @@ func get_multimesh_nodes() -> Array[MultiMeshInstance3D]:
 	return found
 
 
+## The layout `MERGED`: the instance data handed over last to "Sparks" or "Streaks" (the drawn
+## instances first, `STRIDE` floats each); empty before the first hand-over and in `PER_SHAPE`.
+func get_merged_buffer(node_name: String) -> PackedFloat32Array:
+	return _merged_buffers.get(node_name, PackedFloat32Array())
+
+
 ## The number of instances of a multimesh (its cap) by its node name; -1 for no such node.
 func get_instance_cap(node_name: String) -> int:
 	var holder: MultiMeshInstance3D = get_node_or_null(node_name) as MultiMeshInstance3D
@@ -362,6 +370,7 @@ func _draw_merged() -> void:
 				data[at * stride + 15] = SHAPE_ALPHA_STEP * float(tier)
 			count += written
 		data.resize(_merged_sparks.instance_count * stride)
+		_merged_buffers[MERGED_NAMES[0]] = data
 		_hand_over(_merged_sparks, data, count)
 	_draw_merged_pips()
 	if (_model.get_trail_version() != _trail_version
@@ -376,6 +385,7 @@ func _draw_merged() -> void:
 		var data: PackedFloat32Array = _model.get_accent_data().slice(0, bands * stride)
 		data.append_array(_model.get_trail_data().slice(0, streaks * stride))
 		data.resize(_merged_streaks.instance_count * stride)
+		_merged_buffers[MERGED_NAMES[2]] = data
 		_hand_over(_merged_streaks, data, bands + streaks)
 
 

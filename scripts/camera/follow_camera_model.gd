@@ -48,6 +48,12 @@ const TRAIL_SIZE: int = 4
 ## the camera to the centreline there gives its heading. Measured on the S-curve of the Phase 03
 ## course (V2 and V7, tests/camera/test_route_view.gd).
 const LOOK_AHEAD_M: float = 25.0
+## The share of the direction to that point in the heading; the rest is the direction from the
+## camera to the centreline at the racer.
+const LOOK_SHARE: float = 1.0
+## A racer in the air this far before the start of a rail in its lane may land on it: the camera
+## rises to the rail before the snap (TD-063).
+const RAIL_LEAD_M: float = 6.0
 
 ## True: the camera makes no motion that the view does not need. It keeps its height in a
 ## jump and in a slide, keeps its field of view in a boost and does not shake; it still follows
@@ -55,8 +61,10 @@ const LOOK_AHEAD_M: float = 25.0
 var reduced_motion: bool = false
 ## True: no shake (MASTER 14: "camera shake", "reduced flashes/FX"; task 02-flow-hud-feedback).
 var reduced_effects: bool = false
-## The look-ahead of the heading on a course with curves, in metres (`LOOK_AHEAD_M`).
+## The look-ahead of the heading on a course with curves, in metres (`LOOK_AHEAD_M`), and the
+## share of its direction in the heading; the rest is the direction to the racer (`LOOK_SHARE`).
 var look_ahead_m: float = LOOK_AHEAD_M
+var look_share: float = LOOK_SHARE
 
 var _config: FollowCameraConfig = null
 var _course: RaceCourse = null
@@ -326,16 +334,27 @@ func get_camera_place() -> PackedFloat64Array:
 ## looking along the route and pitched down. Before the first frame it stands at the start of
 ## the route.
 func get_transform() -> Transform3D:
-	var place: PackedFloat64Array = get_camera_place()
-	var camera_route: int = int(place[0])
-	var camera_s: float = place[1]
-	var frame: Transform3D = _course.centerline_transform(camera_route, camera_s)
-	var origin: Vector3 = _course.to_world(camera_route, camera_s, place[2],
-			get_camera_height())
-	if not _level:
-		# The height refers to the surface under the racer, not under the camera.
-		origin.y += _course.centerline_transform(_route_id, _s).origin.y - frame.origin.y
-	var heading: Basis = frame.basis if _straight else _look_basis(frame.origin)
+	var origin: Vector3 = Vector3.ZERO
+	var heading: Basis = Basis.IDENTITY
+	if _straight:
+		var place: PackedFloat64Array = get_camera_place()
+		var camera_route: int = int(place[0])
+		var camera_s: float = place[1]
+		var frame: Transform3D = _course.centerline_transform(camera_route, camera_s)
+		origin = _course.to_world(camera_route, camera_s, place[2], get_camera_height())
+		if not _level:
+			# The height refers to the surface under the racer, not under the camera.
+			origin.y += _course.centerline_transform(_route_id, _s).origin.y - frame.origin.y
+		heading = frame.basis
+	else:
+		# On a course with curves the camera stands behind the racer along its own heading, at
+		# its lateral place relative to the racer, so a curve keeps the framing of a straight.
+		var racer: Transform3D = _course.centerline_transform(_route_id, _s)
+		heading = _look_basis(racer)
+		origin = (racer.origin + racer.basis.x * _racer_lateral
+				+ heading.z * _config.distance_behind_m
+				+ heading.x * (get_camera_lateral() - _racer_lateral)
+				+ Vector3.UP * get_camera_height())
 	# The camera looks against its own z axis, which is the direction of travel of the frame.
 	var pitched: Basis = heading * Basis(Vector3.RIGHT,
 			-deg_to_rad(_config.pitch_down_degrees))
@@ -505,8 +524,30 @@ func _drawn_goal(previous: MotionState, current: MotionState, weight: float) -> 
 			0.0, 1.0)
 	if is_supported(previous) and is_supported(current):
 		return height - drop
-	return (maxf(height * _config.jump_follow_share,
-			minf(_drawn_floor(previous, current, weight), height)) - drop)
+	var goal: float = maxf(height * _config.jump_follow_share,
+			minf(_drawn_floor(previous, current, weight), height))
+	if not _course.rails.is_empty():
+		goal = maxf(goal, _rail_below(current.route_id,
+				lerpf(previous.s, current.s, weight) if previous.route_id == current.route_id
+				else current.s, lerpf(previous.lateral, current.lateral, weight)
+				if previous.route_id == current.route_id else current.lateral, height))
+	return goal - drop
+
+
+## The top of a rail that a racer in the air at this place can land on: in the lane of the rail,
+## from `RAIL_LEAD_M` before its start to its end, and not further below the rail than its
+## entry tolerance. 0 if there is none. The camera rises to it before the snap (TD-063).
+func _rail_below(route_id: int, s: float, lateral: float, height: float) -> float:
+	var top: float = 0.0
+	for rail: GrindRail in _course.rails:
+		if (rail == null or rail.route_id != route_id or s < rail.start_s - RAIL_LEAD_M
+				or s > rail.end_s or absf(lateral - _course.lane_center_on(route_id, rail.lane))
+				> 0.5 * _course.lane_width_m):
+			continue
+		var rail_top: float = rail.height_at(clampf(s, rail.start_s, rail.end_s))
+		if height + rail.entry_height_tolerance_m >= rail_top:
+			top = maxf(top, rail_top)
+	return top
 
 
 ## The support stepped by `step` at a tick boundary: the spring takes the step, so the camera
@@ -519,11 +560,12 @@ func _rebase(step: float) -> void:
 	_support += step
 
 
-## The heading of the camera on a course with curves: along the chord from `camera_point` to the
-## centreline `look_ahead_m` ahead of the racer, continued over the merge at the end of a branch.
-## While the camera stands behind the point of the newest crossing, that point moves from the
+## The heading of the camera on a course with curves: `look_share` of the chord from the
+## centreline at the racer (`racer`) to the centreline `look_ahead_m` ahead of it, continued over
+## the merge at the end of a branch, and the rest the heading of the route at the racer. While
+## the camera stands behind the point of the newest crossing, the point ahead moves from the
 ## route before the connector to the new route.
-func _look_basis(camera_point: Vector3) -> Basis:
+func _look_basis(racer: Transform3D) -> Basis:
 	var ahead: Vector3 = _ahead_point(_route_id, _s)
 	var newest: int = _trail_to_route.size() - 1
 	if newest >= 0:
@@ -533,10 +575,12 @@ func _look_basis(camera_point: Vector3) -> Basis:
 		if blend < 1.0:
 			ahead = _ahead_point(_trail_from_route[newest],
 					_trail_from_s[newest] + along).lerp(ahead, blend)
-	var chord: Vector3 = ahead - camera_point
-	if is_zero_approx(chord.x) and is_zero_approx(chord.z):
-		return _course.centerline_transform(_route_id, _s).basis
-	return Basis(Vector3.UP, -atan2(chord.x, -chord.z))
+	var chord: Vector2 = Vector2(ahead.x - racer.origin.x, ahead.z - racer.origin.z)
+	if chord.is_zero_approx():
+		return racer.basis
+	var way: Vector2 = (Vector2(-racer.basis.z.x, -racer.basis.z.z) * (1.0 - look_share)
+			+ chord.normalized() * look_share)
+	return Basis(Vector3.UP, -atan2(way.x, -way.y))
 
 
 ## The centreline `look_ahead_m` ahead of `s` on a route; beyond the end of a branch, on the route

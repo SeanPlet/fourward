@@ -12,19 +12,20 @@ const ASPECT: float = 16.0 / 9.0
 const CONFIG_PATH: String = "res://resources/camera/follow_camera_config.tres"
 
 
-## Session 3: the look-ahead of the heading that each pass uses (FollowCameraModel.look_ahead_m).
-const LOOKS: Array[float] = [25.0, 15.0, 35.0]
+## Session 3: the look-ahead (m) and its share of the heading that each pass uses
+## (FollowCameraModel.look_ahead_m, look_share).
+const VARIANTS: Array[Vector2] = [Vector2(25.0, 1.0), Vector2(25.0, 0.7), Vector2(20.0, 1.0)]
 
 
 func _initialize() -> void:
-	for look: float in LOOKS:
-		print("VIEW_PROBE look_ahead_m=%s" % look)
+	for variant: Vector2 in VARIANTS:
+		print("VIEW_PROBE look_ahead_m=%s look_share=%s" % [variant.x, variant.y])
 		for script_name: String in SCRIPTS:
-			_probe(script_name, look)
+			_probe(script_name, variant.x, variant.y)
 	quit(0)
 
 
-func _probe(script_name: String, look: float) -> void:
+func _probe(script_name: String, look: float, share: float = 1.0) -> void:
 	var recording: RaceInputScript = RouteKit.load_recording(script_name)
 	var race_setup: RaceSetup = RouteKit.setup_for(recording, 60)
 	var simulation: RaceSimulation = RaceSimulation.new()
@@ -52,6 +53,7 @@ func _probe(script_name: String, look: float) -> void:
 	var model: FollowCameraModel = FollowCameraModel.new(load(CONFIG_PATH) as FollowCameraConfig,
 			course)
 	model.look_ahead_m = look
+	model.look_share = share
 	var seconds: float = race_setup.config.tick_seconds()
 	var facts: Dictionary = {}
 	for index: int in range(1, states.size()):
@@ -78,12 +80,22 @@ func _probe(script_name: String, look: float) -> void:
 		var axis: Rect2 = ViewProjection.place_bounds(racer_view, tan_half, ASPECT,
 				PackedVector3Array([Vector3.ZERO, Vector3(0.0, body, 0.0)]))
 		var ground: bool = (_runs(before) and _runs(now))
+		var place: String = "%d:%.1f m%d sup=%.2f lift=%.2f h=%.2f" % [now.route_id, now.s,
+				now.mode, model.get_support(), model.get_lift(), now.height]
 		if ground:
 			entry["ground"] += 1
+			if axis.position.x < entry["gx"].x:
+				entry["at_xmin"] = place
+			if axis.end.x > entry["gx"].y:
+				entry["at_xmax"] = place
+			if axis.position.y < entry["gy"].x:
+				entry["at_ymin"] = place
 			entry["gx"] = Vector2(minf(entry["gx"].x, axis.position.x), maxf(entry["gx"].y, axis.end.x))
 			entry["gy"] = Vector2(minf(entry["gy"].x, axis.position.y), maxf(entry["gy"].y, axis.end.y))
 		elif now.mode == MotionState.Mode.GRINDING:
 			entry["grind"] += 1
+			if axis.position.y < entry["ry"].x:
+				entry["at_rail_ymin"] = place
 			entry["ry"] = Vector2(minf(entry["ry"].x, axis.position.y), maxf(entry["ry"].y, axis.end.y))
 		elif now.mode == MotionState.Mode.AIRBORNE:
 			entry["air"] += 1
@@ -93,17 +105,31 @@ func _probe(script_name: String, look: float) -> void:
 		var surface: Vector2 = ViewProjection.edge_margins(ViewProjection.place_bounds(view,
 				tan_half, ASPECT, points))
 		var margin: float = minf(surface.x, surface.y)
+		if margin < entry["surface"]:
+			entry["at_surface"] = place
 		entry["surface"] = minf(entry["surface"], margin)
 		if margin < 0.0:
 			entry["outside"] += 1
+	var passed: PackedStringArray = PackedStringArray()
 	for window: String in facts:
 		var entry: Dictionary = facts[window]
+		if (entry["cuts"] == 0 and entry["gx"].x >= 0.35 and entry["gx"].y <= 0.65
+				and entry["gy"].x >= 0.55 and entry["gy"].y <= 0.85 and entry["outside"] == 0
+				and (entry["grind"] == 0 or (entry["ry"].x >= 0.55 and entry["ry"].y <= 0.85))):
+			passed.append(window)
+			continue
 		print("VIEW_PROBE %s %s frames=%d cuts=%d ground=%d x=%.3f..%.3f y=%.3f..%.3f grind=%d"
 				% [script_name, window, entry["frames"], entry["cuts"], entry["ground"],
 				entry["gx"].x, entry["gx"].y, entry["gy"].x, entry["gy"].y, entry["grind"]]
 				+ " rail_y=%.3f..%.3f air=%d air_margin=%.3f surface_min=%.3f outside=%d"
 				% [entry["ry"].x, entry["ry"].y, entry["air"], entry["air_margin"],
 				entry["surface"], entry["outside"]])
+		var worst: String = ""
+		for key: String in ["at_xmin", "at_xmax", "at_ymin", "at_rail_ymin", "at_surface"]:
+			if entry.has(key):
+				worst += " %s=[%s]" % [key, entry[key]]
+		print("VIEW_PROBE_AT %s %s%s" % [script_name, window, worst])
+	print("VIEW_PROBE_PASS %s %s" % [script_name, ",".join(passed)])
 
 
 ## The feature window of a racer position, or "".

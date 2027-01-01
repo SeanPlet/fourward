@@ -35,3 +35,24 @@ at 67 % of the context arrived before any build step.
 | 9 | `tools/dev/godot --headless -s res://development/autonomy/evidence/03-route-visuals-camera/view_probe.gd` | exit 0; `cuts=0` in every window of the three runs (baseline: 1 cut at each of fork 190, merge 454, fork 544, merge 620 of route_technical); after merge 454 x 0.409..0.501 (was 0.390..0.500), after merge 620 y 0.574..0.747 (was 0.527..0.747); every other window as in the baseline (slopes, rails, S-curve still open) |
 
 Not run after build step 1: the whole default run (`tools/dev/import`, `tools/dev/run_tests`); the next session runs it first.
+
+## Session 3 (2027-01-01, claude-opus-5-5, effort max)
+
+### Build step 1 checked in a whole run
+
+| # | Command | Outcome |
+|---|---|---|
+| 10 | `tools/dev/import` | exit 0 |
+| 11 | `tools/dev/run_tests` | exit 0; `TESTS_SUMMARY suites=146 tests=1049 failed=0`; `TESTS_DURATION run_msec=59587`; hygiene `msec=4993`; `TESTS_LONG held_back=21 included=0` |
+
+### Build steps 2 and 3 (`scripts/camera/follow_camera_model.gd`): height at the racer, support, heading on curves
+
+| # | Command | Outcome |
+|---|---|---|
+| 12 | `tools/dev/run_tests -- --filter=camera` | exit 0; `suites=11 tests=49 failed=0` after the height reference at the racer, the support and the first heading (chord from the camera's place) |
+| 13 | `tools/dev/godot --headless -s res://development/autonomy/evidence/03-route-visuals-camera/view_probe.gd` (camera on the arc, pure chord from the camera, look-ahead 25, 15, 35 m) | exit 0; cuts 0 in every window; slopes, ramps and the R04 drop in the band; still outside: rails head y 0.536 (snap at route 1 s 61.0, lift 0.43 of 0.8), route_safe main 400-454 y 0.535 / x 0.298, S-curve: 25 m x 0.243..0.831 (surface inside, 0.124), 15 m x 0.323..0.681 and surface -0.032 (42 frames), 35 m x 0.192..1.029 and surface -0.056 |
+| 14 | same probe, heading = half racer bearing + half look-ahead bearing (25/0.5, 30/0.5, 25/0.6) | exit 0; S-curve x 0.354..0.683 / surface 0.025..0.031 or -0.031; main 428-454 y min 0.535 at 440.9 m with support 0 and lift 0: the outer lane of the 25 m swing lies 8.3 m from a camera placed on the centreline arc (computed: head y 0.532), so the placement, not the heading, was the cause |
+| 15 | same probe after the placement behind the racer along the camera heading on a curved course and the rail goal in the air (`_rail_below`, RAIL_LEAD_M 6 m), variants (25 m, share 1.0), (25, 0.7), (20, 1.0) | exit 0; every window of route_technical (10), route_safe (7) and route_safe_cap (7) passes for all three variants: cuts 0, ground x 0.35..0.65 and y 0.55..0.85, rails y in the band, surface 10 to 80 m ahead inside (60 ticks/s, one frame per tick; the four frame sequences are the job of the test suite). Chosen: LOOK_AHEAD_M 25, LOOK_SHARE 1.0 |
+| 16 | `tools/dev/run_tests -- --filter=camera` | exit 0; `suites=11 tests=49 failed=0` (greybox suites: model, stable view, boost view, launch view V3 rise <= half apex, avoidance, camera capture) |
+| 17 | `tools/dev/run_tests -- --filter=test_route_camera` | first run 1 failure (the fork test bounded a frame by half a tick of travel; the pair that crosses a connector is drawn at its later state, so one frame moves one tick: 0.2 m; the second run still failed by 2e-5 m of sideways drift of the lateral spring toward the branch centreline). After splitting the bound into along (one tick) and across (0.05 m): exit 0, `tests=6 failed=0`, 75 ms |
+| 18 | `tools/dev/run_tests` | exit 0; `TESTS_SUMMARY suites=147 tests=1055 failed=0`; `TESTS_DURATION run_msec=59849` (0.15 s under 60 s); hygiene `msec=5002`; `TESTS_HELD files=88 changed=0`; `engine_warnings=0` |

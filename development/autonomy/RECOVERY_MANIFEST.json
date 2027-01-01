@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "written_at": "2026-12-31T23:05:25Z",
+  "written_at": "2027-01-01T01:05:25Z",
   "mission_status": "RUNNING",
   "expiry": "2027-01-03T21:59:00Z",
   "current_task": null,
@@ -81,11 +81,6 @@
       "wait_until": null
     },
     {
-      "id": "03-route-runs",
-      "status": "PENDING",
-      "wait_until": null
-    },
-    {
       "id": "03-route-visuals-camera",
       "status": "PENDING",
       "wait_until": null
@@ -112,14 +107,14 @@
     }
   ],
   "next_eligible": [
-    "03-route-runs",
+    "03-route-visuals-camera",
     "03-traversal-audio-cues"
   ],
   "usage_exhausted": {},
-  "previous_green_commit": "98bd159b33e2560bad8703e8fc762f057f699097",
+  "previous_green_commit": "9b78c3653da8c22bfb75adc9714de9965a1fd7c1",
   "remote_verified": {
-    "green": "98bd159b33e2560bad8703e8fc762f057f699097",
-    "wip": "c44c1042f3251373e5f7ccf31074d2d23f2bb442"
+    "green": "9b78c3653da8c22bfb75adc9714de9965a1fd7c1",
+    "wip": "9de23615ea415cf60877ae66870ee656de6c9243"
   },
   "config_ref": "development/autonomy/config.json",
   "note": "Sanitized recovery manifest. Runtime state (state.json, runtime/) is local-only and not committed."

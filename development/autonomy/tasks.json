@@ -21856,7 +21856,7 @@
       "review_of": null,
       "root": "03-route-runs",
       "issues": [],
-      "status": "REVIEW",
+      "status": "PASSED",
       "sessions": 6,
       "failures": 0,
       "fingerprints": {},
@@ -21864,7 +21864,7 @@
       "unknown_waits": 0,
       "transient_retries": 0,
       "blocker": null,
-      "commit": null,
+      "commit": "88965f93fcab951d1a817f44aeeddb7cf36bdabf",
       "snapshot": "688f209867e86b1fff7dcbd5f07b1c9aafafbf6d",
       "verdicts": [],
       "history": [
@@ -21939,6 +21939,12 @@
           "from": "RUNNING",
           "to": "REVIEW",
           "note": "awaiting independent review"
+        },
+        {
+          "at": "2027-01-01T01:05:25Z",
+          "from": "REVIEW",
+          "to": "PASSED",
+          "note": "accepted"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -22128,8 +22134,8 @@
       "review_of": null,
       "root": "03-route-visuals-camera",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "RUNNING",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -22139,7 +22145,14 @@
       "commit": null,
       "snapshot": null,
       "verdicts": [],
-      "history": [],
+      "history": [
+        {
+          "at": "2027-01-01T01:05:30Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        }
+      ],
       "created_by": "plan:PLAN-03",
       "priority": 0,
       "repair_cycle": 0,
@@ -22147,7 +22160,8 @@
       "last_failure": null,
       "changed_files": [],
       "id": "03-route-visuals-camera",
-      "phase": "03"
+      "phase": "03",
+      "lineage_started_at": "2027-01-01T01:05:30Z"
     },
     {
       "kind": "build",
@@ -23749,8 +23763,8 @@
       "review_of": "03-route-runs",
       "root": "03-route-runs",
       "issues": [],
-      "status": "PENDING",
-      "sessions": 0,
+      "status": "PASSED",
+      "sessions": 1,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -23759,16 +23773,58 @@
       "blocker": null,
       "commit": null,
       "snapshot": null,
-      "verdicts": [],
-      "history": [],
+      "verdicts": [
+        {
+          "n": 1,
+          "verdict": "PASS",
+          "valid": true,
+          "at": "2027-01-01T01:05:25Z",
+          "sha": "9de23615ea415cf60877ae66870ee656de6c9243",
+          "record": "development/autonomy/reviews/REV-03-route-runs-1.json"
+        }
+      ],
+      "history": [
+        {
+          "at": "2027-01-01T00:51:46Z",
+          "from": "PENDING",
+          "to": "RUNNING",
+          "note": "session 1 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T01:05:25Z",
+          "from": "RUNNING",
+          "to": "PASSED",
+          "note": "review PASS"
+        }
+      ],
       "created_by": "supervisor:03-route-runs",
       "priority": 8,
       "repair_cycle": 0,
       "diagnosed": false,
       "last_failure": null,
-      "changed_files": [],
+      "changed_files": [
+        "development/autonomy/evidence/REV-03-route-runs/COMMANDS.md",
+        "development/autonomy/evidence/REV-03-route-runs/race_speed_probe.gd",
+        "development/autonomy/evidence/REV-03-route-runs/reviewer_probe.gd",
+        "development/autonomy/evidence/REV-03-route-runs/route_comparison_review.jsonl",
+        "development/autonomy/handovers/REV-03-route-runs.md"
+      ],
       "id": "REV-03-route-runs",
-      "phase": "03"
+      "phase": "03",
+      "under_review_sha": "9de23615ea415cf60877ae66870ee656de6c9243",
+      "under_review_tree": "99b093f6559c4f5dfbf552cee9dbacbb3789da97",
+      "last_result": {
+        "status": null,
+        "summary": null,
+        "tests": null,
+        "self_check": null,
+        "next_action": "Accept 03-route-runs at the reviewed snapshot and schedule the next eligible Phase 03 task (03-route-visuals-camera). Also schedule a separate bounded task with tests/hygiene (and tests/harness) in scope for ISS-1 / KI-080 before the next task adds scripts: the unfiltered default run has only about 66 ms of load-test headroom and about 0.45 s of 60 s run-time headroom (KI-066). KI-079 (fork ticks in CleanFinishChecker) stays open for a task with scripts/race in scope.",
+        "commit_message": null,
+        "evidence": null,
+        "blocker": null,
+        "verdict": "PASS",
+        "reason": "Every acceptance criterion passes on current, reproduced evidence. I re-ran the comparison tool and its output is byte-identical to the builder's JSONL apart from the summary line. An independent probe (own step loop, per-tick hash repeat, own draft and ranking judge) and a race speed probe found no failure.\n\n- **AC1:** the safe, technical and 18 m/s cap scripts finish validated and clean at 60 and 120 ticks/s, and repeats give equal hashes.\n- **AC2:** the technical finish is 3.470 s (60) and 3.471 s (120) before the safe one. Forward speed never exceeds 18 m/s in any run.\n- **AC3:** the recovery run takes one minor hit on the elevated branch, recovers on it in the same stage, rejoins and finishes validated at 54.08 s.\n- **AC4:** draft FLOW is paid only behind a same-route leader, and no merge swaps a pair.\n- **AC5:** the default-run suite replays all eight pinned finishes and hashes. BALANCE_NOTES §6 holds the route tables and findings with proposals. Import and the default run exit 0 with failed=0 and run_msec under 60 s (59169 recorded, 59547 reproduced).\n\nScope is respected: no scripts/ or scenes/ change, the pilot is rule-based rather than an AI, and the G1 definition is unchanged. There is one minor non-blocking issue: a filtered hygiene run now fails its 5000 ms load-time limit (KI-080). It lies outside this task's scope and is recorded by the builder."
+      }
     }
   ],
   "phases": {

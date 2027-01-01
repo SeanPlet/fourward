@@ -13,6 +13,14 @@ const TOLERANCE: float = 0.0001
 ## The meshes hold 32-bit numbers: at 720 m one step of such a number is 0.00006 m.
 const MESH_TOLERANCE_M: float = 0.002
 const VERTICES_PER_BOX: int = 24
+## The route display (task 03-route-visuals-camera): its kinds, its longest step along a route, the
+## height of its lines above the surface, the distance within which a point is the point of the
+## data, and within which the two sides of a connector coincide.
+const ROUTE_KINDS: Array[StringName] = [&"route", &"edge", &"connector", &"rail", &"gate"]
+const ROUTE_STEP_M: float = 2.0
+const ROUTE_LIFT_M: float = 0.05
+const POINT_TOLERANCE_M: float = 0.0001
+const COINCIDE_M: float = 0.001
 
 var _shell: GameManager = null
 var _tools: Node = null
@@ -169,10 +177,157 @@ func test_the_race_is_the_same_with_the_display_and_without_it() -> void:
 	check_eq(hashes_with, hashes_without, "state hash of every tick, with and without the display")
 
 
-func _make_shell(is_debug_build: bool) -> GameManager:
+## The route display of MASTER 15 (task 03-route-visuals-camera) on the Phase 03 course, shown by
+## the same display: every route drawn along its centreline and both edges from 0 to its length in
+## equal steps of at most `ROUTE_STEP_M`, `ROUTE_LIFT_M` above its surface; per connector a line
+## across the lanes that it joins on each of its two routes, the two lying on each other within
+## `COINCIDE_M` for a fork and a merge; every rail from its start to its end at the height of its
+## profile; and a frame at every gate of every route. Every point is computed here from the data.
+func test_the_route_display_draws_every_route_connector_rail_and_gate_of_a_course() -> void:
+	var shell: GameManager = _make_shell(true, ["--course=phase03"])
+	var tools: Node = shell.get_context().debug_tools if shell.get_context() != null else null
+	var display: Node3D = tools.call(&"get_collision_display") if tools != null else null
+	if not check_not_null(display, "the Phase 03 shell has a collision display"):
+		shell.free()
+		return
+	var course: RaceCourse = shell.get_race_screen().get_course()
+	check_eq(course.course_id, &"metro_phase03", "course of the display")
+	var total: int = 0
+	for kind: StringName in ROUTE_KINDS:
+		total += (display.call(&"route_lines", kind) as PackedVector3Array).size()
+	check_eq(display.call(&"route_vertex_count"), total, "line vertices of the route display")
+	_check_routes(course, display.call(&"route_lines", &"route"),
+			display.call(&"route_lines", &"edge"))
+	_check_connectors(course, display.call(&"route_lines", &"connector"))
+	_check_rails(course, display.call(&"route_lines", &"rail"))
+	_check_gates(course, display.call(&"route_lines", &"gate"))
+	shell.free()
+
+
+func _check_routes(course: RaceCourse, centre: PackedVector3Array,
+		edges: PackedVector3Array) -> void:
+	var at: int = 0
+	var edge_at: int = 0
+	for route_id: int in course.route_count():
+		var length: float = course.route_length_m if route_id == 0 else (
+				course.routes[route_id - 1].length_m)
+		var half: float = 0.5 * float(course.lane_count_on(route_id)) * course.lane_width_m
+		var count: int = ceili(length / ROUTE_STEP_M)
+		var wrong: int = 0
+		for index: int in count:
+			var s0: float = length * float(index) / float(count)
+			var s1: float = (length if index == count - 1
+					else length * float(index + 1) / float(count))
+			if (at + 1 >= centre.size() or edge_at + 3 >= edges.size()):
+				wrong += 1
+				break
+			wrong += _far(centre[at], course.to_world(route_id, s0, 0.0, ROUTE_LIFT_M))
+			wrong += _far(centre[at + 1], course.to_world(route_id, s1, 0.0, ROUTE_LIFT_M))
+			for side: int in 2:
+				var lateral: float = -half if side == 0 else half
+				wrong += _far(edges[edge_at + 2 * side],
+						course.to_world(route_id, s0, lateral, ROUTE_LIFT_M))
+				wrong += _far(edges[edge_at + 2 * side + 1],
+						course.to_world(route_id, s1, lateral, ROUTE_LIFT_M))
+			at += 2
+			edge_at += 4
+		check_eq(wrong, 0,
+				"route %d: points of its centreline and its edges off the data" % route_id)
+	check_eq(at, centre.size(), "centreline points: every route, nothing else")
+	check_eq(edge_at, edges.size(), "edge points: both edges of every route, nothing else")
+
+
+func _check_connectors(course: RaceCourse, points: PackedVector3Array) -> void:
+	if not check_eq(points.size(), 8 * course.connectors.size(), "four segments per connector"):
+		return
+	var half: float = 0.5 * course.lane_width_m
+	for index: int in course.connectors.size():
+		var connector: RouteConnector = course.connectors[index]
+		var first: int = 8 * index
+		var sides: Array = [
+			[connector.from_route, connector.from_s, connector.from_lanes],
+			[connector.to_route, connector.to_s, connector.to_lanes],
+		]
+		for side: int in 2:
+			var route_id: int = sides[side][0]
+			var s: float = sides[side][1]
+			var lanes: PackedInt32Array = sides[side][2]
+			var left: Vector3 = course.to_world(route_id, s,
+					course.lane_center_on(route_id, lanes[0]) - half, ROUTE_LIFT_M)
+			var right: Vector3 = course.to_world(route_id, s,
+					course.lane_center_on(route_id, lanes[lanes.size() - 1]) + half, ROUTE_LIFT_M)
+			check_eq(_far(points[first + 4 * side], left)
+					+ _far(points[first + 4 * side + 1], right), 0,
+					"connector %d, side %d: the line across its lanes" % [index, side])
+			check(points[first + 4 * side + 3].y > points[first + 4 * side + 2].y,
+					"connector %d, side %d: a post stands up" % [index, side])
+		if connector.kind != RouteConnector.Kind.DROP:
+			check(points[first].distance_to(points[first + 4]) <= COINCIDE_M
+					and points[first + 1].distance_to(points[first + 5]) <= COINCIDE_M,
+					"connector %d: both sides coincide in the world (%.6f m, %.6f m)" % [index,
+					points[first].distance_to(points[first + 4]),
+					points[first + 1].distance_to(points[first + 5])])
+
+
+func _check_rails(course: RaceCourse, points: PackedVector3Array) -> void:
+	check(course.rails.size() >= 1, "the course has rails")
+	var at: int = 0
+	for rail: GrindRail in course.rails:
+		var lateral: float = course.lane_center_on(rail.route_id, rail.lane)
+		var start: Vector3 = course.to_world(rail.route_id, rail.start_s, lateral,
+				rail.height_at(rail.start_s))
+		var end: Vector3 = course.to_world(rail.route_id, rail.end_s, lateral,
+				rail.height_at(rail.end_s))
+		if not check(at < points.size() and _far(points[at], start) == 0,
+				"rail %d starts at its data" % rail.id):
+			return
+		var least: int = ceili((rail.end_s - rail.start_s) / ROUTE_STEP_M)
+		var segments: int = 0
+		while at + 1 < points.size() and _far(points[at + 1], end) != 0:
+			if at + 2 >= points.size() or _far(points[at + 1], points[at + 2]) != 0:
+				break
+			at += 2
+			segments += 1
+		if not check(at + 1 < points.size() and _far(points[at + 1], end) == 0,
+				"rail %d: a chain of segments to its end" % rail.id):
+			return
+		at += 2
+		segments += 1
+		check(segments >= least, "rail %d: %d segments of at most %s m" % [rail.id, segments,
+				ROUTE_STEP_M])
+	check_eq(at, points.size(), "rail points: every rail, nothing else")
+
+
+func _check_gates(course: RaceCourse, points: PackedVector3Array) -> void:
+	# Per gate its route and its place, in the order of the routes (a list keeps 64-bit numbers).
+	var gates: Array[Array] = []
+	for gate_s: float in course.checkpoints:
+		gates.append([0, gate_s])
+	gates.append([0, course.finish_s])
+	for route_id: int in range(1, course.route_count()):
+		for gate_s: float in course.routes[route_id - 1].gate_s:
+			gates.append([route_id, gate_s])
+	check(gates.size() > course.checkpoints.size() + 1, "the branches have gates of their own")
+	if not check_eq(points.size(), 8 * gates.size(), "four segments per gate of every route"):
+		return
+	for index: int in gates.size():
+		var route_id: int = gates[index][0]
+		var gate_s: float = gates[index][1]
+		var half: float = 0.5 * float(course.lane_count_on(route_id)) * course.lane_width_m
+		var first: int = 8 * index
+		check_eq(_far(points[first], course.to_world(route_id, gate_s, -half, ROUTE_LIFT_M))
+				+ _far(points[first + 1], course.to_world(route_id, gate_s, half, ROUTE_LIFT_M)), 0,
+				"gate %d (route %d at %s m): the line across its lanes" % [index, route_id, gate_s])
+		var beam: float = points[first + 6].y - course.to_world(route_id, gate_s, 0.0, 0.0).y
+		check_near(beam, CourseVisuals.GATE_CLEARANCE_M, MESH_TOLERANCE_M,
+				"gate %d: the beam at the clearance of the gates" % index)
+
+
+func _make_shell(is_debug_build: bool,
+		arguments: PackedStringArray = PackedStringArray()) -> GameManager:
 	var scene: PackedScene = load(SHELL_SCENE_PATH) as PackedScene
 	var shell: GameManager = scene.instantiate() as GameManager
-	shell.user_args = UserArgs.new()
+	shell.user_args = UserArgs.new(arguments)
 	shell.embedded = true
 	shell.debug_build_check = func() -> bool: return is_debug_build
 	scene_tree().root.add_child(shell)
@@ -209,6 +364,11 @@ func _run_and_hash(screen: RaceScreen, ticks: int, display: Node3D) -> PackedInt
 			display.call(&"refresh")
 		hashes.append(driver.get_simulation().state_hash())
 	return hashes
+
+
+## 1 if two points lie further apart than `POINT_TOLERANCE_M`, else 0 (for counting).
+func _far(found: Vector3, wanted: Vector3) -> int:
+	return 1 if found.distance_to(wanted) > POINT_TOLERANCE_M else 0
 
 
 ## The world box of a proxy box that is given in track-local metres of route 0.

@@ -86,3 +86,52 @@ the pieces path of `scripts/environment/course_visuals.gd`, `tests/environment/t
 
 Not run in session 4: `tools/dev/run_tests -- --long` (the two moved tests are in it; the next session runs it
 and keeps the output).
+
+## Session 5 (2027-01-01, claude-opus-5-5, effort max)
+
+### Baseline of the session (tree of session 4)
+
+| # | Command | Outcome |
+|---|---|---|
+| 28 | `tools/dev/import` | exit 0 |
+| 29 | `tools/dev/run_tests` | exit 0; `TESTS_SUMMARY suites=148 tests=1056 failed=0`; `TESTS_DURATION run_msec=59094`; `TESTS_LONG held_back=23 included=0`; hygiene `msec=4778`; `engine_warnings=0` |
+
+### The course seam (`--course=phase03`) and the rendered runs of the Phase 03 course
+
+`scripts/app/game_manager.gd` (argument `--course=greybox|phase03`, assembly of the Phase 03 course, run limit by
+course), `scripts/app/app_context.gd` (`course_name`, `branch_previews`), `scripts/app/race_screen.gd` (the previews
+to `CourseVisuals.build`), `scripts/app/scripted_race_runs.gd` (scripts by course, `RouteWays`, key `fork_ticks`).
+
+| # | Command | Outcome |
+|---|---|---|
+| 30 | `tools/dev/run_tests -- --filter=tests/app/ --long` | exit 0; `TESTS_SUMMARY suites=5 tests=52 failed=0`; `TESTS_LONG held_back=0 included=1`: the long test plays `route_safe` and `route_technical` in the shell with `--course=phase03 --script-runs=2` (headless, driver advanced by the test) and both lines equal the headless pins of `tests/track_generation/test_route_runs.gd` at 60 ticks/s (finish 3594 fraction 0.5373123040162597 hash 2065c226dd4e67a6 samples 3e1bee605094b788; finish 3386 fraction 0.3637355731591779 hash 7b220ce95c8d8d35 samples 0d90838da1b35d2a), clean, `fork_ticks` 0 and 2. Filtered suite times: test_game_manager.gd 1803 ms (first compile of the track generation scripts in this process), test_scripted_race_runs.gd 2180 ms |
+
+### The cost of drawing the Phase 03 course (`cost_probe.gd`, evidence only)
+
+| # | Command | Outcome |
+|---|---|---|
+| 31 | `tools/dev/godot --headless -s res://development/autonomy/evidence/03-route-visuals-camera/cost_probe.gd` | exit 0; `assemble_usec=6630` and `6956`, `pieces_usec=8224`/`8484`, **`visuals_usec=192099` and `141421`** (`CourseVisuals.build`) |
+| 32 | same, with the parts | exit 0; `pieces=1200 solid=136`; `mesh_usec=129896`/`163320` (corners and triangles), `colliders_usec=756`/`767`: the cost is the 8 calls of `RaceCourse.to_world` per piece |
+| 33 | same, after `RoutePieces.corners` takes the 2 frames of a piece once (same formula as `to_world`) | exit 0; `visuals_usec=75312` and `68441` |
+| 34 | same, with the frames shared by every piece of one build (`known`) | exit 0; **`visuals_usec=57356` and `50483`** |
+| 35 | `tools/dev/run_tests -- --filter=tests/environment/` | exit 0; `suites=3 tests=17 failed=0`; test_route_visuals.gd 798 ms (filtered; 1028 ms in row 24): every mesh vertex is still the corner computed in the suite |
+
+### The route display of F3 (`scripts/debug/route_lines.gd`, `scripts/debug/collision_display.gd`)
+
+| # | Command | Outcome |
+|---|---|---|
+| 36 | `tools/dev/import` | exit 0; registers `RouteLines` |
+| 37 | `tools/dev/run_tests -- --filter=tests/debug/` | exit 0; `suites=2 tests=7 failed=0`; test_collision_display.gd 1062 ms (filtered) with the new test on the Phase 03 course |
+| 38 | `tools/dev/run_tests` | exit 1: only `tests/hygiene/test_scripts.gd` (9 lines of the new code over 100 columns); `TESTS_SUMMARY suites=148 tests=1058 failed=1`; `TESTS_DURATION run_msec=59300` |
+
+### The offscreen indicators of rivals on other routes and heights (`RaceScreen.marker_place`)
+
+| # | Command | Outcome |
+|---|---|---|
+| 39 | `tools/dev/run_tests -- --filter=tests/app/test_game_manager` | exit 1: my check assumed that the first frame after a restore draws the state from before it; the driver draws the restored state as the earlier one (the screen was right: place at route 1 s 120.0, y 4.2 = deck 3.2 + 1.0) |
+| 40 | same, after the check draws two ticks on route 1 and the rule across a connector is checked on two states of its own | exit 0; `tests=8 failed=0`; 1752 ms (filtered, with the first compile of the track generation scripts) |
+| 41 | `tools/dev/run_tests` | exit 1: only `tests/hygiene/test_scripts.gd` (one comment line of `tests/app/test_game_manager.gd` with 101 columns); `TESTS_SUMMARY suites=148 tests=1058 failed=1`; `TESTS_INFO passed=1057 engine_warnings=0`; `TESTS_LONG held_back=24 included=0`; **`TESTS_DURATION run_msec=59085`** |
+| 42 | `tools/dev/run_tests -- --filter=tests/hygiene/` (after re-wrapping that comment) | exit 0; `tests=7 failed=0` (suite 5181 ms filtered) |
+
+Not run after row 42 in session 5: the whole default run on the final tree (the change after row 41 is the
+re-wrap of one comment); the next session runs `tools/dev/import` and `tools/dev/run_tests` first.

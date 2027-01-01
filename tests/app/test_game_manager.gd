@@ -7,6 +7,8 @@ extends "res://tests/harness/suite.gd"
 ##
 ## This file names no class of scripts/debug (layer rule R9): the module is a plain `Node`.
 
+const RaceKit := preload("res://tests/race/race_kit.gd")
+
 const SHELL_SCENE_PATH: String = "res://scenes/app/game_manager.tscn"
 const RACE_SCREEN_PATH: String = "res://scenes/race/race_screen.tscn"
 const DEBUG_SCENE_FOLDER: String = "res://scenes/debug/"
@@ -124,6 +126,13 @@ func test_wrong_arguments_end_the_shell_with_exit_code_1() -> void:
 			"--out needs a path that ends with .jsonl, got \"res://a/../x.jsonl\"")
 	_check_refused(["--script-runs=1", "--script-runs=2", "--out=res://x.jsonl"],
 			"argument given twice: --script-runs")
+	# Task 03-route-visuals-camera: the course by its name, and the races of its recorded scripts.
+	_check_refused(["--course=metro"], "--course needs one of greybox, phase03, got \"metro\"")
+	_check_refused(["--course="], "--course needs one of greybox, phase03, got \"\"")
+	_check_refused(["--course=phase03", "--script-runs=3", "--out=res://x.jsonl"],
+			"--script-runs needs a whole number from 1 to 2, got 3")
+	_check_refused(["--course=greybox", "--script-runs=11", "--out=res://x.jsonl"],
+			"--script-runs needs a whole number from 1 to 10, got 11")
 
 
 func test_a_refused_shell_writes_no_file() -> void:
@@ -154,6 +163,103 @@ func test_a_course_override_is_the_course_of_the_context_and_of_the_race() -> vo
 		return
 	check(screen.get_course() == course, "the race screen races the override")
 	check(screen.get_driver().is_running(), "the race is running")
+
+
+## The course seam of task 03-route-visuals-camera: `--course=phase03` assembles the Phase 03 course
+## from its layout and the registry, puts it and the previews of its forks into the context, and the
+## race screen races it and draws every route of it from `RoutePieces` with the arrows of both
+## previews. Without the argument the shell takes the greybox course (the first test).
+func test_the_phase03_course_is_assembled_into_the_context_and_raced_on_the_screen() -> void:
+	if not _start_shell(["--course=phase03"], false):
+		return
+	check_eq(_finish_count, 0, "the shell was not refused: %s" % _report_line)
+	var context: AppContext = _shell.get_context()
+	if not check_not_null(context, "the shell has a context"):
+		return
+	check_eq(context.course_name, GameManager.COURSE_PHASE03, "course name")
+	if not check_not_null(context.course, "the context has a course"):
+		return
+	check_eq(context.course.course_id, &"metro_phase03", "course")
+	check_eq(context.course.route_count(), 3, "routes of the Phase 03 course")
+	check_eq(context.branch_previews.size(), 2, "previews of the two forks")
+	var screen: RaceScreen = _shell.get_race_screen()
+	if not check_not_null(screen, "the shell shows the race screen"):
+		return
+	check(screen.get_course() == context.course, "the race screen races the assembled course")
+	check(screen.get_driver().is_running(), "the race is running")
+	var visuals: CourseVisuals = screen.get_visuals()
+	check_not_null(visuals.route_pieces(), "every route is drawn from the pieces")
+	var arrows: int = 0
+	for preview: BranchPreview in context.branch_previews:
+		arrows += context.course.lane_count_on(
+				context.course.connectors[preview.connector].from_route)
+	check_eq(visuals.arrow_count(), arrows, "an arrow in every lane of both previews")
+	# The offscreen indicator of a rival on another route and at another height points at its
+	# place on its own route: a rival put by a restore onto the deck of the elevated branch
+	# (route 1, 3.2 m above the ground there), then in the air above it.
+	var race_setup: RaceSetup = RaceSetup.new()
+	race_setup.match_id = RaceScreen.LOCAL_MATCH_ID
+	race_setup.race_id = screen.get_race_number() + 1
+	race_setup.race_seed = RaceScreen.LOCAL_RACE_SEED
+	race_setup.first_event_id = screen.get_event_bus().last_event_id() + 1
+	race_setup.config = context.simulation_config
+	race_setup.movement = context.movement_config
+	race_setup.course = context.course
+	race_setup.flow = context.flow_config
+	race_setup.racer_slots = PackedInt32Array([0, 1])
+	if not check_eq(screen.start_race(race_setup), OK, "a race of two racers starts"):
+		return
+	var driver: SimulationDriver = screen.get_driver()
+	driver.auto_advance = false
+	var tick: float = context.simulation_config.tick_seconds()
+	for height: float in [0.0, 1.5]:
+		var state: RaceState = RaceKit.read_state(driver.get_simulation())
+		var rival: MotionState = state.racer_of_slot(1).motion
+		rival.route_id = 1
+		rival.s = 120.0
+		rival.lateral = context.course.lane_center_on(1, 2)
+		rival.lane_from = 2
+		rival.lane_to = 2
+		rival.height = height
+		if not check_eq(RaceKit.write_state(driver.get_simulation(), state), OK,
+				"restore with the rival on route 1 at %s m" % height):
+			return
+		# Two ticks: the frame then draws two states of the rival on route 1.
+		driver.advance(tick)
+		driver.advance(tick)
+		screen.refresh_view(tick)
+		var drawn: RaceState = driver.get_previous_state()
+		var before: MotionState = drawn.racer_of_slot(1).motion
+		var now: MotionState = driver.get_current_state().racer_of_slot(1).motion
+		var places: PackedVector3Array = screen.get_marker_places()
+		if not check_eq(places.size(), 1, "one place for the one rival"):
+			return
+		var wanted: Vector3 = RaceScreen.marker_place(context.course, before, now,
+				driver.get_interpolation_fraction())
+		check(now.route_id == 1 and places[0].distance_to(wanted) < 0.000001,
+				"the indicator points at the rival on route %d: %s, wanted %s" % [now.route_id,
+				places[0], wanted])
+		var surface: Vector3 = context.course.to_world(1, now.s, now.lateral, 0.0)
+		check(surface.y > 3.0, "the deck of route 1 lies above the ground: %.3f m" % surface.y)
+		# Independently of `marker_place`: the track-local place of the drawn moment on route 1,
+		# 1 m above the feet (one tick of travel: a chord and its arc differ by far less than 1 cm).
+		var share: float = clampf(driver.get_interpolation_fraction(), 0.0, 1.0)
+		var feet: Vector3 = context.course.to_world(1, lerpf(before.s, now.s, share),
+				lerpf(before.lateral, now.lateral, share), lerpf(maxf(before.height, 0.0),
+				maxf(now.height, 0.0), share) + RaceScreen.MARKER_HEIGHT_M)
+		check(before.route_id == 1 and places[0].distance_to(feet) < 0.01,
+				"%s m above the feet of the rival on route 1 at %.2f m: %s, wanted %s"
+				% [RaceScreen.MARKER_HEIGHT_M, height, places[0], feet])
+	# Across a connector between the two drawn states the indicator points at the later state.
+	var on_main: MotionState = MotionState.new()
+	on_main.s = 189.9
+	var on_branch: MotionState = MotionState.new()
+	on_branch.route_id = 1
+	on_branch.s = 0.1
+	on_branch.lateral = context.course.lane_center_on(1, 0)
+	check(RaceScreen.marker_place(context.course, on_main, on_branch, 0.3).distance_to(
+			context.course.to_world(1, 0.1, on_branch.lateral, RaceScreen.MARKER_HEIGHT_M))
+			< 0.000001, "across a connector: the later state")
 
 
 ## Instantiates the shell as an embedded node whose debug-build check gives the stated answer.

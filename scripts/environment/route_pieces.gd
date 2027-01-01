@@ -152,10 +152,22 @@ static func make_piece(route_id: int, s0: float, s1: float, lateral0: float, lat
 
 
 ## The eight corners of a piece in the world: corner `n` has bit 0 for the far end (`S1`), bit 1
-## for the right side (`LATERAL1`) and bit 2 for the top.
-static func corners(course: RaceCourse, piece: PackedFloat64Array) -> PackedVector3Array:
+## for the right side (`LATERAL1`) and bit 2 for the top. Each is `RaceCourse.to_world` of its
+## values, computed as `to_world` computes it from the centreline frame of its end: the frame of
+## each end is taken once, and with `known` (route id -> position -> frame, filled here) once for
+## every piece of one build that ends there (the cost of the 1200 pieces of the Phase 03 course,
+## COMMANDS.md of the task).
+static func corners(course: RaceCourse, piece: PackedFloat64Array,
+		known: Dictionary[int, Dictionary] = {}) -> PackedVector3Array:
 	var found: PackedVector3Array = PackedVector3Array()
 	var route_id: int = int(piece[ROUTE])
+	if not known.has(route_id):
+		known[route_id] = {}
+	var own: Dictionary = known[route_id]
+	for s: float in [piece[S0], piece[S1]]:
+		if not own.has(s):
+			own[s] = course.centerline_transform(route_id, s)
+	var frames: Array[Transform3D] = [own[piece[S0]], own[piece[S1]]]
 	for corner: int in 8:
 		var far: bool = (corner & 1) != 0
 		var height: float = 0.0
@@ -163,8 +175,9 @@ static func corners(course: RaceCourse, piece: PackedFloat64Array) -> PackedVect
 			height = piece[TOP1] if far else piece[TOP0]
 		else:
 			height = piece[BOTTOM1] if far else piece[BOTTOM0]
-		found.append(course.to_world(route_id, piece[S1] if far else piece[S0],
-				piece[LATERAL1] if (corner & 2) != 0 else piece[LATERAL0], height))
+		var frame: Transform3D = frames[1 if far else 0]
+		var lateral: float = piece[LATERAL1] if (corner & 2) != 0 else piece[LATERAL0]
+		found.append(frame.origin + frame.basis.x * lateral + frame.basis.y * height)
 	return found
 
 

@@ -10,8 +10,15 @@ var user_args: UserArgs = null
 ## The tick settings and the tunables of the movement, as the data files hold them.
 var simulation_config: SimulationConfig = null
 var movement_config: MovementConfig = null
-## The course of the race: in Phase 01 the hand-authored greybox course.
+## The course of the race: the hand-authored greybox course, or with `--course=phase03` the
+## Phase 03 course assembled from its segments (task 03-route-visuals-camera).
 var course: RaceCourse = null
+## The name of `--course` that chose it (`GameManager.COURSE_NAMES`); the scripted runs take the
+## recorded scripts of that course (`ScriptedRaceRuns.script_paths`).
+var course_name: String = ""
+## The previews of the forks of the course (`CourseAssembly.previews`), which a `RaceCourse`
+## does not hold: the race screen draws their arrows. Empty for the greybox course.
+var branch_previews: Array[BranchPreview] = []
 ## The tunables of the follow camera, as the data file holds them (TD-038).
 var camera_config: FollowCameraConfig = null
 ## The FLOW tunables of every race of the shell, as resources/flow/flow_config.tres holds them

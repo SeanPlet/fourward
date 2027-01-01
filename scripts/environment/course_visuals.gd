@@ -505,11 +505,13 @@ func _commit_batches() -> void:
 ## One `MeshInstance3D` per batch of the pieces of `RoutePieces`, and a convex collider for each
 ## solid piece.
 func _commit_pieces() -> void:
+	# The frame of every piece end, taken once for all batches (`RoutePieces.corners`).
+	var known: Dictionary[int, Dictionary] = {}
 	for batch: StringName in _route_pieces.batches():
 		var vertices: PackedVector3Array = PackedVector3Array()
 		var normals: PackedVector3Array = PackedVector3Array()
 		for piece: PackedFloat64Array in _route_pieces.pieces_of(batch):
-			var corners: PackedVector3Array = RoutePieces.corners(_course, piece)
+			var corners: PackedVector3Array = RoutePieces.corners(_course, piece, known)
 			append_piece_triangles(corners, vertices, normals)
 			if piece[RoutePieces.SOLID] > 0.5:
 				var shape: ConvexPolygonShape3D = ConvexPolygonShape3D.new()

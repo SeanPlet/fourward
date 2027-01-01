@@ -83,3 +83,41 @@ the committed scripts exactly; second runs equal).
 test_route_runs.gd (fixed afterwards, NOT yet re-run). Suite time in the whole run: 993 ms.
 `time_probe.gd` (this folder): 8 races side by side 914 to 943 ms against 343 ms for the slowest alone (12 threads);
 batches of 2 / 4 are slower (1299 / 1070 ms).
+
+## 5. Session 4 (2027-01-01)
+
+- `tools/dev/import` -> exit 0, no error line.
+- `tools/dev/run_tests` (tree as left by session 3) -> exit 1, `TESTS_DURATION run_msec=59249`,
+  `TESTS_SUMMARY suites=146 tests=1049 failed=1`. `tools/dev/run_tests -- --filter=hygiene` named the failure:
+  `test_route_runs.gd:8 has 101 columns` (the session-3 rewrap had left one long line), and in that cold filtered
+  run `test_every_script_loads_without_an_error -- took 5174 ms, over its limit of 5000 ms`.
+- Fix: test_route_runs.gd header line 8 rewrapped (comment only). A regex scan of tests/track_generation/*.gd for
+  lines over 100 columns (a tab counts 4) found none.
+- `tools/dev/run_tests -- --filter=hygiene` again -> exit 1: the column rule passes; the load test `took 5140 ms,
+  over its limit of 5000 ms` (suite 5403 ms). In a filtered run the runner still loads every suite file in order, so
+  the load test compiles what the suites after `hygiene/` need, this task's six scripts included. In the whole run
+  it passes (below). tests/hygiene is outside this task's scope: recorded as a known issue (to write).
+- Probes (this folder, evidence only):
+  `tools/dev/godot --headless -s res://development/autonomy/evidence/03-route-runs/load_probe.gd` -> `LOAD_PROBE
+  scripts=414 others=408 missing=0 others_msec=10509 route_runs_msec=262` (route_run_kit with the pilot 121 ms,
+  route_race_kit 57, route_comparison 36, record_route_runs 20, test_route_runs 29).
+  `tools/dev/godot --headless -s res://development/autonomy/evidence/03-route-runs/pool_probe.gd` -> the eight races
+  in one group: low priority (as `Kit.run_side_by_side`) 916 / 925 ms; high priority with 4, 6, 8 tasks 949 / 944,
+  1034 / 1019, 1071 / 1057 ms; every finish and hash equal (`same_finishes=true`). Kept: the default group.
+  `tools/dev/godot --headless -s res://development/autonomy/evidence/03-route-runs/step_probe.gd` -> one race at
+  120 ticks/s: route_safe bare 213 ms, with the checker 274, the kit 324; route_safe_cap 150 / 171 / 221;
+  route_technical 217 / 281 / 330; route_recovery 215 / 282 / 338 (the step is most of the cost).
+  `tools/dev/godot --headless -s res://development/autonomy/evidence/03-route-runs/time_probe.gd` -> side by side
+  961 ms; alone 181, 340, 109, 214, 162, 327, 172, 329 ms (safe, cap, technical, recovery at 60 / 120).
+- Comparison tool again on this tree:
+  `tools/dev/godot --headless -s res://tests/track_generation/route_comparison.gd -- --out=res://development/autonomy/evidence/03-route-runs/route_comparison.jsonl`
+  -> exit 0, `ROUTE_COMPARISON_SUMMARY {"exit_code":0,"experiments_failed":0,"g1_pass":true,"lines":35,
+  "msec":13203,"race_rates_failed":0,"verdict":"pass"}`; every finish tick, fraction and time equal to sections 2
+  and 3 (technical minus safe -3.4695596121809515 s at 60, -3.4708416112831415 s at 120).
+- Four-racer table: `tools/dev/godot --headless -s res://development/autonomy/evidence/03-route-runs/race_table.gd`
+  -> exit 0, `RACE_TABLE_SUMMARY races=2`; its output is `RACE_TABLE.md` of this folder.
+- `tools/dev/run_tests` on the final code -> exit 0: `TESTS_DURATION run_msec=59811 since_engine_start_msec=60033`,
+  `TESTS_INFO passed=1049 skipped=0 engine_warnings=0`, `TESTS_SUMMARY suites=146 tests=1049 failed=0`,
+  `TESTS_HELD files=88 changed=0`, `TESTS_LONG held_back=21 included=0`. Suite times: test_route_runs 1003 ms,
+  hygiene/test_scripts 4979 ms (4705 to 4771 ms in the last runs before this task). run_msec: 57830 before this
+  task (section 1); 59624 (session 3), 59249 and 59811 (session 4) with its suite: 0.19 to 0.75 s under 60 s.

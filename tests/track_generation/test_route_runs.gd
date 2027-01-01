@@ -5,8 +5,8 @@ extends "res://tests/harness/suite.gd"
 ## from the pilot tests/track_generation/route_run_pilot.gd, each played once per tick rate by
 ## tests/track_generation/route_run_kit.gd, the eight races stepped side by side. Each run replays
 ## to its pinned finish (tick and fraction), its hash at the finish and the digest of every sample
-## that tests/track_generation/route_comparison.gd recorded in two runs (`PINS`), so it repeats them;
-## each run shows what `RouteRunKit.run_problems` asks (clean on its routes, the technical
+## that tests/track_generation/route_comparison.gd recorded in two runs (`PINS`), so it repeats
+## them; each run shows what `RouteRunKit.run_problems` asks (clean on its routes, the technical
 ## alternatives each credited once, the recovery on the elevated branch, no effective speed above
 ## 18 m/s), and the technical clean finish lies strictly before the safe one at both rates. The
 ## second run inside this process and the pilot pressing the committed scripts again are tests of

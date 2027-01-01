@@ -1,4 +1,4 @@
-# Handover: 03-traversal-feedback (end of session 4, stopped at 76 % context by SUPERVISOR)
+# Handover: 03-traversal-feedback (session 5, at 65 % context by SUPERVISOR checkpoint)
 
 ## Goal
 Phase 03 feedback: GRIND / RAIL TRANSFER / ROUTE TRANSITION callouts, rail lean + grind sparks, draft
@@ -10,37 +10,43 @@ pitch p7 (RAIL GRIND panel) and 17_live_race.png, KI-071 updated, import + tests
 
 ## Budget facts
 - Default run 59197 ms (session 4, 152 suites, 1067 tests, failed=0) = 0.80 s under 60 s (KI-066).
-- Benchmark harness (scripts/benchmark, OUT OF SCOPE) builds RacerEffects in the default PER_SHAPE
-  layout and fetches the nine node names: it cannot run MERGED without a harness change -> propose a
-  follow-up task (harness to MERGED via `get_drawn_count`/`get_multimesh_nodes`) before
-  03-phase03-performance measures KI-071.
+- Benchmark harness (scripts/benchmark, OUT OF SCOPE) builds RacerEffects in PER_SHAPE and reads the
+  nine node names -> propose follow-up task (harness to MERGED via get_drawn_count/get_multimesh_nodes)
+  before 03-phase03-performance.
 - RacerEffectsConfig fields added here are script defaults only, never in any .tres.
 
-## DONE (uncommitted, on disk; all tests PASS)
-Code: merged layout (3 multimeshes Sparks/Pips/Streaks; race_screen uses MERGED), grind sparks
-(cap 16 / reduced 4), RacerLean (cap 16 deg) in racer_visual, callouts GRIND/RAIL_TRANSFER/
-ROUTE_TRANSITION, HudDraftIndicator, HudFormat.mapped_share + HudViewModel progress,
-SkillReadout.grind_line/draft_line. Tests: test_racer_effects, test_flow_hud, test_race_hud,
-test_hud_view_model, test_ui_theme, NEW tests/ui/test_traversal_hud.gd, NEW
-tests/racers/test_traversal_effects.gd (LONG technical race PASS with --long),
-tests/debug/test_state_readout.gd.
-Evidence (COMMANDS.md 1-4.5): 4.2 full run 59197 ms; 4.3 per_shape vs merged 0 px and committed
-fix1-2 `captures_after3` vs merged 0 px (`compare_dirs.gd`); 4.4 draw calls (`probe_draw_calls.gd`,
-`draw_calls_smoke.txt`): effects 18.16 -> 12.00 mean, totals 277.54 / 271.38, none 259.38;
-4.5 `capture_traversal.gd` at 1920x1080: 5 shots saved (grind, grind_callout, rail_transfer,
-route_transition, draft) in captures/traversal_1920x1080/.
+## DONE (uncommitted, on disk)
+Code + tests: all done in sessions 1-4 (see COMMANDS.md 1-4). No code/test change in session 5.
+Session 5:
+- import exit 0 at start.
+- `capture_traversal.gd` draft part fixed (races on the Phase 03 course, lane 2 of route 0 from s=35,
+  rival 40, shot at tick 120: no GO banner, draft accrues, FLOW 4). COMMANDS.md 5.2.
+- Captures at all three sizes (5 shots each, identical TRAVERSAL_SHOT lines): captures/traversal_<size>/.
+  COMMANDS.md 5.3. All opened and read.
+- `compose_sheets.gd` -> 6 sheets comparisons/cmp_traversal_{page-07,17-live-race}_<size>.png, opened,
+  labels fit. COMMANDS.md 5.4.
+- Docs written: KNOWN_ISSUES.md KI-071 (next-fix paragraph with draw calls + next-action harness note),
+  KI-075 (item 4 update), KI-076 (item 1 update); TECHNICAL_PLAN.md TD-064 (new, before "## 3.");
+  FLOW_SYSTEM.md: header paragraph, section 13 rows, 19.3 table rows, 20.7, 20.12, 21.9 pointers.
 
-## NEXT ACTIONS (in order)
-1. Run `capture_traversal.gd` at the other sizes:
-   `tools/dev/capture res://development/autonomy/evidence/03-traversal-feedback/capture_traversal.gd --resolution 1280x720 -- --size=1280x720`
-   and the same with 2560x1080. Look at each picture (Read) before describing it.
-2. Comparison sheets (evidence script, e.g. `compose_sheets.gd`, headless Image ops): per size,
-   the shots beside `Fourward_Development_Pack_V5_3/references/approved_pitch/page-07.png` (RAIL GRIND
-   panel) and `.../references/17_live_race.png` (check exact paths with Glob; see
-   docs/VISUAL_REFERENCE_MAP.md) into comparisons/traversal_<size>_<ref>.png. Then CAPTURES.md
-   (each picture: what it shows, what matches/differs from the references, temporary labels).
-3. Docs: TD-064 in docs/TECHNICAL_PLAN.md (next free number; check), KI-071 row (docs/KNOWN_ISSUES.md,
-   row near line 447-448: add the change + draw calls of 4.4 + harness follow-up), KI-066 row (add
-   this task's run times), docs/FLOW_SYSTEM.md, docs/ARCHITECTURE.md, docs/DEVELOPMENT_STATUS.md.
-4. Final `tools/dev/import` + `tools/dev/run_tests` (record run_msec; must be < 60000), COMMANDS.md
-   final section, structured output (complete if all done; propose the harness follow-up task).
+## DONE after the checkpoint (session 5)
+FLOW_SYSTEM.md section 22 appended; CAPTURES.md written; ARCHITECTURE.md section 4.32 added (before "## 5.").
+REMAINING: step 4 below only (final import + tests, then DEVELOPMENT_STATUS.md Phase 03 row after line 538
+`03-route-visuals-camera-fix1-2` with before run_msec=59516 and the after value, KI-066 row, COMMANDS 5.5).
+
+## NEXT ACTIONS (in order; 1-3 DONE)
+1. FLOW_SYSTEM.md: APPEND new "## 22. Traversal feedback (task `03-traversal-feedback`; TD-064)" at the
+   END of the file (after 21.9, last bullet "The loop of the leaders swaps by a restore"), subsections
+   22.1 where the code is, 22.2 rail callouts, 22.3 lean + grind sparks, 22.4 draft indicator + read-out,
+   22.5 mapped progress, 22.6 three multimeshes, 22.7 tests, 22.8 limits. (Sections 13/19.3/20.7/21.9
+   already point to 22.2 and 22.4.) Facts: TD-064 in docs/TECHNICAL_PLAN.md.
+2. CAPTURES.md (evidence folder): per picture/sheet: what it shows, reference, matches/differences,
+   temporary labels; settings (D3D12 12_0 Forward+, RTX 3080 Ti, Godot 4.8.stable, requested = reached
+   size), camera (follow camera: 7.2 m behind, 4.5 m above, FOV 62, pitch 15.5), light (sun -52/-38,
+   bg 0.56/0.69/0.84), seeds (route_technical 20270101, draft 20261224), commit 6eeceea + uncommitted,
+   commands (COMMANDS.md 5.3/5.4, 4.3 for phase02 effect pairs: 0 px diff).
+3. ARCHITECTURE.md (short mention: RacerLean, HudDraftIndicator, RacerEffects layouts) and
+   DEVELOPMENT_STATUS.md (task line).
+4. Final `tools/dev/import` + `tools/dev/run_tests` (run_msec < 60000), then KI-066 row (append run
+   time of this task), COMMANDS.md section 5.5 final, structured output (complete; propose harness
+   follow-up task).

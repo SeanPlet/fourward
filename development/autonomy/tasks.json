@@ -22555,7 +22555,7 @@
       "root": "03-traversal-feedback",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 4,
+      "sessions": 5,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -22607,6 +22607,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 4 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T08:14:31Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Continue from the handover NEXT ACTIONS. First run capture_traversal.gd at 1280x720 and at 2560x1080. Then write the comparison sheets beside pitch page 7 and 17_live_race.png, and CAPTURES.md. Then t"
+        },
+        {
+          "at": "2027-01-01T08:14:31Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 5 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -22621,6 +22633,7 @@
         "assets/effects/racer_effect_spark_merged.gdshader.uid",
         "development/autonomy/evidence/03-traversal-feedback/COMMANDS.md",
         "development/autonomy/evidence/03-traversal-feedback/capture_effects.gd",
+        "development/autonomy/evidence/03-traversal-feedback/capture_traversal.gd",
         "development/autonomy/evidence/03-traversal-feedback/captures/phase02_effects_merged/frame_1250.png",
         "development/autonomy/evidence/03-traversal-feedback/captures/phase02_effects_merged/frame_2350.png",
         "development/autonomy/evidence/03-traversal-feedback/captures/phase02_effects_merged/frame_3290.png",
@@ -22629,16 +22642,29 @@
         "development/autonomy/evidence/03-traversal-feedback/captures/phase02_effects_per_shape/frame_2350.png",
         "development/autonomy/evidence/03-traversal-feedback/captures/phase02_effects_per_shape/frame_3290.png",
         "development/autonomy/evidence/03-traversal-feedback/captures/phase02_effects_per_shape/frame_400.png",
+        "development/autonomy/evidence/03-traversal-feedback/captures/traversal_1920x1080/draft.png",
+        "development/autonomy/evidence/03-traversal-feedback/captures/traversal_1920x1080/grind.png",
+        "development/autonomy/evidence/03-traversal-feedback/captures/traversal_1920x1080/grind_callout.png",
+        "development/autonomy/evidence/03-traversal-feedback/captures/traversal_1920x1080/rail_transfer.png",
+        "development/autonomy/evidence/03-traversal-feedback/captures/traversal_1920x1080/route_transition.png",
+        "development/autonomy/evidence/03-traversal-feedback/compare_dirs.gd",
         "development/autonomy/evidence/03-traversal-feedback/compare_images.gd",
+        "development/autonomy/evidence/03-traversal-feedback/comparisons/phase02_committed_vs_merged/diff_1250.png",
+        "development/autonomy/evidence/03-traversal-feedback/comparisons/phase02_committed_vs_merged/diff_2350.png",
+        "development/autonomy/evidence/03-traversal-feedback/comparisons/phase02_committed_vs_merged/diff_3290.png",
+        "development/autonomy/evidence/03-traversal-feedback/comparisons/phase02_committed_vs_merged/diff_400.png",
         "development/autonomy/evidence/03-traversal-feedback/comparisons/phase02_effects_diff/diff_1250.png",
         "development/autonomy/evidence/03-traversal-feedback/comparisons/phase02_effects_diff/diff_2350.png",
         "development/autonomy/evidence/03-traversal-feedback/comparisons/phase02_effects_diff/diff_3290.png",
         "development/autonomy/evidence/03-traversal-feedback/comparisons/phase02_effects_diff/diff_400.png",
+        "development/autonomy/evidence/03-traversal-feedback/draw_calls_smoke.txt",
+        "development/autonomy/evidence/03-traversal-feedback/probe_draw_calls.gd",
         "development/autonomy/handovers/03-traversal-feedback.md",
         "resources/ui/fourward_theme.tres",
         "resources/ui/ui_text_en.tres",
         "scripts/app/race_screen.gd",
         "scripts/capture/hud_capture.gd",
+        "scripts/debug/skill_readout.gd",
         "scripts/racers/racer_effects.gd",
         "scripts/racers/racer_effects_config.gd",
         "scripts/racers/racer_effects_model.gd",
@@ -22652,93 +22678,58 @@
         "scripts/ui/hud_format.gd",
         "scripts/ui/hud_view_model.gd",
         "scripts/ui/race_hud.gd",
+        "tests/debug/test_state_readout.gd",
         "tests/racers/test_racer_effects.gd",
+        "tests/racers/test_traversal_effects.gd",
+        "tests/racers/test_traversal_effects.gd.uid",
         "tests/ui/test_flow_hud.gd",
         "tests/ui/test_hud_view_model.gd",
-        "tests/ui/test_race_hud.gd"
+        "tests/ui/test_race_hud.gd",
+        "tests/ui/test_traversal_hud.gd",
+        "tests/ui/test_traversal_hud.gd.uid",
+        "tests/ui/test_ui_theme.gd"
       ],
       "id": "03-traversal-feedback",
       "phase": "03",
       "lineage_started_at": "2027-01-01T07:06:25Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 3. The supervisor stopped the session at 76% context, so this is a partial hand-off. Done so far:\n(1) The merged 'Streaks' layer now draws the trail streaks first and the Overdrive bands on top, matching PER_SHAPE. The four Phase 02 effect captures now differ by 0 px between PER_SHAPE and MERGED (before the fix, 33389 and 32397 px differed in the two Overdrive frames).\n(2) Grind sparks: an own capped pool (16, or 4 with reduced effects), pink, seeded clock. The MERGED layout draws them in the 'Sparks' multimesh as a star shape. The setting values live only in the script, not in any .tres, so the benchmark effects still differ from the shipped ones only in the 3 clocks. PER_SHAPE is unchanged (9 nodes) and draws no grind sparks.\n(3) Rail lean: new RacerLean, capped at 16°, eased by drawn time, applied by RacerVisual as a roll of the model at the feet. The clips are the existing ones; no new animation asset.\n(4) GRIND, RAIL TRANSFER and ROUTE TRANSITION callouts, each with its own theme shape and label. A rail transfer is told apart from a technical route transition by the rail-transfer ids of the course.\n(5) HudDraftIndicator: shown between the local racer's confirmed draft_started and draft_ended, hidden with reduced effects, placed right of the FLOW panel on the bottom edge. It has no test yet.\n(6) The HUD progress now comes from the shared mapped progress (HudFormat.mapped_share).\nVerified: tools/dev/import exits 0; tests/racers/test_racer_effects.gd passes (6 tests; grind sparks peak at 12 of 16; the Phase 02 caps line is unchanged); all tests/ui suites pass (29 tests, including the new rail callouts at three window sizes).\nStill to do: the draft indicator test, the merge test on the Phase 03 course, the F5 read-out, the technical-race test for caps and lean, the full default run (run_msec), the re-capture with the grind sparks in, the draw-call probe, the Phase 03 captures and comparison sheets, CAPTURES.md, and the TD-064 / KI-071 / docs updates.",
+        "summary": "Session 4 of 03-traversal-feedback (stopped at 76 % context by SUPERVISOR). The code is done and tested: the three rail callouts, rail lean, grind sparks, the draft indicator, HUD progress from the mapped progress, the F5 grind and draft lines, and the FLOW effects in 3 MultiMeshes per racer.\n\nThis session added:\n- tests/ui/test_traversal_hud.gd: the draft indicator is checked every tick against DraftState (reduced effects, encounter cap, other slot or race, assignments, layout at 3 sizes), the mapped progress is equal on both sides of every connector, and real ticks run through both merges of the Phase 03 course.\n- tests/racers/test_traversal_effects.gd: a synthetic lean test and a grind-spark test (full and reduced caps) in the default run, plus a LONG test of the whole route_technical race at 60 Hz. It passes with --long: roll at most 14.2 of 16 degrees, grind sparks at most 13 of 16, GRIND x3, RAIL TRANSFER x1, ROUTE TRANSITION x1, each with a granted skill-log record.\n- SkillReadout.grind_line / draft_line, with checks in tests/debug/test_state_readout.gd.\n\nEvidence recorded:\n- Phase 02 effect states, 3 multimeshes vs 9: 0 differing pixels at all 4 frames on the final code. Also 0 differing pixels against the committed fix1-2 pictures (captures_after3).\n- Editor-binary smoke run of the stress corridor (not a gate measurement): the effects cost 18.16 draw calls on average before and 12.00 after (totals 277.54 vs 271.38; 259.38 without effects).\n- Traversal captures at 1920x1080: 5 shots (grind, grind_callout, rail_transfer, route_transition, draft), labelled in-engine.\n\nStill to do:\n- Captures at 1280x720 and 2560x1080.\n- Comparison sheets beside pitch page 7 and 17_live_race.png, and CAPTURES.md.\n- Docs: TD-064, KI-071 (with the draw calls), KI-066 run times, FLOW_SYSTEM, ARCHITECTURE, DEVELOPMENT_STATUS.\n- Final import and test run.",
         "tests": [
-          {
-            "command": "tools/dev/capture res://development/autonomy/evidence/03-traversal-feedback/capture_effects.gd --resolution 1280x720 -- --label=merged --layout=merged",
-            "result": "pass",
-            "evidence": "saved=4 multimeshes_per_racer=3; drawn counts identical to PER_SHAPE at all 4 frames"
-          },
-          {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-traversal-feedback/compare_images.gd -- --before=per_shape --after=merged",
-            "result": "pass",
-            "evidence": "IMAGE_DIFF frames 400/1250/2350/3290: differing=0 each; IMAGE_DIFF_DONE frames=4 missing=0"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=res://tests/racers/test_racer_effects.gd",
-            "result": "pass",
-            "evidence": "tests=6 failed=0, 459 ms; RACER_EFFECTS_MERGED ... GrindSparks 12 (cap 16); Phase 02 caps line unchanged"
-          },
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0, RacerLean and HudDraftIndicator registered, no error line"
-          },
-          {
-            "command": "tools/dev/run_tests -- --filter=res://tests/ui",
-            "result": "pass",
-            "evidence": "suites=6 tests=29 failed=0"
+            "evidence": "exit 0, SkillReadout registered, no error line (COMMANDS.md 4.2)"
           },
           {
             "command": "tools/dev/run_tests",
-            "result": "not_run",
-            "evidence": "full default run not made this session (stopped by supervisor); run_msec unknown after the changes"
+            "result": "pass",
+            "evidence": "exit 0: TESTS_SUMMARY suites=152 tests=1067 failed=0; TESTS_DURATION run_msec=59197 (COMMANDS.md 4.2)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=res://tests/ui/test_traversal_hud.gd",
+            "result": "pass",
+            "evidence": "tests=3 failed=0, 220 ms; TRAVERSAL_HUD_MERGES joins=2 steepest_slope=1.5000"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=res://tests/debug/test_state_readout.gd",
+            "result": "pass",
+            "evidence": "tests=1 failed=0, 441 ms"
+          },
+          {
+            "command": "tools/dev/run_tests -- --long --filter=res://tests/racers/test_traversal_effects.gd",
+            "result": "pass",
+            "evidence": "tests=3 failed=0; TRAVERSAL_TECHNICAL_RACE frames=3387 grind_frames=534 roll_most_deg=14.219 sparks_most=13 cap=16 route_changes=4"
           }
         ],
-        "self_check": [
-          {
-            "criterion": "GRIND, transfer and route-transition callouts only for confirmed grants of the local racer, own shape and label, outside the centre corridor (tests/ui)",
-            "status": "pass",
-            "evidence": "tests/ui/test_flow_hud.gd passes with the 8 kinds: distinct labels and shapes, layout at 3 sizes, no callout without its event"
-          },
-          {
-            "criterion": "Draft indicator shows only while a draft accrues and is off with reduced effects",
-            "status": "unverified",
-            "evidence": "implemented (HudDraftIndicator); its test is not written yet"
-          },
-          {
-            "criterion": "Rail lean and grind sparks at or below their caps over a scripted technical race (tests/racers)",
-            "status": "unverified",
-            "evidence": "grind spark cap checked in the merged-layout test (12 of 16); technical-race test not written yet"
-          },
-          {
-            "criterion": "HUD progress never jumps at a merge (test on the Phase 03 course)",
-            "status": "unverified",
-            "evidence": "binding implemented (mapped share); the Phase 03 test is not written yet"
-          },
-          {
-            "criterion": "FLOW effects of one racer in at most three MultiMeshInstance3D; caps, drawn counts, hashes unchanged; before/after pixel diffs; draw calls recorded",
-            "status": "unverified",
-            "evidence": "3 nodes tested, 0 px diff before grind sparks; the re-capture after the grind sparks and the draw-call probe are still to do"
-          },
-          {
-            "criterion": "Captures and comparison sheets at three sizes in CAPTURES.md; KI-071 updated",
-            "status": "fail",
-            "evidence": "not done yet"
-          },
-          {
-            "criterion": "tools/dev/import and tools/dev/run_tests exit 0, failed=0, run_msec under 60 s",
-            "status": "unverified",
-            "evidence": "import exit 0; the ui and racer-effects suites pass; the full default run has not been made"
-          }
-        ],
-        "next_action": "Follow 'NEXT ACTIONS' in development/autonomy/handovers/03-traversal-feedback.md. Start with step 1: add hud_draft_indicator.gd to the colour-literal file list of tests/ui/test_ui_theme.gd. Then step 2: write the cheap suite tests/ui/test_traversal_hud.gd, covering the draft indicator against DraftKit.pair and the no-jump HUD progress at the Phase 03 connectors. Then the F5 read-out, the technical-race test (LONG_TESTS plus a default counterpart), a full import and run_tests with run_msec checked against 60000 ms, the evidence (re-capture, draw-call probe, Phase 03 captures at three sizes, CAPTURES.md) and the docs (TD-064, KI-071).",
-        "commit_message": "feat(feedback): add grind sparks, rail lean, rail callouts, draft indicator and mapped HUD progress",
+        "self_check": null,
+        "next_action": "Continue from the handover NEXT ACTIONS. First run capture_traversal.gd at 1280x720 and at 2560x1080. Then write the comparison sheets beside pitch page 7 and 17_live_race.png, and CAPTURES.md. Then the docs: TD-064, KI-071 with the draw calls from COMMANDS.md 4.4, the KI-066 run times, FLOW_SYSTEM, ARCHITECTURE and DEVELOPMENT_STATUS. Finish with tools/dev/import and tools/dev/run_tests (run_msec under 60000).",
+        "commit_message": "feat(feedback): add rail and draft feedback and draw FLOW effects in three multimeshes",
         "evidence": [
-          "development/autonomy/evidence/03-traversal-feedback/COMMANDS.md sections 3.1 and 3.2",
-          "development/autonomy/evidence/03-traversal-feedback/captures/phase02_effects_per_shape/ and phase02_effects_merged/ (0 px difference after the streak-order fix)",
-          "development/autonomy/evidence/03-traversal-feedback/comparisons/phase02_effects_diff/",
-          "development/autonomy/handovers/03-traversal-feedback.md"
+          "development/autonomy/evidence/03-traversal-feedback/COMMANDS.md sections 4.1-4.5",
+          "development/autonomy/evidence/03-traversal-feedback/draw_calls_smoke.txt (effects 18.16 -> 12.00 draw calls, editor binary, not a gate)",
+          "development/autonomy/evidence/03-traversal-feedback/comparisons/phase02_effects_diff/ and comparisons/phase02_committed_vs_merged/ (0 differing pixels at 4 frames)",
+          "development/autonomy/evidence/03-traversal-feedback/captures/traversal_1920x1080/ (grind, grind_callout, rail_transfer, route_transition, draft)"
         ],
         "blocker": null,
         "verdict": null,

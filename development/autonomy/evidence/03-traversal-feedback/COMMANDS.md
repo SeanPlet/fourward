@@ -235,3 +235,54 @@ shot=draft tick=45 route=0 s=269.00 draft_shown=true draft_ticks=45
 the boost streaks, the in-engine label at the top, the HUD (FLOW x3, BOOST, COMBO 6). NOT YET: the
 sizes 1280x720 and 2560x1080, the comparison sheets beside pitch page 7 and 17_live_race.png, and
 CAPTURES.md.
+
+## Session 5 (2027-01-01)
+
+### 5.1 Starting state
+`git status --short`: the files of the handover, nothing else. `tools/dev/import` exit 0 (no error
+line).
+
+### 5.2 The draft shot of `capture_traversal.gd` fixed
+Seen in the session-4 `captures/traversal_1920x1080/draft.png`: the GO banner of the start still
+covered the centre (tick 45 < 1 s), and the race screen draws the course of the shell (the Phase 03
+course) while that draft race ran on the open test course of `tests/flow/flow_kit.gd`, so obstacles
+were drawn that the simulated race did not hold. Changed the fixture: the draft pair now races on
+the course of the shell (`context.course`, `metro_phase03`) with the rules and tunables of the shell,
+both racers in lane 2 of route 0 from the first stretch that holds no obstacle reaching into lane 2,
+no rail of lane 2 and no connector leaving route 0 (`_clear_stretch`), 5 m apart at the same speed,
+shot at tick 120 (the GO banner has gone; the draft started at tick 30 and accrues until its cap at
+tick 270).
+
+### 5.3 Traversal captures at the three sizes
+`tools/dev/capture res://development/autonomy/evidence/03-traversal-feedback/capture_traversal.gd --resolution 1920x1080 -- --size=1920x1080`
+`tools/dev/capture res://development/autonomy/evidence/03-traversal-feedback/capture_traversal.gd --resolution 1280x720 -- --size=1280x720`
+`tools/dev/capture res://development/autonomy/evidence/03-traversal-feedback/capture_traversal.gd --resolution 2560x1080 -- --size=2560x1080`
+Each exit 0 (D3D12 12_0, Forward+, RTX 3080 Ti, Godot v4.8.stable), each
+`TRAVERSAL_CAPTURE_DONE size=<W>x<H> saved=5 shots=["route_transition", "grind", "grind_callout", "rail_transfer", "draft"]`,
+every `TRAVERSAL_SAVED ... image=<W>x<H> error=0` (the size asked is the size reached). The
+`TRAVERSAL_SHOT` lines are the same at the three sizes except the size field:
+```
+shot=route_transition tick=1137 route=1 s=7.34 mode=GROUNDED rail=-1 transfer=-1 roll_deg=0.00 draft_shown=false draft_ticks=0 callouts=["ROUTE TRANSITION +40 FLOW"]
+shot=grind tick=1430 route=1 s=69.43 mode=GRINDING rail=4801 transfer=-1 roll_deg=-8.60 draft_shown=false draft_ticks=0 callouts=[]
+shot=grind_callout tick=1633 route=1 s=113.04 mode=GROUNDED rail=-1 transfer=-1 roll_deg=-0.52 draft_shown=false draft_ticks=0 callouts=["GRIND +10 FLOW"]
+shot=rail_transfer tick=1922 route=1 s=170.86 mode=GRINDING rail=5802 transfer=-1 roll_deg=-0.20 draft_shown=false draft_ticks=0 callouts=["RAIL TRANSFER ", "GRIND +30 FLOW"]
+TRAVERSAL_DRAFT course=metro_phase03 started=0 placed=0 local_slot=0 behind_s=35.0 rival_s=40.0 lane=2
+shot=draft tick=120 route=0 s=59.00 mode=GROUNDED rail=-1 transfer=-1 roll_deg=0.00 draft_shown=true draft_ticks=120 callouts=[]
+```
+All 15 pictures opened and read (described in CAPTURES.md).
+
+### 5.4 Comparison sheets
+New fixture `compose_sheets.gd` (this folder; rendered, the labels are drawn text):
+`tools/dev/capture res://development/autonomy/evidence/03-traversal-feedback/compose_sheets.gd --resolution 1920x1080`
+exit 0 (run twice; the first run had two labels running past the right edge, fixed by a smaller
+label font and shorter lines). Output of the second run:
+```
+SHEET_SAVED file=res://development/autonomy/evidence/03-traversal-feedback/comparisons/cmp_traversal_page-07_1920x1080.png size=1920x1807 error=0
+SHEET_SAVED file=res://development/autonomy/evidence/03-traversal-feedback/comparisons/cmp_traversal_17-live-race_1920x1080.png size=1920x1421 error=0
+SHEET_SAVED file=res://development/autonomy/evidence/03-traversal-feedback/comparisons/cmp_traversal_page-07_1280x720.png size=1920x1807 error=0
+SHEET_SAVED file=res://development/autonomy/evidence/03-traversal-feedback/comparisons/cmp_traversal_17-live-race_1280x720.png size=1920x1421 error=0
+SHEET_SAVED file=res://development/autonomy/evidence/03-traversal-feedback/comparisons/cmp_traversal_page-07_2560x1080.png size=1920x1699 error=0
+SHEET_SAVED file=res://development/autonomy/evidence/03-traversal-feedback/comparisons/cmp_traversal_17-live-race_2560x1080.png size=1920x1313 error=0
+SHEETS_DONE saved=6 failed=0
+```
+Sheets opened and read (CAPTURES.md section 3).

@@ -4366,6 +4366,86 @@ course and the stress corridor are drawn and followed as before._
 - **Links.** TD-011, TD-014, TD-038, TD-050, TD-057, TD-058, TD-060, TD-062; `docs/plans/PHASE_01.md` section 4.3;
   `docs/VISUAL_REFERENCE_MAP.md` (C08, E02); KI-048, KI-050, KI-051, KI-066, KI-067, KI-074, KI-075, KI-077, KI-079.
 
+### TD-064 Traversal feedback: rail callouts, the rail lean and grind sparks, the draft indicator, the mapped progress of the HUD, and the FLOW effects of a racer in three multimeshes
+
+_Appended by task `03-traversal-feedback` on 2027-01-01. Extends TD-053 and TD-054; changes no setting of the project
+file and no simulation file._
+
+- **Context.** 01 "Rail grinding and parkour": "visual lean and sparks"; 01 "HUD and audiovisual feedback": the
+  GRIND callout; 01 "Slipstream / overtaking": "Rival obscuring track increases risk, not hard UI obstruction";
+  08 section 5: "Event callouts near edge or flow panel"; "UI state is real: placement, route progress ... use
+  authoritative events"; MASTER 14 (reduced effects); 09 (capped effects). KI-071: the draw calls of the nine
+  multimeshes of the FLOW effects of a racer at their peak (R19 item 3: 287 against 285).
+- **Decision.**
+  1. **Rail callouts.** `HudCalloutModel` has three more kinds: GRIND from a confirmed `perfect_action` with the
+     tag `rail_grind`; from one with the tag `route_transition`, RAIL TRANSFER when its id (the magnitude) is the id
+     of a rail transfer of the course (`set_transfer_ids`, from `RaceCourse.rail_transfers` in
+     `RaceHud.configure`) and ROUTE TRANSITION otherwise (a perfect transition of a technical connector; the two
+     id spaces lie apart). They follow every rule of TD-054 item 5 (confirmed events of the local racer only; the
+     FLOW of the tick on the first callout of the tick; at most three rows above the FLOW panel). Each has its own
+     label and its own shape, a style of the theme: GRIND a rounded purple bar that climbs, RAIL TRANSFER two
+     purple rails side by side, ROUTE TRANSITION a cyan corner that turns. Purple is the RAIL GRIND heading of pitch
+     page 7; the athlete colour is not used.
+  2. **Rail lean** (`RacerLean`, scripts/racers): a roll of the placeholder model about the forward axis at the
+     feet, drawn over the clip that `RacerClipSelector` chooses (no new animation asset). Target while grinding:
+     10 degrees to one side (left on a rail of an even id, right on an odd one) with a sway of 4 degrees per 9 m;
+     16 degrees into the move while a rail transfer moves the racer across; 0 off a rail. The drawn roll eases to
+     the target with a time constant of 0.12 s of drawn race time (it never passes the target) and is clamped to
+     16 degrees, its cap. A drawn moment before the last one (a new race, a replay) starts it upright.
+  3. **Grind sparks.** A pool of its own in `RacerEffectsModel`: while the racer grinds (confirmed motion mode
+     `GRINDING`), 40 per second leave the shoes on the rail, at most 16 alive (4 with reduced effects), a pink star
+     each (two thin crossed bars, a shape apart from the cube, prism and diamond of the tiers), living and falling
+     as the sparks of the tiers. Drawn time and seeded births as TD-053 item 3. Their tunables are script defaults
+     of `RacerEffectsConfig` (no data file sets them).
+  4. **Draft indicator** (`HudDraftIndicator`, scripts/ui): a small plate with a slanted cyan mark and the label
+     DRAFT at the bottom edge, `space_m` to the right of the FLOW panel, outside the centre corridor; shown from a
+     confirmed `draft_started` of the local racer (the delay is over; the draft earns) to its `draft_ended` (the
+     encounter at its cap, the rival out of range, another route or level, a wall, the finish), never with reduced
+     effects; no animation and no flash. Its visibility is assigned only when it changes. A draft point shows no
+     callout: the plate names the source of the FLOW that moves the meter.
+  5. **Progress binding.** The progress bar of the HUD shows `HudFormat.mapped_share`: the shared mapped progress
+     of the racer (`RacerState.mapped_progress`, TD-057) over `finish_s`. The route graph keeps it equal on both
+     sides of every connector, so it runs on through a fork or a merge without a jump. On a course of one
+     route it equals the stage share of TD-040 (`HudFormat.course_progress`). The branch-aware graphic of the bar
+     is Phase 09.
+  6. **F5 read-out.** `SkillReadout` prints the grind (mode, rail and entry tick, transfer, undecided exit and route
+     transition, last take-off) and the draft (verdict, ticks in range against the delay, whether it accrues now,
+     the part of the next point, the encounter against its cap, the ticks outside against the renewal time, the
+     points of the race).
+  7. **Three multimeshes per racer** (KI-071). `RacerEffects.layout`: `PER_SHAPE` (the nine multimeshes of TD-053,
+     the default, which the benchmark harness of scripts/benchmark reads by node name) or `MERGED`, which the race
+     screen uses: "Sparks" (the sparks of the three tiers, then the grind sparks), "Pips" (the lit and the unlit
+     pips) and "Streaks" (the trail streaks, then the Overdrive bands over them, the order in which the renderer
+     drew the two multimeshes of `PER_SHAPE`). One mesh holds every shape of a multimesh, each vertex carrying the
+     index of its shape in UV2.x; a spark instance carries the index of its shape in the alpha of its colour (steps
+     of 0.25), a pip instance in the red channel of its custom data, and the merged shaders
+     (`assets/effects/racer_effect_spark_merged.gdshader`, `racer_effect_pip_merged.gdshader`) draw the vertices
+     of the other shapes as one point. Instances made are the sums of the caps; `get_drawn_count` answers the nine
+     part names in both layouts.
+- **Alternatives.** A new lean clip: excluded by the task (existing clips only) and by the rig of Phase 07. One
+  callout for a transfer and a transition: rejected, each needs its own label and shape. A draft callout per point:
+  rejected (08: short, clear queue; a draft pays a point every third of a second). Keeping the stage share for the
+  bar: not taken, the mapped progress is the one value that the route graph keeps equal across connectors, which
+  the task asks for. A `MultiMesh` per colour instead of per shape: as many draw calls as today.
+  Switching the benchmark harness to `MERGED` in this task: outside its scope (scripts/benchmark).
+- **Consequences.** The benchmark harness still measures the nine multimeshes until it moves to `MERGED` (KI-071).
+  `PER_SHAPE` draws no grind sparks. The Phase 02 effect states are drawn pixel-identically in both layouts.
+- **Status.** Implemented by task `03-traversal-feedback`: `tests/ui/test_flow_hud.gd` (the three callouts: only for
+  confirmed grants of the local racer, own labels and shapes, outside the centre corridor and inside the margin at
+  1920x1080, 1280x720 and 2560x1080), `tests/ui/test_traversal_hud.gd` (the draft indicator exactly while a draft
+  accrues and off with reduced effects, its layout at three sizes; the mapped progress equal on both sides of every
+  connector of the Phase 03 course and never jumping through its merges), `tests/racers/test_traversal_effects.gd`
+  (the lean and the grind sparks at or below their caps; with `--long` the technical race of the Phase 03 course,
+  3387 frames: roll at most 14.2 degrees, grind sparks at most 13 of 16), `tests/racers/test_racer_effects.gd` (a
+  `PER_SHAPE` twin and a `MERGED` node fed the same 320 frames draw the same count of every part in every frame, the
+  buffers equal float for float), `tests/debug/test_state_readout.gd` (the read-out lines). Pictures of the four
+  Phase 02 effect states: 0 of 921,600 pixels differ between the layouts and against the committed pictures of
+  `02-phase02-performance-fix1-2`. Editor-binary smoke run of the stress corridor (not a gate): the effects drew
+  18.16 draw calls on average before and 12.00 after. Evidence: `development/autonomy/evidence/03-traversal-feedback/`
+  (`COMMANDS.md`, `CAPTURES.md`, `draw_calls_smoke.txt`, `captures/`, `comparisons/`).
+- **Links.** TD-040, TD-053, TD-054, TD-057, TD-058, TD-059, TD-063; 01; 08 section 5; MASTER 14; 09; KI-071, KI-075,
+  KI-076.
+
 ## 3. Technical approach per phase, mapped to the gates of 05
 
 The gate text is quoted from `05_IMPLEMENTATION_PHASES.md`. Every phase also carries the performance regression

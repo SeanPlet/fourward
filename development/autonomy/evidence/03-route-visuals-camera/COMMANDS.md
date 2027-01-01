@@ -224,3 +224,40 @@ Documents written in session 9 (no code or test changed): TD-063 in `docs/TECHNI
 (KI-067 and KI-074 moved to section E as resolved; section I row of KI-067; KI-075 and KI-077 updated);
 `docs/ARCHITECTURE.md` (section 4.31 and section 5); `README.md` (three rows); `CAPTURES.md` (the final 1920x1080
 page 8 sheet opened and described). Not run in session 9: `tools/dev/import`, `tools/dev/run_tests`.
+
+## Session 10 (2027-01-01, claude-opus-5-5, effort max)
+
+The summary lines of the default and long runs of this session are in `logs/run_tests_session10.txt` (runs A to E).
+
+| # | Command | Outcome |
+|---|---|---|
+| 76 | `git status --short` | exit 0; only this task's files and the supervisor's files changed (the list of session 9) |
+| 77 | `tools/dev/import` | exit 0 |
+| 78 | `tools/dev/godot --headless --quit-after 120 -- --run=race --course=phase03` | exit 0; `SHELL_READY screen=race mode=local debug_tools=loaded tick_rate=60 course=metro_phase03`: the documented argument builds the shell on the Phase 03 course (the play command of `README.md` is the same without `--headless --quit-after 120`) |
+| 79 | `tools/dev/run_tests` (run A) | exit 1: `tests/architecture/test_interface_document.gd::test_every_block_of_an_existing_class_equals_its_script`: the blocks of `RoutePieces` and `RouteLines` that session 9 wrote in `docs/ARCHITECTURE.md` section 4.31 abbreviated `make_piece`, typed the `known` of `corners` as a plain `Dictionary`, and lacked the public constants and `cuts`, `steps` and `across` (the summary lines were cut off in the display) |
+| 80 | `tools/dev/run_tests -- --filter=tests/architecture/test_interface_document` | exit 1, `tests=6 failed=1`, the whole list of differences of row 79 |
+| 81 | `tools/dev/run_tests -- --filter=tests/architecture/` (after both blocks list every public declaration of their scripts) | exit 0; `TESTS_SUMMARY suites=3 tests=33 failed=0`, `engine_warnings=0` |
+| 82 | `tools/dev/run_tests` (run B) | exit 0; `TESTS_SUMMARY suites=150 tests=1062 failed=0`; `TESTS_INFO passed=1062 engine_warnings=0`; `TESTS_LONG held_back=31`; `TESTS_HELD files=89 changed=0`; **`TESTS_DURATION run_msec=62412`** (over 60 s); hygiene 4773 ms; `test_route_view.gd` 932 ms (3 tests) |
+| 83 | `tools/dev/run_tests` (run C, same tree) | exit 0; the same counts; **`run_msec=65161`**; hygiene 4759 ms; many small suites about 100 ms slower than in run B (`test_latency_args.gd` 14 to 120 ms, `test_placeholder_racer_asset.gd` 6 to 120 ms), the heavy suites as in sessions 4 to 8: stalls of the machine; the sum of the suite times is about 60.0 s |
+| 84 | `tools/dev/run_tests -- --filter=tests/camera/test_route_view` | exit 0; `tests=3 failed=0`; suite 952 ms; `TESTS_LONG held_back=6` |
+| 85 | row 84 after `test_v2_v5_and_v7_hold_on_the_technical_line_at_12_mps_in_frames_of_one_60th` moved to `LONG_TESTS` (rule 5 of docs/TESTING_GUIDE.md section 5; the header of the suite says where the default run still shows its statement: the fixture courses of `tests/camera/test_route_camera.gd`) | exit 0; `tests=2 failed=0`; suite 620 ms; `TESTS_LONG held_back=7`: about 330 ms less |
+| 86 | `tools/dev/run_tests` (run D, final tree) | exit 0; `TESTS_SUMMARY suites=150 tests=1061 failed=0`; `TESTS_INFO passed=1061 engine_warnings=0`; `TESTS_LONG held_back=32 included=0`; `TESTS_HELD files=89 changed=0`; **`TESTS_DURATION run_msec=59367`** (0.63 s under 60 s); hygiene 4664 ms; `test_route_view.gd` 594 ms, `test_route_visuals.gd` 653 ms, `test_collision_display.gd` 638 ms |
+| 87 | `tools/dev/run_tests -- --long` (run E, final tree) | exit 0; `TESTS_SUMMARY suites=150 tests=1093 failed=0`; `TESTS_INFO passed=1093 engine_warnings=0`; `TESTS_LONG held_back=0 included=32`; `TESTS_HELD files=89 changed=0`; `TESTS_DURATION run_msec=128778`; `test_route_view.gd` 9 tests 17413 ms, `test_route_capture.gd` 2 tests 2162 ms, `test_scripted_race_runs.gd` 5 tests 2002 ms |
+
+Documents written in session 10 after run D (no code or test changed after it): `docs/KNOWN_ISSUES.md` (KI-066 and
+KI-080 rows of section C, the note of the task at the top, the row of section J), `docs/DEVELOPMENT_STATUS.md` (the
+row of the task in the Phase 03 task log), `docs/TECHNICAL_PLAN.md` (TD-063 item 9: what the default run of the view
+suite measures, after row 85), this file, `logs/run_tests_session10.txt`, the handover. Of these only
+`docs/TECHNICAL_PLAN.md` is read by suites (`tests/data/`, `tests/project/test_project_settings.gd`); the suites that
+read documents were run again:
+
+| # | Command | Outcome |
+|---|---|---|
+| 88 | `tools/dev/run_tests -- --filter=tests/data/` | exit 0; `TESTS_SUMMARY suites=8 tests=57 failed=0`, `engine_warnings=0` |
+| 89 | `tools/dev/run_tests -- --filter=tests/project/` | exit 0; `TESTS_SUMMARY suites=2 tests=10 failed=0` |
+| 90 | `tools/dev/run_tests -- --filter=tests/flow/test_skill_opportunities` (reads `docs/FLOW_SYSTEM.md`, unchanged) | exit 0; `tests=5 failed=0` |
+| 91 | `tools/dev/import` (final tree) | exit 0 |
+| 92 | `tools/dev/run_tests` (run F, final tree) | exit 0; `TESTS_SUMMARY suites=150 tests=1061 failed=0`; `TESTS_INFO passed=1061 engine_warnings=0`; `TESTS_LONG held_back=32 included=0`; `TESTS_HELD files=89 changed=0`; **`TESTS_DURATION run_msec=59003`** (1.00 s under 60 s); hygiene 4660 ms |
+
+After row 92 only documents that no suite reads changed (`docs/KNOWN_ISSUES.md`, `docs/DEVELOPMENT_STATUS.md`: the
+times of run F), this file, the log and the handover.

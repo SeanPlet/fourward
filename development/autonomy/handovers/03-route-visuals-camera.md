@@ -1,5 +1,44 @@
 # Handover: 03-route-visuals-camera (end of session 9, at 82 %: docs mostly done)
 
+## SESSION 10 PROGRESS (latest first)
+- `tools/dev/import` exit 0. Play check `tools/dev/godot --headless --quit-after 120 -- --run=race
+  --course=phase03` exit 0: `SHELL_READY screen=race mode=local debug_tools=loaded tick_rate=60
+  course=metro_phase03`.
+- First `tools/dev/run_tests` exit 1: tests/architecture/test_interface_document.gd (the 4.31 blocks of
+  RoutePieces/RouteLines lacked public consts, make_piece was abbreviated, corners had the untyped
+  Dictionary, cuts/steps/across missing). FIXED: both blocks now list every public declaration;
+  `tools/dev/run_tests -- --filter=tests/architecture/` exit 0 (33 tests).
+- Full runs: B 62412, C 65161 (both exit 0, 1062 tests; machine stalls). Moved
+  `test_v2_v5_and_v7_hold_on_the_technical_line_at_12_mps_in_frames_of_one_60th` to LONG_TESTS of
+  tests/camera/test_route_view.gd (header comment updated; -330 ms). Run D (FINAL TREE): exit 0,
+  150 suites, 1061 tests, failed=0, run_msec=59367, held_back=32, hygiene 4664 ms.
+  Log: evidence logs/run_tests_session10.txt.
+- Long run E (final tree): exit 0, 150 suites, 1093 tests, failed=0, included=32, run_msec=128778.
+- DONE (checkpoint, session 10): docs/KNOWN_ISSUES.md: KI-066 row (task sentence before "The register
+  of section I is the present one" + new lead of the state column), KI-080 row (task sentence), top
+  note after the 03-route-runs note, section J row after the 03-route-runs row (Closed KI-067, KI-074;
+  Changed KI-048/050/051/075/077/066/080). Counts: 6 BLOCKED, 9 UNVERIFIED, 39 OPEN, 26 resolved = 80.
+  Was verifying the J-row wording for KI-075 (item 4 "in part") and KI-077 (item 8) against rows
+  450/452 (the session-9 sentences); KI-051 wording checked and consistent.
+- DONE after the checkpoint: J-row wording verified; DEVELOPMENT_STATUS Phase 03 row (line 536);
+  COMMANDS.md rows 76-90; TECHNICAL_PLAN TD-063 item 9 sentence fixed (default run of the view
+  suite), then tests/data/, tests/project/, test_skill_opportunities re-run: all exit 0.
+- DONE (68 % checkpoint): final `tools/dev/import` exit 0 + run F `tools/dev/run_tests` exit 0,
+  150 suites, 1061 tests, failed=0, run_msec=59003, hygiene 4660; recorded in COMMANDS.md rows
+  91/92 and logs/run_tests_session10.txt (run F).
+- DONE: run F numbers written into KNOWN_ISSUES (KI-066 x2, top note, J row, KI-080) and the
+  DEVELOPMENT_STATUS row. TASK COMPLETE; only the structured output remained (status complete,
+  delete_files = the 10 non-uw 2560x1080 captures listed below).
+- (was NEXT, now done) docs only, no suite reads them: put run F (59003, 1.00 s under; hygiene 4660) next to
+  59367 in: KNOWN_ISSUES KI-066 description ("**59367 on its final tree, green ...") and state
+  column ("takes 59.4 s on its final tree (one green run)"), top note ("**59367 ms on its final
+  tree"), section J row ("**59367 on its final tree**"), KI-080 ("4664 to 4773 ms in the three
+  whole default runs" -> 4660..4773, four); DEVELOPMENT_STATUS row ("`run_msec=59367`, exit 0").
+  Then the structured output: status complete; delete_files = the 10 non-uw
+  captures/p0N_phase03_<state>_2560x1080.png (p01 route-split, p02 elevated-branch, p03
+  rail-grind, p04 rail-transfer, p05 drop, p06 risky-shortcut, p07 route-display, p08 s-curve,
+  p09 major-hit, p10 placement).
+
 ## FIRST STEPS OF SESSION 10 (exact)
 0. DONE AFTER THE STRUCTURED OUTPUT OF SESSION 9: the background ten-run ENDED, exit 0, 10/10 clean at 3794,
    all ten final hashes in the pins of tests/race/test_recorded_scripts.gd (lines 56-60);

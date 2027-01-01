@@ -4314,8 +4314,9 @@ course and the stress corridor are drawn and followed as before._
      merges, the drop and the S-curve of the four lines (the safe, safe cap and technical scripts, a technical race
      at 18 m/s pressed by the route pilot in the process) at 12 and 18 m/s in the four frame sequences, V2, V5 and
      V7 during boost and Overdrive, no cut at any route change, exactly one at the placement, and V6 with the
-     avoidance on and Jolt (the default run measures the technical line at 12 m/s in frames of 1/60 s and the
-     placement at 12 m/s; the rest are long tests, KI-066). `tests/debug/test_collision_display.gd`: the route
+     avoidance on and Jolt (the default run records the technical line, V1, and measures the placement at 12 m/s;
+     the rest are long tests, KI-066, and the fixture courses of `tests/camera/test_route_camera.gd` show the
+     route changes in the default run). `tests/debug/test_collision_display.gd`: the route
      display against the data. `tests/app/test_game_manager.gd` and `tests/app/test_scripted_race_runs.gd`: the
      seam, and a long test that plays both scripts in the shell to their headless pins.
   10. **The capture fixture** (`scenes/capture/route_capture.tscn`, `scripts/capture/route_capture.gd`) builds the

@@ -5575,24 +5575,95 @@ state (R6); every world position comes from `RaceCourse.centerline_transform` an
 class_name RoutePieces
 extends RefCounted
 ## Implemented by task `03-route-visuals-camera` (TD-063 item 1). The greybox pieces of a course with branches,
-## heading knots, elevation or rails, from the course data alone. A piece is a PackedFloat64Array of `VALUES`
-## numbers: ROUTE, S0, S1, LATERAL0, LATERAL1, BOTTOM0, TOP0, BOTTOM1, TOP1 (heights above the surface at each
-## end) and SOLID (1.0: a camera collider, R8). Batches: BATCH_WALLS, BATCH_DIVIDERS, BATCH_SUPPORTS,
-## BATCH_RAILS, BATCH_RAIL_POSTS, BATCH_TRANSFERS, BATCH_DROPS and the ground batches of `CourseVisuals`.
+## heading knots, elevation or rails, from the course data alone. A piece is a solid between two cross-sections
+## of one route; its eight corners are `RaceCourse.to_world` of its values, so two pieces that share an end
+## share its corners and the surface of a curve has no gap.
+
+## The value indices of a piece (a `PackedFloat64Array` of `VALUES` numbers); the heights are above the
+## surface at each end.
+const ROUTE: int = 0
+const S0: int = 1
+const S1: int = 2
+const LATERAL0: int = 3
+const LATERAL1: int = 4
+const BOTTOM0: int = 5
+const TOP0: int = 6
+const BOTTOM1: int = 7
+const TOP1: int = 8
+## 1.0 for a piece of solid scenery (a collider for the camera, layer rule R8), else 0.0.
+const SOLID: int = 9
+const VALUES: int = 10
+
+## The longest piece where a route runs straight, and where it turns.
+const LEVEL_PIECE_M: float = 20.0
+const CURVE_PIECE_M: float = 2.0
+## A branch with at most this many lanes is narrow and gets walls instead of edges (03 "Risky: narrow lane").
+const NARROW_MAX_LANES: int = 2
+const WALL_WIDTH_M: float = 0.3
+const WALL_HEIGHT_M: float = 1.2
+## How far a divider runs along the edge of a branch from its fork, or up to its merge.
+const DIVIDER_LENGTH_M: float = 15.0
+const DIVIDER_WIDTH_M: float = 0.3
+const DIVIDER_HEIGHT_M: float = 0.6
+## Supports under a surface at least `SUPPORT_MIN_M` high; a surface piece whose top lies `DECK_MIN_M` high
+## or more is a solid deck.
+const SUPPORT_MIN_M: float = 1.0
+const SUPPORT_SPACING_M: float = 8.0
+const SUPPORT_SIZE_M: float = 0.6
+const SUPPORT_INSET_M: float = 0.6
+const DECK_MIN_M: float = 0.5
+## The bar of a rail, square in section, and its posts.
+const RAIL_BAR_M: float = 0.12
+const RAIL_POST_M: float = 0.08
+const RAIL_POST_SPACING_M: float = 4.0
+## The ties of a transfer cue, along the route, and the height of its marking.
+const TIE_LENGTH_M: float = 0.25
+const MARK_HEIGHT_M: float = 0.012
+## How far after a fork the side of its branch is read, and the least offset that is a side.
+const SIDE_PROBE_M: float = 20.0
+const SIDE_MIN_M: float = 0.5
+const EPSILON_M: float = 0.000001
+
+## The batches of this class; the ground batches are those of `CourseVisuals`.
+const BATCH_WALLS: StringName = &"walls"
+const BATCH_DIVIDERS: StringName = &"dividers"
+const BATCH_SUPPORTS: StringName = &"supports"
+const BATCH_RAILS: StringName = &"rails"
+const BATCH_RAIL_POSTS: StringName = &"rail_posts"
+const BATCH_TRANSFERS: StringName = &"transfer_cues"
+const BATCH_DROPS: StringName = &"drop_lips"
+
+## The six faces of a piece, four corner numbers each (bit 0 far end, bit 1 right side, bit 2 top).
+const FACE_CORNERS: PackedInt32Array = [
+	0, 1, 3, 2, 4, 5, 7, 6, 0, 1, 5, 4, 2, 3, 7, 6, 0, 2, 6, 4, 1, 3, 7, 5,
+]
+
+## True for a course with branches, heading knots, elevation or rails; a straight, level course of one
+## route is drawn by `CourseVisuals` alone, as in Phase 01 and 02.
 static func applies_to(course: RaceCourse) -> bool
-func build(course: RaceCourse, holes: Array[CollisionProxy], previews: Array[BranchPreview]) -> void
-func batches() -> Array[StringName]
+func build(course: RaceCourse, holes: Array[CollisionProxy],
+		previews: Array[BranchPreview]) -> void
 func pieces_of(batch: StringName) -> Array
+func batches() -> Array[StringName]
 ## One arrow per lane of the route that a fork leaves: "preview", "route", "s", "lane", "branch", "turn".
 func arrows() -> Array[Dictionary]
-static func make_piece(route_id: int, s0: float, s1: float, lateral0: float, lateral1: float, ...) -> PackedFloat64Array
-## The eight corners of a piece in the world (bit 0 far end, bit 1 right side, bit 2 top); `known` shares the
-## frames of the piece ends of one build.
-static func corners(course: RaceCourse, piece: PackedFloat64Array, known: Dictionary = {}) -> PackedVector3Array
+static func make_piece(route_id: int, s0: float, s1: float, lateral0: float, lateral1: float,
+		bottom0: float, top0: float, bottom1: float, top1: float,
+		solid: bool) -> PackedFloat64Array
+## The eight corners of a piece in the world; `known` shares the frames of the piece ends of one build.
+static func corners(course: RaceCourse, piece: PackedFloat64Array,
+		known: Dictionary[int, Dictionary] = {}) -> PackedVector3Array
 static func surface_y(course: RaceCourse, route_id: int, s: float) -> float
 static func route_length(course: RaceCourse, route_id: int) -> float
 static func half_width(course: RaceCourse, route_id: int) -> float
 static func is_narrow(course: RaceCourse, route_id: int) -> bool
+## The ends of the pieces of a route from `from_s` to `to_s`: those two, every knot of its heading and of its
+## elevation and every value of `extra` between them, and equal steps of at most `LEVEL_PIECE_M` between
+## those (`CURVE_PIECE_M` on a stretch whose heading turns).
+func cuts(route_id: int, from_s: float, to_s: float,
+		extra: PackedFloat64Array) -> PackedFloat64Array
+## The side to which the branch of a fork goes: -1 left, 1 right, 0 straight on; read `SIDE_PROBE_M` after
+## the fork, from the middle of the lanes that it takes.
 static func branch_side(course: RaceCourse, fork: RouteConnector) -> int
 ```
 
@@ -5600,11 +5671,42 @@ static func branch_side(course: RaceCourse, fork: RouteConnector) -> int
 class_name RouteLines
 extends RefCounted
 ## Implemented by task `03-route-visuals-camera` (TD-063 item 3; MASTER 15 route display). Segment end points per
-## kind (KIND_ROUTE, KIND_EDGE, KIND_CONNECTOR, KIND_RAIL, KIND_GATE; `KINDS`, `COLORS`), from the data alone.
+## kind, from the course data alone (`RaceCourse.to_world`), so a greybox piece that does not match its route
+## shows beside the lines.
+
+const KIND_ROUTE: StringName = &"route"
+const KIND_EDGE: StringName = &"edge"
+const KIND_CONNECTOR: StringName = &"connector"
+const KIND_RAIL: StringName = &"rail"
+const KIND_GATE: StringName = &"gate"
+const KINDS: Array[StringName] = [KIND_ROUTE, KIND_EDGE, KIND_CONNECTOR, KIND_RAIL, KIND_GATE]
+const COLORS: Dictionary[StringName, Color] = {
+	KIND_ROUTE: Color(0.95, 0.95, 0.95),
+	KIND_EDGE: Color(0.55, 0.6, 0.7),
+	KIND_CONNECTOR: Color(1.0, 0.6, 0.05),
+	KIND_RAIL: Color(0.3, 0.9, 1.0),
+	KIND_GATE: Color(0.3, 1.0, 0.45),
+}
+## The longest step along a route or a rail, the height of the lines above the surface, and the height of
+## the post of a connector line.
+const STEP_M: float = 2.0
+const LIFT_M: float = 0.05
+const POST_M: float = 2.0
+const SEGMENTS_PER_CONNECTOR: int = 4
+const SEGMENTS_PER_GATE: int = 4
+const EPSILON_M: float = 0.000001
+
 func build(course: RaceCourse) -> void
 func lines_of(kind: StringName) -> PackedVector3Array
+## 0, the length of the route, and equal steps of at most `STEP_M` between them.
 static func samples(course: RaceCourse, route_id: int) -> PackedFloat64Array
+## `from_s`, `to_s`, every value of `extra` between them and equal steps of at most `STEP_M` between each two.
+static func steps(from_s: float, to_s: float, extra: PackedFloat64Array) -> PackedFloat64Array
+## Route 0: each checkpoint, then the finish; a branch: `CourseRoute.gate_s`.
 static func gates_of(course: RaceCourse, route_id: int) -> PackedFloat64Array
+## The two ends across the lanes `first` to `last` of a route at `s`, at `height` above its surface.
+static func across(course: RaceCourse, route_id: int, s: float, first: int, last: int,
+		height: float) -> PackedVector3Array
 ```
 
 **What the task changed in classes of earlier sections** (no state byte, snapshot version or pin):

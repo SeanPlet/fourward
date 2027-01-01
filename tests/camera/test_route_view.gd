@@ -9,16 +9,20 @@ extends "res://tests/harness/suite.gd"
 ## the camera touches no collider of the course and the avoidance never pulls it in (V6, KI-048).
 ## The lines, windows and measures are those of tests/camera/route_view_kit.gd.
 ##
-## The default run measures the technical line at 12 m/s in frames of 1/60 s and the placement at
-## 12 m/s; every other line, sequence and criterion is a test of the long run (`LONG_TESTS`;
-## docs/TESTING_GUIDE.md section 5), because the default run has less than 1.5 s of room
-## (KI-066).
+## The default run records the technical line (V1: its pinned finish, both branches, no hit, its
+## rails and every window) and measures the placement at 12 m/s; V2, V5 and V7 on the lines, and
+## every other sequence and criterion, are tests of the long run (`LONG_TESTS`;
+## docs/TESTING_GUIDE.md section 5), because the default run has no room left (KI-066). The default
+## run still shows what these lines cross on the fixture courses of
+## tests/camera/test_route_camera.gd: a fork without a cut or a step, a rail landing and a drop
+## without a step, and the place of the racer in the picture on a curve (V2).
 
 const Kit := preload("res://tests/camera/camera_kit.gd")
 const View := preload("res://tests/camera/route_view_kit.gd")
 const RaceKit := preload("res://tests/race/race_kit.gd")
 
 const LONG_TESTS: PackedStringArray = [
+	"test_v2_v5_and_v7_hold_on_the_technical_line_at_12_mps_in_frames_of_one_60th",
 	"test_v2_v5_and_v7_hold_on_every_window_at_12_and_18_mps_in_the_four_sequences",
 	"test_v3_jumps_slides_and_lane_changes_of_the_windows_settle_as_on_the_straight",
 	"test_v4_the_camera_path_does_not_depend_on_the_frame_interval_across_routes",

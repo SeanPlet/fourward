@@ -307,13 +307,16 @@ func test_a_refused_or_repeated_transfer_grant_plays_no_transfer_cue() -> void:
 			Rails.TRANSFER), "not_cleared", "the hop during the transfer is refused")
 	check_eq(Rails.tagged(events, RaceEvents.PERFECT_ACTION, Rails.RAIL_A, &"rail_grind").size(), 1,
 			"the rail is paid at the landing")
-	check_eq(_played, PackedStringArray(), "no cue for the refused transfer nor for the rail grind")
+	# The grant of the rail steps the combo, whose cue is of Phase 02: only traversal cues count.
+	check_eq(_traversal(_played), PackedStringArray(),
+			"no cue for the refused transfer nor for the rail grind")
 	# A completed transfer: one cue; the same events again: nothing.
+	_played.clear()
 	events = _transfer(simulation)
 	bus.publish_all(events)
 	check_eq(Rails.tagged(events, RaceEvents.PERFECT_ACTION, Rails.TRANSFER,
 			&"route_transition").size(), 1, "the transfer is paid")
-	check_eq(_played, PackedStringArray(["rail_transfer"]), "one transfer cue")
+	check_eq(_traversal(_played), PackedStringArray(["rail_transfer"]), "one transfer cue")
 	_played.clear()
 	bus.publish_all(events)
 	check_eq(_played, PackedStringArray(), "repeated events play nothing")
@@ -322,8 +325,17 @@ func test_a_refused_or_repeated_transfer_grant_plays_no_transfer_cue() -> void:
 	bus.publish_all(events)
 	check_eq(Rails.reasons(simulation, SkillActionValidator.OUTCOME_ROUTE_TRANSITION,
 			Rails.TRANSFER), "not_cleared,granted,duplicate", "the records of the transfer")
-	check_eq(_played, PackedStringArray(), "no cue for the duplicate")
+	check_eq(_traversal(_played), PackedStringArray(), "no cue for the duplicate")
 	check_eq(take_engine_errors(), PackedStringArray(), "engine errors")
+
+
+## The keys of `played` that are traversal cues, in their order.
+func _traversal(played: PackedStringArray) -> PackedStringArray:
+	var found: PackedStringArray = PackedStringArray()
+	for key: String in played:
+		if TRAVERSAL_CUES.has(key):
+			found.append(key)
+	return found
 
 
 ## A scripted race of two racers on the rail fixture at 60 ticks per second: the local racer runs
@@ -402,7 +414,8 @@ func test_a_scripted_race_with_a_grind_a_transfer_and_a_draft_gives_the_same_has
 				key = "" if tag == &"transfer" else "grind_start"
 			RaceEvents.PERFECT_ACTION:
 				if tag == &"route_transition":
-					key = "rail_transfer" if int(event.magnitude) == Rails.TRANSFER else "route_transition"
+					var of_transfer: bool = int(event.magnitude) == Rails.TRANSFER
+					key = "rail_transfer" if of_transfer else "route_transition"
 			RaceEvents.DRAFT_STARTED:
 				key = "draft_start"
 			RaceEvents.TRANSFER_STARTED:

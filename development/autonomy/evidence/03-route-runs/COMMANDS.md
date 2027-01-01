@@ -121,3 +121,29 @@ batches of 2 / 4 are slower (1299 / 1070 ms).
   `TESTS_HELD files=88 changed=0`, `TESTS_LONG held_back=21 included=0`. Suite times: test_route_runs 1003 ms,
   hygiene/test_scripts 4979 ms (4705 to 4771 ms in the last runs before this task). run_msec: 57830 before this
   task (section 1); 59624 (session 3), 59249 and 59811 (session 4) with its suite: 0.19 to 0.75 s under 60 s.
+
+## 6. Session 5 (2027-01-01): the skilled and plain controls of the 06 experiment
+
+Change (tool only, not in the default run): `route_run_pilot.gd` gains the kinds SKILLED_MAIN, SKILLED_SHORTCUT,
+SKILLED_ELEVATED and PLAIN_SHORTCUT (appended); `route_comparison.gd` plays them as the experiment runs
+`main_skilled`, `shortcut_skilled`, `elevated_skilled` and `elevated_shortcut_plain`, so that both pilots run all
+four combinations of the two forks. The kinds of the committed scripts behave as before (below).
+
+- `tools/dev/godot --headless -s res://tests/track_generation/route_comparison.gd -- --out=res://development/autonomy/evidence/03-route-runs/trial/route_comparison_try1.jsonl`
+  (SKILLED_MAIN only) -> exit 0, verdict pass, 40 lines, msec 15399; `main_skilled` 53.081 s at 60 ticks/s,
+  0.36 s ahead of the technical run.
+- The same with `--out=.../trial/route_comparison_try2.jsonl` (the three skilled kinds) -> exit 0, verdict pass,
+  50 lines, msec 19278.
+- `tools/dev/run_tests -- --filter=track_generation/test_route_runs --long` -> exit 0, `tests=6 failed=0`, suite
+  4910 ms, `run_msec=13607`: the pilot still presses the four committed scripts exactly (before PLAIN_SHORTCUT,
+  which only adds a case to the fork choice).
+- Final: `tools/dev/godot --headless -s res://tests/track_generation/route_comparison.gd -- --out=res://development/autonomy/evidence/03-route-runs/route_comparison.jsonl`
+  -> exit 0, `ROUTE_COMPARISON_SUMMARY {"exit_code":0,"experiments_failed":0,"g1_pass":true,"lines":55,
+  "msec":20295,"race_rates_failed":0,"verdict":"pass"}`; every G1 number equal to sections 2 and 5; the race
+  digests `2b5fb2f2a2ff65fa` (60) and `1b6b468c13c1fa03` (120) unchanged.
+- `tools/dev/godot --headless -s res://development/autonomy/evidence/03-route-runs/race_table.gd` -> exit 0,
+  `RACE_TABLE_SUMMARY races=2`, the tables of `RACE_TABLE.md` digit for digit.
+- Results (60 ticks/s; `routes_table`): main_skilled 53.081, shortcut_skilled 52.920, elevated_skilled 53.630,
+  elevated_shortcut_plain 55.717 s; written into `docs/BALANCE_NOTES.md` section 6.
+- A `grep` through Bash was denied by the permission rules (no approval surface); the Grep tool was used instead.
+- Not yet run in this session: `tools/dev/import` and the whole `tools/dev/run_tests`.

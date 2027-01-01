@@ -7,11 +7,14 @@ extends SceneTree
 ## record_route_runs.gd) on the Phase 03 course at 60 and 120 ticks per second, each twice
 ## (tests/track_generation/route_run_kit.gd), and judges them by plan section 4.1
 ## (`RouteRunKit.judge`). Beside them, for the 06 experiment, the pilot
-## tests/track_generation/route_run_pilot.gd presses three more runs in memory (closed loop at
+## tests/track_generation/route_run_pilot.gd presses seven more runs in memory (closed loop at
 ## 120 ticks per second) that are played the same way: the risky shortcut of F01 without skills,
-## the same with one crash on the shortcut, and the elevated branch of U06 run on the ground
-## without a rail. Last, the four-racer race of tests/track_generation/route_race_kit.gd (rivals on
-## different routes, scripted by the same pilot) is played at each rate, twice.
+## the same with one crash on the shortcut, the elevated branch of U06 run on the ground without a
+## rail, the same followed by the shortcut, and the skill actions of the technical pilot on the
+## three other route choices (the
+## controls: the main route alone, the main route with the shortcut, the elevated branch with the
+## main route at F01). Last, the four-racer race of tests/track_generation/route_race_kit.gd
+## (rivals on different routes, scripted by the same pilot) is played at each rate, twice.
 ##
 ## It writes one JSON line per run (script, rate, run, the route ids taken and the route changes,
 ## finish tick and fraction, race seconds, the clean flags and problems, the hash digest, whether
@@ -34,14 +37,23 @@ const Pilot := preload("res://tests/track_generation/route_run_pilot.gd")
 const RISKY: String = "risky_shortcut"
 const RISKY_CRASH: String = "risky_shortcut_crash"
 const PLAIN: String = "elevated_plain"
+const MAIN_SKILLED: String = "main_skilled"
+const SHORTCUT_SKILLED: String = "shortcut_skilled"
+const ELEVATED_SKILLED: String = "elevated_skilled"
+const PLAIN_SHORTCUT: String = "elevated_shortcut_plain"
 ## The runs of the 06 experiment beside the committed scripts, by name: the kind of the pilot.
 const EXPERIMENT_KINDS: Dictionary[String, int] = {
 	RISKY: Pilot.Kind.SHORTCUT, RISKY_CRASH: Pilot.Kind.SHORTCUT_CRASH, PLAIN: Pilot.Kind.PLAIN,
+	PLAIN_SHORTCUT: Pilot.Kind.PLAIN_SHORTCUT, MAIN_SKILLED: Pilot.Kind.SKILLED_MAIN,
+	SHORTCUT_SKILLED: Pilot.Kind.SKILLED_SHORTCUT, ELEVATED_SKILLED: Pilot.Kind.SKILLED_ELEVATED,
 }
 ## The routes that each run takes, in order.
 const EXPERIMENT_ROUTES: Dictionary[String, Array] = {
-	RISKY: [0, 2, 0], RISKY_CRASH: [0, 2, 0], PLAIN: [0, 1, 0],
+	RISKY: [0, 2, 0], RISKY_CRASH: [0, 2, 0], PLAIN: [0, 1, 0], PLAIN_SHORTCUT: [0, 1, 0, 2, 0],
+	MAIN_SKILLED: [0], SHORTCUT_SKILLED: [0, 2, 0], ELEVATED_SKILLED: [0, 1, 0],
 }
+## The extra runs of a skilled pilot (the skill of the technical run on other route choices).
+const SKILLED_RUNS: PackedStringArray = [MAIN_SKILLED, SHORTCUT_SKILLED, ELEVATED_SKILLED]
 ## The routes of each racer of the four-racer race, by slot.
 const RACE_ROUTES: Array = [[0, 1, 0, 2, 0], [0], [0, 2, 0], [0, 1, 0]]
 ## The illustrative branch timings of 03 ("Example branch timings, not measured").
@@ -181,10 +193,12 @@ func _write(line: Dictionary) -> void:
 
 
 ## What an extra run of the 06 experiment must show, at each rate and in both runs: a validated
-## finish within the speed cap on its routes, equal hashes on the repeat, no card and no skill
-## press (a safe pilot); the risky shortcut and the elevated branch on the ground finish clean
-## without any FLOW and without a rail; the crash run has one hit and one recovery, both on the
-## shortcut.
+## finish within the speed cap on its routes, equal hashes on the repeat, no card, no rail and no
+## tick without way; the safe pilots press no skill bit; the risky shortcut and the elevated branch
+## on the ground (with or without the shortcut) finish clean without any FLOW; the crash run has one
+## hit and one recovery, both on
+## the shortcut; the skilled runs finish clean and earn FLOW, and only the skilled run of the
+## elevated branch grinds.
 static func experiment_problems(name: String, by_rate: Dictionary) -> PackedStringArray:
 	var problems: PackedStringArray = PackedStringArray()
 	for rate: int in Kit.RATES:
@@ -203,14 +217,21 @@ static func experiment_problems(name: String, by_rate: Dictionary) -> PackedStri
 			if Array(facts["routes"] as PackedInt32Array) != EXPERIMENT_ROUTES[name]:
 				problems.append("%s: routes %s" % [note, facts["routes"]])
 			var bits: int = facts["pressed_bits"]
-			if (bits & (InputFrame.ACTIVE_CARD | InputFrame.POWERSTEP | InputFrame.BOOST
-					| InputFrame.JUMP_CONTEXT)) != 0 or int(facts["holds"]) != 0:
-				problems.append("%s: presses a card or a skill bit" % note)
+			if (bits & InputFrame.ACTIVE_CARD) != 0:
+				problems.append("%s: presses a card" % note)
+			if not SKILLED_RUNS.has(name) and ((bits & (InputFrame.POWERSTEP | InputFrame.BOOST
+					| InputFrame.JUMP_CONTEXT)) != 0 or int(facts["holds"]) != 0):
+				problems.append("%s: presses a skill bit" % note)
 			if int(facts["stalled_ticks"]) != 0:
 				problems.append("%s: ticks without way: %d" % [note, facts["stalled_ticks"]])
-			if not (facts["grinds"] as Array).is_empty():
+			if name != ELEVATED_SKILLED and not (facts["grinds"] as Array).is_empty():
 				problems.append("%s: a rail" % note)
-			if name == RISKY_CRASH:
+			if SKILLED_RUNS.has(name):
+				if not (facts["problems"] as PackedStringArray).is_empty():
+					problems.append("%s: not clean: %s" % [note, facts["problems"]])
+				if int(facts["flow_granted"]) == 0:
+					problems.append("%s: no FLOW" % note)
+			elif name == RISKY_CRASH:
 				var hits: Array = facts["hits"]
 				var recoveries: Array = facts["recoveries"]
 				if (hits.size() != 1 or recoveries.size() != 1 or int(hits[0]["route"]) != 2

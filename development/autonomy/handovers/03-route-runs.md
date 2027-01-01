@@ -1,56 +1,45 @@
-# Handover: 03-route-runs (session 4 ended at the 75 % wrap-up; status partial)
+# Handover: 03-route-runs (session 5 ended at the 76 % wrap-up; status partial)
 
-## STATE (verified in session 4; evidence COMMANDS.md sections 1-5, route_comparison.jsonl, RACE_TABLE.md)
-- Code DONE, no code change needed: `tests/track_generation/{route_run_pilot, route_run_kit,
-  record_route_runs, route_race_kit, route_comparison, test_route_runs}.gd`; committed scripts
-  resources/maps/phase03_scripts/{route_safe, route_safe_cap, route_technical, route_recovery}.tres.
-- Session 4: test_route_runs.gd header line 8 (101 columns) rewrapped, comment only.
-- Checks on the final code: `tools/dev/import` exit 0; whole `tools/dev/run_tests` exit 0,
-  run_msec=59811, suites=146 tests=1049 failed=0 (test_route_runs 1003 ms, hygiene suite 4979 ms).
-  run_msec before the task 57830; with it 59624, 59249, 59811 -> 0.19 to 0.75 s under 60 s (THIN).
-- Comparison tool re-run in session 4 -> exit 0, verdict pass, 35 lines (COMMANDS.md section 5).
-- RACE_TABLE.md (evidence) = the four-racer table (criterion 4) with its reading: draft only slot 1
-  behind slot 3 on route 0 after the R04 merge (12 points, then 0: same encounter); cross-route ticks
-  117/120/60 (60 Hz) and 233/239/120 (120 Hz) paid nothing; no merge swapped any pair; the two fork swaps
-  (U06: slot 3 passes 1 and 2; F01: slot 2 passes 1) equal the progress of that tick's movement.
-- Known limit found: `tools/dev/run_tests -- --filter=hygiene` FAILS by time in a cold filtered run
-  (load test 5140 / 5174 ms > 5000; the runner loads every suite file even when filtered); the whole
-  run passes. tests/hygiene is outside scope -> document as KI-080 (not written yet).
-- Probes in the evidence folder: load_probe.gd, pool_probe.gd, step_probe.gd, time_probe.gd,
-  race_table.gd (all run; numbers in COMMANDS.md section 5).
+## STATE (verified in session 5; evidence COMMANDS.md sections 1-6)
+- G1 code of sessions 1-4 unchanged and passing; committed scripts unchanged
+  (resources/maps/phase03_scripts/{route_safe, route_safe_cap, route_technical, route_recovery}.tres).
+- Session 5 code (tool only, not in the default run): `route_run_pilot.gd` kinds SKILLED_MAIN,
+  SKILLED_SHORTCUT, SKILLED_ELEVATED, PLAIN_SHORTCUT (helpers is_skilled, _rides_branch, _takes, _enters;
+  keep stages with KEEP_SKIP_COST); `route_comparison.gd` experiments main_skilled, shortcut_skilled,
+  elevated_skilled, elevated_shortcut_plain. Final tool run into route_comparison.jsonl: exit 0, verdict
+  pass, 55 lines; race tables unchanged. `--filter=track_generation/test_route_runs --long` passed
+  (tests=6 failed=0) before PLAIN_SHORTCUT was added (re-run it).
+- DOCS DONE: docs/BALANCE_NOTES.md section 6 (6.1-6.7: runs, sections, FLOW by source, 2x2 matrix, race,
+  beside 03 timings, findings 1-5 with proposals, not verified); docs/TECHNICAL_PLAN.md TD-062 (before
+  "## 3."; TECHNICAL_PLAN is parsed by tests: headings `### TD-`, never the marker "**added** to
+  `project.godot`"); evidence RACE_TABLE.md header; COMMANDS.md section 6.
+- RISK: hygiene load test `test_every_script_loads_without_an_error` was 4979 ms of its 5000 ms limit in
+  the last whole run (pilot now ~60 lines longer, about +8 ms of compile); run_msec last 59811 (< 60000).
 
-## NEXT ACTION (session 5) - only documents are left, then the final checks
-1. docs/BALANCE_NOTES.md: append "## 6. Are routes meaningful? (Phase 03, no cards)". 06 row: "Measure
-   safe, roof/rail, risk, power route times ... Every route has a use; ... no dominant universal route."
-   03 line 45: "Risky: ... shorter time if executed correctly; collision penalty can erase gain";
-   03 line 48 "Example branch timings" (main 30 s, technical 24 s with clean execution, high-risk 21 s
-   perfect but 30+ with crash; read the line to quote it exactly). Numbers from the routes_table line of
-   route_comparison.jsonl (60 Hz; 120 within 2 ms): total / 190-454 (U06 fork to R04 merge) / 544-620
-   (F01 fork to merge): safe 56.909/22.000/6.333; cap 18 m/s 38.023/14.667/4.222; elevated_plain
-   56.717/21.808/6.333; risky 55.909/22.000/5.335; risky crash 56.026/22.000/5.452 (1 minor hit);
-   technical 53.439/20.608/5.335 (FLOW 275: dodge 90 slide 60 transition 40 rail 40 transfer 20
-   landing 15 trick 10 powerstep 0; spent 240, 6 boosts, 3 mini-turbos); recovery 54.082/21.251/5.334
-   (235: rail 20, no transfer; 1 minor hit on the branch). Technical minus safe -3.4696 s (60),
-   -3.4708 s (120). Findings + proposals: (1) F01 shortcut DOMINANT: a minor hit costs 0.117 s
-   (Phase 01 recovery_minor: 7 ticks), gain 0.998 s, so the crash run is still 0.883 s ahead; propose
-   major hazards on the shortcut (Phase 01 recovery_major costs 87 ticks = 1.45 s > 1.0 s gain) or a
-   longer shortcut (data of F01; a later task, fingerprint and traversal pins change); (2) elevated branch
-   0.19 s faster even plainly (2.31 m shorter) -> propose lengthening it by >= 2.31 m; skilled main route
-   through U06-R04 not measured; (3) no FLOW source on the shortcut (KI-073); (4) powerstep 0 (reward
-   group shared with the dodge, Phase 02 rule). Every route is used; none useless except that the main
-   route through F01 is never faster (same as finding 1).
-2. docs/KNOWN_ISSUES.md (next free KI-079): section C rows KI-079 (CleanFinishChecker counts the fork
-   ticks as stalled, 2 per technical run; owner a task with scripts/race in scope; workaround in
-   route_run_kit.gd / route_race_kit.gd: accepted only when every counted tick is a fork tick with
-   positive way) and KI-080 (hygiene load test near its 5 s limit: filtered cold run 5140/5174 ms fails,
-   whole-run suite 4979 ms; this task's six scripts cost 262 ms of compile; owner a task with
-   tests/hygiene or tests/harness in scope); one row in section J for 03-route-runs (opened KI-079,
-   KI-080; changed KI-077 item (2) done, KI-066 with the run_msec above, KI-050 unchanged: no script
-   makes a major hit).
-3. docs/TRACK_SEGMENT_GUIDE.md section 13: the bullet "No recorded script runs the course..." -> done
-   by this task. docs/TECHNICAL_PLAN.md: TD-062 (route runs: pilot, scripts, comparison tool, the
-   fork-tick workaround). docs/DEVELOPMENT_STATUS.md: one row in "Phase 03 task log" (columns Task id |
-   Date | What now exists | Exact verification commands | Result | Evidence path | Unverified items).
-4. If no test reads the edited docs (check `res://docs/` in tests/architecture only for ARCHITECTURE.md),
-   run `tools/dev/import` and `tools/dev/run_tests` once more, add the result to COMMANDS.md section 6,
-   update this file, return the structured output (complete if every check passes).
+## NEXT ACTION (session 6)
+1. `tools/dev/import`; `tools/dev/run_tests` (note run_msec and the TEST_SUITE_TIME of
+   tests/hygiene/test_scripts.gd); `tools/dev/run_tests -- --filter=track_generation/test_route_runs --long`.
+   If hygiene fails by time: it is outside scope (KI-080); report honestly.
+2. docs/KNOWN_ISSUES.md (counts after: 6 BLOCKED, 9 UNVERIFIED, 41 OPEN, 24 resolved: 80 entries):
+   a. top italic note after the `03-traversal-validation` paragraph (ends "...78 entries._"), before
+      "## Status values";
+   b. section C rows after KI-078 (line ~427): KI-079 (`CleanFinishChecker` counts each fork tick as a tick
+      without progress: 2 per technical run; way +0.2 m at 60 / +0.1 m at 120; workaround in
+      route_run_kit.gd/route_race_kit.gd; unblock: checker reads progress along the route graph, a task with
+      scripts/race in scope) and KI-080 (hygiene load test near 5 s: filtered cold run 5140/5174 ms fails,
+      whole run 4979 ms; this task's six scripts 262 ms of compile, load_probe.gd; unblock: a task with
+      tests/hygiene or tests/harness in scope; never weaken silently);
+   c. KI-077 item (2): add "_Since task `03-route-runs` (TD-062):_ four recorded scripts run the whole
+      course..." and in its unblock column "(2): task `03-route-runs`" -> "...; done by it (TD-062)";
+   d. KI-073: append to its unblock column (anchor "or task `03-segment-templates` (the elevated branch) |
+      Phase 03 |") the measured cost: BALANCE_NOTES 6.3 / 6.6 finding 2;
+   e. KI-066 row (line 417): insert a "**Task `03-route-runs` (...):**" paragraph after the text
+      "`development/autonomy/evidence/03-traversal-validation/COMMANDS.md` sections 2.4, 4.1, 4.3, 5.3, 6.2,
+      8.4, 8.5, 9.6 and 10)." with 57830 before, 59624/59249/59811 and the final runs;
+   f. section J row after the `03-traversal-validation` row (opened KI-079, KI-080; changed KI-066, KI-073,
+      KI-077; KI-050 unchanged: no script makes a major hit).
+3. docs/TRACK_SEGMENT_GUIDE.md section 13 bullet (line ~686 "No recorded script runs the course...") ->
+   done by `03-route-runs` (TD-062). docs/DEVELOPMENT_STATUS.md: row after `03-traversal-validation` in
+   "Phase 03 task log" (columns Task id | Date | What now exists | Exact verification commands | Result |
+   Evidence path | Unverified items).
+4. COMMANDS.md section 7 with the final runs; handover; structured output (complete if all checks pass).

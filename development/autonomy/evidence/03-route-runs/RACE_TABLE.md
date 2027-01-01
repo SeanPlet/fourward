@@ -5,6 +5,9 @@ Source: the two `race` lines of `route_comparison.jsonl` in this folder, written
 (exit 0, `verdict pass`, 35 lines). Printed by the reader of this folder:
 `tools/dev/godot --headless -s res://development/autonomy/evidence/03-route-runs/race_table.gd`
 (exit 0, `RACE_TABLE_SUMMARY races=2`). The tables below are its output, unchanged.
+Session 5 wrote the file again with the same command (exit 0, `verdict pass`, 55 lines: four more runs of
+the 06 experiment, `COMMANDS.md` section 6); the reader printed the same tables, digit for digit, and the
+same hash digests (`2b5fb2f2a2ff65fa` at 60, `1b6b468c13c1fa03` at 120 ticks/s).
 
 The race (`tests/track_generation/route_race_kit.gd`): four pilots of
 `tests/track_generation/route_run_pilot.gd` in one race on the Phase 03 course, recorded closed loop at

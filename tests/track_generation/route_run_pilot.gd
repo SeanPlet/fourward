@@ -26,7 +26,8 @@ extends RefCounted
 ## end: on clear track the racer changes one lane at a time towards its nearest lane. SAFE takes no
 ## fork; SHORTCUT takes the plain fork of F01 (06 "risky shortcut"); SHORTCUT_CRASH is SHORTCUT
 ## that does not answer the first proxy of the shortcut in its lane (the risky shortcut with a
-## crash); PLAIN takes the technical fork of U06 on the ground, without a jump and without a rail.
+## crash); PLAIN takes the technical fork of U06 on the ground, without a jump and without a rail;
+## PLAIN_SHORTCUT takes both forks so (the elevated branch on the ground, then the shortcut).
 ## No safe kind holds E, presses BOOST, presses JUMP_CONTEXT or enters a rail.
 ##
 ## TECHNICAL. On the main route it plans each stretch that it runs (from the start or a merge to
@@ -55,12 +56,23 @@ extends RefCounted
 ## RECOVERY. TECHNICAL without the transfer presses, which does not answer the first proxy of the
 ## elevated branch in the lane of its last jump rail beyond the end of that rail: it rides the rail
 ## to its end, runs into that proxy (one crash on the elevated branch), recovers there and goes on.
+##
+## SKILLED kinds (the controls of the 06 experiment: the skill of TECHNICAL on the other route
+## choices). The rules of TECHNICAL with fewer forks: SKILLED_MAIN takes no fork, SKILLED_SHORTCUT
+## only the plain fork of F01, SKILLED_ELEVATED only the technical fork of U06 (with its jump, its
+## rails, its transfer and its quiet spans). A stretch of the main route ends at the next fork that
+## the kind takes (or at the finish); at a fork that it does not take, the plan holds a step into a
+## lane that stays on the main route, which it skips only at `KEEP_SKIP_COST`. Only the merge of a
+## route that the kind takes starts a new stretch.
 
 const PerfectKit := preload("res://tests/flow/perfect_kit.gd")
 const LaunchKit := preload("res://tests/flow/launch_kit.gd")
 
 ## Appended to, never renumbered.
-enum Kind { SAFE, TECHNICAL, RECOVERY, SHORTCUT, SHORTCUT_CRASH, PLAIN }
+enum Kind {
+	SAFE, TECHNICAL, RECOVERY, SHORTCUT, SHORTCUT_CRASH, PLAIN, SKILLED_MAIN, SKILLED_SHORTCUT,
+	SKILLED_ELEVATED, PLAIN_SHORTCUT,
+}
 
 enum Step { SLIDE, DODGE, LAUNCH, LANE }
 
@@ -76,6 +88,9 @@ const RAMP_KEEP_OUT_M: float = 12.0
 const ROUTE_LANE_CHANGE_M: float = 3.0
 const ROUTE_ARRIVE_M: float = 2.0
 const SKIP_COST: int = 1000
+## The cost of a plan of SKILLED_MAIN that ends a fork in a lane of the fork (it would leave the
+## main route): above any number of skipped rows.
+const KEEP_SKIP_COST: int = SKIP_COST * 1000
 const CHAIN_MARGIN_M: float = 1.0
 ## A lane zone governs from this race time at the current speed before its start.
 const ZONE_SECONDS: float = 3.0
@@ -200,13 +215,44 @@ func is_technical() -> bool:
 	return kind == Kind.TECHNICAL or kind == Kind.RECOVERY
 
 
+## True for the kinds that use the skill actions: TECHNICAL, RECOVERY and the SKILLED kinds.
+func is_skilled() -> bool:
+	return (is_technical() or kind == Kind.SKILLED_MAIN or kind == Kind.SKILLED_SHORTCUT
+			or kind == Kind.SKILLED_ELEVATED)
+
+
+## True for the kinds that run the elevated branch with its jump and its rails.
+func _rides_branch() -> bool:
+	return is_technical() or kind == Kind.SKILLED_ELEVATED
+
+
+## True if the kind takes `fork`, a fork of the main route.
+func _takes(fork: RouteConnector) -> bool:
+	match kind:
+		Kind.TECHNICAL, Kind.RECOVERY, Kind.PLAIN_SHORTCUT:
+			return true
+		Kind.SHORTCUT, Kind.SHORTCUT_CRASH, Kind.SKILLED_SHORTCUT:
+			return not fork.technical
+		Kind.PLAIN, Kind.SKILLED_ELEVATED:
+			return fork.technical
+	return false
+
+
+## True if the kind takes a fork of the main route into `route_id`.
+func _enters(route_id: int) -> bool:
+	for index: int in _fork_lanes:
+		if (_course.connectors[index] as RouteConnector).to_route == route_id:
+			return true
+	return false
+
+
 ## The bits that the racer presses in race tick `race_tick` (racing tick `racing_tick`), from its
 ## state after the tick before. `held_bits` then gives what it holds down in that tick.
 func decide(race_tick: int, racing_tick: int, racer: RacerState) -> int:
 	var motion: MotionState = racer.motion
 	if motion.recovery_ticks_left > 0 or motion.mode == MotionState.Mode.RECOVERING:
 		return 0
-	if not is_technical():
+	if not is_skilled():
 		return _decide_safe(motion)
 	var speed: float = maxf(motion.forward_speed, MIN_SPEED_MPS)
 	_track_e(race_tick, racer.flow)
@@ -222,12 +268,12 @@ func decide(race_tick: int, racing_tick: int, racer: RacerState) -> int:
 
 
 func _plan_rails() -> void:
-	if not is_technical():
+	if not _rides_branch():
 		return
 	var reached: Dictionary[int, bool] = {}
 	for transfer: RailTransfer in _course.rail_transfers:
 		reached[transfer.to_rail_id] = true
-		if kind == Kind.TECHNICAL:
+		if kind != Kind.RECOVERY:
 			_transfers.append(transfer)
 	for rail: GrindRail in _course.rails:
 		if not reached.has(rail.id):
@@ -252,14 +298,10 @@ func _plan_forks() -> void:
 		var fork: RouteConnector = _course.connectors[index]
 		if fork.kind != RouteConnector.Kind.FORK or fork.from_route != 0:
 			continue
-		var takes: bool = is_technical()
-		if kind == Kind.SHORTCUT or kind == Kind.SHORTCUT_CRASH:
-			takes = not fork.technical
-		elif kind == Kind.PLAIN:
-			takes = fork.technical
+		var takes: bool = _takes(fork)
 		if fork.technical:
 			_technical_fork = fork
-			if is_technical():
+			if _rides_branch():
 				_quiet.append({"route": 0, "from_s": fork.from_s - _quiet_length(),
 						"to_s": fork.from_s})
 		var lanes: PackedInt32Array = PackedInt32Array()
@@ -272,7 +314,7 @@ func _plan_forks() -> void:
 					lanes.append(lane)
 		if not is_technical():
 			add_zone(0, fork.from_s, fork.from_s, lanes)
-	if not is_technical() and _launch != null:
+	if not is_skilled() and _launch != null:
 		var beside: PackedInt32Array = PackedInt32Array()
 		for lane: int in _route_lanes[0]:
 			if not _ramp_lanes.has(lane):
@@ -284,7 +326,7 @@ func _plan_forks() -> void:
 ## that leads on to the lane of the first rail of the branch; else the lowest lane that leads into a
 ## lane that is free in the first row of the branch; else the middle one.
 func _fork_lane(fork: RouteConnector) -> int:
-	if fork.technical and is_technical():
+	if fork.technical and _rides_branch():
 		for rail: GrindRail in _jump_rails:
 			if rail.route_id == fork.to_route and fork.to_lanes.has(rail.lane):
 				return fork.from_lanes[fork.to_lanes.find(rail.lane)]
@@ -388,8 +430,9 @@ func _decide_main(racing_tick: int, racer: RacerState, speed: float) -> int:
 func _ensure_piece(motion: MotionState) -> void:
 	var entry: float = 0.0
 	for connector: RouteConnector in _course.connectors:
+		# A merge that the racer passes on the main route starts nothing (the SKILLED kinds).
 		if (connector.kind != RouteConnector.Kind.FORK and connector.to_route == 0
-				and connector.to_s <= motion.s + 0.000001):
+				and connector.to_s <= motion.s + 0.000001 and _enters(connector.from_route)):
 			entry = maxf(entry, connector.to_s)
 	if entry == _piece_entry:
 		return
@@ -430,9 +473,12 @@ func _route_piece(entry_s: float, start_lane: int) -> Array[Dictionary]:
 		var next_costs: PackedInt32Array = costs.duplicate()
 		var next_paths: Array[Array] = []
 		var next_clears: PackedFloat64Array = clears.duplicate()
+		var skip: int = SKIP_COST
+		if not stage.is_empty() and bool((stage[0] as Dictionary).get("keep", false)):
+			skip = KEEP_SKIP_COST
 		for lane: int in lanes:
 			next_paths.append(paths[lane])
-			next_costs[lane] = costs[lane] + SKIP_COST
+			next_costs[lane] = costs[lane] + skip
 		for before: int in lanes:
 			for option: Dictionary in stage:
 				var changes: int = absi(int(option["lane"]) - before)
@@ -516,6 +562,19 @@ func _stages(entry_s: float, exit_s: float) -> Array[Array]:
 					"reach": _launch.ramp.start_s, "clearance": _launch.landing_end_s,
 				})
 		first[key] = _launch.ramp.start_s - ROUTE_ARRIVE_M
+	if is_skilled():
+		for index: int in _course.connectors.size():
+			var fork: RouteConnector = _course.connectors[index]
+			if (fork.kind != RouteConnector.Kind.FORK or fork.from_route != 0
+					or _fork_lanes.has(index) or fork.from_s <= entry_s or fork.from_s >= exit_s):
+				continue
+			by_row[fork.from_s] = []
+			for lane: int in _route_lanes[0]:
+				if not fork.from_lanes.has(lane):
+					by_row[fork.from_s].append({"type": Step.LANE, "id": index, "lane": lane,
+							"target": lane, "reach": fork.from_s, "clearance": fork.from_s,
+							"keep": true})
+			first[fork.from_s] = fork.from_s - ROUTE_ARRIVE_M
 	var rows: Array = by_row.keys()
 	rows.sort_custom(func(a: float, b: float) -> bool:
 		return first[a] < first[b] if first[a] != first[b] else a < b)
@@ -544,8 +603,9 @@ func _proxy_of(proxy_id: int) -> CollisionProxy:
 ## `floor(window / 2)` ticks after the take-off of this tick.
 func _transition_jump(motion: MotionState) -> int:
 	var fork: RouteConnector = _technical_fork
-	if (fork == null or motion.route_id != fork.from_route or motion.s >= fork.from_s
-			or not fork.from_lanes.has(motion.lane_to) or motion.is_changing_lane()):
+	if (fork == null or not _rides_branch() or motion.route_id != fork.from_route
+			or motion.s >= fork.from_s or not fork.from_lanes.has(motion.lane_to)
+			or motion.is_changing_lane()):
 		return 0
 	if motion.mode != MotionState.Mode.GROUNDED and motion.mode != MotionState.Mode.SLIDING:
 		return 0

@@ -4154,6 +4154,73 @@ F01 fix of item 8, which changed the fingerprint of the Phase 03 course (a pin o
 - **Links.** TD-005, TD-057, TD-058, TD-060; `docs/plans/PHASE_03.md` sections 4.2 and 4.3;
   `docs/TRACK_SEGMENT_GUIDE.md` section 10; `docs/ARCHITECTURE.md` section 4.30; KI-066, KI-077, KI-078.
 
+### TD-062 Route runs: the route pilot, the committed route scripts, the comparison tool of G1 and the 06 route experiment
+
+_Appended by task `03-route-runs` on 2027-01-01 (docs/plans/PHASE_03.md section 4.1, gate criterion G1, and task 7
+of its section 5). Test tools, recorded scripts and documents only: no file under `scripts/` or `scenes/`, no state
+byte, snapshot version, tunable or template, and no pinned hash of an earlier task changed._
+
+- **Context.** Plan section 4.1 defines the safe baseline, safe cap, technical and recovery runs on the Phase 03
+  course and the pass of G1; 06 "Are routes meaningful?" asks for the route times and the FLOW by source. Scripts
+  are pressed by a pilot tool, never by an AI.
+- **Decision.**
+  1. **One route-aware pilot,** `tests/track_generation/route_run_pilot.gd`: the rules of the Phase 02 pilots
+     (`tests/flow/skill_run_pilot.gd`) on the hazards, lane count and lane edges of the racer's own route, with
+     lane zones at the forks and beside the marked drop taken from course data. Kinds (appended, never
+     renumbered): SAFE, TECHNICAL and RECOVERY press the committed scripts; SHORTCUT, SHORTCUT_CRASH, PLAIN,
+     PLAIN_SHORTCUT, SKILLED_MAIN, SKILLED_SHORTCUT and SKILLED_ELEVATED press the runs of the experiment and
+     of the four-racer race. The technical kinds take off at the technical fork so that the crossing lies in
+     the middle of the transition window, jump on to each rail so that the snap falls at most half a tick
+     before the centre of its entry volume, press each transfer in the middle of its window, and press no BOOST
+     in quiet spans before those take-offs (the way at the cap in the longer spend and one jump, plus 2 m). The
+     first recording pressed no BOOST on the whole branch: the meter stood full and the branch rewards were not
+     paid (54.058 s against 53.439 s now).
+  2. **Recorded at 120 ticks per second, played at both rates.** `record_route_runs.gd` writes
+     `route_safe`, `route_safe_cap`, `route_technical` and `route_recovery` as `RaceInputScript` data (presses in
+     seconds, holds of E) under `resources/maps/phase03_scripts/`: seed 20270101, slot 0, 12 m/s; the cap run at
+     18 m/s through the base speed.
+  3. **Forward progress across routes.** `CleanFinishChecker` counts a racing tick whose position does not rise,
+     and a fork puts the racer at the start of its branch, so it counts every fork tick (KI-079).
+     `RouteRunKit.play` measures the way of every tick along the route graph (across a connector the way to its
+     point on the route left plus the way from its point on the route entered) and accepts that one problem of
+     the checker only if every tick it counted is a fork tick with a positive way; a tick with a way of 0 or
+     less is a problem of its own. The effective forward speed of a tick is the larger of its forward speed and
+     its way per tick time.
+  4. **The verdict,** `RouteRunKit.judge`, applies section 4.1 to the four scripts at both rates, each run
+     twice: a validated finish on the expected routes, clean (the recovery run: one hit, on route 1, recovered
+     there), the safe scripts without E (Powerstep), BOOST, JUMP_CONTEXT, a card, a rail or a branch, every technical
+     alternative credited once, no effective speed above 18 m/s, equal hashes on the repeat, and the technical
+     finish (tick plus fraction) strictly before the safe one at both rates. `test_route_runs.gd` makes each
+     breach alone and sees it refused.
+  5. **The tool,** `tests/track_generation/route_comparison.gd -- --out=<file>`, writes one line per run and
+     rate (route ids and changes, finish tick and fraction, clean flags, hash digest and repeat, FLOW by source
+     with every grant, split times, effective speed, hits and recoveries), the lines `g1`, `experiment`,
+     `routes_table` and `race`, and a summary; exit 0 only if section 4.1 holds, every experiment run finishes
+     as its kind requires and the four-racer race holds at both rates; 1 otherwise; 2 for a wrong argument.
+  6. **The four-racer race,** `tests/track_generation/route_race_kit.gd`: four pilots on different routes
+     (technical, safe, shortcut, elevated plain), judged in every tick: a draft point or `IN_RANGE` only with a
+     rival of the racer's own route inside the draft range; the ranking equals the order of the progress rules;
+     the mapped progress of every racing racer rises by the progress of its movement along the route graph.
+  7. **The default run** plays the four committed scripts once per rate, eight races side by side
+     (`Kit.run_side_by_side`), in `test_route_runs.gd`: the pins (finish tick, fraction, hash at the finish,
+     digest of every hash sample), the verdict and the refused breaches, about 1 s of the run; the second runs
+     and the pilot pressing the committed scripts again are long tests.
+  8. **The experiment** (`docs/BALANCE_NOTES.md` section 6): seven runs pressed in memory, so that the plain and
+     the skilled pilot each run all four combinations of the two forks. No segment data was tuned (section 6.6
+     there gives the reasons and the proposals).
+- **Alternatives.** `CleanFinishChecker` reading mapped progress: outside the scope of the task (`scripts/race`),
+  KI-079. Scripts recorded at 60 ticks per second: not needed, the recording at 120 plays at both rates within
+  3 ms. AI rivals in the race: excluded by plan section 4.1. Tuning F01 or the elevated branch here: G1 holds
+  without it, and each lever moves the pins of TD-060 and TD-061 (the balance notes, section 6.6).
+- **Consequences.** A change of the movement, the race, the FLOW rules, a tunable, the course or the pilot moves
+  the pins of `test_route_runs.gd`; the task that makes it records the scripts again and re-pins by the head of
+  that suite and `docs/TESTING_GUIDE.md` section 9.3. The tool is the G1 evidence of the gate.
+- **Status.** Decided; implemented by task `03-route-runs`. Tested by `tests/track_generation/test_route_runs.gd`
+  (4 tests in the default run, 2 more in the long run) and by the tool. Evidence:
+  `development/autonomy/evidence/03-route-runs/COMMANDS.md`, `route_comparison.jsonl` and `RACE_TABLE.md`.
+- **Links.** TD-057, TD-058, TD-059, TD-060, TD-061; `docs/plans/PHASE_03.md` section 4.1;
+  `docs/BALANCE_NOTES.md` section 6; KI-066, KI-073, KI-077, KI-079, KI-080.
+
 ## 3. Technical approach per phase, mapped to the gates of 05
 
 The gate text is quoted from `05_IMPLEMENTATION_PHASES.md`. Every phase also carries the performance regression

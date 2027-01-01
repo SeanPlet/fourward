@@ -156,3 +156,19 @@ re-wrap of one comment); the next session runs `tools/dev/import` and `tools/dev
 | 50 | `tools/dev/run_tests` | exit 1: only `tests/hygiene/test_scripts.gd` (three lines of `tests/camera/route_view_kit.gd` over 100 columns); `TESTS_SUMMARY suites=149 tests=1061 failed=1`; `TESTS_INFO passed=1060 engine_warnings=0`; `TESTS_LONG held_back=30 included=0`; **`TESTS_DURATION run_msec=59747`** (0.25 s under 60 s, with the three default tests of the new suite) |
 | 51 | `tools/dev/run_tests -- --filter=tests/hygiene/` (after re-wrapping the three lines) | exit 0; `tests=7 failed=0` (suite 5051 ms filtered) |
 | 48 | `tools/dev/run_tests -- --filter=camera --long` (after the model carries the state before a connector into the coordinates of the new route, `_carried`, `_drop_of`, instead of drawing the later state) | exit 1, 63 of 64 passed: every greybox camera suite (model, stable view, boost view, launch view, avoidance, route camera, the camera capture with its pinned shots) and 8 of 9 route view tests; left one V4 replay: `route_technical, merge_620, irregular against 1/120 s: 0.0826 m (at 51.560 s) and 0.0000 degrees` (limit 0.05 m); route view suite 17411 ms |
+
+## Session 7 (2027-01-01, claude-opus-5-5, effort max)
+
+### Baseline of the session (tree of session 6)
+
+| # | Command | Outcome |
+|---|---|---|
+| 52 | `tools/dev/import` | exit 0 |
+| 53 | `tools/dev/run_tests` | exit 0; `TESTS_SUMMARY suites=149 tests=1061 failed=0`; `TESTS_INFO passed=1061 engine_warnings=0`; `TESTS_LONG held_back=30 included=0`; **`TESTS_DURATION run_msec=59396`**; hygiene `msec=4684` |
+
+### V4 across a connector (`scripts/camera/follow_camera_model.gd`)
+
+| # | Command | Outcome |
+|---|---|---|
+| 54 | `tools/dev/godot --headless -s res://development/autonomy/evidence/03-route-visuals-camera/v4_probe.gd` | exit 0; 10 frames of the irregular replay of `merge_620` more than 0.03 m off the 1/120 s path, all across the route (x), 51.519 to 51.654 s, worst 0.0826 m. The first of them draws the pair (3090, 3091) after a frame that drew (3088, 3089): it **passed over the pair (3089 on route 2, 3090 on route 0) through the merge**. Cause: the model went through the connector at the moment of the frame before (a different moment in each frame sequence) and moved the target of its lateral spring by the whole shift of the lane map (3.3 m), so the target reached its new value, 0.7 of the lateral on main, 0.99 m away in the world, as a ramp over a frame of any length. Log: `logs/camera_long_session7.txt` |
+| 55 | `tools/dev/run_tests -- --filter=camera --long` (after: `_cross` moves the target by `shift * lateral_follow_share`; a frame whose pair goes through a connector follows `previous` on the route before up to the tick boundary and crosses there, also at fraction 0; a frame that passed over that pair follows it first, `_skipped_connector`, `_last_current`) | exit 0; `TESTS_SUMMARY suites=13 tests=64 failed=0`; `TESTS_LONG held_back=0 included=7`; `engine_warnings=0`; every route view test of the long run passes (V1 to V7 on every window of the four lines at 12 and 18 m/s in the four frame sequences, boost/Overdrive, both placements, V6 with Jolt) and every greybox camera suite with the pinned camera capture shots; route view suite 17485 ms. Log: `logs/camera_long_session7.txt` |

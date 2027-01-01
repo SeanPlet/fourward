@@ -19,10 +19,13 @@ extends RefCounted
 ## a drop; `RouteConnector`) is no placement: the racer keeps its place in the world, and the
 ## camera keeps its own. It remembers the last crossings (the trail) and stands
 ## `distance_behind_m` behind the racer along the way that the racer came, on the route before
-## the connector until it has passed the point of the connector itself; its lateral spring is
-## moved by the lateral shift of the lane map, so nothing steps. It reads copies of state and
-## writes none (layer rule R6). World positions come from `RaceCourse.centerline_transform` and
-## `RaceCourse.to_world` alone.
+## the connector until it has passed the point of the connector itself. The camera goes through
+## a connector at the tick boundary at which the pair of states through it becomes the current
+## one, in every cut of the time into frames (V4): the place of its lateral spring moves by the
+## lateral shift of the lane map, so nothing steps, and its target by the share of that shift
+## that it follows, so the target goes on evenly in the coordinates of the new route. It reads
+## copies of state and writes none (layer rule R6). World positions come from
+## `RaceCourse.centerline_transform` and `RaceCourse.to_world` alone.
 ##
 ## Heights and curves (TD-063). The height of the camera refers to the route surface under the
 ## racer, not under the camera, so a slope, a deck and a drop keep the framing. What the racer
@@ -103,6 +106,10 @@ var _floor_previous: float = 0.0
 var _floor_current: float = 0.0
 var _support_end: float = 0.0
 var _goal_end: float = 0.0
+## A copy of the state `current` of the last pair and the widening of the field of view that it
+## asked for: a frame that passed over the pair through a connector follows that pair first.
+var _last_current: MotionState = MotionState.new()
+var _last_fov: float = 0.0
 ## True if no route of the course has an elevation profile, or heading knots.
 var _level: bool = true
 var _straight: bool = true
@@ -172,15 +179,15 @@ func note_hit(state_tick: float) -> void:
 ## no connector leads to, back along the route, or sideways faster than
 ## `placement_lateral_speed_mps`), the camera cuts to its place at `current`. A step through a
 ## connector is followed without a cut: `previous` is carried into the coordinates of the new
-## route (`_carried`) and the racer taken between the two states as on one route (TD-063).
+## route (`_carried`) and the racer taken between the two states as on one route (TD-063). The
+## camera follows `previous` on the route before up to the tick boundary and goes through the
+## connector there; a frame that passed over that pair of states follows it first.
 ## `previous_fov` and `current_fov` are the widening of the field of view that each state asks
 ## for, taken between them like the racer; `drawn_tick` is the drawn moment in race ticks (for
 ## the shake; `NAN`: no shake).
 func follow_states(previous: MotionState, current: MotionState, fraction: float,
 		tick_seconds: float, frame_seconds: float, previous_fov: float = 0.0,
 		current_fov: float = 0.0, drawn_tick: float = NAN) -> void:
-	_drawn_tick = drawn_tick
-	_tick_seconds = tick_seconds
 	var weight: float = clampf(fraction, 0.0, 1.0)
 	var connector: int = NO_CONNECTOR
 	if current.route_id != previous.route_id:
@@ -191,14 +198,31 @@ func follow_states(previous: MotionState, current: MotionState, fraction: float,
 			> _config.placement_lateral_speed_mps * tick_seconds)
 	if placed:
 		weight = 1.0
+	var into_tick: float = weight * maxf(tick_seconds, 0.0)
+	if not placed and connector == NO_CONNECTOR and _skipped_connector(previous) != NO_CONNECTOR:
+		# The frame passed over the pair of states through a connector (it is longer than a tick):
+		# that pair is followed first, to its end, so the camera goes through the connector at the
+		# same tick boundary as in every other cut of the time into frames (V4).
+		var last: MotionState = MotionState.new()
+		last.copy_from(_last_current)
+		follow_states(last, previous, 1.0, tick_seconds, maxf(frame_seconds - into_tick, 0.0),
+				_last_fov, previous_fov, drawn_tick - weight)
+		frame_seconds = minf(frame_seconds, into_tick)
+	_drawn_tick = drawn_tick
+	_tick_seconds = tick_seconds
 	# Through a connector the state `previous` is carried into the coordinates of the route of
 	# `current` (its lane map and the drop of its surface), so the racer is taken between the two
 	# states as on one route and the path does not depend on the frame interval (V4).
 	var before: MotionState = (previous if connector == NO_CONNECTOR or placed
 			else _carried(previous, connector))
 	var carried: float = 0.0 if connector == NO_CONNECTOR else _drop_of(connector)
-	var into_tick: float = weight * maxf(tick_seconds, 0.0)
+	# The camera still stands on the route before the connector: it follows `previous` there up to
+	# the tick boundary and goes through the connector at it.
+	var crossing: bool = (connector != NO_CONNECTOR and not placed and _has_view
+			and _route_id == previous.route_id)
 	var follows: bool = _read_floors(previous, current, connector)
+	_last_current.copy_from(current)
+	_last_fov = current_fov
 	# The support of the state `previous` as the end of the last pair and as the start of this
 	# one differ only after a landing on a support above the floor: the spring takes the step.
 	# Across a connector the end of the last pair is carried over by the drop of its surface.
@@ -215,11 +239,15 @@ func follow_states(previous: MotionState, current: MotionState, fraction: float,
 	_goal_end = _drawn_goal(before, current, 1.0)
 	var low_before: float = 1.0 if previous.low_profile else 0.0
 	var low_now: float = 1.0 if current.low_profile else 0.0
-	if not placed and _has_view and into_tick > 0.0 and frame_seconds > into_tick:
+	if (not placed and _has_view and frame_seconds > into_tick
+			and (into_tick > 0.0 or crossing)):
 		# The frame began before this pair of states was the current one: the racer first came
-		# to the place of `previous`, in the time before the tick boundary.
-		advance(before.route_id, before.s, before.lateral, before.height, low_before, false,
-				frame_seconds - into_tick, previous_fov, start_support, start_goal)
+		# to the place of `previous`, in the time before the tick boundary. Before a connector
+		# that place is on the route before it, where the surface lies `carried` higher.
+		var first: MotionState = previous if crossing else before
+		var lift: float = carried if crossing else 0.0
+		advance(first.route_id, first.s, first.lateral, first.height, low_before, false,
+				frame_seconds - into_tick, previous_fov, start_support - lift, start_goal - lift)
 		var boundary_cut: bool = _cut
 		_rebase(step)
 		advance(current.route_id, lerpf(before.s, current.s, weight),
@@ -427,15 +455,17 @@ func get_support() -> float:
 
 
 ## The racer went through connector `index` since the last frame: its place before is carried
-## over to the target route, the lateral spring moves by the shift of the lane map (so the
-## camera keeps its place in the world), and the crossing joins the trail.
+## over to the target route, the place of the lateral spring moves by the shift of the lane map
+## (so the camera keeps its place in the world) and its target by the share of that shift that
+## the camera follows (so the target of the racer there is where it was, in the coordinates of
+## the new route), and the crossing joins the trail.
 func _cross(index: int) -> void:
 	var connector: RouteConnector = _course.connectors[index]
 	var shift: float = connector_shift(index)
 	_s = connector.to_s + (_s - connector.from_s)
 	_racer_lateral += shift
 	_lateral.position += shift
-	_lateral.target += shift
+	_lateral.target += shift * _config.lateral_follow_share
 	_route_id = connector.to_route
 	if _trail_to_route.size() >= TRAIL_SIZE:
 		_trail_from_route.remove_at(0)
@@ -448,6 +478,17 @@ func _cross(index: int) -> void:
 	_trail_to_route.append(connector.to_route)
 	_trail_to_s.append(connector.to_s)
 	_trail_shift.append(shift)
+
+
+## The connector through which the racer went from the state `current` of the last pair to
+## `previous`, if the last frame drew that pair on the route before (a frame passed over the pair
+## of states through the connector); `NO_CONNECTOR` if not.
+func _skipped_connector(previous: MotionState) -> int:
+	if (not _has_view or not _pair_known or _last_current.route_id == previous.route_id
+			or _route_id != _last_current.route_id):
+		return NO_CONNECTOR
+	return connector_between(_last_current.route_id, _last_current.s, previous.route_id,
+			previous.s)
 
 
 func _clear_trail() -> void:

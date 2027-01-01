@@ -1,43 +1,37 @@
-# Handover: 03-route-visuals-camera (end of session 6; view suite 8/9 with --long, camera fixes done)
+# Handover: 03-route-visuals-camera (session 7 in progress; camera --long all green)
 
-## DONE IN SESSION 6 (on disk; COMMANDS.md rows 43-51)
-- Baseline row 44: 1058 tests green, run_msec 58810.
-- scripts/camera/follow_camera_model.gd (TD-063; steps found by the new world-step measure):
-  `_route_point(route, s)` replaces `_ahead_point` (beyond a branch end: merge target at lateral
-  `connector_shift`); `_look_basis` blends BOTH chord ends from the route before the last crossing;
-  `follow_states` no longer forces weight 1 at a connector: `_carried(previous, connector)` (lane map +
-  `_drop_of`), floors in the new route's coordinates (`_read_floors`), step = start_support -
-  (_support_end + carried). Row 48: every greybox camera suite passes (pinned camera capture shots too).
-- tests/camera/route_view_kit.gd (lines route_technical / route_safe / route_safe_cap from committed
-  scripts at 60 t/s, `technical_cap` = pilot TECHNICAL at 18 m/s pressed in process, placement_12/18 before
-  blocker M; TECHNICAL_WINDOWS / SAFE_WINDOWS; `measure_view` V2/V5/V7 + world step bound; `measure_motion`
-  V3) and tests/camera/test_route_view.gd (default: V1+line facts, technical 1/60 view, placement 12;
-  LONG_TESTS: all windows x 4 sequences, V3, V4, boost/Overdrive, placement both speeds, V6 Jolt with
-  CourseVisuals colliders + avoidance share == 1.0 (KI-048 evidence)).
-- Probes (evidence only): fast_technical_probe.gd (row 45), v4_probe.gd (written, NOT run).
+## DONE IN SESSION 7 (on disk; COMMANDS.md rows 52-55)
+- Baseline row 53: 1061 tests green, run_msec 59396 (0.6 s margin).
+- V4 fixed in scripts/camera/follow_camera_model.gd: `_cross` moves the lateral target by
+  `shift * lateral_follow_share`; a crossing frame follows `previous` on the old route up to the tick
+  boundary and crosses there (also at fraction 0; `crossing` flag); a frame that passed over the
+  crossing pair replays it first (`_skipped_connector`, `_last_current`, `_last_fov`).
+  Row 55: `tools/dev/run_tests -- --filter=camera --long` 64/64 green (route view 17485 ms).
 
-## OPEN (exact)
-1. ONE failing long test: V4 `route_technical, merge_620, irregular against 1/120 s: 0.0826 m at
-   51.560 s, 0 degrees` (limit 0.05 m). Run
-   `tools/dev/godot --headless -s res://development/autonomy/evidence/03-route-visuals-camera/v4_probe.gd`
-   (prints frames > 0.03 m off with the states, lifts and laterals) and fix the model (never the limit).
-   Then `tools/dev/run_tests -- --filter=camera --long` must be all green.
-2. Default run time: row 50 run_msec=59747 (0.25 s margin; only failure was hygiene, now fixed in row
-   51). Whole default run on the final tree NOT yet green-verified: run `tools/dev/import` then
-   `tools/dev/run_tests` first; if run_msec >= 60000 move `test_v2_v5_and_v7_hold_on_the_technical_line_at_
-   12_mps_in_frames_of_one_60th` to LONG_TESTS (keep V1 + placement in default).
-3. KI-067: `tools/dev/godot --headless -s res://tests/camera/launch_view_probe.gd` (greybox ramp head y
-   with the new support rule); update KI-067.
-4. Stand-in (scripts/racers, out of scope) still draws a connector tick at its later state: KI note.
-5. Captures (scripts/capture + scenes/capture phase03 fixture, label "temporary greybox", 1920x1080,
-   1280x720, 2560x1080: split, elevated branch, grind, transfer, drop, S-curve, shortcut, KI-050
-   placement (race_at before M lane 2)); verify face winding; comparison sheets vs pitch page 8 and
-   01_player_perspective.png; CAPTURES.md; rendered runs `--course=phase03 --script-runs=2` and greybox ten
-   (tick 3794).
-6. Docs: TD-063 in docs/TECHNICAL_PLAN.md (look chord, carried connector state, look-ahead constants are
-   code not data because tests/data is out of scope), KI-048 (share 1.0 in every frame of every window:
-   the avoidance never acts on the Phase 03 course), KI-050, KI-067, KI-074, KI-077, KI-080,
-   ARCHITECTURE, DEVELOPMENT_STATUS, README (`tools/dev/godot -- --course=phase03`).
+## DONE EARLIER (sessions 1-6)
+- Camera TD-063 (look chord, carried connector state, support/floors), route pieces + CourseVisuals
+  drawing of routes, F3 route display (RouteLines), `--course=phase03` seam (GameManager, AppContext,
+  RaceScreen previews, ScriptedRaceRuns), offscreen marker place, tests/camera/route_view_kit.gd +
+  test_route_view.gd (default V1 + technical 1/60 + placement 12; LONG rest), test_route_visuals.gd.
+
+## OPEN (exact, in order)
+1. Whole default run on the final tree: `tools/dev/import`, `tools/dev/run_tests` (must be < 60000 ms;
+   if over, move `test_v2_v5_and_v7_hold_on_the_technical_line_at_12_mps_in_frames_of_one_60th` of
+   tests/camera/test_route_view.gd into LONG_TESTS).
+2. KI-067: `tools/dev/godot --headless -s res://tests/camera/launch_view_probe.gd`; update KI-067.
+3. Captures: new fixture scripts/capture/route_capture.gd + scenes/capture/route_capture.tscn (template:
+   scripts/capture/race_capture.gd; shell with UserArgs `--course=phase03`; scripts
+   resources/maps/phase03_scripts/route_technical|route_safe; label "TEMPORARY GREYBOX"); shots: split
+   (fork 190), elevated branch (route 1 deck), grind, transfer, drop (main 478-494), S-curve (544-620,
+   route_safe), risky shortcut (route 2), KI-050 placement (LaunchKit.race_at before blocker M lane 2,
+   or the shell with a placed race). Sizes 1920x1080, 1280x720, 2560x1080 via tools/dev/capture.
+   A headless test of the fixture in tests/capture (keep it cheap or LONG).
+4. Comparison sheets (pitch page 8, 01_player_perspective.png) -> comparisons/; CAPTURES.md.
+5. Rendered runs `--course=phase03 --script-runs=2` (finish/hash = headless pins: technical 3386
+   7b220ce95c8d8d35, safe 3594 2065c226dd4e67a6) and greybox `--script-runs=10` (tick 3794).
+6. Docs: TD-063 in docs/TECHNICAL_PLAN.md (+ V4 crossing rule), KI-048 (share 1.0 in every frame of every
+   window), KI-050, KI-067, KI-074, KI-077, KI-080, stand-in connector tick note (scripts/racers out of
+   scope), ARCHITECTURE, DEVELOPMENT_STATUS, README (`tools/dev/godot -- --course=phase03`).
 
 ## KEY FACTS
 - Phase 03 course: main 700 m 5 lanes, finish 680, gates 138/365/580. S-curve 544-620. Swings 75-135,
@@ -45,5 +39,4 @@
   Route 1: 3 lanes 261.69 m, fork main 190 lanes 2-4 -> 0-2, merge -> main 454. Route 2: 2 lanes 64 m,
   fork main 544 lanes 0-1, merge main 620. Rails route 1 (0.8 m): 4801, 5801, 5802; transfer 164.85.
   Major blocker M main lane 2 469.5-470.5. No DROP connector. Pins at 60: technical finish 3386, safe 3594.
-- Route view suite costs ~17 s with --long; default part adds ~0.6-0.9 s (estimate from row 50 vs 44).
 - Tools: single wrapper commands; new class_name needs `tools/dev/import`; hygiene 100 columns (tab 4).

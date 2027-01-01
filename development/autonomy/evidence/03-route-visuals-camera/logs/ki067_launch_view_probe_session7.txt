@@ -1,0 +1,33 @@
+Command: tools/dev/godot --headless -s res://tests/camera/launch_view_probe.gd
+Session 7, tree with the support rule of TD-063 and the V4 crossing fix. Exit code 0. Output:
+
+LAUNCH_VIEW_RECORDING speed=12.0 states=182 ramp=50 take_off=80 apex=98 land=121 land_s=656.200
+LAUNCH_VIEW speed=12.0 sequence=1/60 s frames=181 air_frames=42 apex_frames=2 air_margin=0.2355 racer_margin=0.2355 racer_outside=0 apex_m=2.3000 rise_m=0.7842 rise_share=0.3410 overshoot_m=0.0000 rest_m=0.0000 rest_frames=30
+LAUNCH_VIEW_INFO speed=12.0 sequence=1/60 s ground_frames=139 ground_x=0.419..0.424 ground_y=0.574..0.747 surface_outside=0 hazard_frames=107 hazard_outside=0
+LAUNCH_VIEW_BAND speed=12.0 sequence=1/60 s flat_frames=110 flat_y=0.574..0.747 ramp_frames=29 ramp_y=0.574..0.747 ramp_y_min_at_s=645.400
+LAUNCH_VIEW speed=12.0 sequence=1/120 s frames=361 air_frames=84 apex_frames=4 air_margin=0.2354 racer_margin=0.2354 racer_outside=0 apex_m=2.3000 rise_m=0.7841 rise_share=0.3409 overshoot_m=0.0000 rest_m=0.0000 rest_frames=59
+LAUNCH_VIEW_INFO speed=12.0 sequence=1/120 s ground_frames=277 ground_x=0.419..0.424 ground_y=0.574..0.747 surface_outside=0 hazard_frames=214 hazard_outside=0
+LAUNCH_VIEW_BAND speed=12.0 sequence=1/120 s flat_frames=218 flat_y=0.574..0.747 ramp_frames=59 ramp_y=0.574..0.747 ramp_y_min_at_s=645.400
+LAUNCH_VIEW speed=12.0 sequence=1/165 s frames=496 air_frames=115 apex_frames=6 air_margin=0.2354 racer_margin=0.2354 racer_outside=0 apex_m=2.3000 rise_m=0.7841 rise_share=0.3409 overshoot_m=0.0000 rest_m=0.0000 rest_frames=80
+LAUNCH_VIEW_INFO speed=12.0 sequence=1/165 s ground_frames=381 ground_x=0.419..0.424 ground_y=0.574..0.747 surface_outside=0 hazard_frames=294 hazard_outside=0
+LAUNCH_VIEW_BAND speed=12.0 sequence=1/165 s flat_frames=298 flat_y=0.574..0.747 ramp_frames=83 ramp_y=0.574..0.747 ramp_y_min_at_s=642.036
+LAUNCH_VIEW speed=12.0 sequence=irregular frames=196 air_frames=52 apex_frames=2 air_margin=0.2354 racer_margin=0.2354 racer_outside=0 apex_m=2.3000 rise_m=0.7840 rise_share=0.3409 overshoot_m=0.0000 rest_m=0.0000 rest_frames=29
+LAUNCH_VIEW_INFO speed=12.0 sequence=irregular ground_frames=144 ground_x=0.419..0.424 ground_y=0.574..0.747 surface_outside=0 hazard_frames=110 hazard_outside=0
+LAUNCH_VIEW_BAND speed=12.0 sequence=irregular flat_frames=112 flat_y=0.574..0.747 ramp_frames=32 ramp_y=0.574..0.747 ramp_y_min_at_s=644.199
+LAUNCH_VIEW_RECORDING speed=18.0 states=155 ramp=34 take_off=54 apex=71 land=94 land_s=660.200
+LAUNCH_VIEW speed=18.0 sequence=1/60 s frames=154 air_frames=41 apex_frames=2 air_margin=0.2357 racer_margin=0.2357 racer_outside=0 apex_m=2.2995 rise_m=0.7915 rise_share=0.3442 overshoot_m=0.0000 rest_m=0.0000 rest_frames=30
+LAUNCH_VIEW_INFO speed=18.0 sequence=1/60 s ground_frames=113 ground_x=0.419..0.424 ground_y=0.574..0.747 surface_outside=0 hazard_frames=105 hazard_outside=0
+LAUNCH_VIEW_BAND speed=18.0 sequence=1/60 s flat_frames=94 flat_y=0.574..0.747 ramp_frames=19 ramp_y=0.574..0.747 ramp_y_min_at_s=645.500
+LAUNCH_VIEW speed=18.0 sequence=1/120 s frames=307 air_frames=82 apex_frames=4 air_margin=0.2357 racer_margin=0.2357 racer_outside=0 apex_m=2.2995 rise_m=0.7915 rise_share=0.3442 overshoot_m=0.0000 rest_m=0.0000 rest_frames=59
+LAUNCH_VIEW_INFO speed=18.0 sequence=1/120 s ground_frames=225 ground_x=0.419..0.424 ground_y=0.574..0.747 surface_outside=0 hazard_frames=209 hazard_outside=0
+LAUNCH_VIEW_BAND speed=18.0 sequence=1/120 s flat_frames=186 flat_y=0.574..0.747 ramp_frames=39 ramp_y=0.574..0.747 ramp_y_min_at_s=643.550
+LAUNCH_VIEW speed=18.0 sequence=1/165 s frames=421 air_frames=113 apex_frames=5 air_margin=0.2357 racer_margin=0.2357 racer_outside=0 apex_m=2.2995 rise_m=0.7915 rise_share=0.3442 overshoot_m=0.0000 rest_m=0.0000 rest_frames=80
+LAUNCH_VIEW_INFO speed=18.0 sequence=1/165 s ground_frames=308 ground_x=0.419..0.424 ground_y=0.574..0.747 surface_outside=0 hazard_frames=287 hazard_outside=0
+LAUNCH_VIEW_BAND speed=18.0 sequence=1/165 s flat_frames=253 flat_y=0.574..0.747 ramp_frames=55 ramp_y=0.574..0.747 ramp_y_min_at_s=642.473
+LAUNCH_VIEW speed=18.0 sequence=irregular frames=169 air_frames=48 apex_frames=2 air_margin=0.2357 racer_margin=0.2357 racer_outside=0 apex_m=2.2995 rise_m=0.7914 rise_share=0.3442 overshoot_m=0.0000 rest_m=0.0000 rest_frames=31
+LAUNCH_VIEW_INFO speed=18.0 sequence=irregular ground_frames=121 ground_x=0.419..0.424 ground_y=0.574..0.747 surface_outside=0 hazard_frames=116 hazard_outside=0
+LAUNCH_VIEW_BAND speed=18.0 sequence=irregular flat_frames=99 flat_y=0.574..0.747 ramp_frames=22 ramp_y=0.574..0.747 ramp_y_min_at_s=645.490
+
+Reading: on the ramp of the marked launch the racer axis (feet to head) lies at y 0.574..0.747, as on the
+flat, in every sequence at both speeds; the ground band of V2 is y 0.55..0.85. The camera follows what the
+racer stands on rigidly (TD-063), so the ramp no longer lifts the head out of the band (KI-067).

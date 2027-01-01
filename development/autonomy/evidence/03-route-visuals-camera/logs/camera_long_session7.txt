@@ -1,0 +1,42 @@
+Command: tools/dev/run_tests -- --filter=camera --long
+Session 7, after the V4 fix of scripts/camera/follow_camera_model.gd (crossing at the tick boundary,
+target shift by the followed share, replay of a skipped crossing pair). Exit code 0. Output:
+
+TEST_SUITE res://tests/app/test_race_screen.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/app/test_race_screen.gd msec=440
+TEST_SUITE res://tests/benchmark/test_bench_corridor.gd tests=1 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/benchmark/test_bench_corridor.gd msec=151
+TEST_SUITE res://tests/camera/test_boost_view.gd tests=5 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/camera/test_boost_view.gd msec=665
+TEST_SUITE res://tests/camera/test_camera_avoidance.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/camera/test_camera_avoidance.gd msec=626
+TEST_SUITE res://tests/camera/test_follow_camera_model.gd tests=11 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/camera/test_follow_camera_model.gd msec=109
+TEST_SUITE res://tests/camera/test_launch_view.gd tests=3 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/camera/test_launch_view.gd msec=218
+TEST_SUITE res://tests/camera/test_route_camera.gd tests=6 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/camera/test_route_camera.gd msec=68
+TEST_SUITE res://tests/camera/test_route_view.gd tests=9 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/camera/test_route_view.gd msec=17485
+TEST_SUITE res://tests/camera/test_stable_view.gd tests=9 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/camera/test_stable_view.gd msec=1368
+TEST_SUITE res://tests/capture/test_camera_capture.gd tests=2 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/capture/test_camera_capture.gd msec=1692
+TEST_SUITE res://tests/data/test_camera_defaults.gd tests=7 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/data/test_camera_defaults.gd msec=69
+TEST_SUITE res://tests/environment/test_corridor_tiers.gd tests=1 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/environment/test_corridor_tiers.gd msec=137
+TEST_SUITE res://tests/environment/test_course_visuals.gd tests=1 failed=0 skipped=0
+TEST_SUITE_TIME res://tests/environment/test_course_visuals.gd msec=91
+TESTS_LONG held_back=0 included=7
+TESTS_DURATION run_msec=31369 since_engine_start_msec=31574
+TESTS_INFO passed=64 skipped=0 engine_warnings=0 filter=camera
+TESTS_SUMMARY suites=13 tests=64 failed=0
+
+Probe before the fix (tools/dev/godot --headless -s res://development/autonomy/evidence/03-route-visuals-camera/v4_probe.gd),
+first lines: the irregular frame at 51.5191 s draws the pair (3090, 3091) after the pair (3088, 3089): it
+passed over the pair (3089 on route 2, 3090 on route 0) through the merge at main 620 m.
+V4_PROBE t=51.5191 off=(-0.053306, 0.0, 0.0) tick=3091 frac=0.145 dt=0.0212 prev=[r0 620.137 m0 h0.000 l-4.400] cur=[r0 620.337 m0 h0.000 l-4.180] lift=0.0000 ref_lift=0.0000 lat=-4.0429 ref_lat=-4.0041
+V4_PROBE t=51.5356 off=(-0.077112, 0.0, -0.000061) tick=3092 frac=0.135 dt=0.0165 prev=[r0 620.337 m0 h0.000 l-4.180] cur=[r0 620.537 m0 h0.000 l-3.960] lift=0.0000 ref_lift=0.0000 lat=-3.9554 ref_lat=-3.8958
+V4_PROBE t=51.5596 off=(-0.082561, 0.0, 0.0) tick=3093 frac=0.579 dt=0.0241 prev=[r0 620.537 m0 h0.000 l-3.960] cur=[r0 620.737 m0 h0.000 l-3.740] lift=0.0000 ref_lift=0.0000 lat=-3.7590 ref_lat=-3.6884
+(7 more lines, worst 0.0826 m; the offsets are across the route only, 0 degrees)

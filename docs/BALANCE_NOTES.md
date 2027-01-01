@@ -204,3 +204,198 @@ playtest, and each needs a TD entry with its numbers before it is applied.
 - **Pilot rules changed during the task**: the early and the late slide of `docs/FLOW_SYSTEM.md` section 18.1, added
   after the first run of experiment 3 found the candidates of `group_cap_60` and `group_cap_75` not clean; the
   committed scripts did not change. Earlier logs of experiment 3 are superseded by the ones above.
+
+## 6. Are routes meaningful? (Phase 03, no cards)
+
+_Appended by task `03-route-runs` on 2027-01-01 (06 experiment "Are routes meaningful?"; `docs/plans/PHASE_03.md`
+section 4.1, gate criterion G1). Sections 1 to 5 above are the Phase 02 record and are not changed. The numbers
+below are copied from the lines `g1`, `routes_table` and `race` of
+`development/autonomy/evidence/03-route-runs/route_comparison.jsonl`, written by the command of 6.1; they are not
+edited. 06 asks: "Measure safe, roof/rail, risk, power route times and failure distributions across builds",
+expecting "Every route has a use; no upgrade required for mandatory finish; no dominant universal route."_
+
+### 6.1 Method
+
+- **Course and seed.** The Phase 03 course (`resources/maps/phase03_course.tres`, TD-060 and TD-061), race seed
+  20270101, slot 0, base speed 12 m/s (the safe cap run 18 m/s), the baseline tunables, **no cards**. The main
+  route (route 0) is 700 m with the finish gate at 680 m. At 190 m the technical fork of U06 leads on to the
+  elevated branch (route 1, 261.69 m, with the rail of R02 and the two rails and the transfer of R03), which
+  merges at 454 m in R04 (the main route covers the same stretch in 264 m). The marked drop of R04 lies on the
+  main route behind that merge. At 544 m the plain fork of F01 leads on to the two-lane shortcut (route 2,
+  64 m) that merges at 620 m (the main route: 76 m).
+- **Pilots, not players.** `tests/track_generation/route_run_pilot.gd` places every press by a documented rule
+  (the rules of the Phase 02 pilots `tests/flow/skill_run_pilot.gd`, made route-aware; no AI, no random number).
+  A **plain** pilot answers every hazard with a safe action before its perfect window and never holds E, presses
+  BOOST or JUMP_CONTEXT, or enters a rail; it takes the technical fork on the ground, without a jump, where it
+  takes it. A **skilled** pilot takes one skill opportunity per row of the main route (perfect dodges and slides
+  with E, the drop with its trick and perfect landing), presses BOOST when legal, and on the elevated branch
+  jumps the technical connector in the middle of its transition window, rides every rail and presses the
+  transfer.
+- **Runs.** The four committed scripts of `resources/maps/phase03_scripts/` (`route_safe`, `route_safe_cap`,
+  `route_technical`, `route_recovery`; the G1 runs) and seven runs that the pilot presses in memory for this
+  experiment: the plain pilot on the three other route choices (`risky_shortcut`, `elevated_plain`,
+  `elevated_shortcut_plain`), the risky shortcut with one crash (`risky_shortcut_crash`: it does not answer the
+  first proxy of the shortcut in its lane), and the skilled pilot on the three route choices other than the
+  technical run's (`main_skilled`, `shortcut_skilled`, `elevated_skilled`). So both pilots run all four
+  combinations of the two forks.
+- **Comparison.** `tools/dev/godot --headless -s res://tests/track_generation/route_comparison.gd -- --out=res://development/autonomy/evidence/03-route-runs/route_comparison.jsonl`
+  plays every run at 60 and 120 ticks per second, twice, under `CleanFinishChecker`, with the route-aware way of
+  each tick (`tests/track_generation/route_run_kit.gd`). Exit 0, verdict pass, 55 lines, G1 pass, every
+  experiment run as its kind requires (validated finish on its routes, equal hashes on the repeat, no card, no
+  effective speed above 18 m/s; clean except the two crash runs).
+- **Sections.** The time of a run between the connector points of the main route, by mapped progress: 0-190 m
+  (start to the U06 fork), 190-454 m (U06 fork to R04 merge), 454-544 m, 544-620 m (F01 fork to merge), 620 m to
+  the finish.
+
+### 6.2 The runs
+
+"U06 / F01" is the route choice at the two forks. "Against safe" is the race time minus that of `route_safe` at
+60 ticks per second. Both crash runs are not clean by design (one hit each).
+
+| Run | Pilot | U06 / F01 | Finish at 60 | Race s at 60 | Finish at 120 | Race s at 120 | Against safe | FLOW granted / spent | Boosts | Mini-turbos | Max speed m/s |
+|---|---|---|---|---:|---|---:|---:|---|---:|---:|---:|
+| `route_safe` | plain | main / main | 3594 + 0.5373 | 56.909 | 7189 + 0.0653 | 56.909 | 0 | 0 / 0 | 0 | 0 | 12.0 |
+| `route_safe_cap` (18 m/s) | plain | main / main | 2461 + 0.3599 | 38.023 | 4922 + 0.7112 | 38.023 | (other speed) | 0 / 0 | 0 | 0 | 18.0 |
+| `risky_shortcut` | plain | main / shortcut | 3534 + 0.5373 | 55.909 | 7069 + 0.0653 | 55.909 | -1.000 s (-1.76 %) | 0 / 0 | 0 | 0 | 12.0 |
+| `risky_shortcut_crash` | plain, 1 minor hit | main / shortcut | 3541 + 0.5714 | 56.026 | 7083 + 0.1294 | 56.026 | -0.883 s (-1.55 %) | 0 / 0 | 0 | 0 | 12.0 |
+| `elevated_plain` | plain | elevated / main | 3583 + 0.0100 | 56.717 | 7166 + 0.0107 | 56.717 | -0.192 s (-0.34 %) | 0 / 0 | 0 | 0 | 12.0 |
+| `elevated_shortcut_plain` | plain | elevated / shortcut | 3523 + 0.0100 | 55.717 | 7046 + 0.0107 | 55.717 | -1.192 s (-2.09 %) | 0 / 0 | 0 | 0 | 12.0 |
+| `main_skilled` | skilled | main / main | 3364 + 0.8480 | 53.081 | 6729 + 0.4735 | 53.079 | -3.828 s (-6.73 %) | 480 / 480 | 12 | 9 | 15.0 |
+| `shortcut_skilled` | skilled | main / shortcut | 3355 + 0.1886 | 52.920 | 6710 + 0.1241 | 52.918 | -3.989 s (-7.01 %) | 365 / 360 | 9 | 7 | 15.0 |
+| `elevated_skilled` | skilled | elevated / main | 3397 + 0.7801 | 53.630 | 6795 + 0.4865 | 53.629 | -3.279 s (-5.76 %) | 390 / 360 | 9 | 5 | 15.0 |
+| `route_technical` | skilled | elevated / shortcut | 3386 + 0.3637 | 53.439 | 6772 + 0.5643 | 53.438 | -3.470 s (-6.10 %) | 275 / 240 | 6 | 3 | 15.0 |
+| `route_recovery` | skilled, 1 minor hit on the branch, no transfer | elevated / shortcut | 3424 + 0.9308 | 54.082 | 6849 + 0.6887 | 54.081 | -2.827 s (-4.97 %) | 235 / 200 | 5 | 3 | 15.0 |
+
+G1 (plan section 4.1): technical minus safe -3.4696 s at 60 and -3.4708 s at 120 ticks per second; the technical
+clean finish is earlier at both rates. The recovery run's crash is a minor hit on proxy 100040 of the elevated
+branch (it rides the first rail of R03 to its end without the transfer and runs into the barricade behind it),
+recovered on the branch; the crash of `risky_shortcut_crash` is a minor hit on proxy 200021 of the shortcut.
+
+Sections at 60 ticks per second (120 agrees within 3 ms):
+
+| Run | 0-190 | 190-454 (U06 to R04) | 454-544 | 544-620 (F01) | 620-finish |
+|---|---:|---:|---:|---:|---:|
+| `route_safe` | 16.076 | 22.000 | 7.500 | 6.333 | 5.000 |
+| `risky_shortcut` | 16.076 | 22.000 | 7.498 | 5.335 | 5.000 |
+| `risky_shortcut_crash` | 16.076 | 22.000 | 7.498 | 5.452 | 5.000 |
+| `elevated_plain` | 16.076 | 21.808 | 7.500 | 6.333 | 5.000 |
+| `elevated_shortcut_plain` | 16.076 | 21.808 | 7.500 | 5.333 | 5.000 |
+| `main_skilled` | 15.227 | 20.389 | 7.151 | 5.969 | 4.345 |
+| `shortcut_skilled` | 15.227 | 20.389 | 7.151 | 5.333 | 4.820 |
+| `elevated_skilled` | 15.397 | 20.608 | 7.151 | 5.969 | 4.506 |
+| `route_technical` | 15.397 | 20.608 | 7.149 | 5.335 | 4.951 |
+| `route_recovery` | 15.397 | 21.251 | 7.150 | 5.334 | 4.951 |
+
+FLOW by source (granted; the same at both rates; a draft pays only in a race with rivals, 6.4):
+
+| Run | Dodge | Slide | Powerstep | Trick | Landing | Rail | Transfer | Route transition | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `main_skilled` | 310 | 145 | 0 | 10 | 15 | - | - | - | 480 |
+| `shortcut_skilled` | 240 | 100 | 0 | 10 | 15 | - | - | - | 365 |
+| `elevated_skilled` | 160 | 105 | 0 | 10 | 15 | 40 | 20 | 40 | 390 |
+| `route_technical` | 90 | 60 | 0 | 10 | 15 | 40 | 20 | 40 | 275 |
+| `route_recovery` | 90 | 60 | 0 | 10 | 15 | 20 | - | 40 | 235 |
+
+The plain runs earn nothing. In the technical run every rail (4801, 5801, 5802), the transfer 5851, the
+route transition 3871, the trick 6901 and the landing 6902 are credited once each (plan section 4.1).
+
+### 6.3 What the route choice is worth
+
+Race seconds at 60 ticks per second by the choice at the two forks:
+
+| U06 / F01 | Plain pilot | Skilled pilot | Skill is worth |
+|---|---:|---:|---:|
+| main / main | 56.909 | 53.081 | 3.828 s |
+| main / shortcut | 55.909 | **52.920** | 2.989 s |
+| elevated / main | 56.717 | 53.630 | 3.087 s |
+| elevated / shortcut | **55.717** | 53.439 (the technical run) | 2.278 s |
+
+- **F01 shortcut: faster for every pilot.** Plain -1.000 s (12 m shorter; the section 6.333 against 5.335 s);
+  with one minor hit still -0.883 s (the hit costs 0.117 s); skilled -0.161 s (main before it) and -0.191 s
+  (elevated before it). For the skilled pilot the shortcut section is 0.636 s faster, but the 76 m of the main
+  route pay dodges and slides whose boosts win back 0.475 s after the merge (620-finish 4.345 against 4.820 s).
+- **U06 elevated branch: faster plainly, slower with skill.** Plain -0.192 s (2.31 m shorter: 21.808 against
+  22.000 s); skilled +0.549 s (main / main to elevated / main) and +0.519 s (main / shortcut to the technical
+  run). Of the skilled loss, 0.170 s fall before the fork (the plan ends in the fork lane, and the pilot holds
+  no boost in the quiet span before its timed take-off; how the 0.170 s split between the two is not
+  measured), 0.219 s on the branch itself (20.608 against 20.389 s) and the rest after the merge. The branch
+  pays rail 40, transfer 20 and route transition 40 (100 FLOW), while over the whole race the skilled pilot
+  earns 190 FLOW more in dodges and slides on main / main than on elevated / main (455 against 265; skill
+  opportunities exist on route 0 only, KI-073), so the run has three boosts fewer.
+- **Best known route:** for the skilled pilot main / shortcut (52.920 s, 0.519 s ahead of the technical run);
+  for the plain pilot elevated / shortcut (55.717 s). No one whole route is the fastest for both, but the
+  shortcut is part of both.
+- **Safe cap run:** 38.023 s at 18 m/s on the main route, clean at both rates (03: "at least one baseline path
+  at maximum supported speed without needing cards").
+
+### 6.4 The four-racer race (draft and ranks across routes)
+
+The race of `tests/track_generation/route_race_kit.gd` (slot 0 technical, slot 1 safe, slot 2 the risky shortcut,
+slot 3 the elevated branch plain), at both rates, twice with equal hashes, every racer clean on its routes; tables
+in `development/autonomy/evidence/03-route-runs/RACE_TABLE.md`. **Draft only on a shared route:** the one draft
+of the race is slot 1 behind slot 3 on the main route after slot 3 rejoined at the R04 merge, 12 FLOW (the cap of
+one encounter) from 457.5 m on; slots 1, 2 and 3 had 117, 120 and 60 ticks (60 ticks/s; 233, 239 and 120 at 120)
+with a rival of another route 2 to 8 m ahead by mapped progress and none of them paid. **No rank jump at a
+merge:** no merge swapped a pair; the two swaps at connectors are forks (at U06 slot 3 passes slots 1 and 2, at
+F01 slot 2 passes slot 1), and each equals the progress of that tick's movement, because a metre of a shorter
+branch maps to more progress of the main route.
+
+### 6.5 Beside the illustrative timings of 03
+
+03: "Example branch timings, not measured: main 30 s, technical 24 s with clean execution, high-risk 21 s perfect
+but 30+ with crash." As shares of the main route: technical -20 %, high-risk -30 % perfect and no gain or a loss
+with a crash. Measured over the same stretch of the Phase 03 course (seconds at 60 ticks per second):
+
+| Stretch | Main | Alternative clean | Alternative with a crash |
+|---|---|---|---|
+| U06 to R04, plain | 22.000 | elevated 21.808 (-0.9 %) | - |
+| U06 to R04, skilled | 20.389 | elevated 20.608 (+1.1 %) | recovery 21.251 (+4.2 %; -3.4 % against the plain main) |
+| F01, plain | 6.333 | shortcut 5.335 (-15.8 %) | 5.452 (-13.9 %) |
+| F01, skilled | 5.969 | shortcut 5.333 (-10.6 %) | - |
+
+The illustration is not a target (03 marks it "not measured"). Measured: the technical alternative gains far
+less than 20 % and, with skill, nothing; the risky alternative gains half of the illustrated 30 %, and a crash does
+not erase its gain ("collision penalty can erase gain" does not hold for a minor hit).
+
+### 6.6 Findings and proposals
+
+No segment data was tuned in this task: G1 holds without a change, each lever below changes template data, the
+course fingerprint, the pins of the traversal checker and guards (TD-061) and the committed route scripts, and 06
+asks to "avoid simultaneous balance changes across all systems". Each proposal is for a later task, with this tool
+run again after each single change.
+
+1. **The F01 shortcut is a dominant choice** (balance finding): faster for every measured pilot, also with a
+   crash, and the main route through F01 is never faster, so it is useless in time while the shortcut is
+   passable with safe actions. A minor hit costs 0.117 s against a gain of about 1.0 s; a major hit costs
+   1.455 s and a fall 2.467 s (the Phase 01 recovery scripts on the greybox course, 60 ticks/s:
+   `tests/race/test_recorded_scripts.gd` `FINISHES`). **Proposal:** one major hazard on the shortcut (the standing
+   major blocker of R04 in one row of F01, with the safe lane that rules I1 and I2 require), so that a crash costs
+   more than the shortcut gains (03 "collision penalty can erase gain"); then the main route through F01 is the
+   choice of a racer who does not trust the row.
+2. **The elevated branch inverts the skill incentive** (balance finding): it is the plain pilot's gain (0.192 s)
+   and the skilled pilot's loss (0.52 to 0.55 s). The branch has no dodge or slide source (KI-073) and its 100
+   FLOW of rails, transfer and transition do not match the dodges and slides of the main route beside it.
+   **Proposals**, one at a time: (a) skill opportunities on a branch once KI-073 allows them (a task with
+   `scripts/flow` and `scripts/race` in scope), so the branch pays dodges and slides of its own; (b) or more rail
+   and transfer value on the branch (a second transfer in R03, a longer rail in R02; template data); (c) and,
+   with (a) or (b), a branch at least 2.31 m longer, so that it does not beat the main route when run plainly.
+   (c) alone would make the skilled loss larger.
+3. **The G1 technical run is not the fastest skilled route** (finding for the reader of G1): it takes every
+   technical alternative, as plan section 4.1 requires, and is 0.519 s behind the skilled main / shortcut run. G1
+   is unaffected; after proposal 2 the technical run should become the fastest skilled route, which this tool
+   shows.
+4. **Powerstep pays 0 in every skilled run** (the reward group shared with the dodge; section 3.2, proposal 4.1).
+5. **No useless route for every pilot, no dominant whole route**: the main route through U06 to R04 is the
+   skilled choice, the elevated branch the plain one, the shortcut everyone's (finding 1). Every route is used by
+   one of the measured runs, and the main route alone finishes at both speeds (no upgrade required).
+
+### 6.7 What is not verified
+
+- **Failure distributions** (06): one scripted crash per branch (a minor hit on the elevated branch, one on the
+  shortcut), no distribution over players, pilots or builds; no major hit or fall on a branch (KI-050 keeps the
+  major hazard of R04 for a recovery script and a capture).
+- **Power routes** need cards (Phase 06); none exists on this course.
+- **One pilot policy per kind**, one seed, one course, base speed 12 m/s for the skilled runs: a human or another
+  policy (boosting into the quiet spans, skipping rows) may rank the route choices differently.
+- **The human feel** of the routes, previews and rails (KI-007), and the four-racer race with AI rivals (later
+  phases); the race here is four scripted pilots.

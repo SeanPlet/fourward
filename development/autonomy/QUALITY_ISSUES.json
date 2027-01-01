@@ -1170,6 +1170,28 @@
       "status": "CLOSED_BY_PASSING_REVIEW",
       "recorded_at": "2026-12-31T23:05:24Z",
       "closed_at": "2026-12-31T23:05:24Z"
+    },
+    {
+      "review": "REV-03-route-runs",
+      "root": "03-route-runs",
+      "phase": "03",
+      "id": "ISS-1",
+      "fingerprint": "hygiene-load-test-over-limit-in-filtered-run",
+      "severity": "minor",
+      "requirement": "CLAUDE.md engineering conventions: tests reachable from tests/run_all.gd keep passing; docs/plans/PHASE_03.md convention 5 / G5 (test run health). Not an acceptance criterion of 03-route-runs, whose unfiltered default run passes.",
+      "reference": "docs/KNOWN_ISSUES.md KI-080; KI-066",
+      "actual_evidence": "tools/dev/run_tests -- --filter=hygiene -> exit 1: test_every_script_loads_without_an_error took 5143 ms, over its limit of 5000 ms (development/autonomy/evidence/REV-03-route-runs/COMMANDS.md item 8). The same filtered run exited 0 in 03-traversal-validation. In the unfiltered run the suite took 4934 ms, about 66 ms under the limit. The six new scripts cost about 262 ms of compiling (builder load_probe.gd). Recorded honestly by the builder as KI-080.",
+      "expected": "Every documented run_all invocation, including --filter=hygiene, passes, with real headroom under the load-test limit.",
+      "fix_hypothesis": "Not fixable inside 03-route-runs (tests/hygiene and tests/harness are outside its scope). Schedule a separate bounded task with tests/hygiene in scope, as KI-080 proposes: give the load test a stated limit argued from its measured cost, or split the loading over several tests, recorded in docs/TESTING_GUIDE.md. Never a silent raise.",
+      "files": [
+        "tests/hygiene/test_scripts.gd",
+        "tests/harness/suite.gd",
+        "docs/KNOWN_ISSUES.md",
+        "docs/TESTING_GUIDE.md"
+      ],
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2027-01-01T01:05:25Z",
+      "closed_at": "2027-01-01T01:05:25Z"
     }
   ]
 }

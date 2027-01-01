@@ -37,6 +37,8 @@ const PATH_ANGLE_DEGREES: float = 0.5
 ## V6 as in tests/camera/test_camera_avoidance.gd: the free sphere around the camera.
 const FREE_RADIUS_M: float = 0.2
 const PHYSICS_FRAMES: int = 2
+## The node keeps its transform in single precision: a place this near to the model's is its place.
+const SAME_PLACE_M: float = 0.0005
 ## The pins of the committed scripts at 60 ticks per second (tests/app/test_scripted_race_runs.gd,
 ## tests/track_generation/test_route_runs.gd): the tick of the finish.
 const FINISH_TICKS: Dictionary[String, int] = {View.TECHNICAL: 3386, View.SAFE: 3594}
@@ -207,6 +209,7 @@ func test_v6_with_the_avoidance_on_the_camera_touches_no_collider_and_is_never_p
 				var touching: int = 0
 				var smallest: float = INF
 				var turned: int = 0
+				var farthest: float = 0.0
 				for index: int in frames.size():
 					var tick: int = frames.ticks[index]
 					var delta: float = 0.0 if index == 0 else (frames.times[index]
@@ -217,7 +220,12 @@ func test_v6_with_the_avoidance_on_the_camera_touches_no_collider_and_is_never_p
 					if not space.intersect_shape(probe, 1).is_empty():
 						touching += 1
 					smallest = minf(smallest, camera.get_avoidance().get_share())
-					if not camera.global_transform.is_equal_approx(frames.transforms[index]):
+					# Where the model of the node wants the camera: the avoidance moved it if not.
+					var wanted: Transform3D = camera.get_model().get_transform()
+					var off: float = camera.global_position.distance_to(wanted.origin)
+					farthest = maxf(farthest, off)
+					if off > SAME_PLACE_M or not camera.global_transform.basis.is_equal_approx(
+							wanted.basis):
 						turned += 1
 				total += frames.size()
 				var note: String = "%s, %s, %s" % [name, window[0], sequence]
@@ -225,7 +233,7 @@ func test_v6_with_the_avoidance_on_the_camera_touches_no_collider_and_is_never_p
 						% note)
 				check_eq(smallest, 1.0, "%s: the smallest share of the avoidance (KI-048)" % note)
 				check_eq(turned, 0, "%s: frames in which the camera is not where the model is"
-						% note)
+						% note + " (largest distance %.6f m)" % farthest)
 	check(total > 10000, "frames stepped with Jolt queries: %d" % total)
 
 
@@ -280,13 +288,19 @@ func _check_placement(name: String, sequence: String) -> void:
 	var view: View.RouteView = View.view(name, View.WINDOW_PLACEMENT, sequence)
 	check_eq(view.racer_outside_frames, 0, "%s: frames with the racer outside (margin %.3f)"
 			% [note, view.racer_margin])
-	check_eq(view.cut_frames, 1, "%s: cut frames" % note)
 	var placed: int = source.marks[Kit.MARK_MAJOR_END]
-	if view.first_cut > 0:
-		check_eq(frames.ticks[view.first_cut], placed,
-				"%s: the cut is the first frame that draws the placed state" % note)
-		check_near(frames.laterals[view.first_cut],
-				source.states[placed].lateral * frames.config.lateral_follow_share,
-				Kit.STEP_EPSILON_M, "%s: the camera stands at the share of the new place" % note)
-		check(view.first_cut == 0 or frames.ticks[view.first_cut - 1] < placed,
-				"%s: the frame before the cut draws the racer before its placement" % note)
+	if not check(view.cut_frames > 0 and view.first_cut > 0, "%s: %d cut frames" % [note,
+			view.cut_frames]):
+		return
+	var cut_tick: int = frames.ticks[view.first_cut]
+	check(cut_tick >= placed and frames.ticks[view.first_cut - 1] < placed,
+			"%s: the cut is the first frame that draws the placement (tick %d of %d)" % [note,
+			cut_tick, placed])
+	# Every later frame of the same tick still draws the placement: the model calls it a cut
+	# again, and the camera stands where the first one put it (tests/camera/test_stable_view.gd).
+	check(view.last_cut - view.first_cut + 1 == view.cut_frames
+			and frames.ticks[view.last_cut] == cut_tick,
+			"%s: the %d cut frames draw one tick" % [note, view.cut_frames])
+	check_near(frames.laterals[view.first_cut],
+			source.states[cut_tick].lateral * frames.config.lateral_follow_share,
+			Kit.STEP_EPSILON_M, "%s: the camera stands at the share of the new place" % note)

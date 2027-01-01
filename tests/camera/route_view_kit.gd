@@ -5,8 +5,8 @@ extends RefCounted
 ##
 ## A line is the motion of one racer over the whole course at the tick rate of the data (60 ticks
 ## per second), kept once per process (static), because every test runs on a fresh suite:
-## - `route_technical` and `route_safe` (12 m/s) and `route_safe_cap` (18 m/s): the committed scripts
-##   of task 03-route-runs (`resources/maps/phase03_scripts/`), played without a press of their own;
+## - `route_technical` and `route_safe` (12 m/s) and `route_safe_cap` (18 m/s): the committed
+##   scripts of task 03-route-runs (`resources/maps/phase03_scripts/`), played as recorded;
 ## - `technical_cap` (18 m/s): no committed script rides the branch at the speed cap, so the
 ##   pilot of task 03-route-runs presses one technical race at 120 ticks per second in the process
 ##   (`RouteKit.record_race`, closed loop and seeded) and that script is played at 60;
@@ -130,6 +130,7 @@ class RouteView extends RefCounted:
 	var route_change_frames: int = 0
 	var cut_frames: int = 0
 	var first_cut: int = -1
+	var last_cut: int = -1
 	var step_frames: int = 0
 	var step_share: float = 0.0
 	## Frames with a widening of at least half the boost widening, on the ground, in the air and on
@@ -314,6 +315,7 @@ static func measure_view(frames: Kit.Replay) -> RouteView:
 			facts.route_change_frames += 1
 		if frames.cuts[index] == 1 and index > 0:
 			facts.cut_frames += 1
+			facts.last_cut = index
 			if facts.first_cut < 0:
 				facts.first_cut = index
 		if index > 0:
@@ -379,8 +381,8 @@ static func measure_motion(frames: Kit.Replay) -> RouteMotion:
 						var time: float = frames.times[frame]
 						if time < landed or time > until:
 							continue
-						var rest: float = frames.lifts[frame] - maxf(states[frames.ticks[frame]].height,
-								0.0)
+						var support: float = maxf(states[frames.ticks[frame]].height, 0.0)
+						var rest: float = frames.lifts[frame] - support
 						facts.landing_overshoot = maxf(facts.landing_overshoot, -rest)
 						if time >= settled:
 							facts.landing_rest = maxf(facts.landing_rest, absf(rest))
@@ -627,7 +629,8 @@ static func _record_line(name: String) -> Kit.Recording:
 		player.write_frame(simulation.get_tick(), inputs)
 		for event: RaceEvent in simulation.step(inputs):
 			if event.type == RaceEvents.RACE_ENDED:
-				finish_tick = simulation.get_tick()
+				# The tick that the step computed (the simulation counts on after it).
+				finish_tick = simulation.get_tick() - 1
 			elif event.type == RaceEvents.HIT:
 				hits += 1
 		simulation.copy_state_to(state)
@@ -685,7 +688,8 @@ static func _record_placement(name: String) -> Kit.Recording:
 		if (record.marks.has(Kit.MARK_MAJOR) and not record.marks.has(Kit.MARK_MAJOR_END)
 				and now.recovery == MotionState.Recovery.NONE):
 			record.marks[Kit.MARK_MAJOR_END] = index
-		if record.marks.has(Kit.MARK_MAJOR_END) and index >= record.marks[Kit.MARK_MAJOR_END] + tail:
+		if (record.marks.has(Kit.MARK_MAJOR_END)
+				and index >= record.marks[Kit.MARK_MAJOR_END] + tail):
 			break
 	for mark: String in Kit.PLACEMENT_MARKS:
 		if not record.marks.has(mark):

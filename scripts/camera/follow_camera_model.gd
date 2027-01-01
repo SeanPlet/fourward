@@ -171,7 +171,8 @@ func note_hit(state_tick: float) -> void:
 ## as it is drawn. If the step from `previous` to `current` put the racer somewhere (a route that
 ## no connector leads to, back along the route, or sideways faster than
 ## `placement_lateral_speed_mps`), the camera cuts to its place at `current`. A step through a
-## connector is drawn at `current`, as the stand-in draws it, and followed without a cut.
+## connector is followed without a cut: `previous` is carried into the coordinates of the new
+## route (`_carried`) and the racer taken between the two states as on one route (TD-063).
 ## `previous_fov` and `current_fov` are the widening of the field of view that each state asks
 ## for, taken between them like the racer; `drawn_tick` is the drawn moment in race ticks (for
 ## the shake; `NAN`: no shake).
@@ -188,51 +189,51 @@ func follow_states(previous: MotionState, current: MotionState, fraction: float,
 			or (connector == NO_CONNECTOR and current.s < previous.s)
 			or absf(current.lateral - previous.lateral - connector_shift(connector))
 			> _config.placement_lateral_speed_mps * tick_seconds)
-	if placed or connector != NO_CONNECTOR:
+	if placed:
 		weight = 1.0
-	# Metres along and across of `previous` in the coordinates of the route of `current`: after a
-	# connector the drawn racer is `current` itself (the weight is 1).
-	var from_s: float = previous.s if connector == NO_CONNECTOR else current.s
-	var from_lateral: float = previous.lateral if connector == NO_CONNECTOR else current.lateral
+	# Through a connector the state `previous` is carried into the coordinates of the route of
+	# `current` (its lane map and the drop of its surface), so the racer is taken between the two
+	# states as on one route and the path does not depend on the frame interval (V4).
+	var before: MotionState = (previous if connector == NO_CONNECTOR or placed
+			else _carried(previous, connector))
+	var carried: float = 0.0 if connector == NO_CONNECTOR else _drop_of(connector)
 	var into_tick: float = weight * maxf(tick_seconds, 0.0)
 	var follows: bool = _read_floors(previous, current, connector)
 	# The support of the state `previous` as the end of the last pair and as the start of this
 	# one differ only after a landing on a support above the floor: the spring takes the step.
-	var start_support: float = _drawn_support(previous, current, 0.0)
-	var start_goal: float = _drawn_goal(previous, current, 0.0)
+	# Across a connector the end of the last pair is carried over by the drop of its surface.
+	var start_support: float = _drawn_support(before, current, 0.0)
+	var start_goal: float = _drawn_goal(before, current, 0.0)
 	var step: float = 0.0
 	if follows:
-		step = start_support - _support_end
-		start_support = _support_end
-		start_goal = _goal_end
-	var support: float = _drawn_support(previous, current, weight)
-	var goal: float = _drawn_goal(previous, current, weight)
-	_support_end = _drawn_support(previous, current, 1.0)
-	_goal_end = _drawn_goal(previous, current, 1.0)
+		step = start_support - (_support_end + carried)
+		start_support = _support_end + carried
+		start_goal = _goal_end + carried
+	var support: float = _drawn_support(before, current, weight)
+	var goal: float = _drawn_goal(before, current, weight)
+	_support_end = _drawn_support(before, current, 1.0)
+	_goal_end = _drawn_goal(before, current, 1.0)
+	var low_before: float = 1.0 if previous.low_profile else 0.0
+	var low_now: float = 1.0 if current.low_profile else 0.0
 	if not placed and _has_view and into_tick > 0.0 and frame_seconds > into_tick:
 		# The frame began before this pair of states was the current one: the racer first came
 		# to the place of `previous`, in the time before the tick boundary.
-		advance(previous.route_id, previous.s, previous.lateral, previous.height,
-				1.0 if previous.low_profile else 0.0, false, frame_seconds - into_tick,
-				previous_fov, start_support, start_goal)
+		advance(before.route_id, before.s, before.lateral, before.height, low_before, false,
+				frame_seconds - into_tick, previous_fov, start_support, start_goal)
 		var boundary_cut: bool = _cut
 		_rebase(step)
-		advance(current.route_id, lerpf(from_s, current.s, weight),
-				lerpf(from_lateral, current.lateral, weight),
-				lerpf(previous.height, current.height, weight),
-				lerpf(1.0 if previous.low_profile else 0.0,
-				1.0 if current.low_profile else 0.0, weight), false, into_tick,
-				lerpf(previous_fov, current_fov, weight), support, goal)
+		advance(current.route_id, lerpf(before.s, current.s, weight),
+				lerpf(before.lateral, current.lateral, weight),
+				lerpf(before.height, current.height, weight), lerpf(low_before, low_now, weight),
+				false, into_tick, lerpf(previous_fov, current_fov, weight), support, goal)
 		_cut = _cut or boundary_cut
 		return
 	if not placed and _has_view:
 		_rebase(step)
-	advance(current.route_id, lerpf(from_s, current.s, weight),
-			lerpf(from_lateral, current.lateral, weight),
-			lerpf(previous.height, current.height, weight),
-			lerpf(1.0 if previous.low_profile else 0.0, 1.0 if current.low_profile else 0.0,
-			weight), placed, frame_seconds, lerpf(previous_fov, current_fov, weight), support,
-			goal)
+	advance(current.route_id, lerpf(before.s, current.s, weight),
+			lerpf(before.lateral, current.lateral, weight),
+			lerpf(before.height, current.height, weight), lerpf(low_before, low_now, weight),
+			placed, frame_seconds, lerpf(previous_fov, current_fov, weight), support, goal)
 
 
 ## One step of the camera to the racer state that the frame draws: route, metres along it,
@@ -477,11 +478,10 @@ func _read_floors(previous: MotionState, current: MotionState, connector: int) -
 	var floor_previous: float = _floor_current
 	if is_supported(previous):
 		floor_previous = maxf(previous.height, 0.0)
-	var floor_current: float = floor_previous
+	# Both floors are kept in the coordinates of the route of `current`.
 	if connector != NO_CONNECTOR:
-		var way: RouteConnector = _course.connectors[connector]
-		floor_current += (_course.centerline_transform(way.from_route, way.from_s).origin.y
-				- _course.centerline_transform(way.to_route, way.to_s).origin.y)
+		floor_previous += _drop_of(connector)
+	var floor_current: float = floor_previous
 	if is_supported(current):
 		floor_current = maxf(current.height, 0.0)
 	_pair_known = true
@@ -490,6 +490,27 @@ func _read_floors(previous: MotionState, current: MotionState, connector: int) -
 	_floor_previous = floor_previous
 	_floor_current = floor_current
 	return follows
+
+
+## How far the surface at the point of connector `index` lies above the surface after it: the
+## height of the route before over the route after (0 where the routes meet on one level).
+func _drop_of(index: int) -> float:
+	var connector: RouteConnector = _course.connectors[index]
+	return (_course.centerline_transform(connector.from_route, connector.from_s).origin.y
+			- _course.centerline_transform(connector.to_route, connector.to_s).origin.y)
+
+
+## A copy of a state before connector `index` in the coordinates of the route after it: metres
+## along and across carried over by the lane map, the height above the surface by the drop.
+func _carried(motion: MotionState, index: int) -> MotionState:
+	var connector: RouteConnector = _course.connectors[index]
+	var carried: MotionState = MotionState.new()
+	carried.copy_from(motion)
+	carried.route_id = connector.to_route
+	carried.s = connector.to_s + (motion.s - connector.from_s)
+	carried.lateral = motion.lateral + connector_shift(index)
+	carried.height = motion.height + _drop_of(index)
+	return carried
 
 
 static func _key_of(motion: MotionState) -> PackedFloat64Array:
@@ -566,16 +587,20 @@ func _rebase(step: float) -> void:
 ## the camera stands behind the point of the newest crossing, the point ahead moves from the
 ## route before the connector to the new route.
 func _look_basis(racer: Transform3D) -> Basis:
-	var ahead: Vector3 = _ahead_point(_route_id, _s)
+	var start: Vector3 = racer.origin
+	var ahead: Vector3 = _route_point(_route_id, _s + look_ahead_m)
 	var newest: int = _trail_to_route.size() - 1
 	if newest >= 0:
 		var along: float = _s - _trail_to_s[newest]
 		var blend: float = clampf(along / maxf(_config.distance_behind_m, LATERAL_EPSILON_M),
 				0.0, 1.0)
 		if blend < 1.0:
-			ahead = _ahead_point(_trail_from_route[newest],
-					_trail_from_s[newest] + along).lerp(ahead, blend)
-	var chord: Vector2 = Vector2(ahead.x - racer.origin.x, ahead.z - racer.origin.z)
+			# Both ends of the chord go from the route before the connector to the new one, so the
+			# heading does not step where the centrelines of the two routes lie apart.
+			var old_s: float = _trail_from_s[newest] + along
+			start = _route_point(_trail_from_route[newest], old_s).lerp(start, blend)
+			ahead = _route_point(_trail_from_route[newest], old_s + look_ahead_m).lerp(ahead, blend)
+	var chord: Vector2 = Vector2(ahead.x - start.x, ahead.z - start.z)
 	if chord.is_zero_approx():
 		return racer.basis
 	var way: Vector2 = (Vector2(-racer.basis.z.x, -racer.basis.z.z) * (1.0 - look_share)
@@ -583,18 +608,17 @@ func _look_basis(racer: Transform3D) -> Basis:
 	return Basis(Vector3.UP, -atan2(way.x, -way.y))
 
 
-## The centreline `look_ahead_m` ahead of `s` on a route; beyond the end of a branch, on the route
-## that its merge leads to.
-func _ahead_point(route_id: int, s: float) -> Vector3:
-	var route: int = route_id
-	var ahead_s: float = s + look_ahead_m
-	if route > 0 and route <= _course.routes.size() and _course.routes[route - 1] != null:
-		var length: float = _course.routes[route - 1].length_m
-		if ahead_s > length:
-			for connector: RouteConnector in _course.connectors:
-				if (connector != null and connector.kind == RouteConnector.Kind.MERGE
-						and connector.from_route == route and connector.from_s >= s):
-					ahead_s = connector.to_s + (ahead_s - connector.from_s)
-					route = connector.to_route
-					break
-	return _course.centerline_transform(route, ahead_s).origin
+## The centreline of a route at `s` in the world. Beyond the end of a branch it goes on along the
+## route that the connector at its end leads to, at the place of the branch centreline on that
+## route (the lateral shift of the lane map), so the point does not jump where it passes the end.
+func _route_point(route_id: int, s: float) -> Vector3:
+	if route_id > 0 and route_id <= _course.routes.size() and _course.routes[route_id - 1] != null:
+		if s > _course.routes[route_id - 1].length_m:
+			for index: int in _course.connectors.size():
+				var connector: RouteConnector = _course.connectors[index]
+				if (connector != null and connector.kind != RouteConnector.Kind.FORK
+						and connector.from_route == route_id and not connector.from_lanes.is_empty()
+						and not connector.to_lanes.is_empty()):
+					return _course.to_world(connector.to_route,
+							connector.to_s + (s - connector.from_s), connector_shift(index), 0.0)
+	return _course.centerline_transform(route_id, s).origin

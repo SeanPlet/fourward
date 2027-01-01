@@ -844,10 +844,10 @@ func flow_effects_record() -> Dictionary:
 		"enabled": flow_effects_enabled,
 		"config": config.resource_path,
 		"racers": flow_effects.size(),
-		# Added by task 03-phase03-performance: the layout of the race screen (KI-071). The parts of
-		# Phase 02 keep their keys; "GrindSparks" is the part of Phase 03. `instances` counts the
-		# instances made (three multimeshes per racer); `instances_of_parts` the caps of the parts, in
-		# which the three spark tiers each count the pool that they share.
+		# Added by task 03-phase03-performance: the layout of the race screen (KI-071). The parts
+		# of Phase 02 keep their keys; "GrindSparks" is the part of Phase 03. `instances` counts
+		# the instances made (three multimeshes per racer); `instances_of_parts` the caps of the
+		# parts, in which the three spark tiers each count the pool that they share.
 		"layout": "MERGED",
 		"multimeshes_per_racer": multimeshes,
 		"nodes": flow_effects.size() * (multimeshes + 1),

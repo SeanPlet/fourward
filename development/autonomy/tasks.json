@@ -23065,7 +23065,7 @@
       "root": "03-phase03-performance",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 2,
+      "sessions": 3,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -23093,6 +23093,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 2 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T11:35:03Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 3, following the handover's Next action:\n- Run the full default tests/dev/run_tests once after the MERGED change and record it in COMMANDS 1.4.\n- Add BenchStressRace.previews and pass it to Co"
+        },
+        {
+          "at": "2027-01-01T11:35:04Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 3 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -23102,9 +23114,12 @@
       "last_failure": null,
       "changed_files": [
         "development/autonomy/evidence/03-phase03-performance/COMMANDS.md",
+        "development/autonomy/evidence/03-phase03-performance/probe_flow_timeline.gd",
         "development/autonomy/evidence/03-phase03-performance/probe_ki064.gd",
         "development/autonomy/handovers/03-phase03-performance.md",
         "resources/benchmark/stress_race.tres",
+        "scripts/benchmark/bench_args.gd",
+        "scripts/benchmark/bench_stress_actors.gd",
         "scripts/benchmark/latency_cost.gd",
         "tests/benchmark/test_bench_flow_corridor.gd"
       ],
@@ -23113,62 +23128,37 @@
       "lineage_started_at": "2027-01-01T11:03:49Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 1 of the Phase 03 performance task. I read the required documents, the Phase 02 campaign rules (R1 to R14, R16 to R22, and the between-session spread S = 0.496 ms), the benchmark harness, the racer effects (the MERGED layout and its grind sparks, per KI-071), the route, rail and transfer data model, the route drawing and the corridor scenery bands. The facts and the design plan are in the handover file so the next session does not have to read them again.\n\nOne item is done: KI-064. The Phase 01 corridor race (resources/benchmark/stress_race.tres) now takes resources/flow/flow_config.tres. scripts/benchmark/latency_cost.gd loads the same file into RaceSetup.flow and names a problem if it cannot. The check in tests/benchmark/test_bench_flow_corridor.gd was updated to match. A headless probe stepped the Phase 01 race side by side with the old null FLOW config and with the data file: the state hashes were equal in all 6600 ticks, so the measured Phase 01 tree behaves the same as before.\n\nNot built yet: the traversal preset, course, scripts, the MERGED harness layout, the new record keys and their tests. The campaign rules are not written, nothing was exported and no measured run was made. The full default test run has not been done in this task yet. Git commands were denied in this session, so none were used.",
+        "summary": "Session 2 of the Phase 03 performance task (G6). There is still no export and no measured run, and the campaign rules are not written yet. Done this session:\n(1) Ran the full default test suite before adding any test: 154 suites, 1077 tests, failed=0, but run_msec=60496, 0.5 s over the 60 s rule. This task therefore has to save time inside its own test folders (recorded in COMMANDS 1.2).\n(2) Wrote a headless design probe of the Phase 02 FLOW race (evidence probe_flow_timeline.gd; not a measurement). The four racers run in lockstep, and every FLOW effect reaches its cap between race ticks 544 and 1087 (s about 85 to 265 m). That means the Phase 03 items must sit at s about 270 to 390 m of the measured window.\n(3) Moved the benchmark harness to the RacerEffects MERGED layout that the race screen uses (the KI-071 next step):\n- bench_stress_actors.gd counts the nine Phase 02 parts plus GrindSparks through get_drawn_count.\n- Instances per part now come from the config caps, and the record gains new keys (layout, multimeshes_per_racer, the count of instances made).\n- --phase02-off and --phase02-toggle now act on the merged nodes.\n- bench_args.gd refuses toggling the trail or the accent while the other is hidden, because they share one node.\n- test_bench_flow_corridor.gd is updated to the merged record.\ntools/dev/import exits 0. The benchmark suites pass (14 suites, 115 tests, failed 0). The full default run was not repeated after this change.\nThe handover holds the design decisions: course and branch geometry, rail placement between rows 300 and 340, pair split, scripts recorded by a combined pilot, race/preset/effects files, record keys, the campaign plan. One design question is still open: how to make the 2 to 8 m gap for the draft after the merge.",
         "tests": [
+          {
+            "command": "tools/dev/run_tests",
+            "result": "pass",
+            "evidence": "Before the MERGED change: TESTS_SUMMARY suites=154 tests=1077 failed=0; TESTS_DURATION run_msec=60496 (over the 60 s rule before any new test; COMMANDS 1.2)"
+          },
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0; update_scripts_classes | LatencyCost; no SCRIPT ERROR or Parse Error line (COMMANDS.md section 1.1)"
+            "evidence": "exit 0, no SCRIPT ERROR or Parse Error after the MERGED change (COMMANDS 1.3)"
           },
           {
             "command": "tools/dev/run_tests -- --filter=tests/benchmark",
             "result": "pass",
-            "evidence": "TESTS_SUMMARY suites=14 tests=115 failed=0; TESTS_DURATION run_msec=12410 (COMMANDS.md section 1.1)"
+            "evidence": "TESTS_SUMMARY suites=14 tests=115 failed=0, run_msec=12405, after the MERGED change (COMMANDS 1.3)"
           },
           {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-phase03-performance/probe_ki064.gd",
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-phase03-performance/probe_flow_timeline.gd",
             "result": "pass",
-            "evidence": "KI064_PROBE flow_file=res://resources/flow/flow_config.tres ticks=6600 first_difference_tick=-1 hash_file=76367dbc078f26ac hash_null=76367dbc078f26ac; exit 0"
-          },
-          {
-            "command": "tools/dev/run_tests",
-            "result": "not_run",
-            "evidence": "The full default run is planned for the start of session 2 (it records run_msec before this task's larger changes)"
+            "evidence": "design probe only: the FLOW caps are first reached at ticks 544..1087, all parts at cap inside ticks 300..1500, GrindSparks 0 (COMMANDS 1.3)"
           }
         ],
-        "self_check": [
-          {
-            "criterion": "Rules of the campaign in COMMANDS.md before the first export and the first measured run",
-            "status": "unverified",
-            "evidence": "Not written yet. No export and no measured run has been made, so the ordering can still be kept"
-          },
-          {
-            "criterion": "Exported release and debug builds via tools/dev/export; every judged run via tools/dev/run_build with every Phase 03 item and FLOW effect at its cap",
-            "status": "fail",
-            "evidence": "Not started: the traversal preset does not exist yet"
-          },
-          {
-            "criterion": "PERFORMANCE_REPORT entry 4, the new dated PERFORMANCE_BUDGETS section, the Phase 03 additions file and its test; sections 1 to 9 unchanged",
-            "status": "fail",
-            "evidence": "Not started; no document was edited"
-          },
-          {
-            "criterion": "R19 item 3 of 02-phase02-performance-fix1-2 re-judged; KI-064 and KI-069 updated",
-            "status": "fail",
-            "evidence": "The KI-064 code is done and its hash probe is equal over 6600 ticks, but its KNOWN_ISSUES row is not updated yet. R19 item 3 and KI-069 are not started"
-          },
-          {
-            "criterion": "G6 outcome stated by the written rules; tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec under 60 s",
-            "status": "unverified",
-            "evidence": "Import exit 0 and the filtered benchmark suites (115 tests, failed 0) pass. The full default run was not run this session"
-          }
-        ],
-        "next_action": "Session 2: follow the 'Next action (session 2)' list of development/autonomy/handovers/03-phase03-performance.md. First run the full default tools/dev/run_tests to record run_msec before the larger changes. Read the TD-064/TD-065 traversal HUD, lean, draft and cue APIs and the 03-route-runs pilot. Then build BenchStressRace.previews, the MERGED effects layout in bench_stress_actors.gd (keeping the nine part keys plus GrindSparks), and the stress_traversal course, preset, race and recorded scripts with per-run cap records and cheap tests. Write rules R23 and later into COMMANDS.md section 2 before the first export (tools/dev/export) and before the first measured run.",
-        "commit_message": "fix(benchmark): load the FLOW data file in the Phase 01 corridor race and the latency cost mode",
+        "self_check": null,
+        "next_action": "Session 3, following the handover's Next action:\n- Run the full default tests/dev/run_tests once after the MERGED change and record it in COMMANDS 1.4.\n- Add BenchStressRace.previews and pass it to CourseVisuals.build.\n- Decide how to make the draft gap.\n- Write tests/benchmark tooling that builds resources/maps/stress_traversal/stress_traversal_course.tres (the stress course plus a technical fork into an elevated curved 2-lane branch with two 0.3 m rails and a transfer, a merge before the 360 m checkpoint, two route-0 rails in lanes 2 and 3 between rows 300 and 340 with a transfer, and a branch preview).\n- In the same tooling, record the four scripts with a combined pilot and check the caps.\n- Add the race, preset and effects files (grind_spark_rate_hz 100), the phase03 record keys and per-run cap checks, and cheap tests. Make room in the test time.\n- Then write the rules R23 and on in COMMANDS section 2 before the first export.",
+        "commit_message": "refactor(benchmark): draw the FLOW effects of the stress corridor in the merged layout",
         "evidence": [
-          "development/autonomy/evidence/03-phase03-performance/COMMANDS.md section 1.1 (KI-064 change, import, filtered tests, probe output)",
+          "development/autonomy/evidence/03-phase03-performance/COMMANDS.md (sections 1.1 to 1.3)",
+          "development/autonomy/evidence/03-phase03-performance/probe_flow_timeline.gd",
           "development/autonomy/evidence/03-phase03-performance/probe_ki064.gd",
-          "development/autonomy/handovers/03-phase03-performance.md (rule locations R1-R22, harness and effects APIs to change, course data model, scenery bands, design notes, next actions)"
+          "development/autonomy/handovers/03-phase03-performance.md"
         ],
         "blocker": null,
         "verdict": null,

@@ -18,11 +18,14 @@ const LONG_TESTS: PackedStringArray = [
 const CAPTURE_SCENE_PATH: String = "res://scenes/capture/route_capture.tscn"
 const SHELL_SCENE_PATH: String = "res://scenes/app/game_manager.tscn"
 const OUT_DIR: String = "res://tests/capture/never_written.tmp"
-## The states that the task asks for, by the name in the file name (the route display of F3 too).
+## The states that the task asks for, by the name in the file name (the route display of F3, the
+## F01 swing and the arrows of the first branch preview too).
 const WANTED_STATES: PackedStringArray = [
 	"route-split", "elevated-branch", "rail-grind", "rail-transfer", "drop", "risky-shortcut",
-	"route-display", "s-curve", "major-hit", "placement",
+	"route-display", "f01-swing", "major-hit", "placement", "s-curve", "branch-preview",
 ]
+## A heading of the centreline knots below this is straight (as in the fixture).
+const STRAIGHT_EPSILON_DEG: float = 0.001
 
 var _fixture: Node = null
 var _finish_count: int = 0
@@ -45,7 +48,7 @@ func test_the_fixture_plays_the_phase03_races_on_the_real_screen_and_checks_ever
 	# A headless fixture saves nothing and so waits on no frame: it is over when it is added.
 	check_eq(_finish_count, 1, "run_finished emissions")
 	check_eq(_exit_code, 0, "exit code of: %s" % _report_line)
-	check(_report_line.begins_with("ROUTE_CAPTURE_RESULT shots=10 comparisons=2 saved=0 of=12"
+	check(_report_line.begins_with("ROUTE_CAPTURE_RESULT shots=12 comparisons=2 saved=0 of=14"
 			+ " failed_checks=0 "), "report line: %s" % _report_line)
 	check_contains(_report_line, " display=headless ", "report line")
 	check(not DirAccess.dir_exists_absolute(OUT_DIR), "a headless run writes no folder")
@@ -82,7 +85,9 @@ func test_the_fixture_plays_the_phase03_races_on_the_real_screen_and_checks_ever
 	for record: Dictionary in records:
 		by_id[str(record["id"])] = record
 	check_eq([by_id["p01"]["route"], by_id["p02"]["route"], by_id["p06"]["route"],
-			by_id["p08"]["route"]], [0, 1, 2, 0], "split, elevated branch, shortcut, S-curve")
+			by_id["p08"]["route"], by_id["p11"]["route"], by_id["p12"]["route"]], [0, 1, 2, 0, 0, 0],
+			"split, elevated branch, shortcut, F01 swing, U05 S-curve, branch preview")
+	_check_places(shell.get_context(), by_id)
 	check_eq(by_id["p03"]["mode"], MotionState.Mode.GRINDING, "the grind shot is on a rail")
 	check(int(by_id["p02"]["route"]) == 1 and float(by_id["p02"]["height"]) == 0.0,
 			"the elevated shot stands on the deck")
@@ -97,6 +102,50 @@ func test_the_fixture_plays_the_phase03_races_on_the_real_screen_and_checks_ever
 	state.phase = RaceState.Phase.COUNTDOWN
 	for shot: Dictionary in plan:
 		check_eq(_fixture.call(&"shows", shot, state), false, "%s in the countdown" % shot["id"])
+
+
+## Where the shots of the curves and of the preview stand, read from the data of the course: the
+## U05 S-curve inside the first bend of the main route, the F01 swing on the main route between the
+## fork and the merge of the shortcut, the preview 5 to 10 m before the marker of the first branch
+## preview of the main route with every arrow of that preview wholly in the picture.
+func _check_places(context: AppContext, by_id: Dictionary[String, Dictionary]) -> void:
+	var course: RaceCourse = context.course
+	var bend: int = -1
+	for index: int in course.centerline_heading_deg.size():
+		if absf(course.centerline_heading_deg[index]) > STRAIGHT_EPSILON_DEG:
+			bend = index
+			break
+	if check(bend >= 1 and bend + 1 < course.centerline_s.size(), "the main route has a bend"):
+		var s_curve: float = by_id["p11"]["s"]
+		check(s_curve > course.centerline_s[bend - 1] and s_curve < course.centerline_s[bend + 1],
+				"the S-curve shot at %.2f m lies in the first bend (%.1f to %.1f m)" % [s_curve,
+				course.centerline_s[bend - 1], course.centerline_s[bend + 1]])
+	var fork_s: float = INF
+	var merge_s: float = -INF
+	for connector: RouteConnector in course.connectors:
+		if connector.kind == RouteConnector.Kind.FORK and connector.to_route == 2:
+			fork_s = connector.from_s
+		elif connector.kind != RouteConnector.Kind.FORK and connector.from_route == 2:
+			merge_s = connector.to_s
+	var swing: float = by_id["p08"]["s"]
+	check(swing > fork_s and swing < merge_s, "the F01 swing shot at %.2f m lies between the fork"
+			% swing + " and the merge of the shortcut (%.1f to %.1f m)" % [fork_s, merge_s])
+	var first: int = -1
+	for index: int in context.branch_previews.size():
+		var preview: BranchPreview = context.branch_previews[index]
+		if (course.connectors[preview.connector].from_route == 0 and (first < 0
+				or preview.marker_s < context.branch_previews[first].marker_s)):
+			first = index
+	if not check(first >= 0, "the main route has a branch preview"):
+		return
+	var marker: float = context.branch_previews[first].marker_s
+	var at: float = by_id["p12"]["s"]
+	check(at >= marker - 10.0 and at <= marker - 5.0, "the preview shot at %.2f m lies 5 to 10 m"
+			% at + " before the marker at %.1f m" % marker)
+	var arrows: PackedInt32Array = by_id["p12"]["arrows"]
+	var lanes: int = course.lane_count_on(0)
+	check(arrows.size() == context.branch_previews.size() and arrows[first] == lanes,
+			"p12 shows each of the %d arrows of the preview wholly: %s" % [lanes, str(arrows)])
 
 
 func test_wrong_arguments_end_the_fixture_with_exit_code_1() -> void:

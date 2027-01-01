@@ -4,11 +4,14 @@ extends Node
 ## docs/VISUAL_REFERENCE_MAP.md sections 4 and 5, C08 and E02). It builds the real application
 ## shell with `--course=phase03`, so the real race screen draws the course as temporary greybox from
 ## its data (`CourseVisuals`), and plays the committed scripts of task 03-route-runs in it, tick by
-## tick: the technical line (the split, the elevated branch, a rail grind, the transfer, the drop of
-## R04, the risky shortcut, and the route display of the debug module) and the safe line (the
-## S-curve). A third race stands the racer 10 m before the standing major blocker of R04 in its
-## lane, without a press: it shows the major hit and the safe placement in the lane beside it, the
-## one shot whose way has a cut of the camera (KI-050).
+## tick: the technical line (the arrows of the first branch preview, the split, the elevated
+## branch, a rail grind, the transfer, the drop of R04, the risky shortcut, and the route display
+## of the debug module) and the safe line (the U05 S-curve, the first bend of the main route, and
+## the F01 swing of the main route beside the shortcut). A third race stands the racer 10 m before
+## the standing major blocker of R04 in its lane, without a press: it shows the major hit and the
+## safe placement in the lane beside it, the one shot whose way has a cut of the camera (KI-050).
+## The shot of the preview also checks that every arrow of that preview lies wholly inside the
+## picture (`arrows=` of its line, per preview).
 ##
 ## The ticks are found by a first pass over a race of the same set-up, with fixed rules (`shows`):
 ## the same script gives the same ticks in every run. The first pass keeps, per shot, the first
@@ -83,12 +86,15 @@ const RULE_GRIND: StringName = &"grind"
 const RULE_TRANSFER: StringName = &"transfer"
 const RULE_DROP: StringName = &"drop"
 const RULE_SHORTCUT: StringName = &"shortcut"
-const RULE_CURVE: StringName = &"curve"
+const RULE_SWING: StringName = &"swing"
+const RULE_S_CURVE: StringName = &"s-curve"
+const RULE_PREVIEW: StringName = &"preview"
 const RULE_MAJOR: StringName = &"major-hit"
 const RULE_PLACED: StringName = &"placed"
 ## The shots in the order of their ids: the name of the state in the file name, the race, the rule
 ## of `shows`; `collision`: the route display of the debug module is on; `cut`: the camera cuts in
-## exactly one frame on the way to the shot (on the way to any other shot in none).
+## exactly one frame on the way to the shot (on the way to any other shot in none); `arrows`: every
+## arrow of the branch preview of the rule lies wholly inside the picture.
 const SHOTS: Array[Dictionary] = [
 	{"id": "p01", "state": "route-split", "pass": PASS_TECHNICAL, "rule": RULE_SPLIT},
 	{"id": "p02", "state": "elevated-branch", "pass": PASS_TECHNICAL, "rule": RULE_DECK},
@@ -98,21 +104,36 @@ const SHOTS: Array[Dictionary] = [
 	{"id": "p06", "state": "risky-shortcut", "pass": PASS_TECHNICAL, "rule": RULE_SHORTCUT},
 	{"id": "p07", "state": "route-display", "pass": PASS_TECHNICAL, "rule": RULE_DECK,
 		"collision": true},
-	{"id": "p08", "state": "s-curve", "pass": PASS_SAFE, "rule": RULE_CURVE},
+	{"id": "p08", "state": "f01-swing", "pass": PASS_SAFE, "rule": RULE_SWING},
 	{"id": "p09", "state": "major-hit", "pass": PASS_PLACEMENT, "rule": RULE_MAJOR},
 	{"id": "p10", "state": "placement", "pass": PASS_PLACEMENT, "rule": RULE_PLACED, "cut": true},
+	{"id": "p11", "state": "s-curve", "pass": PASS_SAFE, "rule": RULE_S_CURVE},
+	{"id": "p12", "state": "branch-preview", "pass": PASS_TECHNICAL, "rule": RULE_PREVIEW,
+		"arrows": true},
 ]
 ## The shots beside the references: the split (C08) and the view from the elevated branch (E02).
 const COMPARED_SHOTS: PackedStringArray = ["p01", "p02"]
 ## The places of the rules, in metres: before the point of the first fork, into the deck of the
-## elevated branch, along a rail, before the lip of the marked drop, into the S-curve (behind the
-## point of the second fork), along the risky shortcut.
+## elevated branch, along a rail, before the lip of the marked drop, into the F01 swing (behind the
+## point of the second fork), along the risky shortcut, into the U05 S-curve (behind the knot
+## where the first bend of the main route begins, up to the knot where it is straight again), and
+## the stretch before the marker of the first branch preview of the main route from which its
+## arrows lie ahead of the racer.
 const SPLIT_LEAD_M: float = 12.0
 const DECK_INTO_M: float = 2.0
 const GRIND_INTO_M: float = 4.0
 const DROP_LEAD_M: float = 6.0
-const CURVE_INTO_M: float = 20.0
+const SWING_INTO_M: float = 20.0
 const SHORTCUT_INTO_M: float = 16.0
+const S_CURVE_INTO_M: float = 15.0
+const PREVIEW_LEAD_M: float = 10.0
+const PREVIEW_NEAR_M: float = 5.0
+## A heading of the centreline knots below this is straight.
+const STRAIGHT_EPSILON_DEG: float = 0.001
+## An arrow counts as shown only up to this depth in front of the camera: further away its head
+## (1.2 m wide) is drawn narrower than 0.025 of the picture height (vertical field of view 62
+## degrees; 27 pixels at 1080), a speck rather than a shape to read.
+const ARROW_VIEW_M: float = 40.0
 const ELEVATED_ROUTE: int = 1
 const SHORTCUT_ROUTE: int = 2
 const DECK_EPSILON_M: float = 0.001
@@ -165,7 +186,14 @@ var _split_s: float = 0.0
 var _deck_s: float = 0.0
 var _deck_m: float = 0.0
 var _lip_s: float = 0.0
-var _curve_s: float = 0.0
+var _swing_s: float = 0.0
+var _s_curve_s: float = 0.0
+var _s_curve_end_s: float = 0.0
+## The first branch preview of the main route: its index in the previews of the course, its
+## marker, and the lanes of the route that its fork leaves (one arrow each).
+var _preview: int = -1
+var _preview_s: float = 0.0
+var _preview_lanes: int = 0
 var _major: CollisionProxy = null
 var _rail_starts: Dictionary[int, float] = {}
 ## The ids of the proxies whose drawn boxes can hide the racer (every proxy but the pits).
@@ -235,8 +263,15 @@ func shows(shot: Dictionary, state: RaceState) -> bool:
 			return motion.route_id == 0 and motion.s >= _lip_s - DROP_LEAD_M and motion.s < _lip_s
 		RULE_SHORTCUT:
 			return motion.route_id == SHORTCUT_ROUTE and motion.s >= SHORTCUT_INTO_M
-		RULE_CURVE:
-			return motion.route_id == 0 and motion.s >= _curve_s
+		RULE_SWING:
+			return motion.route_id == 0 and motion.s >= _swing_s
+		RULE_S_CURVE:
+			return (motion.route_id == 0 and motion.s >= _s_curve_s
+					and motion.s <= _s_curve_end_s)
+		RULE_PREVIEW:
+			return (_preview >= 0 and motion.route_id == 0
+					and motion.s >= _preview_s - PREVIEW_LEAD_M
+					and motion.s <= _preview_s - PREVIEW_NEAR_M)
 		RULE_MAJOR:
 			return motion.recovery == MotionState.Recovery.MAJOR
 		RULE_PLACED:
@@ -329,7 +364,33 @@ func _read_course() -> PackedStringArray:
 		problems.append("the course has no two forks from the main route")
 		return problems
 	_split_s = forks[0]
-	_curve_s = forks[1] + CURVE_INTO_M
+	_swing_s = forks[1] + SWING_INTO_M
+	# The U05 S-curve: the first bend of the main route, from the knot before its first turned
+	# heading to the next knot after it (straight again).
+	var bend: int = -1
+	for index: int in _course.centerline_heading_deg.size():
+		if absf(_course.centerline_heading_deg[index]) > STRAIGHT_EPSILON_DEG:
+			bend = index
+			break
+	if bend < 1 or bend + 1 >= _course.centerline_s.size():
+		problems.append("the main route has no bend")
+	else:
+		_s_curve_s = _course.centerline_s[bend - 1] + S_CURVE_INTO_M
+		_s_curve_end_s = _course.centerline_s[bend + 1]
+	var previews: Array[BranchPreview] = _shell.get_context().branch_previews
+	for index: int in previews.size():
+		var preview: BranchPreview = previews[index]
+		if (preview == null or preview.connector < 0
+				or preview.connector >= _course.connectors.size()):
+			continue
+		var fork: RouteConnector = _course.connectors[preview.connector]
+		if (fork != null and fork.kind == RouteConnector.Kind.FORK and fork.from_route == 0
+				and (_preview < 0 or preview.marker_s < _preview_s)):
+			_preview = index
+			_preview_s = preview.marker_s
+			_preview_lanes = _course.lane_count_on(fork.from_route)
+	if _preview < 0:
+		problems.append("the course has no branch preview on the main route")
 	var elevated: CourseRoute = _course.routes[ELEVATED_ROUTE - 1]
 	for index: int in elevated.elevation_m.size():
 		if elevated.elevation_m[index] > _deck_m + DECK_EPSILON_M:
@@ -574,10 +635,13 @@ func _measure(planned: Dictionary, size: Vector2i, cuts: int, display_ok: bool) 
 	var horizon: Vector3 = ViewProjection.place(view, tan_half, aspect,
 			camera.global_position + level.normalized() * FAR_AWAY_M)
 	var hidden_by: int = _hiding_proxy()
+	var arrows: PackedInt32Array = _arrows_in_view(view, tan_half, aspect)
+	var arrows_ok: bool = (not planned.get("arrows", false) or (_preview >= 0
+			and _preview_lanes > 0 and arrows[_preview] == _preview_lanes))
 	var state_ok: bool = (drawn.tick == planned["tick"] and shows(planned, drawn)
 			and is_equal_approx(racer.get_drawn_s(), motion.s)
 			and margins.x >= 0.0 and margins.y >= 0.0 and display_ok and hidden_by < 0
-			and cuts == (1 if planned.get("cut", false) else 0))
+			and cuts == (1 if planned.get("cut", false) else 0) and arrows_ok)
 	return {
 		"id": planned["id"], "state": planned["state"], "tick": planned["tick"],
 		"first_tick": planned["first_tick"], "last_tick": planned["last_tick"],
@@ -588,8 +652,41 @@ func _measure(planned: Dictionary, size: Vector2i, cuts: int, display_ok: bool) 
 		"recovery": motion.recovery, "rail": racer_state.grind.rail_id, "cuts": cuts,
 		"lift": camera.get_model().get_lift(), "share": camera.get_avoidance().get_share(),
 		"racer": bounds, "horizon_y": horizon.y, "collision": planned.get("collision", false),
-		"file": "",
+		"arrows": arrows, "file": "",
 	}
+
+
+## The arrows of each branch preview of the course that lie wholly inside the picture and near
+## enough to be read: every corner of the box of the arrow's mesh in front of the camera, inside
+## the viewport and at most `ARROW_VIEW_M` deep.
+func _arrows_in_view(view: Transform3D, tan_half: float, aspect: float) -> PackedInt32Array:
+	var visuals: CourseVisuals = _screen.get_visuals()
+	var previews: Array[BranchPreview] = _shell.get_context().branch_previews
+	var counts: PackedInt32Array = PackedInt32Array()
+	counts.resize(previews.size())
+	counts.fill(0)
+	for index: int in previews.size():
+		var preview: BranchPreview = previews[index]
+		if (preview == null or preview.connector < 0
+				or preview.connector >= _course.connectors.size()
+				or _course.connectors[preview.connector] == null):
+			continue
+		for lane: int in _course.lane_count_on(_course.connectors[preview.connector].from_route):
+			var node: MeshInstance3D = visuals.arrow_node(index, lane)
+			if node == null or node.mesh == null or not node.is_visible_in_tree():
+				continue
+			var box: AABB = node.mesh.get_aabb()
+			var to_view: Transform3D = view * node.global_transform
+			var corners: PackedVector3Array = PackedVector3Array()
+			var deepest: float = 0.0
+			for corner: int in 8:
+				corners.append(box.get_endpoint(corner))
+				deepest = maxf(deepest, -(to_view * corners[corner]).z)
+			var margins: Vector2 = ViewProjection.edge_margins(ViewProjection.place_bounds(
+					to_view, tan_half, aspect, corners))
+			if margins.x >= 0.0 and margins.y >= 0.0 and deepest <= ARROW_VIEW_M:
+				counts[index] += 1
+	return counts
 
 
 ## The id of the first hazard whose drawn box crosses a line of sight from the camera to the racer
@@ -646,18 +743,22 @@ func _body_corners(racer: RacerStandIn) -> PackedVector3Array:
 
 func _shot_line(record: Dictionary) -> String:
 	var racer: Rect2 = record["racer"]
+	var arrows: PackedStringArray = PackedStringArray()
+	for count: int in record["arrows"]:
+		arrows.append(str(count))
 	return ("ROUTE_CAPTURE_SHOT id=%s state=%s script=%s seed=%d tick=%d first_tick=%d"
 			+ " last_tick=%d hidden_by=%d race_seconds=%.3f"
 			+ " route=%d s=%.3f lateral=%.3f height=%.3f mode=%d recovery=%d rail=%d cuts=%d"
 			+ " lift=%.3f share=%.3f racer_x=%.3f..%.3f racer_y=%.3f..%.3f horizon_y=%.3f"
-			+ " route_display=%s check=%s file=%s") % [record["id"], record["state"],
+			+ " arrows=%s route_display=%s check=%s file=%s") % [record["id"], record["state"],
 			record["script"], record["seed"], record["tick"], record["first_tick"],
 			record["last_tick"], record["hidden_by"],
 			float(record["race_tick"]) * _tick_seconds, record["route"], record["s"],
 			record["lateral"], record["height"], record["mode"], record["recovery"],
 			record["rail"], record["cuts"], record["lift"], record["share"], racer.position.x,
 			racer.end.x, racer.position.y, racer.end.y, record["horizon_y"],
-			record["collision"], "ok" if record["check"] else "failed", record["file"]]
+			",".join(arrows), record["collision"], "ok" if record["check"] else "failed",
+			record["file"]]
 
 
 ## The image of the window once the state that was set has been drawn; null with `_grab_problem`

@@ -1,21 +1,25 @@
 extends "res://tests/harness/suite.gd"
 ## The view criteria V1 to V7 of docs/plans/PHASE_01.md section 4.3 on the Phase 03 course (task
 ## 03-route-visuals-camera; TD-063; MASTER 6: the camera "smoothly follows curves and branches";
-## 03: "track visibility at max boost"): on the forks, the rails of the elevated branch, the
-## merges, the drop of R04 and the S-curve, at 12 and 18 m/s, with the frame intervals 1/60,
-## 1/120 and 1/165 s and the seeded irregular sequence of tests/camera/camera_kit.gd; V2, V5 and
-## V7 also while a boost and an Overdrive widen the view. A route change through a connector is
-## no cut; the placement after the major hit of R04 still is one (KI-050). With the avoidance on,
-## the camera touches no collider of the course and the avoidance never pulls it in (V6, KI-048).
-## The lines, windows and measures are those of tests/camera/route_view_kit.gd.
+## 03: "track visibility at max boost"): on the U05 S-curve, the forks, the rails of the elevated
+## branch, the merges, the drop of R04 and the F01 swing, at 12 and 18 m/s, with the frame
+## intervals 1/60, 1/120 and 1/165 s and the seeded irregular sequence of
+## tests/camera/camera_kit.gd; V2, V5 and V7 also while a boost and an Overdrive widen the view.
+## V7 measures the standing hazards of the course: every window whose states have a hazard ahead
+## must have frames that measured one, and every line in every sequence and schedule must have
+## some (as tests/camera/test_stable_view.gd on the greybox course). A route change through a
+## connector is no cut; the placement after the major hit of R04 still is one (KI-050). With the
+## avoidance on, the camera touches no collider of the course and the avoidance never pulls it in
+## (V6, KI-048). The lines, windows and measures are those of tests/camera/route_view_kit.gd.
 ##
 ## The default run records the technical line (V1: its pinned finish, both branches, no hit, its
-## rails and every window) and measures the placement at 12 m/s; V2, V5 and V7 on the lines, and
-## every other sequence and criterion, are tests of the long run (`LONG_TESTS`;
-## docs/TESTING_GUIDE.md section 5), because the default run has no room left (KI-066). The default
-## run still shows what these lines cross on the fixture courses of
-## tests/camera/test_route_camera.gd: a fork without a cut or a step, a rail landing and a drop
-## without a step, and the place of the racer in the picture on a curve (V2).
+## rails and every window; the hazard tables of V7 against the proxies of the course) and
+## measures the placement at 12 m/s; V2, V5 and V7 on the lines, and every other sequence and
+## criterion, are tests of the long run (`LONG_TESTS`; docs/TESTING_GUIDE.md section 5), because
+## the default run has no room left (KI-066). The default run still shows what these lines cross
+## on the fixture courses of tests/camera/test_route_camera.gd: a fork without a cut or a step, a
+## rail landing and a drop without a step, and the place of the racer in the picture on a curve
+## (V2).
 
 const Kit := preload("res://tests/camera/camera_kit.gd")
 const View := preload("res://tests/camera/route_view_kit.gd")
@@ -82,11 +86,30 @@ func test_v1_the_camera_of_the_phase03_course_is_the_data_and_the_lines_are_the_
 			% facts.get("grinds", 0))
 	for window: Array in View.TECHNICAL_WINDOWS:
 		check(technical.windows.has(window[0]), "the technical line has the window %s" % window[0])
+	# V7 reads the standing hazards of every route: its tables hold each of them by its near face.
+	var expected: Dictionary[int, PackedFloat64Array] = {}
+	for route: int in View.course().route_count():
+		expected[route] = PackedFloat64Array()
+	for proxy: CollisionProxy in View.course().build_proxies():
+		if proxy.schedule == null:
+			var faces: PackedFloat64Array = expected[proxy.route_id]
+			faces.append(proxy.s_min)
+			expected[proxy.route_id] = faces
+	for route: int in expected:
+		var faces: PackedFloat64Array = expected[route]
+		faces.sort()
+		var kept: PackedFloat64Array = View.hazard_places(route)
+		check(faces.size() > 0 and kept == faces,
+				"route %d: the hazard table of V7 holds %d near faces, the route %d standing proxies"
+				% [route, kept.size(), faces.size()])
 
 
 func test_v2_v5_and_v7_hold_on_the_technical_line_at_12_mps_in_frames_of_one_60th() -> void:
+	var hazard_frames: int = 0
 	for window: Array in View.TECHNICAL_WINDOWS:
-		_check_view(View.TECHNICAL, window[0], Kit.SEQUENCE_60, "")
+		hazard_frames += _check_view(View.TECHNICAL, window[0], Kit.SEQUENCE_60, "").hazard_frames
+	check(hazard_frames > 0, "%s, %s: frames with a hazard ahead" % [View.TECHNICAL,
+			Kit.SEQUENCE_60])
 
 
 func test_the_placement_at_the_major_blocker_still_cuts_at_12_mps() -> void:
@@ -98,9 +121,15 @@ func test_v2_v5_and_v7_hold_on_every_window_at_12_and_18_mps_in_the_four_sequenc
 		var source: Kit.Recording = View.line(name)
 		if not check_eq(source.problems, PackedStringArray(), "%s: the line" % name):
 			continue
+		# Every window of the course has standing hazards ahead of its states (V7 is measured).
 		for window: Array in View.windows_of(name):
-			for sequence: String in Kit.SEQUENCES:
-				_check_view(name, window[0], sequence, "")
+			check(View.hazard_states(name, window[0]) > 0, "%s, %s: %d states with a hazard ahead"
+					% [name, window[0], View.hazard_states(name, window[0])])
+		for sequence: String in Kit.SEQUENCES:
+			var hazard_frames: int = 0
+			for window: Array in View.windows_of(name):
+				hazard_frames += _check_view(name, window[0], sequence, "").hazard_frames
+			check(hazard_frames > 0, "%s, %s: frames with a hazard ahead" % [name, sequence])
 	for name: String in [View.SAFE, View.SAFE_CAP, View.TECHNICAL_CAP]:
 		var facts: Dictionary = View.line_facts(name)
 		check_eq(facts.get("hits", -1), 0, "%s: it is hit nowhere" % name)
@@ -164,14 +193,18 @@ func test_v2_v5_and_v7_hold_during_boost_and_overdrive_on_every_window() -> void
 		check(int(View.line_facts(name).get("boost_states", 0)) > 0 or name == View.SAFE
 				or name == View.SAFE_CAP, "%s: the race boosts in %s states" % [name,
 				View.line_facts(name).get("boost_states", 0)])
-		for window: Array in View.windows_of(name):
-			for sequence: String in [Kit.SEQUENCE_60, Kit.SEQUENCE_IRREGULAR]:
-				for schedule: String in View.SCHEDULES:
+		for sequence: String in [Kit.SEQUENCE_60, Kit.SEQUENCE_IRREGULAR]:
+			for schedule: String in View.SCHEDULES:
+				var hazard_frames: int = 0
+				for window: Array in View.windows_of(name):
 					var facts: View.RouteView = _check_view(name, window[0], sequence, schedule)
 					widened["ground"] += facts.widened_ground
 					widened["air"] += facts.widened_air
 					widened["rail"] += facts.widened_rail
 					widened["overdrive"] += facts.widened_overdrive
+					hazard_frames += facts.hazard_frames
+				check(hazard_frames > 0, "%s, %s, %s: frames with a hazard ahead" % [name, sequence,
+						schedule])
 	check(widened["ground"] > 0 and widened["air"] > 0 and widened["rail"] > 0
 			and widened["overdrive"] > 0, "widened frames measured: %s" % str(widened))
 
@@ -269,6 +302,12 @@ func _check_view(name: String, window: String, sequence: String,
 			"%s: surface outside in %d frames (margin %.3f), hazards in %d of %d (margin %.3f)"
 			% [note, facts.surface_outside_frames, facts.surface_margin,
 			facts.hazard_outside_frames, facts.hazard_frames, facts.hazard_margin])
+	# V7 is not vacuous: where the data puts a hazard ahead of a state, frames measured one.
+	var ahead: int = View.hazard_states(name, window)
+	if ahead > 0:
+		check(facts.hazard_frames > 0 and facts.hazard_boxes >= facts.hazard_frames,
+				"%s: %d states with a hazard ahead, %d frames and %d boxes measured" % [note, ahead,
+				facts.hazard_frames, facts.hazard_boxes])
 	check(facts.cut_frames == 0 and facts.step_frames == 0,
 			"%s: %d cuts and %d steps in %d frames, %d across a connector (largest share %.3f)"
 			% [note, facts.cut_frames, facts.step_frames, facts.frames, facts.route_change_frames,

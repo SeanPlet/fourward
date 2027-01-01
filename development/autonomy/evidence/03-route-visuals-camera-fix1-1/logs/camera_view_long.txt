@@ -1,0 +1,35 @@
+Long runs of the Phase 03 view suite (task 03-route-visuals-camera-fix1-1, session 1, 2027-01-01)
+Command of every run: tools/dev/run_tests -- --filter=tests/camera/test_route_view --long
+
+Run 1: after the ISS-1 fix (hazard table filled) and the ISS-2 windows (u05_s_curve in both lists, f01_swing),
+with the new non-vacuity checks. Exit 0.
+  TEST_SUITE res://tests/camera/test_route_view.gd tests=9 failed=0 skipped=0
+  TEST_SUITE_TIME res://tests/camera/test_route_view.gd msec=21418
+  TESTS_LONG held_back=0 included=7
+  TESTS_DURATION run_msec=30287 since_engine_start_msec=30488
+  TESTS_INFO passed=9 skipped=0 engine_warnings=0 filter=tests/camera/test_route_view
+  TESTS_SUMMARY suites=1 tests=9 failed=0
+
+Run 2 (mutation check, not a kept state): the ORIGINAL defect put back for one run
+(`(near_faces[proxy.route_id] as PackedFloat64Array).append(proxy.s_min)`, i.e. appending to a copy). Exit 1.
+The new checks catch it (first lines verbatim; the output was cut by the display in the middle):
+  TEST_FAIL ...::test_v1_the_camera_of_the_phase03_course_is_the_data_and_the_lines_are_the_runs -- route 0: the hazard table of V7 holds 0 near faces, the route 38 standing proxies
+  TEST_FAIL_MORE ...::test_v1_... -- route 1: the hazard table of V7 holds 0 near faces, the route 7 standing proxies
+  TEST_FAIL_MORE ...::test_v1_... -- route 2: the hazard table of V7 holds 0 near faces, the route 3 standing proxies
+  TEST_FAIL ...::test_v2_v5_and_v7_hold_on_the_technical_line_at_12_mps_in_frames_of_one_60th -- route_technical, 1/60 s: frames with a hazard ahead
+  TEST_FAIL ...::test_v2_v5_and_v7_hold_on_every_window_at_12_and_18_mps_in_the_four_sequences -- route_technical, u05_s_curve: 0 states with a hazard ahead
+  (the same for every window of every line, and "<line>, <sequence>: frames with a hazard ahead" for every line and sequence)
+  TEST_FAIL ...::test_v2_v5_and_v7_hold_during_boost_and_overdrive_on_every_window -- route_technical, 1/60 s, race: frames with a hazard ahead
+  (the same for every line, both sequences and both schedules)
+  TEST_SUITE res://tests/camera/test_route_view.gd tests=9 failed=4 skipped=0
+  TEST_SUITE_TIME res://tests/camera/test_route_view.gd msec=20554
+  TESTS_SUMMARY suites=1 tests=9 failed=4
+  The default-run test test_v1 alone already fails on the defect (the table check).
+
+Run 3: the fix restored (the file equals run 1). Exit 0.
+  TEST_SUITE res://tests/camera/test_route_view.gd tests=9 failed=0 skipped=0
+  TEST_SUITE_TIME res://tests/camera/test_route_view.gd msec=21501
+  TESTS_LONG held_back=0 included=7
+  TESTS_DURATION run_msec=30286 since_engine_start_msec=30489
+  TESTS_INFO passed=9 skipped=0 engine_warnings=0 filter=tests/camera/test_route_view
+  TESTS_SUMMARY suites=1 tests=9 failed=0

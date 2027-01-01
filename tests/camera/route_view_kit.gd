@@ -13,13 +13,16 @@ extends RefCounted
 ## - `placement_12` and `placement_18`: a racer placed 10 m before the standing major blocker of
 ##   R04 in its lane, without a press, until one second after it is put into the lane beside it
 ##   (KI-050; the placement of `tests/track_generation/test_phase03_course.gd`).
-## A window is the stretch of a line from a place (route, metres) to a later place: the forks, the
-## rails of the elevated branch, the merges, the drop of R04 and the S-curve. It is replayed
-## through a `FollowCameraModel` with the four frame sequences and the arithmetic of the simulation
-## driver (`Kit._replay`, the replay of tests/camera/camera_kit.gd), and measured here: V2 and V5
-## for the racer as the stand-in draws it on its route, V7 for the surface and the hazards of the
-## route ahead of it (continued over a merge), the steps of the camera in the world (V5), and the
-## jumps, slides and lane changes of the window (V3). V4 is `Kit._measure_path` on world transforms.
+## A window is the stretch of a line from a place (route, metres) to a later place: the U05
+## S-curve (heading knots at 75, 105 and 135 m of the main route), the forks, the rails of the
+## elevated branch, the merges, the drop of R04 and the F01 swing of the main route beside the
+## shortcut (knots from 544 to 620 m). It is replayed through a `FollowCameraModel` with the four
+## frame sequences and the arithmetic of the simulation driver (`Kit._replay`, the replay of
+## tests/camera/camera_kit.gd), and measured here: V2 and V5 for the racer as the stand-in draws it
+## on its route, V7 for the surface and the standing hazards of the route ahead of it (continued
+## over a merge), the steps of the camera in the world (V5), and the jumps, slides and lane
+## changes of the window (V3). V4 is `Kit._measure_path` on world transforms. Every window of the
+## lines has hazards ahead in its states (`hazard_states`), so V7 measures hazard frames in each.
 
 const Kit := preload("res://tests/camera/camera_kit.gd")
 const RaceKit := preload("res://tests/race/race_kit.gd")
@@ -42,10 +45,13 @@ const SPEEDS: Dictionary[String, float] = {
 	PLACEMENT_18: 18.0,
 }
 ## The windows of a line: name, then the route and metres of its first state, then those of its
-## last. The technical lines take both forks and both merges and ride the three rails; the safe
-## lines stay on the main route and pass the points of the forks and merges, the rise to the
-## deck, the ramp down of R04 and the S-curve.
+## last. Both kinds of line run the U05 S-curve of the main route (60 to 150 m, from the straight
+## before it to the preview marker of the first fork at 158 m). The technical lines take both
+## forks and both merges and ride the three rails; the safe lines stay on the main route and pass
+## the points of the forks and merges, the rise to the deck, the ramp down of R04 and the F01
+## swing (the main route beside the shortcut, 544 to 620 m).
 const TECHNICAL_WINDOWS: Array = [
+	["u05_s_curve", 0, 55.0, 0, 160.0],
 	["fork_190", 0, 170.0, 1, 30.0],
 	["rails", 1, 50.0, 1, 215.0],
 	["merge_454", 1, 235.0, 0, 478.0],
@@ -54,10 +60,11 @@ const TECHNICAL_WINDOWS: Array = [
 	["merge_620", 2, 20.0, 0, 640.0],
 ]
 const SAFE_WINDOWS: Array = [
+	["u05_s_curve", 0, 55.0, 0, 160.0],
 	["fork_190", 0, 170.0, 0, 230.0],
 	["merge_454", 0, 400.0, 0, 478.0],
 	["drop_494", 0, 478.0, 0, 530.0],
-	["s_curve", 0, 530.0, 0, 640.0],
+	["f01_swing", 0, 530.0, 0, 640.0],
 ]
 const WINDOW_PLACEMENT: String = "placement"
 ## The placement: metres before the near face of the blocker, the lane of the blocker, and the time
@@ -101,6 +108,7 @@ static var _views: Dictionary[String, RouteView] = {}
 static var _edges: Dictionary[int, PackedVector3Array] = {}
 static var _hazard_s: Dictionary[int, PackedFloat64Array] = {}
 static var _hazard_corners: Dictionary[int, Array] = {}
+static var _hazard_states: Dictionary[String, int] = {}
 static var _moving_hazards: int = 0
 
 
@@ -236,6 +244,29 @@ static func offsets_of(name: String, window: String, schedule: String) -> Packed
 static func moving_hazards() -> int:
 	_prepare_course()
 	return _moving_hazards
+
+
+## The near faces (metres along `route`) of the standing hazards that V7 reads on a route, in
+## ascending order: one per standing proxy of the route (a copy).
+static func hazard_places(route: int) -> PackedFloat64Array:
+	_prepare_course()
+	return _hazard_s.get(route, PackedFloat64Array()).duplicate()
+
+
+## The number of states of a window of a line at which the data puts a standing hazard ahead
+## (`hazards_ahead` of the route and place of the state): where V7 must measure hazard frames.
+static func hazard_states(name: String, window: String) -> int:
+	var key: String = "%s|%s" % [name, window]
+	if not _hazard_states.has(key):
+		var source: Kit.Recording = line(name)
+		var count: int = 0
+		if source.windows.has(window):
+			var bounds: Vector2i = source.windows[window]
+			for index: int in range(bounds.x, bounds.y + 1):
+				var state: MotionState = source.states[index]
+				count += 0 if hazards_ahead(state.route_id, state.s).is_empty() else 1
+		_hazard_states[key] = count
+	return _hazard_states[key]
 
 
 static func measure_view(frames: Kit.Replay) -> RouteView:
@@ -558,11 +589,13 @@ static func _append_edges(the_course: RaceCourse, route: int, from_s: float, to_
 
 
 ## The edges of every route every `EDGE_STEP_M` metres and the corners of its standing hazards
-## by their near faces, once per process.
+## by their near faces, once per process. A packed array read from a Dictionary is a copy, so the
+## near faces of a route are collected in a local array and stored once it is complete.
 static func _prepare_course() -> void:
 	if not _edges.is_empty():
 		return
 	var the_course: RaceCourse = course()
+	var near_faces: Dictionary[int, PackedFloat64Array] = {}
 	for route: int in the_course.routes.size() + 1:
 		var half: float = 0.5 * float(the_course.lane_count_on(route)) * the_course.lane_width_m
 		var edges: PackedVector3Array = PackedVector3Array()
@@ -572,7 +605,7 @@ static func _prepare_course() -> void:
 			edges.append(the_course.to_world(route, s, -half, 0.0))
 			edges.append(the_course.to_world(route, s, half, 0.0))
 		_edges[route] = edges
-		_hazard_s[route] = PackedFloat64Array()
+		near_faces[route] = PackedFloat64Array()
 		_hazard_corners[route] = []
 	var standing: Array[CollisionProxy] = []
 	for proxy: CollisionProxy in the_course.build_proxies():
@@ -588,8 +621,12 @@ static func _prepare_course() -> void:
 			for lateral: float in [proxy.lateral_min, proxy.lateral_max]:
 				for height: float in [0.0, maxf(proxy.height_max, 0.0)]:
 					corners.append(the_course.to_world(proxy.route_id, s, lateral, height))
-		(_hazard_s[proxy.route_id] as PackedFloat64Array).append(proxy.s_min)
+		var faces: PackedFloat64Array = near_faces[proxy.route_id]
+		faces.append(proxy.s_min)
+		near_faces[proxy.route_id] = faces
 		(_hazard_corners[proxy.route_id] as Array).append(corners)
+	for route: int in near_faces:
+		_hazard_s[route] = near_faces[route]
 
 
 ## The states of one line at `RATE`, its windows and the widening of its FLOW state per state.

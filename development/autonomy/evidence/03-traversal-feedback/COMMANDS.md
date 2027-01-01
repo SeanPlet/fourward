@@ -285,4 +285,32 @@ SHEET_SAVED file=res://development/autonomy/evidence/03-traversal-feedback/compa
 SHEET_SAVED file=res://development/autonomy/evidence/03-traversal-feedback/comparisons/cmp_traversal_17-live-race_2560x1080.png size=1920x1313 error=0
 SHEETS_DONE saved=6 failed=0
 ```
-Sheets opened and read (CAPTURES.md section 3).
+Sheets opened and read (CAPTURES.md section 2).
+
+### 5.5 Final checks after the documents (no code or test change in session 5)
+Documents written in session 5: `docs/KNOWN_ISSUES.md` (KI-071, KI-075, KI-076), `docs/TECHNICAL_PLAN.md`
+(TD-064), `docs/FLOW_SYSTEM.md` (section 22 and pointers), `docs/ARCHITECTURE.md` (section 4.32), `CAPTURES.md`.
+
+`tools/dev/import` exit 0 (no error line).
+
+`tools/dev/run_tests` run 1, exit 0:
+```
+TESTS_HELD files=89 changed=0
+TESTS_LONG held_back=33 included=0
+TESTS_DURATION run_msec=60071 since_engine_start_msec=60292
+TESTS_INFO passed=1067 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=152 tests=1067 failed=0
+```
+**71 ms over the rule of 60 s.** The same code measured 59197 ms in session 4 (4.2).
+
+`tools/dev/run_tests` run 2, directly after, exit 0:
+```
+TESTS_HELD files=89 changed=0
+TESTS_LONG held_back=33 included=0
+TESTS_DURATION run_msec=59486 since_engine_start_msec=59711
+TESTS_INFO passed=1067 skipped=0 engine_warnings=0 filter=<none>
+TESTS_SUMMARY suites=152 tests=1067 failed=0
+```
+514 ms under 60 s. The suites of this task in run 2: test_racer_effects 344 ms, test_flow_hud 198, test_race_hud 198,
+test_state_readout 178, test_traversal_hud 86, test_traversal_effects 8, test_hud_view_model 3; test_scripts 4791
+(KI-080). The margin to 60 s is within the spread between runs of one tree (KI-066, OPEN under D-030).

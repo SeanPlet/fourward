@@ -4357,9 +4357,12 @@ course and the stress corridor are drawn and followed as before._
   suite and the long run the others.
 - **Status.** Decided; implemented by task `03-route-visuals-camera` and repaired by `03-route-visuals-camera-fix1-1`
   (review REV-03-route-visuals-camera: the V7 hazard tables, the U05 window, twelve shots, the ramp of the marked
-  drop). Evidence: `development/autonomy/evidence/03-route-visuals-camera/COMMANDS.md`, `CAPTURES.md`,
+  drop) and `03-route-visuals-camera-fix1-2` (ISS-6 and ISS-7: the thirteen superseded capture files marked in
+  `captures/SUPERSEDED.md`; this entry and KI-050 checked against the tree and the course data). Evidence:
+  `development/autonomy/evidence/03-route-visuals-camera/COMMANDS.md`, `CAPTURES.md`,
   `view_probe_baseline.txt`, `logs/`, `captures/`, `comparisons/`; the repair's `COMMANDS.md`, `logs/`,
-  `comparisons/`, `contact/` and `crops/` in `development/autonomy/evidence/03-route-visuals-camera-fix1-1/`.
+  `comparisons/`, `contact/` and `crops/` in `development/autonomy/evidence/03-route-visuals-camera-fix1-1/`; the
+  `COMMANDS.md` and `logs/` of `development/autonomy/evidence/03-route-visuals-camera-fix1-2/`.
 - **Links.** TD-011, TD-014, TD-038, TD-050, TD-057, TD-058, TD-060, TD-062; `docs/plans/PHASE_01.md` section 4.3;
   `docs/VISUAL_REFERENCE_MAP.md` (C08, E02); KI-048, KI-050, KI-051, KI-066, KI-067, KI-074, KI-075, KI-077, KI-079.
 

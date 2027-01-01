@@ -1,0 +1,15 @@
+{
+ "_about": "The lab's proposals. Each is a hypothesis until people have played it. 'evidence' names the experiment in results/. Settings that start with x_ do not exist in the game yet.",
+ "tunables": {"overdrive_multiplier": 1.35, "overdrive_seconds": 2.5},
+ "scoring": {"points_by_place": [3, 2, 1, 0], "target_points": 10, "friends_mode": {"last_race_points_multiplier": 2, "applies_when": "somebody can reach the target in this race"}, "evidence": ["E08_formats", "E17_proposal"]},
+ "catch_up": {"system": "pit_draft", "offers_by_place": [0, 2, 3, 4], "draft_order": "place in the last race, never the league table", "in_race_assist": null, "why_no_in_race_assist": "It closes the field without changing who wins (E03).",
+  "friends_mode": {"agreed_handicap_percent": {"default": 0, "choices": [0, 2, 3, 4, 5], "suggested_for_mixed_groups": 4, "share_by_level": {"beginner": 1.3, "casual": 1.0, "experienced": 0.35, "expert": 0.0}, "applies_to": "base speed, shown in the lobby and agreed by everyone", "suggest_from": "recent race times of the group; cover most of the measured gap, not all. The right size differs by track (E21, E24)."}, "opening_offer_cards": 3, "attack_always_offered_from_place": 3}, "evidence": ["E03_catchup", "E04_sandbag", "E21_bundles", "E24_steadiness"]},
+ "disruption": {"overdrive_keeps_combo": true},
+ "power_ups": {
+  "time_thief": {"targets": 1, "targets_note": "the front-most rival within 10 m", "cooldown_seconds": 15, "evidence": "E19_retune"},
+  "perfect_runner": {"bonus_flow": 1, "evidence": "E19_retune"},
+  "rocket_slide": {"cooldown_seconds": 6, "evidence": "E19_retune"}},
+ "ai_difficulty": {"scale": "0 to 1. 0 is the Beginner, 1/3 the Casual, 2/3 the Experienced player, 1 the Expert. Every value between is mixed in a straight line.", "presets": {"Rookie": 0.0, "Contender": 0.33, "Pro": 0.67, "Legend": 1.0}, "never_changes": ["speed", "rules", "information"], "evidence": "E18_difficulty"},
+ "track_rules": {"last_shortcut_metro": {"extra_length_m": 8, "hazards": "all heavy", "flow_rewards": true}, "evidence": ["E05_tracks", "E06_dials", "E07_shortcut"]},
+ "network": {"client_prediction": true, "host_input_buffer_ticks": 2, "honour_press_time_up_to_ms": 100, "bot_takes_over_with": "the leaver's cards, points and nearest difficulty", "evidence": ["E09_network", "E10_dropouts"]}
+}

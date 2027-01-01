@@ -1,0 +1,1298 @@
+{
+ "id": "E22_cycle",
+ "title": "The loop that runs by itself",
+ "question": "Which speed and FLOW settings meet the targets, found without a person choosing?",
+ "engine": "617849027892",
+ "races": 709685,
+ "seconds": 352.4,
+ "targets": {
+  "skilled_over_safe": [
+   0.05,
+   0.12,
+   "design pack"
+  ],
+  "saving_overdrive_s": [
+   -0.15,
+   0.15,
+   "lab: saving up should be a choice"
+  ],
+  "photo_finish": [
+   0.45,
+   1,
+   "lab"
+  ],
+  "late_lead_change": [
+   0.4,
+   1,
+   "lab"
+  ],
+  "runaway_win": [
+   0,
+   0.05,
+   "lab"
+  ],
+  "expert_beats_experienced": [
+   0.4,
+   0.8,
+   "lab: skill shows, but not every time"
+  ]
+ },
+ "log": [
+  {
+   "round": 1,
+   "change": {
+    "combo_multiplier_cap": [
+     5,
+     4
+    ],
+    "draft_flow_per_second": [
+     3,
+     2
+    ],
+    "perfect_dodge_flow": [
+     15,
+     14
+    ]
+   },
+   "before": 4.052,
+   "after": 4.266,
+   "result": "no better",
+   "problem": "saving_overdrive_s"
+  },
+  {
+   "round": 2,
+   "change": {
+    "boost_multiplier": [
+     1.2,
+     1.218
+    ],
+    "x_overdrive_keeps_combo": [
+     0,
+     1
+    ],
+    "perfect_dodge_flow": [
+     15,
+     13
+    ]
+   },
+   "before": 4.186,
+   "after": 3.921,
+   "result": "kept",
+   "problem": "saving_overdrive_s"
+  },
+  {
+   "round": 3,
+   "change": {
+    "overdrive_multiplier": [
+     1.25,
+     1.293
+    ],
+    "x_overdrive_keeps_combo": [
+     1,
+     0
+    ],
+    "perfect_dodge_flow": [
+     13,
+     12
+    ]
+   },
+   "before": 3.828,
+   "after": 4.409,
+   "result": "no better",
+   "problem": "saving_overdrive_s"
+  },
+  {
+   "round": 4,
+   "change": {
+    "overdrive_seconds": [
+     1.8,
+     1.902
+    ],
+    "x_overdrive_keeps_combo": [
+     1,
+     0
+    ],
+    "perfect_slide_flow": [
+     15,
+     14
+    ]
+   },
+   "before": 3.828,
+   "after": 4.839,
+   "result": "no better",
+   "problem": "saving_overdrive_s"
+  },
+  {
+   "round": 5,
+   "change": {
+    "boost_multiplier": [
+     1.218,
+     1.1
+    ],
+    "boost_seconds": [
+     1.5,
+     1.298
+    ]
+   },
+   "before": 3.755,
+   "after": 0.751,
+   "result": "kept",
+   "problem": "saving_overdrive_s"
+  },
+  {
+   "round": 6,
+   "change": {
+    "overdrive_seconds": [
+     1.8,
+     1.621
+    ],
+    "combo_multiplier_cap": [
+     5,
+     4
+    ],
+    "perfect_slide_flow": [
+     15,
+     12
+    ]
+   },
+   "before": 0.929,
+   "after": 0.922,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 7,
+   "change": {
+    "boost_seconds": [
+     1.298,
+     1.079
+    ],
+    "overdrive_seconds": [
+     1.8,
+     2.132
+    ]
+   },
+   "before": 0.973,
+   "after": 3.049,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 8,
+   "change": {
+    "boost_seconds": [
+     1.298,
+     1.808
+    ],
+    "combo_multiplier_cap": [
+     5,
+     4
+    ],
+    "minor_hit_speed_factor": [
+     0.5,
+     0.508
+    ]
+   },
+   "before": 0.902,
+   "after": 0.332,
+   "result": "kept",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 10,
+   "change": {
+    "draft_flow_per_second": [
+     3,
+     5
+    ],
+    "minor_hit_speed_factor": [
+     0.508,
+     0.4
+    ]
+   },
+   "before": 0.415,
+   "after": 0.412,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 11,
+   "change": {
+    "overdrive_seconds": [
+     1.8,
+     2.056
+    ]
+   },
+   "before": 0.271,
+   "after": 0.226,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 12,
+   "change": {
+    "overdrive_seconds": [
+     1.8,
+     2.339
+    ],
+    "combo_multiplier_cap": [
+     4,
+     3
+    ]
+   },
+   "before": 0.457,
+   "after": 0.425,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 13,
+   "change": {
+    "perfect_slide_flow": [
+     15,
+     11
+    ]
+   },
+   "before": 0.34,
+   "after": 0.449,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 14,
+   "change": {
+    "boost_multiplier": [
+     1.1,
+     1.145
+    ],
+    "overdrive_multiplier": [
+     1.25,
+     1.322
+    ]
+   },
+   "before": 0.367,
+   "after": 0.467,
+   "result": "did not repeat",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 15,
+   "change": {
+    "boost_seconds": [
+     1.808,
+     1.772
+    ],
+    "draft_flow_per_second": [
+     3,
+     2
+    ]
+   },
+   "before": 0.196,
+   "after": 0.222,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 16,
+   "change": {
+    "x_overdrive_keeps_combo": [
+     1,
+     0
+    ],
+    "draft_flow_per_second": [
+     3,
+     2
+    ],
+    "perfect_slide_flow": [
+     15,
+     14
+    ]
+   },
+   "before": 0.427,
+   "after": 1.555,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 17,
+   "change": {
+    "minor_hit_speed_factor": [
+     0.508,
+     0.4
+    ]
+   },
+   "before": 0.307,
+   "after": 0.306,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 18,
+   "change": {
+    "overdrive_seconds": [
+     1.8,
+     1.634
+    ]
+   },
+   "before": 0.235,
+   "after": 0.299,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 19,
+   "change": {
+    "overdrive_multiplier": [
+     1.25,
+     1.291
+    ]
+   },
+   "before": 0.424,
+   "after": 0.454,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 20,
+   "change": {
+    "x_overdrive_keeps_combo": [
+     1,
+     0
+    ],
+    "minor_hit_speed_factor": [
+     0.508,
+     0.613
+    ]
+   },
+   "before": 0.469,
+   "after": 1.589,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 21,
+   "change": {
+    "minor_hit_speed_factor": [
+     0.508,
+     0.4
+    ]
+   },
+   "before": 0.3,
+   "after": 0.299,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 22,
+   "change": {
+    "combo_multiplier_cap": [
+     4,
+     5
+    ]
+   },
+   "before": 0.308,
+   "after": 0.308,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 24,
+   "change": {
+    "boost_seconds": [
+     1.808,
+     1.821
+    ],
+    "minor_hit_speed_factor": [
+     0.508,
+     0.5
+    ],
+    "perfect_dodge_flow": [
+     13,
+     10
+    ]
+   },
+   "before": 0.233,
+   "after": 0.384,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 25,
+   "change": {
+    "boost_seconds": [
+     1.808,
+     1.88
+    ],
+    "perfect_dodge_flow": [
+     13,
+     16
+    ]
+   },
+   "before": 0.298,
+   "after": 0.127,
+   "result": "kept",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 26,
+   "change": {
+    "x_overdrive_keeps_combo": [
+     1,
+     0
+    ],
+    "combo_multiplier_cap": [
+     4,
+     3
+    ],
+    "minor_hit_speed_factor": [
+     0.508,
+     0.544
+    ]
+   },
+   "before": 0.195,
+   "after": 1.239,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 27,
+   "change": {
+    "boost_multiplier": [
+     1.1,
+     1.139
+    ],
+    "boost_seconds": [
+     1.88,
+     2.164
+    ]
+   },
+   "before": 0.379,
+   "after": 2.529,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 29,
+   "change": {
+    "x_overdrive_keeps_combo": [
+     1,
+     0
+    ]
+   },
+   "before": 0.303,
+   "after": 1.344,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 31,
+   "change": {
+    "draft_flow_per_second": [
+     3,
+     2
+    ],
+    "minor_hit_speed_factor": [
+     0.508,
+     0.454
+    ]
+   },
+   "before": 0.197,
+   "after": 0.284,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 32,
+   "change": {
+    "minor_hit_speed_factor": [
+     0.508,
+     0.509
+    ],
+    "perfect_slide_flow": [
+     15,
+     18
+    ]
+   },
+   "before": 0.161,
+   "after": 0.102,
+   "result": "kept",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 33,
+   "change": {
+    "draft_flow_per_second": [
+     3,
+     2
+    ],
+    "perfect_dodge_flow": [
+     16,
+     15
+    ]
+   },
+   "before": 0.169,
+   "after": 0.206,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 34,
+   "change": {
+    "boost_seconds": [
+     1.88,
+     1.485
+    ],
+    "perfect_dodge_flow": [
+     16,
+     17
+    ]
+   },
+   "before": 0.091,
+   "after": 0.395,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 35,
+   "change": {
+    "boost_seconds": [
+     1.88,
+     2.156
+    ],
+    "overdrive_seconds": [
+     1.8,
+     1.563
+    ],
+    "combo_multiplier_cap": [
+     4,
+     3
+    ]
+   },
+   "before": 0.065,
+   "after": 0.934,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 37,
+   "change": {
+    "boost_seconds": [
+     1.88,
+     2.051
+    ]
+   },
+   "before": 0.143,
+   "after": 0.134,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 38,
+   "change": {
+    "boost_multiplier": [
+     1.1,
+     1.167
+    ],
+    "overdrive_seconds": [
+     1.8,
+     1.5
+    ],
+    "minor_hit_speed_factor": [
+     0.509,
+     0.458
+    ]
+   },
+   "before": 0.15,
+   "after": 3.841,
+   "result": "no better",
+   "problem": "saving_overdrive_s"
+  },
+  {
+   "round": 39,
+   "change": {
+    "draft_flow_per_second": [
+     3,
+     2
+    ],
+    "perfect_dodge_flow": [
+     16,
+     18
+    ],
+    "perfect_slide_flow": [
+     18,
+     17
+    ]
+   },
+   "before": 0.178,
+   "after": 0.135,
+   "result": "did not repeat",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 40,
+   "change": {
+    "boost_multiplier": [
+     1.1,
+     1.134
+    ],
+    "overdrive_multiplier": [
+     1.25,
+     1.324
+    ]
+   },
+   "before": 0.215,
+   "after": 0.428,
+   "result": "no better",
+   "problem": "saving_overdrive_s"
+  },
+  {
+   "round": 41,
+   "change": {
+    "boost_multiplier": [
+     1.1,
+     1.147
+    ],
+    "overdrive_multiplier": [
+     1.25,
+     1.31
+    ],
+    "x_overdrive_keeps_combo": [
+     1,
+     0
+    ]
+   },
+   "before": 0.301,
+   "after": 2.235,
+   "result": "no better",
+   "problem": "saving_overdrive_s"
+  },
+  {
+   "round": 42,
+   "change": {
+    "overdrive_multiplier": [
+     1.25,
+     1.302
+    ],
+    "combo_multiplier_cap": [
+     4,
+     5
+    ]
+   },
+   "before": 0.156,
+   "after": 0.004,
+   "result": "kept",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 43,
+   "change": {
+    "overdrive_multiplier": [
+     1.302,
+     1.356
+    ],
+    "combo_multiplier_cap": [
+     5,
+     4
+    ]
+   },
+   "before": 0.002,
+   "after": 0.123,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 44,
+   "change": {
+    "boost_multiplier": [
+     1.1,
+     1.194
+    ],
+    "overdrive_multiplier": [
+     1.302,
+     1.395
+    ]
+   },
+   "before": 0.0,
+   "after": 1.904,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 46,
+   "change": {
+    "boost_seconds": [
+     1.88,
+     1.264
+    ],
+    "overdrive_multiplier": [
+     1.302,
+     1.25
+    ],
+    "perfect_slide_flow": [
+     18,
+     20
+    ]
+   },
+   "before": 0.0,
+   "after": 0.893,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 47,
+   "change": {
+    "overdrive_seconds": [
+     1.8,
+     1.708
+    ],
+    "minor_hit_speed_factor": [
+     0.509,
+     0.513
+    ]
+   },
+   "before": 0.02,
+   "after": 0.052,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 48,
+   "change": {
+    "boost_seconds": [
+     1.88,
+     1.818
+    ],
+    "combo_multiplier_cap": [
+     5,
+     4
+    ]
+   },
+   "before": 0.076,
+   "after": 0.126,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 49,
+   "change": {
+    "x_overdrive_keeps_combo": [
+     1,
+     0
+    ],
+    "draft_flow_per_second": [
+     3,
+     4
+    ]
+   },
+   "before": 0.084,
+   "after": 0.706,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 50,
+   "change": {
+    "minor_hit_speed_factor": [
+     0.509,
+     0.42
+    ]
+   },
+   "before": 0.054,
+   "after": 0.054,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 51,
+   "change": {
+    "boost_seconds": [
+     1.88,
+     2.014
+    ],
+    "perfect_dodge_flow": [
+     16,
+     17
+    ]
+   },
+   "before": 0.038,
+   "after": 0.0,
+   "result": "did not repeat",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 52,
+   "change": {
+    "boost_seconds": [
+     1.88,
+     2.213
+    ]
+   },
+   "before": 0.0,
+   "after": 0.0,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 53,
+   "change": {
+    "overdrive_multiplier": [
+     1.302,
+     1.25
+    ]
+   },
+   "before": 0.0,
+   "after": 0.069,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 54,
+   "change": {
+    "boost_seconds": [
+     1.88,
+     1.91
+    ],
+    "perfect_dodge_flow": [
+     16,
+     19
+    ]
+   },
+   "before": 0.0,
+   "after": 0.0,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 55,
+   "change": {
+    "overdrive_seconds": [
+     1.8,
+     1.5
+    ],
+    "perfect_slide_flow": [
+     18,
+     16
+    ]
+   },
+   "before": 0.034,
+   "after": 0.301,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 56,
+   "change": {
+    "boost_seconds": [
+     1.88,
+     1.898
+    ],
+    "overdrive_seconds": [
+     1.8,
+     1.5
+    ],
+    "perfect_dodge_flow": [
+     16,
+     20
+    ]
+   },
+   "before": 0.0,
+   "after": 0.151,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 57,
+   "change": {
+    "boost_multiplier": [
+     1.1,
+     1.102
+    ],
+    "boost_seconds": [
+     1.88,
+     1.86
+    ],
+    "overdrive_multiplier": [
+     1.302,
+     1.304
+    ]
+   },
+   "before": 0.0,
+   "after": 0.0,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 58,
+   "change": {
+    "boost_multiplier": [
+     1.1,
+     1.111
+    ],
+    "minor_hit_speed_factor": [
+     0.509,
+     0.405
+    ]
+   },
+   "before": 0.0,
+   "after": 0.0,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 59,
+   "change": {
+    "x_overdrive_keeps_combo": [
+     1,
+     0
+    ]
+   },
+   "before": 0.128,
+   "after": 0.93,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 60,
+   "change": {
+    "minor_hit_speed_factor": [
+     0.509,
+     0.681
+    ]
+   },
+   "before": 0.032,
+   "after": 0.033,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 61,
+   "change": {
+    "boost_multiplier": [
+     1.1,
+     1.119
+    ],
+    "draft_flow_per_second": [
+     3,
+     5
+    ]
+   },
+   "before": 0.05,
+   "after": 0.0,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 62,
+   "change": {
+    "overdrive_seconds": [
+     1.8,
+     1.831
+    ],
+    "minor_hit_speed_factor": [
+     0.509,
+     0.503
+    ]
+   },
+   "before": 0.046,
+   "after": 0.035,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 63,
+   "change": {
+    "boost_seconds": [
+     1.88,
+     2.326
+    ],
+    "overdrive_multiplier": [
+     1.302,
+     1.323
+    ]
+   },
+   "before": 0.0,
+   "after": 0.0,
+   "result": "did not repeat",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 64,
+   "change": {
+    "boost_multiplier": [
+     1.1,
+     1.148
+    ],
+    "boost_seconds": [
+     1.88,
+     1.199
+    ],
+    "minor_hit_speed_factor": [
+     0.509,
+     0.666
+    ]
+   },
+   "before": 0.012,
+   "after": 0.004,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 65,
+   "change": {
+    "draft_flow_per_second": [
+     3,
+     2
+    ],
+    "minor_hit_speed_factor": [
+     0.509,
+     0.531
+    ]
+   },
+   "before": 0.144,
+   "after": 0.149,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 66,
+   "change": {
+    "overdrive_seconds": [
+     1.8,
+     1.778
+    ],
+    "draft_flow_per_second": [
+     3,
+     4
+    ]
+   },
+   "before": 0.015,
+   "after": 0.017,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 67,
+   "change": {
+    "overdrive_seconds": [
+     1.8,
+     1.99
+    ],
+    "x_overdrive_keeps_combo": [
+     1,
+     0
+    ]
+   },
+   "before": 0.0,
+   "after": 0.487,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 68,
+   "change": {
+    "overdrive_seconds": [
+     1.8,
+     1.67
+    ]
+   },
+   "before": 0.0,
+   "after": 0.01,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 69,
+   "change": {
+    "minor_hit_speed_factor": [
+     0.509,
+     0.502
+    ]
+   },
+   "before": 0.005,
+   "after": 0.005,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  },
+  {
+   "round": 70,
+   "change": {
+    "perfect_dodge_flow": [
+     16,
+     15
+    ]
+   },
+   "before": 0.067,
+   "after": 0.113,
+   "result": "no better",
+   "problem": "skilled_over_safe"
+  }
+ ],
+ "runs": {
+  "explore": {
+   "data": {}
+  },
+  "validate": {
+   "data": {
+    "today": {
+     "settings": {
+      "boost_multiplier": 1.2,
+      "boost_seconds": 1.5,
+      "overdrive_multiplier": 1.25,
+      "overdrive_seconds": 1.8,
+      "x_overdrive_keeps_combo": 0,
+      "combo_multiplier_cap": 5,
+      "draft_flow_per_second": 3,
+      "minor_hit_speed_factor": 0.5,
+      "perfect_dodge_flow": 15,
+      "perfect_slide_flow": 15
+     },
+     "measures": {
+      "skilled_over_safe": {
+       "mean": 0.06596690263777805,
+       "lo": 0.06540349343024067,
+       "hi": 0.06653031184531542,
+       "n": 3000
+      },
+      "saving_overdrive_s": {
+       "mean": -1.2225468108693978,
+       "lo": -1.2386291494949981,
+       "hi": -1.2064644722437974,
+       "n": 8000
+      },
+      "photo_finish": {
+       "mean": 0.5041650793650794,
+       "lo": 0.4985078689084414,
+       "hi": 0.5098222898217173,
+       "n": 6000
+      },
+      "late_lead_change": {
+       "mean": 0.37676468253968254,
+       "lo": 0.37134099686515315,
+       "hi": 0.3821883682142119,
+       "n": 6000
+      },
+      "runaway_win": {
+       "mean": 0.006747222222222222,
+       "lo": 0.0058159283685321125,
+       "hi": 0.007678516075912332,
+       "n": 6000
+      },
+      "expert_beats_experienced": {
+       "mean": 0.732625,
+       "lo": 0.7229258983249415,
+       "hi": 0.7423241016750585,
+       "n": 8000
+      }
+     },
+     "score": 4.522540418080766
+    },
+    "found": {
+     "settings": {
+      "boost_multiplier": 1.1,
+      "boost_seconds": 1.88,
+      "overdrive_multiplier": 1.302,
+      "overdrive_seconds": 1.8,
+      "x_overdrive_keeps_combo": 1,
+      "combo_multiplier_cap": 5,
+      "draft_flow_per_second": 3,
+      "minor_hit_speed_factor": 0.509,
+      "perfect_dodge_flow": 16,
+      "perfect_slide_flow": 18
+     },
+     "measures": {
+      "skilled_over_safe": {
+       "mean": 0.04999619938654883,
+       "lo": 0.049469042722903644,
+       "hi": 0.05052335605019402,
+       "n": 3000
+      },
+      "saving_overdrive_s": {
+       "mean": 0.011266119813952525,
+       "lo": -0.00028591071010067824,
+       "hi": 0.02281815033800573,
+       "n": 8000
+      },
+      "photo_finish": {
+       "mean": 0.6390960317460318,
+       "lo": 0.6336052531468063,
+       "hi": 0.6445868103452573,
+       "n": 6000
+      },
+      "late_lead_change": {
+       "mean": 0.4040587301587301,
+       "lo": 0.3985379662247474,
+       "hi": 0.4095794940927128,
+       "n": 6000
+      },
+      "runaway_win": {
+       "mean": 0.0030325396825396827,
+       "lo": 0.00241451867412723,
+       "hi": 0.003650560690952135,
+       "n": 6000
+      },
+      "expert_beats_experienced": {
+       "mean": 0.67225,
+       "lo": 0.6619635148920985,
+       "hi": 0.6825364851079015,
+       "n": 8000
+      }
+     },
+     "score": 0.0001900306725585027
+    },
+    "hand_picked": {
+     "settings": {
+      "boost_multiplier": 1.2,
+      "boost_seconds": 1.5,
+      "overdrive_multiplier": 1.35,
+      "overdrive_seconds": 2.5,
+      "x_overdrive_keeps_combo": 1,
+      "combo_multiplier_cap": 5,
+      "draft_flow_per_second": 3,
+      "minor_hit_speed_factor": 0.5,
+      "perfect_dodge_flow": 15,
+      "perfect_slide_flow": 15
+     },
+     "measures": {
+      "skilled_over_safe": {
+       "mean": 0.07754833326531649,
+       "lo": 0.07666674360224643,
+       "hi": 0.07842992292838655,
+       "n": 3000
+      },
+      "saving_overdrive_s": {
+       "mean": 0.011693079180717615,
+       "lo": -0.003982693416002771,
+       "hi": 0.027368851777438002,
+       "n": 8000
+      },
+      "photo_finish": {
+       "mean": 0.5008884920634921,
+       "lo": 0.4952055327893044,
+       "hi": 0.5065714513376797,
+       "n": 6000
+      },
+      "late_lead_change": {
+       "mean": 0.4096190476190476,
+       "lo": 0.40405265677573793,
+       "hi": 0.4151854384623573,
+       "n": 6000
+      },
+      "runaway_win": {
+       "mean": 0.017740079365079365,
+       "lo": 0.016238577451251606,
+       "hi": 0.019241581278907124,
+       "n": 6000
+      },
+      "expert_beats_experienced": {
+       "mean": 0.6925,
+       "lo": 0.682387403126116,
+       "hi": 0.702612596873884,
+       "n": 8000
+      }
+     },
+     "score": 0.0
+    }
+   }
+  }
+ }
+}

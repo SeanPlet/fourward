@@ -1,0 +1,23 @@
+{"id": "E02_cards", "title": "Every card on its own", "engine": "a75bd59bdfce", "scale": 0.5, "races": 240000, "seconds": 90.5, "when": "2027-01-01T01:20:25Z"}
+{"id": "E01_baseline", "title": "Baseline without cards", "engine": "617849027892", "scale": 0.5, "races": 47100, "seconds": 20.4, "when": "2027-01-01T01:20:46Z"}
+{"id": "E17_proposal", "title": "The proposal against today", "engine": "617849027892", "scale": 0.5, "races": 211648, "seconds": 77.3, "when": "2027-01-01T01:22:03Z"}
+{"id": "E03_catchup", "title": "Catch-up systems compared", "engine": "617849027892", "scale": 0.5, "races": 428775, "seconds": 170.5, "when": "2027-01-01T01:24:54Z"}
+{"id": "E04_sandbag", "title": "Losing on purpose", "engine": "617849027892", "scale": 0.5, "races": 502531, "seconds": 191.8, "when": "2027-01-01T01:28:06Z"}
+{"id": "E07_shortcut", "title": "The Metro Madness shortcut", "engine": "617849027892", "scale": 0.5, "races": 115500, "seconds": 38.5, "when": "2027-01-01T01:28:44Z"}
+{"id": "E08_formats", "title": "Match formats", "engine": "617849027892", "scale": 0.5, "races": 286336, "seconds": 115.6, "when": "2027-01-01T01:30:40Z"}
+{"id": "E05_tracks", "title": "What each kind of section does", "engine": "617849027892", "scale": 0.5, "races": 13200, "seconds": 5.4, "when": "2027-01-01T01:30:45Z"}
+{"id": "E06_dials", "title": "Track dials", "engine": "617849027892", "scale": 0.5, "races": 17000, "seconds": 7.0, "when": "2027-01-01T01:30:52Z"}
+{"id": "E09_network", "title": "Latency, jitter and loss", "engine": "617849027892", "scale": 0.5, "races": 28700, "seconds": 12.9, "when": "2027-01-01T01:31:05Z"}
+{"id": "E10_dropouts", "title": "Disconnects and absence", "engine": "617849027892", "scale": 0.5, "races": 64358, "seconds": 27.6, "when": "2027-01-01T01:31:33Z"}
+{"id": "E11_companion", "title": "The companion idea", "engine": "617849027892", "scale": 0.5, "races": 130527, "seconds": 51.4, "when": "2027-01-01T01:32:24Z"}
+{"id": "E12_exploits", "title": "Ways to cheat the design", "engine": "617849027892", "scale": 0.5, "races": 34000, "seconds": 12.2, "when": "2027-01-01T01:32:36Z"}
+{"id": "E13_pairs", "title": "Card pairs", "engine": "617849027892", "scale": 0.5, "races": 112950, "seconds": 40.9, "when": "2027-01-01T01:33:17Z"}
+{"id": "E14_builds", "title": "Full builds", "engine": "617849027892", "scale": 0.5, "races": 40000, "seconds": 13.1, "when": "2027-01-01T01:33:30Z"}
+{"id": "E15_sensitivity", "title": "If the players are not like that", "engine": "617849027892", "scale": 0.5, "races": 136025, "seconds": 46.1, "when": "2027-01-01T01:34:16Z"}
+{"id": "E18_difficulty", "title": "AI difficulty", "engine": "617849027892", "scale": 0.5, "races": 38400, "seconds": 12.7, "when": "2027-01-01T01:34:29Z"}
+{"id": "E19_retune", "title": "Retuning single cards", "engine": "617849027892", "scale": 0.5, "races": 117000, "seconds": 42.1, "when": "2027-01-01T01:35:11Z"}
+{"id": "E20_overdrive", "title": "Boost now or save for Overdrive", "engine": "617849027892", "scale": 0.5, "races": 36000, "seconds": 14.7, "when": "2027-01-01T01:35:26Z"}
+{"id": "E21_bundles", "title": "Putting changes together", "engine": "617849027892", "scale": 0.5, "races": 131331, "seconds": 53.6, "when": "2027-01-01T01:36:19Z"}
+{"id": "E24_steadiness", "title": "How steady are people?", "engine": "617849027892", "scale": 0.5, "races": 24000, "seconds": 19.6, "when": "2027-01-01T01:42:43Z"}
+{"id": "E23_rarity", "title": "Rarity that means something", "engine": "617849027892", "scale": 0.35, "races": 76721, "seconds": 70.1, "when": "2027-01-01T01:43:54Z"}
+{"id": "E18_difficulty", "title": "AI difficulty", "engine": "617849027892", "scale": 0.5, "races": 38400, "seconds": 15.2, "when": "2027-01-01T01:45:36Z"}

@@ -1,0 +1,398 @@
+{
+ "head": "Fourward race lab",
+ "lede": "{races} simulated races, run on a copy of the game’s movement rules that matches 46 recorded runs, to find out which ideas are worth building. Watch a race, then see what the numbers say. No person has played any of this yet.",
+ "start": 0,
+ "findings": [
+  {
+   "num": "92%",
+   "h": "The best player wins nearly every title",
+   "p": "In a group of a beginner, a casual, an experienced player and an expert, nobody else stands a chance. Among equals the game is already close and fair.",
+   "tag": "Depends on how real people vary"
+  },
+  {
+   "num": "44%",
+   "h": "An agreed 4% handicap opens it up",
+   "p": "With it, the expert wins 44% of titles instead of 92%. No other comeback idea changed who wins. The right size depends on the track. Rubber bands, comeback tokens and extra FLOW made races look closer and left the winner the same.",
+   "tag": "Depends on how real people vary"
+  },
+  {
+   "num": "−1.1 s",
+   "h": "Saving for Overdrive is a trap",
+   "p": "An expert who saves up loses about a second a race to one who boosts at once. At +35% for 2.5 s, with the combo kept, the two come out level.",
+   "tag": "Firm: rests on the game’s own rules"
+  },
+  {
+   "num": "0.35–0.9 s",
+   "h": "The last shortcut is free time",
+   "p": "In Metro Madness it is quicker for everyone. Make it 8 m longer with heavy hazards and FLOW rewards, and it becomes a gamble.",
+   "tag": "Firm: rests on the game’s own rules"
+  },
+  {
+   "num": "59%",
+   "h": "Time Thief is too strong",
+   "p": "That is how often an expert with this one card beats three other experts. It should slow one rival every 15 s, not everybody nearby.",
+   "tag": "Rests on our reading of the card text"
+  },
+  {
+   "num": "8 s",
+   "h": "Online, count the press when it was made",
+   "p": "That is what an expert loses a race at 100 ms if presses count on arrival. With the press time attached, the loss nearly disappears.",
+   "tag": "Firm, but not tested on a real network"
+  }
+ ],
+ "catchup_names": {
+  "pit_draft": "The game’s pit draft",
+  "none": "No cards at all",
+  "draft_equal": "Draft, same for everyone",
+  "draft_standings": "Draft by league table",
+  "draft_winner_one": "Winner also gets a card",
+  "draft_richer": "Richer draft",
+  "cards_x2": "Cards twice as strong",
+  "attack_cards": "Attack cards",
+  "attack_cards_opening": "Attacks + opening card",
+  "rubber_3_far": "Rubber band 3%, far",
+  "rubber_10_far": "Rubber band 10%, far",
+  "rubber_2_close": "Rubber band 2%, close",
+  "rubber_4_close": "Rubber band 4%, close",
+  "rubber_8_close": "Rubber band 8%, close",
+  "leader_drag_4": "Leader slowed 4%",
+  "trail_flow_100": "Double FLOW behind",
+  "trail_flow_200": "Triple FLOW behind",
+  "trail_recovery": "Faster recovery behind",
+  "trail_tokens": "Comeback tokens",
+  "finale_double": "Double-points finale"
+ },
+ "section_names": {
+  "slalom": "Slalom",
+  "signs": "Overhead signs",
+  "mixed": "Mixed rows",
+  "scurve": "S-curves",
+  "gaps": "Gaps",
+  "trains": "Parked trains",
+  "breather": "Breather",
+  "shortcut": "Shortcuts",
+  "elevated": "Upper roads",
+  "ramp": "Ramps",
+  "varied": "A varied track"
+ },
+ "shortcut_names": {
+  "as_built": "As built",
+  "major_first": "First hazard heavy",
+  "major_all": "All hazards heavy",
+  "longer_6m": "6 m longer",
+  "longer_8m": "8 m longer",
+  "longer_10m": "10 m longer",
+  "major_longer_6m": "Heavy, 6 m longer",
+  "major_longer_8m": "Heavy, 8 m longer",
+  "longer_10m_rewards": "10 m longer, rewards",
+  "major_longer_10m_rewards": "Heavy, 10 m, rewards",
+  "major_longer_8m_rewards": "Heavy, 8 m, rewards"
+ },
+ "format_names": {
+  "first_to_5": "First to 5",
+  "first_to_10": "First to 10 (today)",
+  "first_to_15": "First to 15",
+  "first_to_20": "First to 20",
+  "fixed_3": "3 races",
+  "fixed_5": "5 races",
+  "fixed_7": "7 races",
+  "points_5310": "5-3-1-0, to 16",
+  "points_4210": "4-2-1-0, to 12",
+  "points_2110": "2-1-1-0, to 7",
+  "winner_only": "Three race wins",
+  "finale_double": "Double-points finale"
+ },
+ "dropout_names": {
+  "nobody": "Nobody leaves",
+  "gone_no_bot": "Leaves, no bot",
+  "bot_same_skill": "Leaves, equal bot",
+  "bot_is_casual": "Leaves, casual bot",
+  "bot_is_expert": "Leaves, expert bot",
+  "freeze_2s": "Frozen 2 s a race",
+  "freeze_5s": "Frozen 5 s a race",
+  "freeze_10s": "Frozen 10 s a race",
+  "away_all_match": "Away all match"
+ },
+ "exploit_names": {
+  "hands_off": "Touches nothing",
+  "never_boosts": "Never boosts",
+  "boost_at_once": "Boosts at once",
+  "saves_overdrive": "Saves for Overdrive",
+  "ignores_flow": "Ignores FLOW",
+  "double_flow_greed": "Greedy for FLOW",
+  "never_powerstep": "Never Powersteps",
+  "always_powerstep": "Always Powersteps",
+  "no_branches": "Never leaves the road",
+  "all_branches": "Takes every branch",
+  "ignores_crashes": "Ignores crash risk",
+  "fears_crashes": "Very careful",
+  "no_tricks_no_rails": "No tricks or rails",
+  "hugs_slipstream": "Hugs the slipstream",
+  "no_tokens": "Ignores tokens",
+  "token_hunter": "Hunts tokens"
+ },
+ "people_names": {
+  "as_assumed": "As assumed",
+  "timing_x0.7": "30% sharper",
+  "timing_x1.5": "50% sloppier",
+  "twice_the_lapses": "Twice the lapses",
+  "steadier_people": "Steadier",
+  "moodier_people": "Moodier",
+  "less_flow_minded": "Less keen on FLOW"
+ },
+ "overdrive_names": {
+  "today: +25%, 1.8 s": "Today: +25%, 1.8 s"
+ },
+ "bundle_names": {
+  "today": "Today",
+  "tuned": "Tuned settings",
+  "tuned_attacks": "Tuned, attack cards",
+  "handicap_2": "... with handicap 2%",
+  "handicap_3": "... with handicap 3%",
+  "handicap_4": "... with handicap 4%",
+  "handicap_5": "... with handicap 5%",
+  "handicap_3_finale": "3% and double finale",
+  "handicap_4_finale": "4% and double finale",
+  "handicap_4_no_attacks": "4%, no attacks"
+ },
+ "setting_names": {
+  "boost_multiplier": "Boost speed x",
+  "boost_seconds": "Boost seconds",
+  "overdrive_multiplier": "Overdrive speed x",
+  "overdrive_seconds": "Overdrive seconds",
+  "x_overdrive_keeps_combo": "Overdrive keeps combo",
+  "combo_multiplier_cap": "Combo cap",
+  "draft_flow_per_second": "Slipstream FLOW a second",
+  "minor_hit_speed_factor": "Speed kept after a knock",
+  "perfect_dodge_flow": "Perfect dodge FLOW",
+  "perfect_slide_flow": "Perfect slide FLOW"
+ },
+ "target_names": {
+  "skilled_over_safe": [
+   "Perfect play faster than safe play",
+   "5% to 12%",
+   "%"
+  ],
+  "saving_overdrive_s": [
+   "Gain from saving for Overdrive",
+   "-0.15 to +0.15 s",
+   " s"
+  ],
+  "photo_finish": [
+   "Photo finishes between equals",
+   "45% or more",
+   "%"
+  ],
+  "late_lead_change": [
+   "Races with a late lead change",
+   "40% or more",
+   "%"
+  ],
+  "runaway_win": [
+   "Runaway wins between equals",
+   "5% or less",
+   "%"
+  ],
+  "expert_beats_experienced": [
+   "Expert beats three experienced",
+   "40% to 80%",
+   "%"
+  ]
+ },
+ "groups": {
+  "friends_mixed": "Friends, mixed skill",
+  "friends_close": "Two casual, two experienced",
+  "league_even": "Four equals",
+  "skill": "Skill on Metro"
+ },
+ "recommended_rows": {
+  "best_player_wins": [
+   "Expert wins the title",
+   "%"
+  ],
+  "weaker_half_wins": [
+   "One of the two weaker players wins",
+   "%"
+  ],
+  "hopeless_share": [
+   "Races begun without hope",
+   "%"
+  ],
+  "last_three_in_a_row": [
+   "Someone last three times in a row",
+   "%"
+  ],
+  "champion_trailed_by_3": [
+   "Champion came from behind",
+   "%"
+  ],
+  "lead_changes": [
+   "Lead changes a race",
+   ""
+  ],
+  "late_lead_change": [
+   "Races with a late lead change",
+   "%"
+  ],
+  "photo_finish": [
+   "Photo finishes",
+   "%"
+  ],
+  "runaway_win": [
+   "Runaway wins",
+   "%"
+  ],
+  "attacked_per_racer": [
+   "Hits by rivals, per player and race",
+   ""
+  ],
+  "hit_twice_plus": [
+   "Hit twice or more in a race",
+   "%"
+  ],
+  "minutes": [
+   "Minutes a championship",
+   ""
+  ],
+  "thrower_wins": [
+   "Title for a player who throws race one",
+   "%"
+  ],
+  "skilled_over_safe": [
+   "Perfect play over safe play",
+   "%"
+  ],
+  "expert_over_casual": [
+   "Expert over casual",
+   "%"
+  ],
+  "saving_overdrive": [
+   "Seconds gained by saving for Overdrive",
+   ""
+  ]
+ },
+ "sections": {
+  "findings": {
+   "nav": "Findings",
+   "title": "What we found",
+   "text": []
+  },
+  "players": {
+   "nav": "Skill",
+   "title": "Playing well matters, and a little too much",
+   "text": [
+    "Each level up is only about a second faster, yet that is enough to win most races and nearly every title. Many small actions add up in a race, so luck evens out. Someone who touches nothing finishes only 1.8 s behind a beginner. That is kind to newcomers, but dodging may feel pointless to them."
+   ]
+  },
+  "comebacks": {
+   "nav": "Comebacks",
+   "title": "Comebacks",
+   "text": [
+    "We tried twenty ways to help whoever is behind. Most of them only change how close the race looks. The pit draft as designed is mild and honest, and losing on purpose never pays with it."
+   ]
+  },
+  "cards": {
+   "nav": "Power-ups",
+   "title": "Power-ups",
+   "text": [
+    "A card’s rarity says almost nothing about its strength: the second-best card is common. We tried fixing that, and it did not change who wins. One card is worth about a tenth of a second."
+   ]
+  },
+  "tracks": {
+   "nav": "Tracks",
+   "title": "Tracks",
+   "text": [
+    "Trains, ramps and mixed rows separate players. Upper roads, slaloms and S-curves let them pass each other. How full the road is, how heavy the blocks are and how many tokens lie about hardly matter."
+   ]
+  },
+  "formats": {
+   "nav": "Formats",
+   "title": "Match formats",
+   "text": [
+    "First to 10 is a good length, about six and a half minutes. Longer matches make the better player more certain to win. Two players should score 3 and 1, because 3 and 2 leaves 40% of matches level."
+   ]
+  },
+  "online": {
+   "nav": "Online",
+   "title": "Online play",
+   "text": [
+    "Perfect dodges fail first. About 50 ms of unexplained delay is the most the game can hide. An empty seat needs a bot of the same level, or it decides the match."
+   ]
+  },
+  "solo": {
+   "nav": "Solo",
+   "title": "Solo play and the companion",
+   "text": [
+    "Only the Scout, who calls out hazards, makes a difference. The other three helpers are too weak to notice."
+   ]
+  },
+  "ai": {
+   "nav": "AI rivals",
+   "title": "AI rivals",
+   "text": [
+    "One dial sets the rivals from beginner to expert without ever changing their speed. Small steps matter: 0.15 can turn an even fight into a lost one. We also let the computer evolve better choices. All three skill levels ended up with the same recipe: boost at once, always Powerstep, chase FLOW."
+   ]
+  },
+  "exploits": {
+   "nav": "Loopholes",
+   "title": "Loopholes",
+   "text": [
+    "Nothing lazy or strange beats playing properly. The one best habit, boosting at once, is the Overdrive problem again."
+   ]
+  },
+  "proposal": {
+   "nav": "Proposal",
+   "title": "The proposal",
+   "text": [
+    "The new settings on today’s rules for a league match, plus attack cards, an opening card, a double-points last race and a 4% handicap for friends of mixed skill."
+   ]
+  },
+  "certainty": {
+   "nav": "How sure",
+   "title": "How sure are we?",
+   "text": [
+    "We changed our assumptions about people six times and ran the main results again. None of them flipped. What matters most is how steady people are from race to race. The less steady they are, the more open a mixed group becomes, though the expert stays the favourite. Only a playtest can tell."
+   ]
+  },
+  "history": {
+   "nav": "Experiments",
+   "title": "Every experiment",
+   "text": [
+    "Each experiment ran twice, on two separate sets of tracks and seeds. The charts show the second set, which we never used for tuning. The lines through the dots are 95% intervals."
+   ]
+  }
+ },
+ "show": {
+  "friends_mixed": [
+   "best_player_wins",
+   "weaker_half_wins",
+   "hopeless_share",
+   "last_three_in_a_row",
+   "champion_trailed_by_3",
+   "late_lead_change",
+   "photo_finish",
+   "attacked_per_racer",
+   "hit_twice_plus",
+   "minutes"
+  ],
+  "friends_close": [
+   "weaker_half_wins",
+   "hopeless_share",
+   "last_three_in_a_row",
+   "late_lead_change"
+  ],
+  "league_even": [
+   "lead_changes",
+   "late_lead_change",
+   "photo_finish",
+   "runaway_win",
+   "hopeless_share",
+   "thrower_wins"
+  ],
+  "skill": [
+   "skilled_over_safe",
+   "expert_over_casual",
+   "saving_overdrive"
+  ]
+ }
+}

@@ -9,7 +9,8 @@ extends "res://tests/harness/suite.gd"
 ##
 ## The headless run plays three races on the real screen (about 6000 ticks) and is a test of the
 ## long run (`LONG_TESTS`; docs/TESTING_GUIDE.md section 5): the default run has less than one
-## second of room (KI-066). The default run checks the refusals of the fixture, which build no shell.
+## second of room (KI-066). The default run checks the refusals of the fixture, which build no
+## shell.
 
 const LONG_TESTS: PackedStringArray = [
 	"test_the_fixture_plays_the_phase03_races_on_the_real_screen_and_checks_every_shot",
@@ -69,6 +70,11 @@ func test_the_fixture_plays_the_phase03_races_on_the_real_screen_and_checks_ever
 				record["state"], str(record)])
 		check_eq(record["file"], "skipped-headless", "%s: no file in a headless run"
 				% record["id"])
+		# Each shot is taken inside the ticks of its rule, with no hazard box before the racer.
+		check_eq(record["hidden_by"], -1, "%s: no hazard hides the racer" % record["id"])
+		check(0 <= int(record["first_tick"]) and int(record["first_tick"]) <= int(record["tick"])
+				and int(record["tick"]) <= int(record["last_tick"]),
+				"%s: the shot lies in the ticks of its rule: %s" % [record["id"], str(record)])
 	for state: String in WANTED_STATES:
 		check(states.has(state), "the plan has a shot of the state %s" % state)
 	# What the shots show, on the routes of the data.

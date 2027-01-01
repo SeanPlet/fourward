@@ -1,96 +1,136 @@
-# Handover: 03-route-visuals-camera (session 7; camera --long all green; captures next)
+# Handover: 03-route-visuals-camera (end of session 8 at 75 %: captures + CAPTURES.md done)
 
-## DONE IN SESSION 7 (on disk; COMMANDS.md rows 52-55)
-- Baseline row 53: 1061 tests green, run_msec 59396 (0.6 s margin).
-- V4 fixed in scripts/camera/follow_camera_model.gd: `_cross` moves the lateral target by
-  `shift * lateral_follow_share`; a crossing frame follows `previous` on the old route up to the tick
-  boundary and crosses there (also at fraction 0; `crossing` flag); a frame that passed over the
-  crossing pair replays it first (`_skipped_connector`, `_last_current`, `_last_fov`).
-  Row 55: `tools/dev/run_tests -- --filter=camera --long` 64/64 green (route view 17485 ms).
-  Log: evidence `logs/camera_long_session7.txt`.
-- KI-067 probe run (`tools/dev/godot --headless -s res://tests/camera/launch_view_probe.gd`, exit 0, log
-  `logs/ki067_launch_view_probe_session7.txt`): ramp_y 0.574..0.747 = flat_y in every sequence at 12 and
-  18 m/s, inside the band 0.55..0.85 -> KI-067 RESOLVED (docs step must record it; add COMMANDS.md row 56).
-- Not yet run on the final tree: whole default run (`tools/dev/import` then `tools/dev/run_tests`).
-- Capture fixture WRITTEN and headless-GREEN (COMMANDS.md rows 57-58): scripts/capture/route_capture.gd,
-  scenes/capture/route_capture.tscn, tests/capture/test_route_capture.gd (default: refusals; LONG: the
-  headless run, 10 shots p01-p10 all check=ok, p09 0 cuts, p10 1 cut; suite 2451 ms). Imported.
-  The design below is what the file does. NOT yet done: rendered captures, CAPTURES.md.
+## FIRST STEPS OF SESSION 9 (exact)
+1. Greybox ten-run (COMMANDS.md row 73) was started in the background at the end of session 8 and
+   its outcome was NOT read. Read `development/autonomy/evidence/03-route-visuals-camera/
+   rendered_greybox_runs.jsonl` with Read: it must hold 10 `RACE_RUN` lines, each finish_tick 3794,
+   clean true, hashes as tests/race/test_recorded_scripts.gd (grep its pinned hashes). If the file is
+   missing or has fewer than 10 lines, run it again in the background (same command, row 73) and do
+   not run another engine command until it reports its end. Write logs/rendered_greybox_runs.txt and
+   the outcome into COMMANDS.md row 73.
+2. KNOWN_ISSUES still to do: KI-067 row (line ~430) -> RESOLVED (probe log
+   logs/ki067_launch_view_probe_session7.txt, row 56: ramp_y 0.574..0.747 = flat_y at 12/18 m/s in
+   all 4 sequences) and its register row (~604, "| KI-067 ... | OPEN |"); KI-074 (~435) -> RESOLVED
+   (CourseVisuals draws every route via centerline_transform; tests/environment/test_route_visuals.gd;
+   captures); KI-077 item (1) answered (drawn, `--course=phase03`, captures) and (8) (p01/p02 show the
+   fork and the deck beside the main route; merges only by tests); KI-080 (hygiene 4641 ms in row 61,
+   5119/5168 filtered); KI-066 (run_msec 59451 row 61 + final runs); register rows 528 (KI-048 owner
+   Phase 08 now), 530 (KI-050 stays OPEN: p10 capture done, no recorded major-hit script). DONE in
+   session 8: KI-048, KI-050, KI-051 text updates.
+3. Then TECHNICAL_PLAN TD-063 (+ V4 crossing rule, capture clear-view rule), ARCHITECTURE,
+   DEVELOPMENT_STATUS, README (`tools/dev/godot -- --course=phase03`), final import + run_tests
+   (< 60000) + `--long` once; COMMANDS.md rows 74+.
+4. The 10 old non-uw 2560 files (captures/p0N_phase03_<state>_2560x1080.png) were listed in
+   delete_files of the session 8 output; if any still exists, list it again at the end.
+5. Last edit of session 8: a comment of scripts/capture/route_capture.gd re-wrapped to 98 columns
+   (was 102); hygiene NOT re-run after it (an engine run was going): run
+   `tools/dev/run_tests -- --filter=tests/hygiene/` early in session 9 (after step 1's run ended).
 
-## FIRST STEPS OF SESSION 8 (exact)
-1. `tools/dev/import`, then `tools/dev/run_tests` (default; record run_msec; the new suite adds one
-   cheap default test; if run_msec >= 60000 move
-   `test_v2_v5_and_v7_hold_on_the_technical_line_at_12_mps_in_frames_of_one_60th` of
-   tests/camera/test_route_view.gd into its LONG_TESTS and fix its header comment).
-2. Rendered captures, three runs (the command under "Commands" below) at 1920x1080, 1280x720,
-   2560x1080; Read every PNG in captures/ and comparisons/, describe each in CAPTURES.md (what it
-   shows, differences to the references; face winding of the greybox visible?).
-3. Then "OPEN AFTER THE FIXTURE" below.
+## STATE ON DISK (session 8)
+- Baseline: import exit 0; run_tests exit 1 only hygiene (tests/capture/test_route_capture.gd:12,
+  101 columns; re-wrapped; hygiene suite green 5119 ms); run_msec 59451 (150 suites, 1062 tests).
+  COMMANDS.md rows for session 8 NOT written yet (start at row 59; list every command below).
+- Fixture scripts/capture/route_capture.gd changed this session:
+  1. plan keeps first_tick / last_tick per shot (rule window, <= MAX_WAIT_SECONDS 4 s; `closed`);
+  2. a shot waits inside its window until `_hiding_proxy()` == -1: segments camera -> centre and the
+     8 corners (inset SIGHT_INSET 0.9) of the racer box, tested against every non-pit proxy mesh of
+     CourseVisuals (and MeshInstance3D children = roof) in its own coordinates (AABB.intersects_segment);
+     `planned["tick"] = max(first_tick, drawn tick)` (p07 shares p02's window); check needs hidden_by -1;
+     shot line prints first_tick / last_tick / hidden_by;
+  3. label moved to the top centre (anchors 0.25-0.75, offset 4..84, font 17, outline 6, 3 lines),
+     as scripts/capture/hud_capture.gd, so it covers no HUD panel;
+  4. JUST EDITED, NOT YET RUN: ultrawide file prefix `uw_` (ULTRAWIDE_PREFIX, `_is_ultrawide(size)`,
+     VRM 4.3) in `_keep`; sheet uses `_is_ultrawide`. Needs tools/dev/import? no (no new class_name);
+     run `tools/dev/run_tests -- --filter=test_route_capture --long` (was green after change 2 with 3
+     axis points; corner version not yet re-run headless) and hygiene.
+- tests/capture/test_route_capture.gd: LONG test also checks hidden_by == -1 and first<=tick<=last.
+- Rendered runs (all exit 0, 12/12 saved, failed_checks 0; logs in evidence logs/):
+  route_capture_1920x1080.txt (first run, old fixture: p01 racer hidden by blue overhead sign KI-051,
+  p08 legs hidden by red blocker; label over FLOW panel), route_capture_1920x1080_final.txt (third run;
+  also notes the second run: 3 axis points, p01 1049 still half hidden), route_capture_1280x720.txt,
+  route_capture_2560x1080.txt. Final ticks all sizes: p01 1050 (first 1044, last 1103, s 179.241,
+  sliding, just past the sign), p02/p07 1286, p03 1401, p04 1907, p05 2508, p06 2850, p08 3018 (first
+  3015), p09 244, p10 316 (cuts 1). 2560: racer_x narrower (e.g. p01 0.514..0.543), same y, horizon 0.269.
+- Contact sheets (tools/dev/ffmpeg xstack + scale, folder contact/ with README.md):
+  contact_shots_1920x1080.png, contact_shots_1280x720.png, contact_shots_2560x1080.png,
+  contact_sheets_1280x720_2560x1080.png. Command form: `tools/dev/ffmpeg -y -i <10 pngs> -filter_complex
+  "[0:v]..[9:v]xstack=inputs=10:layout=0_0|w0_0|0_h0|w0_h0|0_h0+h0|w0_h0+h0|0_h0+h0+h0|w0_h0+h0+h0|
+  0_h0+h0+h0+h0|w0_h0+h0+h0+h0,scale=1280:1800" -frames:v 1 -update 1 <out>` (2560: scale=1600:1688;
+  4 sheets: layout=0_0|w0_0|0_h0|w0_h0,scale=1600:-2).
+- OPENED (seen): all 10 first-run 1920 shots + first-run page-08 sheet; final p01, p08 (1920); final
+  1920 01-player-perspective sheet; p07 1280x720 full size; all three shot contact sheets; contact of
+  the 4 sheets at 1280/2560. NOT opened: final 1920 page-08 sheet (say so, or open it).
 
-## DONE EARLIER (sessions 1-6)
-- Camera TD-063 (look chord, carried connector state, support/floors), RoutePieces + CourseVisuals drawing
-  of routes, F3 route display (RouteLines), `--course=phase03` seam (GameManager, AppContext, RaceScreen
-  previews, ScriptedRaceRuns), offscreen marker place, tests/camera/route_view_kit.gd + test_route_view.gd
-  (default: V1 + technical 1/60 + placement 12; LONG: the rest), tests/environment/test_route_visuals.gd.
+## WHAT THE IMAGES SHOW (for CAPTURES.md)
+- p01 split: sliding racer (PERFECT SLIDE +30) just beyond the blue overhead sign; ahead the lanes
+  bend left into route 1 (fork 190), yellow divider bar, main goes straight; gates (cyan) far ahead.
+- p02 elevated: racer on the 3-lane deck (3.2 m) of route 1; main route below at the left with red/blue/
+  orange hazards; deck edge wall visible; rail ahead; gates.
+- p03 grind: racer 0.8 m up on the white rail 4801 in the middle of the deck; no grind pose/sparks
+  (KI-075 item 4). p04 transfer: racer between rails 5801/5802 over the cyan transfer cue strip; gate
+  frames and ground lines; p05 drop: racer on the green marked drop deck (lanes 1-3), track beyond lower,
+  S-curve far ahead; p06 shortcut: route 2 two lanes between grey-purple narrow walls, red blockers, gate,
+  main curving right; p07 F3: thin white centreline/edge lines, proxy wire boxes, green racer box;
+  p08 S-curve: racer on the left bend, red blockers of lanes 0-1 in the foreground, gate ahead, shortcut
+  walls at the left; p09 major hit: crash pose against the red standing blocker lane 2, speed 000;
+  p10 placement: racer standing in lane 1 beside the blocker, speed 003 (KI-050 shown).
+- 1280x720: same views, HUD scaled 2/3, label ~11 px but readable. 2560x1080: more sky at both sides,
+  HUD at the corners, label at the top centre, nothing overlaps; no environment beside the track.
+- Sheets: reference panel (page 8: route diagram MAIN TRACK/SAFE, ROOFTOP/TECHNICAL, SHORTCUT/HIGH RISK;
+  ref 01: low close rear camera, big runner ~25 % width, horizon ~35 %, trains, ramp to upper route at
+  the left) vs in-engine p01/p02 (racer 3.8 % width, horizon 26.9 %, greybox, empty sky). 2560 sheets
+  letterbox the panels and say "Ultrawide window: fitted, a layout check (VRM 4.1)".
+- Findings: KI-051 seen on the Phase 03 course (p01 first tick); new: on a curve the camera stands
+  outside the bend, so a blocker of the outer lane just passed hides the racer's legs (p08 first ticks)
+  -> add to KI-051 (same remedy: fade/art, Phase 04/08). F3 lines 1 px thin at 1280x720.
 
-## THE CAPTURE FIXTURE (written in session 7; this is its design)
-- Shell: load res://scenes/app/game_manager.tscn, `user_args = UserArgs.new(["--course=phase03"])`,
-  `embedded = true`; driver `auto_advance = false`; each tick `driver.advance(ts)` +
-  `_screen.refresh_view(ts)`, count `camera.get_model().was_cut()`.
-- Args: --out-dir (required, res://), --cmp-dir (optional), --commit (default unknown). Lines
-  ROUTE_CAPTURE_SHOT / ROUTE_CAPTURE_COMPARISON / ROUTE_CAPTURE_RESULT. Label in-engine:
-  "TEMPORARY GREYBOX: Phase 03 course drawn from data, placeholder racer | not production art".
-- Passes: 0 route_technical, 1 route_safe (resources/maps/phase03_scripts/), 2 placement (empty
-  RaceInputScript with route_safe slot/seed/recorded_speed_mps; step until phase RACING and tick >
-  start_tick; restore (CanonicalWriter: write_s32(RaceSimulation.snapshot_version_of(n)) +
-  state.write_to) the racer: route 0, s = standing major proxy s_min - 10, lateral lane_center(2),
-  lane_from/to 2, forward_speed kept, stage_index = checkpoints_passed = count(course.checkpoints <= s);
-  same in the planning sim; then camera.reset() and 2 ticks before counting cuts).
-- Stateless rules (plan = first tick each holds; the drawn state re-checked):
-  p01 route-split: route 0, first fork (kind FORK, from_route 0, min from_s=190) from_s-12 <= s <= from_s;
-  p02 elevated-branch: route 1, profile at top (3.2), GROUNDED, s >= deck start (38) + 2;
-  p03 rail-grind: GRINDING and s >= rail(grind.rail_id).start_s + 4; p04 rail-transfer:
-  grind.transfer_id != GrindState.NONE and vertical_speed <= 0; p05 drop: route 0,
-  ramp.lip_s - 6 <= s < lip_s (course.opportunity_set.launches[0].ramp, lip 494); p06 risky-shortcut:
-  route 2, s >= 16; p07 route-display: rule of p02 with the debug display on
-  (`debug_tools.call(&"set_collision_display_visible", true)`, off for every other shot);
-  p08 s-curve (pass 1): route 0, s >= second fork from_s (544) + 20; p09 major-hit (pass 2): recovery
-  MAJOR; p10 placement (pass 2): recovery NONE, s >= major.s_min - 1, |lateral - lane_center(2)| > half
-  lane; exactly 1 cut on the way to p10, 0 for every other shot.
-- Comparison (cmp-dir): one sheet per reference: Fourward_Development_Pack_V5_3/references/approved_pitch/
-  page-08.png (slug page-08) and references/01_player_perspective.png (slug 01-player-perspective);
-  file `cmp_p01-p02_<slug>_<w>x<h>.png`; panels 960x540: reference (scaled to height, centred crop/pad,
-  VISUAL_REFERENCE_MAP 4.5) + p01, notes + p02; in-engine panels fitted uniformly (letterbox at 21:9;
-  2560x1080 is a layout check per VRM 4.1, say so on the sheet); labels "REFERENCE (concept art, not
-  in-engine): <file>" and "IN-ENGINE: 03-route-visuals-camera <id> <commit> <w>x<h> seed <n>"; text
-  "first greybox evidence only; C08 and E02 stay Phase 08 acceptance".
-- Test tests/capture/test_route_capture.gd: default = refusals only (cheap); LONG = headless run
-  (RESULT line shots=10 saved=0 failed_checks=0, plan ticks >= 0 and ordered).
-- Commands: `tools/dev/import`; `tools/dev/capture res://scenes/capture/route_capture.tscn --resolution
-  1920x1080 -- --out-dir=res://development/autonomy/evidence/03-route-visuals-camera/captures
-  --cmp-dir=res://development/autonomy/evidence/03-route-visuals-camera/comparisons --commit=88965f9+uncommitted`
-  (then 1280x720, 2560x1080); open every PNG with Read and describe it in CAPTURES.md.
+## DONE AFTER THE CHECKPOINT
+- `tools/dev/run_tests -- --filter=test_route_capture --long`: exit 0, tests=2 failed=0, suite 2492 ms
+  (corner + uw_ version). 2560 re-run done: 12/12, same lines, files uw_p0N_..._2560x1080.png; log
+  logs/route_capture_2560x1080.txt overwritten. delete_files (final output): captures/p01..p10
+  _phase03_<state>_2560x1080.png (the 10 old names).
+- CAPTURES.md WRITTEN (common fields, how opened, one row per shot, sheets, findings 1-5).
+- Rendered Phase 03 runs DONE: exit 0, both equal the pins (log logs/rendered_phase03_runs.txt,
+  file rendered_phase03_runs.jsonl; nodes 371 constant, dropped 0).
+- Ten greybox runs STARTED IN BACKGROUND (task id bub34vz81; `--run=race --script-runs=10
+  --out=res://development/autonomy/evidence/03-route-visuals-camera/rendered_greybox_runs.jsonl`);
+  when done read the jsonl (finish_tick 3794, hashes vs tests/race/test_recorded_scripts.gd) and write
+  logs/rendered_greybox_runs.txt. No engine command beside it.
+- NOW: docs step 4 (KNOWN_ISSUES rows 418 KI-048, 420 KI-050 (stays OPEN: no recorded script makes a
+  major hit), 421 KI-051 (curve finding), 430 KI-067 RESOLVED, 435 KI-074 RESOLVED, 438 KI-077 items
+  (1)(8), 441 KI-080, 429 KI-066; register rows 528/530/604), then TECHNICAL_PLAN, ARCHITECTURE,
+  DEVELOPMENT_STATUS, README, COMMANDS.md rows 59+. V6 long test checks smallest share == 1.0.
 
-## OPEN AFTER THE FIXTURE (in order)
-1. Rendered runs: `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race
+## NEXT ACTIONS (in order)
+1. (done) `tools/dev/run_tests -- --filter=test_route_capture --long`; then the 2560 re-run:
+   `tools/dev/capture res://scenes/capture/route_capture.tscn --resolution 2560x1080 --
+   --out-dir=res://development/autonomy/evidence/03-route-visuals-camera/captures
+   --cmp-dir=res://development/autonomy/evidence/03-route-visuals-camera/comparisons
+   --commit=88965f9+uncommitted` -> files uw_p0N_..._2560x1080.png; overwrite logs/route_capture_
+   2560x1080.txt; put the 10 old captures/p*_2560x1080.png into delete_files of the final output;
+   re-make contact_shots_2560x1080.png from the uw_ files (quick look only).
+2. Write CAPTURES.md (one row per capture, VRM 4.6 fields: file, reference, scene
+   res://scenes/capture/route_capture.tscn, commit 88965f9 + uncommitted, seed 20270101, settings,
+   camera 7.2/4.5/62/15.5, state, command, what was seen) and COMMANDS.md rows 59+.
+3. Rendered runs: `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race
    --course=phase03 --script-runs=2 --out=res://development/autonomy/evidence/03-route-visuals-camera/
    rendered_phase03_runs.jsonl` (pins: safe 3594 hash 2065c226dd4e67a6, technical 3386 hash
-   7b220ce95c8d8d35) and the same with `--script-runs=10` (no --course) -> rendered_greybox_runs.jsonl
-   (finish tick 3794 each, hashes as tests/race/test_recorded_scripts.gd).
-2. Docs: TD-063 in docs/TECHNICAL_PLAN.md (+ V4 crossing rule), KNOWN_ISSUES lines 418 KI-048 (avoidance
-   share 1.0 in every frame of every window: no pull-in on the Phase 03 course), 420 KI-050 (capture
-   p10), 430 KI-067 (RESOLVED, log above), 435 KI-074, 438 KI-077, 441 KI-080, register J (line 634+);
-   stand-in draws a connector pair at its later state (scripts/racers out of scope) as a KI note;
-   ARCHITECTURE, DEVELOPMENT_STATUS, README (`tools/dev/godot -- --course=phase03`).
-3. Final: `tools/dev/import`, `tools/dev/run_tests` (< 60000 ms; if over, move
+   7b220ce95c8d8d35) and `--script-runs=10` without --course -> rendered_greybox_runs.jsonl (3794 each,
+   hashes as tests/race/test_recorded_scripts.gd). Check the exact flags in scripts/app/ first.
+4. Docs: TD-063 in docs/TECHNICAL_PLAN.md (+ V4 crossing rule); KNOWN_ISSUES KI-048 (avoidance share 1.0
+   in every shot/frame on the Phase 03 course: no pull-in), KI-050 (p10 capture, cut 1), KI-051 (curve
+   finding), KI-067 RESOLVED (log logs/ki067_launch_view_probe_session7.txt), KI-074, KI-077 items
+   (1)/(8), KI-080, KI-066 (run_msec), register; ARCHITECTURE, DEVELOPMENT_STATUS, README
+   (`tools/dev/godot -- --course=phase03`).
+5. Final: `tools/dev/import`, `tools/dev/run_tests` (< 60000; if over, move
    `test_v2_v5_and_v7_hold_on_the_technical_line_at_12_mps_in_frames_of_one_60th` of
-   tests/camera/test_route_view.gd into LONG_TESTS), `tools/dev/run_tests -- --long` once for evidence.
+   tests/camera/test_route_view.gd into LONG_TESTS), `tools/dev/run_tests -- --long` once.
 
 ## KEY FACTS
-- Phase 03 course: main 700 m 5 lanes, finish 680, gates 138/365/580. S-curve 544-620. Main up 414-426 to
-  3.2 (terrace), merge of route 1 at 454 on the terrace, marked drop deck lanes 1-3 478-494 (lip 494,
-  3.2 m above the ground), landing 494-508. Route 1: 3 lanes 261.69 m, fork main 190 lanes 2-4 -> 0-2,
-  level to 26 m, ramp, deck 3.2 from 38 m, merge -> main 454. Route 2: 2 lanes 64 m, fork main 544
-  lanes 0-1, merge main 620. Rails route 1: 4801, 5801, 5802; transfer 5851 at 164.85.
-  Standing major blocker M main lane 2. No DROP connector. Pins at 60: technical 3386, safe 3594.
-- Tools: single wrapper commands; new class_name needs `tools/dev/import`; hygiene 100 columns (tab 4).
+- Phase 03 course: main 700 m 5 lanes, finish 680, gates 138/365/580. S-curve 544-620. Main up 414-426
+  to 3.2, merge route 1 at 454, drop deck lanes 1-3 478-494 (lip 494), landing 494-508. Route 1: 3 lanes,
+  fork main 190, deck 3.2 from 38 m, merge -> main 454. Route 2: 2 lanes 64 m, fork 544, merge 620.
+  Rails 4801, 5801, 5802; transfer 5851. Standing major blocker M main lane 2 (s_min ~479.2 -> placed at
+  469.2). Pins at 60: technical 3386, safe 3594.
+- Tools: single wrapper commands; new class_name needs `tools/dev/import`; hygiene 100 columns (tab 4);
+  ffmpeg cannot create folders (Write a file first).

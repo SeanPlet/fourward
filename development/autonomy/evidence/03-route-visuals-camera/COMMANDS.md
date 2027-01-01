@@ -180,3 +180,35 @@ re-wrap of one comment); the next session runs `tools/dev/import` and `tools/dev
 | 56 | `tools/dev/godot --headless -s res://tests/camera/launch_view_probe.gd` | exit 0; on the ramp of the marked launch of the greybox course the racer axis lies at `ramp_y=0.574..0.747`, equal to `flat_y`, in the four sequences at 12 and 18 m/s (band of V2: 0.55 to 0.85): KI-067 no longer occurs with the support rule of TD-063. Log: `logs/ki067_launch_view_probe_session7.txt` |
 | 57 | `tools/dev/import` | exit 0; after the new `scripts/capture/route_capture.gd`, `scenes/capture/route_capture.tscn`, `tests/capture/test_route_capture.gd` |
 | 58 | `tools/dev/run_tests -- --filter=test_route_capture --long` | exit 0; `TESTS_SUMMARY suites=1 tests=2 failed=0`; `TESTS_LONG held_back=0 included=1`; `engine_warnings=0`; suite 2451 ms: the headless fixture builds the shell with `--course=phase03`, plays `route_technical`, `route_safe` and the placement before the standing major blocker on the real screen, and every one of the 10 shots holds its drawn-state check (hit: 0 cuts; placement: exactly 1 cut); the refusals of wrong arguments hold. No rendered capture taken yet |
+
+## Session 8 (2027-01-01, claude-opus-5-5, effort max)
+
+### Baseline of the session (tree of session 7)
+
+| # | Command | Outcome |
+|---|---|---|
+| 59 | `git status --short` | only this task's files and the supervisor files changed (the list of the task's new and edited files) |
+| 60 | `tools/dev/import` | exit 0 |
+| 61 | `tools/dev/run_tests` | exit 1: `TESTS_SUMMARY suites=150 tests=1062 failed=1`, `TESTS_INFO passed=1061 engine_warnings=0`, `TESTS_LONG held_back=31 included=0`, **`TESTS_DURATION run_msec=59451`**; hygiene suite 4641 ms (rank 1 of `TESTS_SLOWEST`) |
+| 62 | `tools/dev/run_tests -- --filter=tests/hygiene/` | exit 1: `tests/capture/test_route_capture.gd:12 has 101 columns`; after re-wrapping that comment: exit 0, `tests=7 failed=0`, suite 5119 ms (filtered) |
+
+### The captures of the Phase 03 course
+
+| # | Command | Outcome |
+|---|---|---|
+| 63 | `tools/dev/capture res://scenes/capture/route_capture.tscn --resolution 1920x1080 -- --out-dir=res://development/autonomy/evidence/03-route-visuals-camera/captures --cmp-dir=res://development/autonomy/evidence/03-route-visuals-camera/comparisons --commit=88965f9+uncommitted` | exit 0, `saved=12 of=12 failed_checks=0` (`logs/route_capture_1920x1080.txt`). Opened: p01 shows the racer hidden by the blue overhead sign (KI-051), p08 its legs hidden by a blocker of the outer lane on the curve, and the bottom label covered the READY / COMBO line of the FLOW panel |
+| 64 | (fixture changed: per-shot windows `first_tick` / `last_tick`, the clear-view test `_hiding_proxy`, the label at the top centre) `tools/dev/run_tests -- --filter=test_route_capture --long` | exit 0, `tests=2 failed=0`, suite 2492 ms |
+| 65 | row 63 again (three sight points) | exit 0, 12/12; p01 tick 1049 still showed the lower half of the racer behind the sign; the test was widened to the centre and the eight corners of the racer box |
+| 66 | row 63 again (final test) | exit 0, 12/12, `failed_checks=0`; p01 tick 1050 (first 1044), p08 3018 (first 3015), other ticks unchanged (`logs/route_capture_1920x1080_final.txt`); p01 and p08 opened: whole racer in view |
+| 67 | row 63 with `--resolution 1280x720` | exit 0, 12/12, same ticks and measures (`logs/route_capture_1280x720.txt`) |
+| 68 | row 63 with `--resolution 2560x1080` | exit 0, 12/12, same ticks; racer x narrower (p01 0.514..0.543), y and horizon equal |
+| 69 | `tools/dev/ffmpeg -y -i <the ten 1280x720 captures> -filter_complex "...xstack=inputs=10:...,scale=1280:1800" -frames:v 1 -update 1 .../contact/contact_shots_1280x720.png` (first without `-update 1` and without the folder: exit 127, "Could not open file"; the folder was then made by writing `contact/README.md`) | exit 0; the same for 1920x1080, 2560x1080 (`scale=1600:1688`) and the four sheets of 1280x720 and 2560x1080 (`layout=0_0|w0_0|0_h0|w0_h0,scale=1600:-2`) |
+| 70 | (the ultrawide files named `uw_...` by VRM 4.3) `tools/dev/run_tests -- --filter=test_route_capture --long` | exit 0, `tests=2 failed=0`, suite 2492 ms |
+| 71 | row 68 again | exit 0, 12/12, the same lines with the files `uw_p0N_phase03_<state>_2560x1080.png` (`logs/route_capture_2560x1080.txt`); the ten files of row 68 are superseded (deletion requested in the report of the session); the contact sheet was made again from the `uw_` files |
+
+### The rendered scripted runs
+
+| # | Command | Outcome |
+|---|---|---|
+| 72 | `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --course=phase03 --script-runs=2 --out=res://development/autonomy/evidence/03-route-visuals-camera/rendered_phase03_runs.jsonl` | exit 0; `RACE_RUNS_SUMMARY races=2 clean=2 node_growth=0 dropped_ticks=0`; route_safe finish 3594, hash `2065c226dd4e67a6`, samples `3e1bee605094b788`; route_technical finish 3386, hash `7b220ce95c8d8d35`, samples `0d90838da1b35d2a`: both equal the headless pins (row 30) (`logs/rendered_phase03_runs.txt`) |
+| 73 | `tools/dev/capture res://scenes/boot/boot.tscn --resolution 1920x1080 -- --run=race --script-runs=10 --out=res://development/autonomy/evidence/03-route-visuals-camera/rendered_greybox_runs.jsonl` (in the background: ten races of about 63 s) | **outcome not read in session 8** (the session ended at the supervisor's request while it ran); the next session reads `rendered_greybox_runs.jsonl` or runs it again |

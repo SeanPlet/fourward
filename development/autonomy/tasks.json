@@ -22135,7 +22135,7 @@
       "root": "03-route-visuals-camera",
       "issues": [],
       "status": "RUNNING",
-      "sessions": 7,
+      "sessions": 8,
       "failures": 0,
       "fingerprints": {},
       "wait_until": null,
@@ -22223,6 +22223,18 @@
           "from": "CHECKPOINTED",
           "to": "RUNNING",
           "note": "session 7 claude-opus-5-5/max"
+        },
+        {
+          "at": "2027-01-01T03:30:39Z",
+          "from": "RUNNING",
+          "to": "CHECKPOINTED",
+          "note": "partial: Session 8: run tools/dev/import, then tools/dev/run_tests and record run_msec; if it reaches 60000, move the technical 1/60 view test of tests/camera/test_route_view.gd to LONG_TESTS. Then take the re"
+        },
+        {
+          "at": "2027-01-01T03:30:40Z",
+          "from": "CHECKPOINTED",
+          "to": "RUNNING",
+          "note": "session 8 claude-opus-5-5/max"
         }
       ],
       "created_by": "plan:PLAN-03",
@@ -22236,15 +22248,20 @@
         "development/autonomy/evidence/03-route-visuals-camera/cost_probe.gd",
         "development/autonomy/evidence/03-route-visuals-camera/course_probe.gd",
         "development/autonomy/evidence/03-route-visuals-camera/fast_technical_probe.gd",
+        "development/autonomy/evidence/03-route-visuals-camera/logs/camera_long_session7.txt",
+        "development/autonomy/evidence/03-route-visuals-camera/logs/ki067_launch_view_probe_session7.txt",
         "development/autonomy/evidence/03-route-visuals-camera/v4_probe.gd",
         "development/autonomy/evidence/03-route-visuals-camera/view_probe.gd",
         "development/autonomy/evidence/03-route-visuals-camera/view_probe_baseline.txt",
         "development/autonomy/handovers/03-route-visuals-camera.md",
+        "scenes/capture/route_capture.tscn",
         "scripts/app/app_context.gd",
         "scripts/app/game_manager.gd",
         "scripts/app/race_screen.gd",
         "scripts/app/scripted_race_runs.gd",
         "scripts/camera/follow_camera_model.gd",
+        "scripts/capture/route_capture.gd",
+        "scripts/capture/route_capture.gd.uid",
         "scripts/debug/collision_display.gd",
         "scripts/debug/route_lines.gd",
         "scripts/debug/route_lines.gd.uid",
@@ -22261,6 +22278,8 @@
         "tests/camera/test_route_view.gd.uid",
         "tests/capture/test_camera_capture.gd",
         "tests/capture/test_race_capture.gd",
+        "tests/capture/test_route_capture.gd",
+        "tests/capture/test_route_capture.gd.uid",
         "tests/debug/test_collision_display.gd",
         "tests/environment/test_route_visuals.gd",
         "tests/environment/test_route_visuals.gd.uid"
@@ -22270,66 +22289,77 @@
       "lineage_started_at": "2027-01-01T01:05:30Z",
       "last_result": {
         "status": "partial",
-        "summary": "Session 6 of the task. I wrote the V1–V7 view suite for the Phase 03 course. It is not finished: one long V4 replay still fails, and the whole default run has not been confirmed green since a three-line hygiene fix.\n\n- **New suite:** tests/camera/route_view_kit.gd and tests/camera/test_route_view.gd. It records these lines at 60 ticks/s: route_technical, route_safe and route_safe_cap from the committed scripts, plus a technical line at 18 m/s that the 03-route-runs pilot presses in-process (a probe showed that run is clean and takes both branches and all three rails). It also records a placement line into the standing major blocker at 12 and 18 m/s. Three tests run in the default run; six are long tests. Together they cover the forks, the rails, the merges, the R04 drop and the S-curve in all four frame sequences, V3 and V4, the boost/Overdrive widening, the placement cut, and V6 with Jolt against the CourseVisuals camera colliders.\n- **Camera defect found and fixed:** in one frame the camera stepped 0.6–1.4 m, 25 m before each branch end and at each crossing. The model never flagged these as cuts; only the new world-space measure found them. The look-ahead point now stays continuous across the merge (`_route_point`), and both ends of the look chord blend across a crossing. The camera also no longer jumps to the later state at a connector: it carries the earlier state into the new route's coordinates (`_carried`, `_drop_of`).\n- **Results (`tools/dev/run_tests -- --filter=camera --long`):** 63 of 64 passed, including every existing camera suite and its pinned capture shots. With the avoidance on, its share stayed at 1.0 in every frame of every window, so it never pulls the camera in on this course (evidence for KI-048).\n- **Still failing:** one long V4 replay, route_technical merge_620 irregular, is 0.0826 m from the 1/120 s path (limit 0.05). Diagnostic probe v4_probe.gd is written but not yet run.\n- **Not done:** the last whole default run was 59747 ms and failed only on three over-long lines, since fixed; a rerun on the final tree was not done. Not started: captures and comparison sheets, CAPTURES.md, the rendered scripted runs, the KI-067 probe, and the documentation updates.",
+        "summary": "Session 7 of 03-route-visuals-camera. (1) The last failing long camera test is fixed: V4 route_technical, merge_620, irregular against 1/120 s was 0.0826 m against the 0.05 m limit. The v4_probe showed why. An irregular frame jumped over the pair of states that goes through the merge (3089 on route 2, 3090 on route 0). The model then went through the connector at the moment of the previous frame, which differs between frame sequences. It also moved its lateral spring target by the whole lane-map shift (3.3 m), so the target reached its new value (0.7 of the lateral on main, 0.99 m away in the world) as a ramp over a frame of any length. Fix in scripts/camera/follow_camera_model.gd: `_cross` moves the target by shift * lateral_follow_share. A frame whose pair goes through a connector follows `previous` on the old route up to the tick boundary and crosses there, also at fraction 0. A frame that jumped over the crossing pair replays that pair first (`_skipped_connector`, `_last_current`, `_last_fov`). After the fix, `tools/dev/run_tests -- --filter=camera --long` passes 64 of 64: every route view test (V1-V7 on forks, rails, merges, the drop and the S-curve at 12 and 18 m/s in the four frame sequences, boost/Overdrive, placements, V6 with Jolt) plus every greybox camera suite and the pinned capture shots. (2) KI-067 probe: on the launch ramp the racer's head now lies at y 0.574..0.747, the same as on flat ground and inside the V2 band, at both speeds in all four sequences. The docs step still has to mark KI-067 resolved. (3) New capture fixture for the Phase 03 course: scripts/capture/route_capture.gd plus scenes/capture/route_capture.tscn and tests/capture/test_route_capture.gd. It builds the real shell with --course=phase03 and plays route_technical, route_safe and a placement 10 m before the standing major blocker. It takes 10 labelled shots: split, elevated branch, grind, transfer, drop, risky shortcut, F3 route display, S-curve, major hit and the KI-050 placement. It builds comparison sheets beside page-08.png and 01_player_perspective.png. Its headless run passes: all 10 drawn-state checks hold, with 0 cuts at the hit and exactly 1 at the placement. Still open: the rendered captures at three sizes and CAPTURES.md, the rendered scripted runs (phase03 two runs, greybox ten), the docs (TD-063, KI-048/050/067/074/077/080, ARCHITECTURE, DEVELOPMENT_STATUS, README), and the full default run on the final tree.",
         "tests": [
           {
             "command": "tools/dev/import",
             "result": "pass",
-            "evidence": "exit 0 (rows 43 and 49 of COMMANDS.md)"
+            "evidence": "exit 0 (session start and again after the new fixture files; COMMANDS.md rows 52 and 57)"
           },
           {
             "command": "tools/dev/run_tests",
-            "result": "fail",
-            "evidence": "row 50: suites=149 tests=1061 failed=1 (only tests/hygiene: 3 lines of route_view_kit.gd over 100 columns, fixed after), passed=1060, run_msec=59747"
+            "result": "pass",
+            "evidence": "Baseline on the tree of session 6, before this session's changes: TESTS_SUMMARY suites=149 tests=1061 failed=0; TESTS_DURATION run_msec=59396; engine_warnings=0 (COMMANDS.md row 53)"
           },
           {
-            "command": "tools/dev/run_tests -- --filter=tests/hygiene/",
+            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-route-visuals-camera/v4_probe.gd",
             "result": "pass",
-            "evidence": "row 51: tests=7 failed=0 after re-wrapping the three lines"
+            "evidence": "exit 0; 10 frames of merge_620 irregular more than 0.03 m off, worst 0.0826 m; the first jumps over the crossing pair (COMMANDS.md row 54; logs/camera_long_session7.txt)"
           },
           {
             "command": "tools/dev/run_tests -- --filter=camera --long",
-            "result": "fail",
-            "evidence": "row 48: 63 of 64 passed; failing: V4 route_technical merge_620 irregular 0.0826 m against 1/120 s (limit 0.05)"
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=13 tests=64 failed=0; TESTS_LONG included=7; test_route_view.gd 9 tests 17485 ms (COMMANDS.md row 55; logs/camera_long_session7.txt)"
           },
           {
-            "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-route-visuals-camera/fast_technical_probe.gd",
+            "command": "tools/dev/godot --headless -s res://tests/camera/launch_view_probe.gd",
             "result": "pass",
-            "evidence": "row 45: technical pilot at 18 m/s clean at 60 and 120 t/s, routes [0,1,0,2,0], 3 grinds, no hit, finish 2414 at 60"
+            "evidence": "ramp_y=0.574..0.747 equals flat_y in every sequence at 12 and 18 m/s (COMMANDS.md row 56; logs/ki067_launch_view_probe_session7.txt)"
+          },
+          {
+            "command": "tools/dev/run_tests -- --filter=test_route_capture --long",
+            "result": "pass",
+            "evidence": "TESTS_SUMMARY suites=1 tests=2 failed=0; TESTS_LONG included=1; suite 2451 ms (COMMANDS.md row 58)"
+          },
+          {
+            "command": "tools/dev/run_tests (whole default run on the final tree of this session)",
+            "result": "not_run",
+            "evidence": "Not run after the model fix and the new fixture because the supervisor asked for wrap-up at 76 % context; it is the first step of session 8"
           }
         ],
         "self_check": [
           {
-            "criterion": "tests/environment checks surfaces, rails, dividers, previews, proxies and connector coincidence",
+            "criterion": "tests/environment checks route surfaces, rails, dividers, preview markers and proxies against data, and that the two sides of each fork/merge/drop coincide",
             "status": "pass",
-            "evidence": "tests/environment/test_route_visuals.gd from session 4 passes in the default run (row 44)"
+            "evidence": "tests/environment/test_route_visuals.gd (sessions 4-5); green in the baseline default run (row 53)"
           },
           {
-            "criterion": "tests/camera shows V1-V7 on curves, forks, merges, drops and rails at 12/18 m/s with the four sequences, plus boost/Overdrive; no cut at a route change; the placement still cuts",
-            "status": "fail",
-            "evidence": "8 of 9 route view tests pass with --long (row 48); one V4 replay is 0.0826 m against the 0.05 m limit"
+            "criterion": "tests/camera shows V1-V7 on the S-curve, forks, merges, drops and rails at 12 and 18 m/s with the four frame sequences, V2/V5/V7 during boost and Overdrive, no cut at a route change and the cut at a placement",
+            "status": "pass",
+            "evidence": "tools/dev/run_tests -- --filter=camera --long: 64/64 (row 55)"
           },
           {
-            "criterion": "The Phase 03 course plays from the documented command; rendered scripted runs; the ten greybox runs keep tick 3794",
+            "criterion": "Phase 03 course plays from the documented command; rendered safe/technical runs give the headless finishes and hashes; ten rendered greybox finishes keep tick 3794",
             "status": "unverified",
-            "evidence": "the seam and the headless long test exist (session 5); no rendered runs yet"
+            "evidence": "Headless shell runs pinned in tests/app (session 5, row 30); the rendered runs are not taken yet"
           },
           {
-            "criterion": "Captures and comparison sheets at 3 sizes, CAPTURES.md, KI-048/050/067 updated",
+            "criterion": "Captures and comparison sheets at 1920x1080, 1280x720 and 2560x1080 saved and described in CAPTURES.md; KI-048, KI-050 and KI-067 updated",
             "status": "fail",
-            "evidence": "not started"
+            "evidence": "Fixture written and headless-green (row 58); no rendered capture yet; KI texts not updated yet (KI-067 probe done, row 56)"
           },
           {
-            "criterion": "import and run_tests exit 0 with failed=0 and run_msec under 60 s",
+            "criterion": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec under 60 s",
             "status": "unverified",
-            "evidence": "row 50 failed only on hygiene, which is fixed (row 51); the whole run after the fix was not done; run_msec was 59747"
+            "evidence": "Baseline green at 59396 ms (row 53); not rerun on the final tree of this session"
           }
         ],
-        "next_action": "Run tools/dev/import and tools/dev/run_tests (it must exit 0 with run_msec under 60000; if it is over, move the technical 1/60 test to LONG_TESTS). Then run v4_probe.gd and fix the 0.08 m V4 deviation at merge 620 in the model. Then make the captures and comparison sheets, write CAPTURES.md, do the rendered runs and update the docs, following the handover OPEN items 1-6.",
-        "commit_message": "feat(camera): follow route changes without steps and add the Phase 03 view suite",
+        "next_action": "Session 8: run tools/dev/import, then tools/dev/run_tests and record run_msec; if it reaches 60000, move the technical 1/60 view test of tests/camera/test_route_view.gd to LONG_TESTS. Then take the rendered captures: tools/dev/capture res://scenes/capture/route_capture.tscn --resolution 1920x1080 -- --out-dir=res://development/autonomy/evidence/03-route-visuals-camera/captures --cmp-dir=res://development/autonomy/evidence/03-route-visuals-camera/comparisons --commit=88965f9+uncommitted, then the same at 1280x720 and 2560x1080. Open and describe every image in CAPTURES.md. Run the rendered runs (boot.tscn -- --run=race --course=phase03 --script-runs=2 and --script-runs=10), then update the docs (TD-063, the KIs, the status docs, README) and do the final import, default run and --long run.",
+        "commit_message": "feat(camera): cross route connectors at the tick boundary and add the Phase 03 capture fixture",
         "evidence": [
-          "development/autonomy/evidence/03-route-visuals-camera/COMMANDS.md rows 43-51",
-          "development/autonomy/evidence/03-route-visuals-camera/fast_technical_probe.gd",
+          "development/autonomy/evidence/03-route-visuals-camera/COMMANDS.md rows 52-58",
+          "development/autonomy/evidence/03-route-visuals-camera/logs/camera_long_session7.txt",
+          "development/autonomy/evidence/03-route-visuals-camera/logs/ki067_launch_view_probe_session7.txt",
           "development/autonomy/handovers/03-route-visuals-camera.md"
         ],
         "blocker": null,

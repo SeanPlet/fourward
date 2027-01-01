@@ -11,7 +11,11 @@ extends Node
 ## one shot whose way has a cut of the camera (KI-050).
 ##
 ## The ticks are found by a first pass over a race of the same set-up, with fixed rules (`shows`):
-## the same script gives the same ticks in every run. At each planned tick the fixture measures
+## the same script gives the same ticks in every run. The first pass keeps, per shot, the first
+## tick that its rule accepts and the ticks after it while the rule holds (at most
+## `MAX_WAIT_SECONDS`). A shot is taken at the first of those ticks at which no drawn hazard box
+## lies on a line of sight from the camera to the racer (hazards have no collider for the camera,
+## TD-038 item 6; KI-051), so that each picture shows its racer. At that tick the fixture measures
 ## where the racer and the horizon lie in the picture, checks the drawn state, waits for the frame
 ## and saves it. With `--cmp-dir` it saves one comparison sheet per reference, pitch page 8 and
 ## 01_player_perspective.png, beside the split and the elevated branch: first greybox evidence
@@ -56,6 +60,7 @@ const RES_PREFIX: String = "res://"
 const HEADLESS_DISPLAY: String = "headless"
 const LABEL_TEXT: String = "TEMPORARY GREYBOX: Phase 03 course drawn from data, placeholder racer"
 const LABEL_NOTE: String = "not production art"
+const ULTRAWIDE_PREFIX: String = "uw_"
 const DEBUG_SHOW_METHOD: StringName = &"set_collision_display_visible"
 ## Frames that are drawn after the state was set and before the image is taken.
 const SETTLE_FRAMES: int = 2
@@ -114,6 +119,12 @@ const DECK_EPSILON_M: float = 0.001
 ## The placement: metres before the near face of the standing major blocker, in its lane.
 const PLACEMENT_LEAD_M: float = 10.0
 const PLACEMENT_LANE: int = 2
+## The lines of sight go from the camera to the centre and the eight corners of the racer's drawn
+## box, the corners moved inwards to this share of the half sizes (and of the height above the
+## feet), so that the whole racer is seen and not only a part of it.
+const SIGHT_INSET: float = 0.9
+## The longest time that a shot waits inside its rule for a clear view of the racer.
+const MAX_WAIT_SECONDS: float = 4.0
 
 ## The layout of a comparison sheet in pixels: 1920 wide at every window size, panels of 960 x 540
 ## (docs/VISUAL_REFERENCE_MAP.md section 4.5).
@@ -157,6 +168,8 @@ var _lip_s: float = 0.0
 var _curve_s: float = 0.0
 var _major: CollisionProxy = null
 var _rail_starts: Dictionary[int, float] = {}
+## The ids of the proxies whose drawn boxes can hide the racer (every proxy but the pits).
+var _sight_ids: PackedInt32Array = PackedInt32Array()
 
 
 func _ready() -> void:
@@ -175,8 +188,11 @@ func is_finished() -> bool:
 	return _finished
 
 
-## The shots with the ticks that the first pass found (`tick`: the tick whose state is drawn; -1
-## if the race never shows the state), in the order in which they are taken.
+## The shots with the ticks that the first pass found, in the order in which they are taken:
+## `first_tick` the first tick whose state the rule accepts (-1 if the race never shows the state),
+## `last_tick` the last one of the ticks after it that the rule accepts without a gap (at most
+## `MAX_WAIT_SECONDS` later), and `tick` the tick whose state is drawn in the picture (the first of
+## them with a clear view, set while the shots are taken).
 func get_plan() -> Array[Dictionary]:
 	return _plan
 
@@ -331,26 +347,32 @@ func _read_course() -> PackedStringArray:
 	for proxy: CollisionProxy in _course.build_proxies():
 		if proxy.is_major() and proxy.schedule == null:
 			_major = proxy
+		if not proxy.is_gap():
+			_sight_ids.append(proxy.id)
 	if _major == null:
 		problems.append("the course has no standing major hazard")
 	return problems
 
 
 ## The first pass: a race of the same set-up per pass, stepped until every shot of the pass has the
-## first tick whose state its rule accepts.
+## first tick whose state its rule accepts and the end of the ticks after it that the rule accepts.
 func _plan_shots() -> Array[Dictionary]:
 	var plan: Array[Dictionary] = []
 	for shot: Dictionary in SHOTS:
 		var planned: Dictionary = shot.duplicate()
-		planned["tick"] = -1
+		planned["first_tick"] = -1
+		planned["last_tick"] = -1
+		planned["closed"] = false
 		plan.append(planned)
 	for pass_index: int in PASSES.size():
 		_plan_pass(pass_index, plan)
+	for planned: Dictionary in plan:
+		planned["tick"] = planned["first_tick"]
 	plan.sort_custom(func(first: Dictionary, second: Dictionary) -> bool:
 		if first["pass"] != second["pass"]:
 			return first["pass"] < second["pass"]
-		if first["tick"] != second["tick"]:
-			return first["tick"] < second["tick"]
+		if first["first_tick"] != second["first_tick"]:
+			return first["first_tick"] < second["first_tick"]
 		return first["id"] < second["id"])
 	return plan
 
@@ -368,6 +390,7 @@ func _plan_pass(pass_index: int, plan: Array[Dictionary]) -> void:
 		open += 1 if planned["pass"] == pass_index else 0
 	var to_place: bool = PASSES[pass_index].get("placed", false)
 	var last_tick: int = simulation.get_start_tick() + simulation.get_limit_ticks()
+	var wait_ticks: int = ceili(MAX_WAIT_SECONDS / _tick_seconds)
 	while open > 0 and simulation.get_tick() < last_tick:
 		player.write_frame(simulation.get_tick(), inputs)
 		simulation.step(inputs)
@@ -378,8 +401,17 @@ func _plan_pass(pass_index: int, plan: Array[Dictionary]) -> void:
 				return
 			continue
 		for planned: Dictionary in plan:
-			if planned["pass"] == pass_index and planned["tick"] < 0 and shows(planned, state):
-				planned["tick"] = state.tick
+			if planned["pass"] != pass_index or planned["closed"]:
+				continue
+			var accepted: bool = shows(planned, state)
+			if planned["first_tick"] < 0:
+				if accepted:
+					planned["first_tick"] = state.tick
+					planned["last_tick"] = state.tick
+			elif accepted and state.tick - planned["first_tick"] <= wait_ticks:
+				planned["last_tick"] = state.tick
+			else:
+				planned["closed"] = true
 				open -= 1
 		if state.phase == RaceState.Phase.ENDED:
 			break
@@ -437,12 +469,18 @@ func _run() -> void:
 		for planned: Dictionary in _plan:
 			if planned["pass"] != pass_index:
 				continue
-			if planned["tick"] < 0:
+			if planned["first_tick"] < 0:
 				_failed_checks += 1
 				_say("ROUTE_CAPTURE_SHOT id=%s state=%s tick=none check=failed file=none"
 						% [planned["id"], planned["state"]])
 				continue
+			# A shot whose ticks an earlier shot of its rule has entered starts at the drawn tick.
+			planned["tick"] = maxi(planned["first_tick"], driver.get_previous_state().tick)
 			var cuts: int = _advance_to(planned["tick"])
+			while (_hiding_proxy() >= 0 and planned["tick"] < planned["last_tick"]
+					and driver.is_running()):
+				planned["tick"] += 1
+				cuts += _advance_to(planned["tick"])
 			var debug_tools: Node = _shell.get_context().debug_tools
 			var collision: bool = planned.get("collision", false)
 			if debug_tools != null and debug_tools.has_method(DEBUG_SHOW_METHOD):
@@ -535,12 +573,15 @@ func _measure(planned: Dictionary, size: Vector2i, cuts: int, display_ok: bool) 
 	level.y = 0.0
 	var horizon: Vector3 = ViewProjection.place(view, tan_half, aspect,
 			camera.global_position + level.normalized() * FAR_AWAY_M)
+	var hidden_by: int = _hiding_proxy()
 	var state_ok: bool = (drawn.tick == planned["tick"] and shows(planned, drawn)
 			and is_equal_approx(racer.get_drawn_s(), motion.s)
-			and margins.x >= 0.0 and margins.y >= 0.0 and display_ok
+			and margins.x >= 0.0 and margins.y >= 0.0 and display_ok and hidden_by < 0
 			and cuts == (1 if planned.get("cut", false) else 0))
 	return {
 		"id": planned["id"], "state": planned["state"], "tick": planned["tick"],
+		"first_tick": planned["first_tick"], "last_tick": planned["last_tick"],
+		"hidden_by": hidden_by,
 		"race_tick": drawn.tick - drawn.start_tick, "script": PASSES[pass_index]["name"],
 		"seed": _recordings[pass_index].race_seed, "check": state_ok, "route": motion.route_id,
 		"s": motion.s, "lateral": motion.lateral, "height": motion.height, "mode": motion.mode,
@@ -549,6 +590,46 @@ func _measure(planned: Dictionary, size: Vector2i, cuts: int, display_ok: bool) 
 		"racer": bounds, "horizon_y": horizon.y, "collision": planned.get("collision", false),
 		"file": "",
 	}
+
+
+## The id of the first hazard whose drawn box crosses a line of sight from the camera to the racer
+## (`SIGHT_INSET`), or -1 if every line is clear. The boxes are the meshes of the proxy visuals
+## of `CourseVisuals` with their children (the roof of a moving blocker), each tested in its own
+## coordinates, so a box that turns with a curve is tested as drawn.
+func _hiding_proxy() -> int:
+	var eye: Vector3 = _screen.get_camera().global_position
+	var racer: RacerStandIn = _screen.get_racer()
+	var height: float = racer.get_drawn_body_height()
+	var targets: PackedVector3Array = PackedVector3Array([racer.global_transform
+			* Vector3(0.0, 0.5 * height, 0.0)])
+	for corner: Vector3 in _body_corners(racer):
+		var inset: Vector3 = Vector3(corner.x * SIGHT_INSET,
+				lerpf(0.5 * height, corner.y, SIGHT_INSET), corner.z * SIGHT_INSET)
+		targets.append(racer.global_transform * inset)
+	var visuals: CourseVisuals = _screen.get_visuals()
+	for proxy_id: int in _sight_ids:
+		var node: MeshInstance3D = visuals.proxy_node(proxy_id)
+		if node == null or not node.is_visible_in_tree():
+			continue
+		if _crosses(node, eye, targets):
+			return proxy_id
+		for child: Node in node.get_children():
+			if child is MeshInstance3D and _crosses(child as MeshInstance3D, eye, targets):
+				return proxy_id
+	return -1
+
+
+## True if the box of the mesh of `node` crosses a segment from `eye` to one of `targets`.
+static func _crosses(node: MeshInstance3D, eye: Vector3, targets: PackedVector3Array) -> bool:
+	if node.mesh == null:
+		return false
+	var box: AABB = node.mesh.get_aabb()
+	var inverse: Transform3D = node.global_transform.affine_inverse()
+	var local_eye: Vector3 = inverse * eye
+	for target: Vector3 in targets:
+		if box.intersects_segment(local_eye, inverse * target) != null:
+			return true
+	return false
 
 
 ## The eight corners of the box of the stand-in racer, in its own coordinates.
@@ -565,11 +646,13 @@ func _body_corners(racer: RacerStandIn) -> PackedVector3Array:
 
 func _shot_line(record: Dictionary) -> String:
 	var racer: Rect2 = record["racer"]
-	return ("ROUTE_CAPTURE_SHOT id=%s state=%s script=%s seed=%d tick=%d race_seconds=%.3f"
+	return ("ROUTE_CAPTURE_SHOT id=%s state=%s script=%s seed=%d tick=%d first_tick=%d"
+			+ " last_tick=%d hidden_by=%d race_seconds=%.3f"
 			+ " route=%d s=%.3f lateral=%.3f height=%.3f mode=%d recovery=%d rail=%d cuts=%d"
 			+ " lift=%.3f share=%.3f racer_x=%.3f..%.3f racer_y=%.3f..%.3f horizon_y=%.3f"
 			+ " route_display=%s check=%s file=%s") % [record["id"], record["state"],
-			record["script"], record["seed"], record["tick"],
+			record["script"], record["seed"], record["tick"], record["first_tick"],
+			record["last_tick"], record["hidden_by"],
 			float(record["race_tick"]) * _tick_seconds, record["route"], record["s"],
 			record["lateral"], record["height"], record["mode"], record["recovery"],
 			record["rail"], record["cuts"], record["lift"], record["share"], racer.position.x,
@@ -599,7 +682,10 @@ func _grab() -> Image:
 func _keep(image: Image, record: Dictionary, size: Vector2i) -> String:
 	if image == null:
 		return "not-saved(%s)" % _grab_problem
-	var path: String = _out_dir.path_join("%s_%s_%s_%dx%d.png" % [record["id"], SUBJECT,
+	# A window wider than 16:9 is the layout check of docs/VISUAL_REFERENCE_MAP.md section 4.1,
+	# named `uw_...` by section 4.3.
+	var path: String = _out_dir.path_join("%s%s_%s_%s_%dx%d.png" % [
+			ULTRAWIDE_PREFIX if _is_ultrawide(size) else "", record["id"], SUBJECT,
 			record["state"], size.x, size.y])
 	var problem: String = _save_png(image, path)
 	if problem != "":
@@ -632,11 +718,11 @@ func _camera_text() -> String:
 			camera.pitch_down_degrees]
 
 
-## The text at the bottom of every picture of the window.
+## The text at the top of every picture of the window.
 func _label_text(record: Dictionary) -> String:
-	return "%s | %s\n%s %s tick %d | %s seed %d | %s%s" % [LABEL_TEXT, LABEL_NOTE, record["id"],
-			record["state"], record["tick"], record["script"], record["seed"], _camera_text(),
-			" | F3 route display" if record["collision"] else ""]
+	return "%s | %s\n%s %s tick %d | %s seed %d%s\n%s" % [LABEL_TEXT, LABEL_NOTE, record["id"],
+			record["state"], record["tick"], record["script"], record["seed"],
+			" | F3 route display" if record["collision"] else "", _camera_text()]
 
 
 ## The record of a compared shot, or an empty one.
@@ -660,7 +746,7 @@ func _save_comparison(reference: Dictionary, size: Vector2i) -> String:
 	var layout_size: Vector2i = Vector2i(2 * PANEL_SIZE.x, CMP_HEADER_PX + 2 * (CMP_LABEL_PX
 			+ PANEL_SIZE.y) + CMP_FOOTER_PX)
 	var layout: Control = _make_layout(layout_size)
-	var ultrawide: bool = size.x * 9 > size.y * 16 + 9
+	var ultrawide: bool = _is_ultrawide(size)
 	layout.add_child(_make_text(("FIRST GREYBOX EVIDENCE ONLY: route vocabulary and framing beside"
 			+ " a reference; C08 and E02 stay Phase 08 acceptance (docs/VISUAL_REFERENCE_MAP.md)."
 			+ "\nThe in-engine panels show %s: %s.%s") % [LABEL_TEXT, LABEL_NOTE,
@@ -707,6 +793,11 @@ func _save_comparison(reference: Dictionary, size: Vector2i) -> String:
 		return "not-saved(%s)" % problem
 	_saved += 1
 	return path
+
+
+## True for a window wider than 16:9 (with one pixel of room).
+static func _is_ultrawide(size: Vector2i) -> bool:
+	return size.x * 9 > size.y * 16 + 9
 
 
 ## The reference scaled uniformly to the height of a panel; a missing pixel column is padded and an
@@ -795,6 +886,8 @@ func _render_layout(layout: Control, layout_size: Vector2i) -> Image:
 	return image
 
 
+## The label of the pictures: at the top centre, between the rank panel and the race panel and
+## above the horizon, so that it covers no part of the HUD (as in scripts/capture/hud_capture.gd).
 func _add_label() -> void:
 	var layer: CanvasLayer = CanvasLayer.new()
 	layer.name = "CaptureLabel"
@@ -802,17 +895,15 @@ func _add_label() -> void:
 	add_child(layer)
 	_label = Label.new()
 	_label.name = "Label"
-	_label.anchor_top = 1.0
-	_label.anchor_bottom = 1.0
-	_label.anchor_right = 1.0
-	_label.offset_left = 24.0
-	_label.offset_top = -92.0
-	_label.offset_bottom = -16.0
-	_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	_label.add_theme_font_size_override(&"font_size", 24)
+	_label.anchor_left = 0.25
+	_label.anchor_right = 0.75
+	_label.offset_top = 4.0
+	_label.offset_bottom = 84.0
+	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_label.add_theme_font_size_override(&"font_size", 17)
 	_label.add_theme_color_override(&"font_color", TEXT_COLOR)
 	_label.add_theme_color_override(&"font_outline_color", OUTLINE_COLOR)
-	_label.add_theme_constant_override(&"outline_size", 8)
+	_label.add_theme_constant_override(&"outline_size", 6)
 	layer.add_child(_label)
 
 

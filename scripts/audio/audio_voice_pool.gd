@@ -56,6 +56,30 @@ func request(cue_id: StringName, priority: int, seconds: float) -> int:
 	return voice
 
 
+## A voice that plays keeps its cue for `seconds` from now (task 03-traversal-audio-cues: the hold
+## of a loop after a confirmation of its fact). Its priority and its age stay. Returns whether the
+## voice played.
+func renew(voice: int, seconds: float) -> bool:
+	if not is_active(voice) or not is_finite(seconds) or seconds <= 0.0:
+		return false
+	_left[voice] = seconds
+	return true
+
+
+## A voice is free again at once (a loop that stopped). Returns whether it played.
+func release(voice: int) -> bool:
+	if not is_active(voice):
+		return false
+	_left[voice] = 0.0
+	return true
+
+
+## The number of the request that a voice plays, from 1 (0 before its first): the newest request
+## has the highest. A cue that another cue replaced on its voice has lost it.
+func serial_of(voice: int) -> int:
+	return _serials[voice]
+
+
 ## One frame of `frame_seconds`: a voice whose cue has played out is free again.
 func advance(frame_seconds: float) -> void:
 	if not is_finite(frame_seconds) or frame_seconds <= 0.0:

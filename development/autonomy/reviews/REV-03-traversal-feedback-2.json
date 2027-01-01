@@ -1,0 +1,229 @@
+{
+  "recorded_at": "2027-01-01T10:05:29Z",
+  "valid": true,
+  "validation_errors": [],
+  "verdict": {
+    "task_id": "REV-03-traversal-feedback",
+    "reviewed_task_id": "03-traversal-feedback",
+    "reviewed_sha": "c2d59432b647d625b106aa3a6419694fbd77c1e2",
+    "verdict": "PASS",
+    "criteria": [
+      {
+        "id": "AC1",
+        "requirement": "The GRIND, transfer and route-transition callouts appear only for confirmed grants of the local racer, each with its own shape and label outside the centre corridor (tests/ui); the draft indicator shows only while a draft accrues and is off with reduced effects",
+        "status": "PASS",
+        "evidence": [
+          "scripts/ui/hud_callout_model.gd:132-146 (kind_of: perfect_action rail_grind -> GRIND; route_transition -> RAIL TRANSFER when the id is a course rail-transfer id, else ROUTE TRANSITION; GOLD STEP only from powerstep_qualified gold_step)",
+          "scripts/ui/hud_callout_model.gd:170-171 (events of another race or racer ignored); a refused grant publishes no event (flow_economy.gd:537-553, no ledger append, no GRANTED change)",
+          "scripts/ui/hud_callout_model.gd:207-231 and :295-314 (update/_amount_of: each callout takes the FLOW of its own grant by ledger key; label alone only when its own grant paid 0 or the ledger cannot prove it)",
+          "scripts/ui/hud_draft_indicator.gd:53-101 (shown from draft_started to draft_ended of the local racer only; never with reduced effects); scripts/ui/race_hud.gd set_reduced_effects -> _draft.set_reduced",
+          "Session 3 tools/dev/run_tests: tests/ui/test_flow_hud.gd tests=4 failed=0 (incl. new test_each_callout_shows_the_flow_of_its_own_grant_in_a_tick_of_several_grants, cases a-f + missing key), tests/ui/test_traversal_hud.gd tests=3 failed=0, tests/ui/test_ui_theme.gd tests=5 failed=0",
+          "development/autonomy/evidence/03-traversal-feedback/captures/traversal_{1920x1080,1280x720,2560x1080}/rail_transfer.png: 'GRIND +10 FLOW' over 'RAIL TRANSFER +20 FLOW', each with its own purple mark, above the FLOW panel, centre corridor clear; traversal_1920x1080/draft.png: DRAFT plate beside the FLOW panel on the bottom edge"
+        ],
+        "notes": "The shape, label, placement and draft-indicator conditions were already met in the first round. The FLOW shown on the rail callouts is now bound to the real awarded value (ISSUE-1 repaired). I confirmed that the pairing invariant holds in the simulation code: one GRANTED change per ledger append, published in append order, with draft points after the racer's own changes."
+      },
+      {
+        "id": "AC2",
+        "requirement": "Rail lean and grind sparks stay at or below their caps over a scripted technical race (tests/racers); the HUD progress never jumps at a merge (test on the Phase 03 course)",
+        "status": "PASS",
+        "evidence": [
+          "Session 3: tools/dev/run_tests -- --long --filter=res://tests/racers/test_traversal_effects.gd -> exit 0, tests=3 failed=0; TRAVERSAL_TECHNICAL_RACE frames=3387 grind_frames=534 lean_frames=564 roll_most_deg=14.219 sparks_most=13 cap=16 route_changes=4; TRAVERSAL_GRIND_SPARKS reduced most=4 cap=4",
+          "Same run: TRAVERSAL_RAIL_CALLOUTS transfer_tick=1915 callouts=[1130:ROUTE TRANSITION +40 FLOW, 1626:GRIND +10 FLOW, 1915:GRIND +10 FLOW, 1915:RAIL TRANSFER +20 FLOW, 2108:GRIND +20 FLOW], each checked against the skill-log GRANTED record of its key (tests/racers/test_traversal_effects.gd:260-290)",
+          "tests/racers/test_traversal_effects.gd:219-245 (every frame: roll <= 16 deg cap, sparks <= cap, progress rise bounded by the way travelled and equal to the mapped position)",
+          "Session 3 default run: TRAVERSAL_HUD_MERGES joins=2 steepest_slope=1.5000; tests/ui/test_traversal_hud.gd tests=3 failed=0"
+        ],
+        "notes": "Reproduced independently in all three review sessions with identical numbers. The amount check that the builder had relaxed is restored and passes."
+      },
+      {
+        "id": "AC3",
+        "requirement": "The FLOW effects of one racer use at most three MultiMeshInstance3D nodes; caps, drawn instance counts and pinned hashes are unchanged; before/after captures of the Phase 02 effect states differ by no more pixels than stated and explained; the draw calls of the effects before and after are recorded",
+        "status": "PASS",
+        "evidence": [
+          "scripts/app/race_screen.gd:88 (_effects.layout = RacerEffects.Layout.MERGED)",
+          "Session 3 fresh render: tools/dev/capture res://development/autonomy/evidence/REV-03-traversal-feedback/capture_effects.gd --resolution 1280x720 -- --label=merged_s3 --layout=merged -> saved=4 multimeshes_per_racer=3; drawn [24,0,0,1,0,0,2,20,0]x4 @400, [0,24,0,0,2,0,1,20,0]x4 @1250, [0,0,24,0,0,3,0,20,20]x4 @2350/@3290",
+          "Session 3 compare_dirs.gd fresh MERGED vs 02-phase02-performance-fix1-2/captures_after3 -> differing=0 beyond_2_levels=0 max_level=0 at all 4 frames (development/autonomy/evidence/REV-03-traversal-feedback/diff_s3_merged_vs_committed/)",
+          "Session 3 default run: RACER_EFFECTS_CAPS most={sparks 19, pips 3, trail 20, accent 13} caps={24,3,20,20} (unchanged); RACER_EFFECTS_MERGED per-part maxima; test_racer_effects.gd tests=6 failed=0",
+          "Pinned-hash suites pass in the session 3 run (test_recorded_scripts, test_race_determinism, test_free_run, test_hazard_run); no simulation file is in git status",
+          "development/autonomy/evidence/03-traversal-feedback/draw_calls_smoke.txt and docs/KNOWN_ISSUES.md:448 (259.38 none / 277.54 PER_SHAPE / 271.38 MERGED; effects 18.16 -> 12.00 draw calls)"
+        ],
+        "notes": "The stated difference is 0 pixels, and 0 was measured on a fresh render of the current tree. No effects file changed after the previous review's render, and the repair touched only HUD, test and doc files. The draw calls come from an editor-binary smoke run, as the task specifies; the gate measurement belongs to 03-phase03-performance."
+      },
+      {
+        "id": "AC4",
+        "requirement": "Captures and comparison sheets at the three sizes are saved and described in CAPTURES.md; KI-071 is updated with the change and its measured draw calls",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/03-traversal-feedback/captures/traversal_{1920x1080,1280x720,2560x1080}/{route_transition,grind,grind_callout,rail_transfer,draft}.png (15 files; rail_transfer retaken 11:33-11:34 by the repair)",
+          "Session 3 re-render tools/dev/capture res://development/autonomy/evidence/REV-03-traversal-feedback/capture_rail_transfer.gd --resolution 1920x1080 -- --size=1920x1080: every TRAVERSAL_SHOT line equal to the repair's log; compare_pair.gd vs the committed retake -> differing=0 of 2,073,600 (the retake is not stale)",
+          "development/autonomy/evidence/03-traversal-feedback/comparisons/cmp_traversal_{page-07,17-live-race}_{1920x1080,1280x720,2560x1080}.png (6 sheets recomposed 11:36 with the retake; all six opened)",
+          "development/autonomy/evidence/03-traversal-feedback/CAPTURES.md:13-19, 39, 52, 68-73, 84-95 (retake, table row, what was seen, superseded and recomposed notes)",
+          "development/autonomy/evidence/03-traversal-feedback-fix1-1/capture_rail_transfer_log.txt (commands and full output of the retake and sheets)",
+          "docs/KNOWN_ISSUES.md:448 KI-071 'Next fix, task 03-traversal-feedback' paragraph (MERGED change and measured draw calls)"
+        ],
+        "notes": "The captures are real in-engine renders labelled PROTOTYPE with temporary assets, as the task description requires ('labelled in-engine with temporary assets'). That makes them valid for mechanics only, per 13 section 3."
+      },
+      {
+        "id": "AC5",
+        "requirement": "tools/dev/import and tools/dev/run_tests exit 0 with failed=0; run_msec recorded under 60 s",
+        "status": "PASS",
+        "evidence": [
+          "Session 3 tools/dev/import: exit 0; first_scan_filesystem and loading_editor_layout [ DONE ]; no error line",
+          "Session 3 tools/dev/run_tests: exit 0; TESTS_SUMMARY suites=152 tests=1068 failed=0; TESTS_INFO passed=1068 skipped=0 engine_warnings=0; TESTS_DURATION run_msec=59453; only the 3 deliberate probe ERROR blocks",
+          "development/autonomy/evidence/03-traversal-feedback-fix1-1/COMMANDS.md 3.5 (repair final run run_msec=59470, failed=0) and 3.3 (whole long run 1101 tests failed=0)"
+        ],
+        "notes": "run_msec is 547 ms under 60 s. The margin is still thin (KI-066, OPEN under D-030), but the criterion is met with current evidence."
+      },
+      {
+        "id": "VM-UI-HUD",
+        "requirement": "13 section 3 UI and HUD row (mandatory): hierarchy, anchors, scale, legible spacing and contrast, real state binding, responsive aspect ratio, unobscured path; VISUAL_REFERENCE_MAP section 5 item 7 (callouts with the value actually awarded); 08 section 5 'UI state is real'",
+        "status": "PASS",
+        "evidence": [
+          "Fourward_Development_Pack_V5_3/references/approved_pitch/17_live_race.png vs traversal captures: place/standings top-left, race/time top-right, FLOW bottom-left, km/h bottom-right, angular dark panels kept at 1920x1080, 1280x720 and 2560x1080",
+          "Real state binding: traversal_{1920x1080,1280x720,2560x1080}/rail_transfer.png show GRIND +10 FLOW and RAIL TRANSFER +20 FLOW = resources/flow/flow_config.tres rail_grind_flow 10 / route_transition_flow 20, and the skill-log records checked by tests/racers/test_traversal_effects.gd",
+          "comparisons/cmp_traversal_17-live-race_2560x1080.png and cmp_traversal_page-07_2560x1080.png (ultrawide layout holds; centre corridor clear)",
+          "Purple callout marks follow the RAIL GRIND heading of approved_pitch/page-07.png; states are told apart by shape and label, not by colour alone"
+        ],
+        "notes": "The real-state-binding failure of the first round is fixed. Temporary HUD art is allowed by this task and labelled (final HUD art is Phase 09), so final-art acceptance is not judged here."
+      },
+      {
+        "id": "VM-MOTION-VFX",
+        "requirement": "13 section 3 Motion and VFX row: motion review via capture or sampled sequence, readability, no obstruction, effects follow the approved direction and support reduced effects",
+        "status": "PASS",
+        "evidence": [
+          "development/autonomy/evidence/03-traversal-feedback/captures/traversal_1920x1080/grind.png (lean -8.6 deg, pink grind sparks at the shoes, centre clear)",
+          "Long test samples all 3387 frames of the technical race for roll, sparks and progress (session 3 output under AC2)",
+          "Reduced effects: grind sparks most=4 cap=4; draft plate never shown (scripts/ui/hud_draft_indicator.gd:74-101)"
+        ],
+        "notes": "Judged at mechanics level only: the sparks are temporary and the lean rolls the placeholder model with existing clips, as the task specifies. Final grind effects are Phase 09; posed grind animation is Phase 07."
+      },
+      {
+        "id": "VM-ATHLETES",
+        "requirement": "13 section 3 Athletes row",
+        "status": "N/A",
+        "evidence": [
+          "development/autonomy/tasks.json:22501 (task: lean of the placeholder racer, existing clips, no new animation asset)",
+          "development/autonomy/evidence/03-traversal-feedback/CAPTURES.md known differences (placeholder Phase 01 rig; style-C athletes Phase 07)"
+        ],
+        "notes": "This task adds no athlete art; it only rolls the existing placeholder model, as instructed."
+      },
+      {
+        "id": "VM-METRO",
+        "requirement": "13 section 3 Metro Madness row",
+        "status": "N/A",
+        "evidence": [
+          "development/autonomy/evidence/03-traversal-feedback/CAPTURES.md known differences (greybox; Metro Madness art Phase 08)"
+        ],
+        "notes": "This task adds no environment art; the captures use the Phase 03 greybox course."
+      },
+      {
+        "id": "VM-PERFORMANCE",
+        "requirement": "13 section 3 Performance row (exported benchmarks)",
+        "status": "N/A",
+        "evidence": [
+          "development/autonomy/tasks.json:22501 ('this is not a gate measurement, which task 03-phase03-performance makes on exported builds')",
+          "development/autonomy/evidence/03-traversal-feedback/draw_calls_smoke.txt (real measured smoke numbers, recorded under AC3)"
+        ],
+        "notes": "The exported gate measurement belongs to 03-phase03-performance. This task had to record real draw calls, which it did."
+      },
+      {
+        "id": "ISSUE-1-REPAIR",
+        "requirement": "Repair of callout-flow-misattributed-at-rail-transfer (REV-03-traversal-feedback-1.json): each skill callout shows the FLOW of its own grant; label alone only when its own grant paid 0; passive grants never added to a callout",
+        "status": "PASS",
+        "evidence": [
+          "scripts/ui/hud_callout_model.gd:170-231, 295-314; scripts/ui/race_hud.gd show_state -> _callout_model.update(state)",
+          "Invariant in code: scripts/flow/flow_economy.gd:551-613, scripts/race/race_simulation.gd:366-370 and 614-652, scripts/flow/slipstream_judge.gd:220-232, scripts/app/simulation_driver.gd:154-167, scripts/app/race_screen.gd:220; scripts/benchmark/bench_stress_actors.gd:588 also calls show_state",
+          "tests/ui/test_flow_hud.gd cases (a) GRIND +10 / RAIL TRANSFER +20, (b) draft point not added, (c) shared Gold Step label alone, (d) dodge paid before grind, (e) cashout not added, (f) two Powersteps, plus a missing ledger key; _play_script checks every callout against the skill log",
+          "Session 3: tools/dev/run_tests -- --long --filter=res://tests/capture/test_flow_capture.gd -> exit 0 tests=3 failed=0 (Phase 02 callout capture unaffected)",
+          "docs/TECHNICAL_PLAN.md:3159-3161 (TD-054 item 5 narrowed) and :4382-4404, 4449-4454 (TD-064 item 1 and alternatives); docs/FLOW_SYSTEM.md:1448-1460, 2149"
+        ],
+        "notes": "The pairing is exact, not first-in-first-out. It handles the validator paying a dodge before the rails while publishing its event after theirs. It falls back to labels alone when the ledger cannot prove an amount, and it re-syncs on the next state."
+      }
+    ],
+    "issues": [],
+    "images_inspected": [
+      "development/autonomy/evidence/03-traversal-feedback/captures/traversal_1920x1080/rail_transfer.png",
+      "development/autonomy/evidence/03-traversal-feedback/captures/traversal_1280x720/rail_transfer.png",
+      "development/autonomy/evidence/03-traversal-feedback/captures/traversal_2560x1080/rail_transfer.png",
+      "development/autonomy/evidence/03-traversal-feedback/captures/traversal_1920x1080/draft.png",
+      "development/autonomy/evidence/03-traversal-feedback/captures/traversal_1920x1080/grind.png",
+      "development/autonomy/evidence/03-traversal-feedback/comparisons/cmp_traversal_page-07_1920x1080.png",
+      "development/autonomy/evidence/03-traversal-feedback/comparisons/cmp_traversal_17-live-race_1920x1080.png",
+      "development/autonomy/evidence/03-traversal-feedback/comparisons/cmp_traversal_page-07_1280x720.png",
+      "development/autonomy/evidence/03-traversal-feedback/comparisons/cmp_traversal_17-live-race_1280x720.png",
+      "development/autonomy/evidence/03-traversal-feedback/comparisons/cmp_traversal_page-07_2560x1080.png",
+      "development/autonomy/evidence/03-traversal-feedback/comparisons/cmp_traversal_17-live-race_2560x1080.png",
+      "development/autonomy/evidence/REV-03-traversal-feedback/captures/traversal_1920x1080/rail_transfer.png",
+      "development/autonomy/evidence/REV-03-traversal-feedback/captures/phase02_effects_merged_s3/frame_2350.png",
+      "Fourward_Development_Pack_V5_3/references/approved_pitch/page-07.png",
+      "Fourward_Development_Pack_V5_3/references/approved_pitch/17_live_race.png"
+    ],
+    "commands_run": [
+      {
+        "command": "git status",
+        "outcome": "Matches the session-start snapshot (builder + repair files modified/untracked as listed)"
+      },
+      {
+        "command": "git diff HEAD -- scripts/ui/hud_callout_model.gd",
+        "outcome": "Per-tick sum replaced by pairing each callout with its own grant via FlowComponent.ledger_keys (update, _amount_of, action_code_of, MAX_WAITING_GRANTS=64)"
+      },
+      {
+        "command": "git diff HEAD -- scripts/ui/race_hud.gd",
+        "outcome": "show_state calls _callout_model.update(state); draft indicator bound, reset and reduced-effects aware"
+      },
+      {
+        "command": "git diff HEAD -- tests/ui/test_flow_hud.gd",
+        "outcome": "New test with cases a-f + missing ledger key; _play_script checks every callout amount against the skill log"
+      },
+      {
+        "command": "ls -la --time-style=full-iso (repair code, tests, traversal captures, comparisons, CAPTURES.md)",
+        "outcome": "rail_transfer retaken 11:33-11:34, sheets 11:36, CAPTURES.md 11:37; hud_callout_model.gd/test_flow_hud.gd 11:40 (comment rewrap per repair log 2.7), so I re-rendered to rule out a stale picture"
+      },
+      {
+        "command": "tools/dev/import",
+        "outcome": "exit 0; first_scan_filesystem and loading_editor_layout [ DONE ]; no error line"
+      },
+      {
+        "command": "tools/dev/run_tests",
+        "outcome": "exit 0; TESTS_SUMMARY suites=152 tests=1068 failed=0; passed=1068 skipped=0 engine_warnings=0; run_msec=59453; only 3 deliberate probe ERROR blocks; RACER_EFFECTS_CAPS unchanged; TRAVERSAL_HUD_MERGES joins=2 steepest_slope=1.5000"
+      },
+      {
+        "command": "tools/dev/run_tests -- --long --filter=res://tests/racers/test_traversal_effects.gd",
+        "outcome": "exit 0; tests=3 failed=0; transfer_tick=1915 GRIND +10 FLOW and RAIL TRANSFER +20 FLOW; frames=3387 roll_most_deg=14.219 sparks_most=13 cap=16 route_changes=4; reduced sparks most=4 cap=4"
+      },
+      {
+        "command": "tools/dev/run_tests -- --long --filter=res://tests/capture/test_flow_capture.gd",
+        "outcome": "exit 0; tests=3 failed=0 (Phase 02 callout capture still works with update-based callouts)"
+      },
+      {
+        "command": "tools/dev/capture res://development/autonomy/evidence/REV-03-traversal-feedback/capture_rail_transfer.gd --resolution 1920x1080 -- --size=1920x1080",
+        "outcome": "exit 0; D3D12 RTX 3080 Ti; every TRAVERSAL_SHOT line equal to the repair's log; rail_transfer tick=1922 callouts=[RAIL TRANSFER +20 FLOW, GRIND +10 FLOW]; saved=1"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/REV-03-traversal-feedback/compare_pair.gd -- --before=res://development/autonomy/evidence/03-traversal-feedback/captures/traversal_1920x1080/rail_transfer.png --after=res://development/autonomy/evidence/REV-03-traversal-feedback/captures/traversal_1920x1080/rail_transfer.png --diff=res://development/autonomy/evidence/REV-03-traversal-feedback/diff_rail_transfer_1920x1080.png",
+        "outcome": "exit 0; differing=0 of 2,073,600 pixels (the committed retake is the current tree's picture)"
+      },
+      {
+        "command": "ls -la --time-style=full-iso (effects scripts, merged shaders, race_screen.gd, HUD files, previous fresh render folders)",
+        "outcome": "All effects files predate the previous review's fresh MERGED render (11:01); the repair did not touch them"
+      },
+      {
+        "command": "tools/dev/capture res://development/autonomy/evidence/REV-03-traversal-feedback/capture_effects.gd --resolution 1280x720 -- --label=merged_s3 --layout=merged",
+        "outcome": "exit 0; saved=4 multimeshes_per_racer=3; drawn counts equal to the PER_SHAPE record at all 4 frames"
+      },
+      {
+        "command": "tools/dev/godot --headless -s res://development/autonomy/evidence/03-traversal-feedback/compare_dirs.gd -- --before=res://development/autonomy/evidence/02-phase02-performance-fix1-2/captures_after3 --after=res://development/autonomy/evidence/REV-03-traversal-feedback/captures/phase02_effects_merged_s3 --diff=res://development/autonomy/evidence/REV-03-traversal-feedback/diff_s3_merged_vs_committed",
+        "outcome": "exit 0; differing=0 beyond_2_levels=0 max_level=0 at frames 400, 1250, 2350, 3290"
+      },
+      {
+        "command": "git status --porcelain",
+        "outcome": "Identical to the session-start status; my files are only inside development/autonomy/evidence/REV-03-traversal-feedback/"
+      }
+    ],
+    "reason": "The repair of ISSUE-1 (callout-flow-misattributed-at-rail-transfer) is correct and verified. Each callout now shows the FLOW of its own grant, found by reward key in the ledger of the state copy. I checked the pairing invariant in the simulation code: one GRANTED change per ledger append, published in append order, draft points after, and refused grants append nothing. The HUD gets the state after the published tick on the race screen, in the benchmark and in every capture harness. The new tests cover the transfer, draft-point, shared-Gold-Step, dodge-before-grind, cashout and two-Powerstep cases. The long technical race checks every rail callout against the skill log and shows GRIND +10 FLOW and RAIL TRANSFER +20 FLOW at the transfer tick. My fresh 1920x1080 render of the current tree is pixel-identical to the committed retake (0 of 2,073,600 pixels differ). All three retakes and all six recomposed sheets were opened. I reproduced every acceptance criterion on the current tree. Import exits 0. The full run exits 0 with failed=0 and run_msec=59453. The long traversal test keeps roll at most 14.219 deg (cap 16) and sparks at most 13/16 (4/4 reduced), and progress does not jump at either merge. A fresh MERGED render uses 3 multimeshes per racer, its drawn counts are unchanged, and it is pixel-identical to the committed Phase 02 pictures. Caps and pinned hashes are unchanged. KI-071 records the 18.16 -> 12.00 draw-call change, and CAPTURES.md describes the captures and sheets at three sizes. The captures are labelled prototype captures with temporary assets, which is what this Phase 03 mechanics task asks for; final art is not judged here.",
+    "next_action": "Accept 03-traversal-feedback together with its repair 03-traversal-feedback-fix1-1; the supervisor may commit. Follow-ups are already recorded outside this task's scope: move the benchmark harness (scripts/benchmark) to RacerEffects MERGED before 03-phase03-performance (KI-071, TD-064). The run_msec margin of KI-066 is thin (59453 ms) and stays OPEN under D-030."
+  },
+  "reviewer": {
+    "model": "claude-opus-5-5",
+    "effort": "max"
+  }
+}

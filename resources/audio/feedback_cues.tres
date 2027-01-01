@@ -255,10 +255,120 @@ noise_seed = 7
 peak = 0.7
 volume_db = 0.0
 
+[sub_resource type="Resource" id="Resource_grind_start"]
+script = ExtResource("2_cue")
+cue_id = &"grind_start"
+event_note = "grind_started, tag jump or route"
+priority = 0
+notes_hz = PackedFloat64Array(1174.66, 1567.98)
+sweep_ratio = 0.92
+harmonics = PackedFloat64Array(1.0, 0.0, 0.6, 0.0, 0.35, 0.0, 0.2)
+pitch_scale = 1.0
+note_seconds = 0.05
+attack_seconds = 0.002
+decay_seconds = 0.04
+noise_mix = 0.35
+noise_brightness = 0.8
+noise_seed = 8
+peak = 0.55
+volume_db = -4.0
+loop = false
+hold_seconds = 0.0
+tremolo_hz = 0.0
+tremolo_depth = 0.0
+
+[sub_resource type="Resource" id="Resource_grind_loop"]
+script = ExtResource("2_cue")
+cue_id = &"grind_loop"
+event_note = "loop from grind_started to the end of the grind (grind_ended completed, hop, minor or major; fell; hit; finished; race_ended; a state copy off the rail)"
+priority = 0
+notes_hz = PackedFloat64Array(932.33)
+sweep_ratio = 1.0
+harmonics = PackedFloat64Array(0.6, 0.0, 0.4, 0.0, 0.25)
+pitch_scale = 1.0
+note_seconds = 0.24
+attack_seconds = 0.0
+decay_seconds = 0.24
+noise_mix = 0.7
+noise_brightness = 0.55
+noise_seed = 9
+peak = 0.35
+volume_db = -12.0
+loop = true
+hold_seconds = 0.5
+tremolo_hz = 25.0
+tremolo_depth = 0.35
+
+[sub_resource type="Resource" id="Resource_rail_transfer"]
+script = ExtResource("2_cue")
+cue_id = &"rail_transfer"
+event_note = "perfect_action, tag route_transition, id of a rail transfer started (transfer_started)"
+priority = 0
+notes_hz = PackedFloat64Array(783.99, 1174.66)
+sweep_ratio = 1.25
+harmonics = PackedFloat64Array(1.0, 0.3, 0.15)
+pitch_scale = 1.0
+note_seconds = 0.06
+attack_seconds = 0.003
+decay_seconds = 0.06
+noise_mix = 0.25
+noise_brightness = 0.6
+noise_seed = 10
+peak = 0.5
+volume_db = -4.0
+loop = false
+hold_seconds = 0.0
+tremolo_hz = 0.0
+tremolo_depth = 0.0
+
+[sub_resource type="Resource" id="Resource_route_transition"]
+script = ExtResource("2_cue")
+cue_id = &"route_transition"
+event_note = "perfect_action, tag route_transition, id of a technical connector"
+priority = 0
+notes_hz = PackedFloat64Array(698.46, 880.0, 1396.91)
+sweep_ratio = 1.04
+harmonics = PackedFloat64Array(1.0, 0.45, 0.2, 0.1)
+pitch_scale = 1.0
+note_seconds = 0.065
+attack_seconds = 0.003
+decay_seconds = 0.08
+noise_mix = 0.0
+noise_brightness = 1.0
+noise_seed = 1
+peak = 0.55
+volume_db = -3.0
+loop = false
+hold_seconds = 0.0
+tremolo_hz = 0.0
+tremolo_depth = 0.0
+
+[sub_resource type="Resource" id="Resource_draft_start"]
+script = ExtResource("2_cue")
+cue_id = &"draft_start"
+event_note = "draft_started (quiet)"
+priority = 0
+notes_hz = PackedFloat64Array(293.66)
+sweep_ratio = 1.5
+harmonics = PackedFloat64Array(1.0, 0.25)
+pitch_scale = 1.0
+note_seconds = 0.3
+attack_seconds = 0.06
+decay_seconds = 0.2
+noise_mix = 0.6
+noise_brightness = 0.15
+noise_seed = 11
+peak = 0.3
+volume_db = -12.0
+loop = false
+hold_seconds = 0.0
+tremolo_hz = 0.0
+tremolo_depth = 0.0
+
 [resource]
 script = ExtResource("1_set")
 sample_rate = 44100
 voice_cap = 8
 bus = &"Master"
 combo_tier_ratios = PackedFloat64Array(1.0, 1.122462048309373, 1.259921049894873, 1.334839854170034, 1.498307076876682)
-cues = Array[ExtResource("2_cue")]([SubResource("Resource_perfect_dodge"), SubResource("Resource_perfect_slide"), SubResource("Resource_trick"), SubResource("Resource_clean_landing"), SubResource("Resource_powerstep"), SubResource("Resource_hyperstep"), SubResource("Resource_gold_step"), SubResource("Resource_cashout"), SubResource("Resource_combo_tier"), SubResource("Resource_boost"), SubResource("Resource_overdrive"), SubResource("Resource_ready"), SubResource("Resource_overdrive_ready"), SubResource("Resource_hit")])
+cues = Array[ExtResource("2_cue")]([SubResource("Resource_perfect_dodge"), SubResource("Resource_perfect_slide"), SubResource("Resource_trick"), SubResource("Resource_clean_landing"), SubResource("Resource_powerstep"), SubResource("Resource_hyperstep"), SubResource("Resource_gold_step"), SubResource("Resource_cashout"), SubResource("Resource_combo_tier"), SubResource("Resource_boost"), SubResource("Resource_overdrive"), SubResource("Resource_ready"), SubResource("Resource_overdrive_ready"), SubResource("Resource_hit"), SubResource("Resource_grind_start"), SubResource("Resource_grind_loop"), SubResource("Resource_rail_transfer"), SubResource("Resource_route_transition"), SubResource("Resource_draft_start")])

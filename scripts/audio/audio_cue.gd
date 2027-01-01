@@ -19,6 +19,10 @@ const NOTES_MAX: int = 8
 const HARMONICS_MAX: int = 8
 ## The longest cue that `problems` accepts, in seconds: feedback is brief (01).
 const SECONDS_MAX: float = 1.0
+## The longest hold of a loop that `problems` accepts, in seconds (task 03-traversal-audio-cues).
+const HOLD_SECONDS_MAX: float = 2.0
+## The fastest tremolo that `problems` accepts, in hertz.
+const TREMOLO_HZ_MAX: float = 60.0
 
 ## The key of the cue; `AudioCueRouter` names the cues by these keys.
 @export var cue_id: StringName = &""
@@ -57,14 +61,29 @@ const SECONDS_MAX: float = 1.0
 ## The volume that the player is given, in decibels.
 @export var volume_db: float = 0.0
 
+@export_group("Loop and tremolo")
+## Task 03-traversal-audio-cues (TD-065). A loop cue is one note of `note_seconds` without an
+## envelope that the player repeats without a seam (`AudioStreamWAV.LOOP_FORWARD`): every harmonic
+## and the tremolo make whole cycles in it, and its noise repeats. It plays while its fact holds
+## and holds its voice for at most `hold_seconds` after the last confirmation of that fact.
+@export var loop: bool = false
+@export var hold_seconds: float = 0.0
+## A rise and fall of the level at this rate, `tremolo_depth` deep (0 keeps the level; a one-shot
+## cue with a depth of 0 gives the bytes it gave before the tremolo existed).
+@export var tremolo_hz: float = 0.0
+@export var tremolo_depth: float = 0.0
+
 
 ## The length of the cue in seconds, before the pitch scale of the player.
 func seconds() -> float:
 	return note_seconds * float(notes_hz.size())
 
 
-## How long a voice plays the cue, in seconds: its length at the pitch scale of the player.
+## How long a voice plays the cue, in seconds: its length at the pitch scale of the player; for a
+## loop its hold, the time that it plays without a new confirmation.
 func playing_seconds() -> float:
+	if loop:
+		return hold_seconds
 	return seconds() / pitch_scale if pitch_scale > 0.0 else seconds()
 
 
@@ -104,4 +123,18 @@ func problems() -> PackedStringArray:
 		found.append("%s: noise_brightness must be above 0 and at most 1" % cue_id)
 	if not is_finite(volume_db) or volume_db > 0.0 or volume_db < -40.0:
 		found.append("%s: volume_db must be -40 to 0" % cue_id)
+	if not is_finite(tremolo_hz) or tremolo_hz < 0.0 or tremolo_hz > TREMOLO_HZ_MAX:
+		found.append("%s: tremolo_hz must be 0 to %s" % [cue_id, TREMOLO_HZ_MAX])
+	if not is_finite(tremolo_depth) or tremolo_depth < 0.0 or tremolo_depth > 1.0:
+		found.append("%s: tremolo_depth must be 0 to 1" % cue_id)
+	if loop:
+		if notes_hz.size() != 1:
+			found.append("%s: a loop has one note" % cue_id)
+		if sweep_ratio != 1.0:
+			found.append("%s: a loop holds its pitch (sweep_ratio 1)" % cue_id)
+		if not is_finite(hold_seconds) or hold_seconds <= 0.0 or hold_seconds > HOLD_SECONDS_MAX:
+			found.append("%s: hold_seconds of a loop must be above 0 and at most %s"
+					% [cue_id, HOLD_SECONDS_MAX])
+	elif hold_seconds != 0.0:
+		found.append("%s: only a loop has hold_seconds" % cue_id)
 	return found

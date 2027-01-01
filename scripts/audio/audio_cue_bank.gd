@@ -54,7 +54,8 @@ static func fingerprint_of(cue_set: AudioCueSet) -> String:
 	for cue: AudioCue in cue_set.cues:
 		parts.append(str([cue.cue_id, cue.notes_hz, cue.sweep_ratio, cue.harmonics,
 				cue.note_seconds, cue.attack_seconds, cue.decay_seconds, cue.noise_mix,
-				cue.noise_brightness, cue.noise_seed, cue.peak]))
+				cue.noise_brightness, cue.noise_seed, cue.peak, cue.loop, cue.tremolo_hz,
+				cue.tremolo_depth]))
 	return "|".join(parts)
 
 

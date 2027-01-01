@@ -1360,8 +1360,9 @@
         "development/autonomy/evidence/03-traversal-feedback/captures/traversal_2560x1080/rail_transfer.png",
         "development/autonomy/evidence/03-traversal-feedback/comparisons/"
       ],
-      "status": "OPEN",
-      "recorded_at": "2027-01-01T09:09:07Z"
+      "status": "CLOSED_BY_PASSING_REVIEW",
+      "recorded_at": "2027-01-01T09:09:07Z",
+      "closed_at": "2027-01-01T10:05:29Z"
     }
   ]
 }
